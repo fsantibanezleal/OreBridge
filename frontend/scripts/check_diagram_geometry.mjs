@@ -125,25 +125,28 @@ try {
     await selectionPage.locator('.ob-area-preview[data-preview-area="crushing-stockpiling"]').waitFor({ state: 'visible', timeout: 5000 }).catch(() => errors.push(`${language}/overview-focus/crushing-stockpiling: keyboard preview did not appear`));
 
     await selectionPage.goto(`${baseUrl}/app?view=overview&asset=ROM&area=crushing-stockpiling`, { waitUntil: 'networkidle' });
-    await selectionPage.waitForURL(/area=crushing-stockpiling.*view=schematic|view=schematic.*area=crushing-stockpiling/);
-    const deepLinkDetail = await selectionPage.getByTestId('area-schematic-crushing-stockpiling').count() > 0;
-    if (!deepLinkDetail) errors.push(`${language}/deep-link/crushing-stockpiling: area overview URL did not open the detailed process page`);
-    console.log(`${language}/deep-link/crushing-stockpiling: ${deepLinkDetail ? 'opens detailed process page' : 'FAILED'}`);
+    await selectionPage.waitForURL(/area=crushing-stockpiling.*view=overview|view=overview.*area=crushing-stockpiling/);
+    const deepLinkDetail = await selectionPage.locator('.ob-circuit-overview').count() > 0;
+    if (!deepLinkDetail) errors.push(`${language}/deep-link/crushing-stockpiling: area overview URL did not retain its distinct process overview`);
+    console.log(`${language}/deep-link/crushing-stockpiling: ${deepLinkDetail ? 'retains area overview' : 'FAILED'}`);
     await selectionPage.goto(`${baseUrl}/app?area=mine-extraction&asset=PIT`, { waitUntil: 'networkidle' });
-    await selectionPage.waitForURL(/area=mine-extraction.*view=schematic|view=schematic.*area=mine-extraction/);
-    const mineDeepLink = await selectionPage.getByTestId('area-schematic-mine-extraction').count() > 0;
-    if (!mineDeepLink) errors.push(`${language}/deep-link/mine-extraction: asset URL did not open its area schematic`);
+    await selectionPage.locator('.ob-circuit-overview').waitFor({ state: 'visible', timeout: 15000 });
+    const mineDeepLink = await selectionPage.locator('.ob-circuit-overview').count() > 0;
+    if (!mineDeepLink) errors.push(`${language}/deep-link/mine-extraction: asset URL did not open its area overview`);
     const focusButton = selectionPage.getByRole('button', { name: /Open this view in focus mode|Abrir esta vista en modo enfoque/ });
     await focusButton.click();
     await selectionPage.waitForURL(/focus=1/);
     const focusLayout = await selectionPage.locator('[data-focus-shell]').evaluate((root) => {
-      const stage = root.querySelector('.caos-focus-stage')?.getBoundingClientRect();
-      const diagram = root.querySelector('.ob-process-schematic')?.getBoundingClientRect();
+      const stage = root.querySelector('.ob-focus-layout')?.getBoundingClientRect();
+      const diagram = root.querySelector('.ob-circuit-overview, .ob-process-schematic, .ob-site-plan, .ob-overview-map')?.getBoundingClientRect();
+      const inspector = root.querySelector('.ob-stage-inspector')?.getBoundingClientRect();
+      const inspectorVisible = !!inspector && inspector.width > 0 && inspector.height > 0;
       const side = root.querySelector('.ob-explorer-side');
-      return { stageWidth: stage?.width ?? 0, diagramWidth: diagram?.width ?? 0, railCount: root.querySelectorAll('.caos-focus-rail').length, sideDisplay: side ? getComputedStyle(side).display : 'absent' };
+      const overlap = !!stage && !!diagram && !!inspector && diagram.right > inspector.left && diagram.left < inspector.right;
+      return { stageWidth: stage?.width ?? 0, diagramWidth: diagram?.width ?? 0, inspectorVisible, overlap, railCount: root.querySelectorAll('.caos-focus-rail').length, sideDisplay: side ? getComputedStyle(side).display : 'absent' };
     });
-    if (!(focusLayout.diagramWidth > focusLayout.stageWidth * 0.8) || focusLayout.railCount !== 0 || focusLayout.sideDisplay !== 'none' && focusLayout.sideDisplay !== 'absent') errors.push(`${language}/focus: visualization does not use the clean full-width stage (${JSON.stringify(focusLayout)})`);
-    console.log(`${language}/focus: diagram fills stage and duplicate rails are absent`);
+    if (!(focusLayout.diagramWidth > focusLayout.stageWidth * 0.5) || !focusLayout.inspectorVisible || focusLayout.overlap || focusLayout.railCount !== 0 || focusLayout.sideDisplay !== 'none' && focusLayout.sideDisplay !== 'absent') errors.push(`${language}/focus: diagram and docked equipment inspector do not fit cleanly (${JSON.stringify(focusLayout)})`);
+    console.log(`${language}/focus: visualization and equipment inspector are docked without overlap`);
     await selectionPage.locator('[data-focus-exit]').click();
     await selectionPage.locator('[data-focus-shell]').waitFor({ state: 'detached', timeout: 5000 });
 

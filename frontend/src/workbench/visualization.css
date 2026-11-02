@@ -11,6 +11,7 @@
 .ob-area-overview-grid .ob-area-asset-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .ob-area-overview-grid .ob-asset-card { min-height: 108px; padding: .8rem; }
 .ob-area-overview-grid .ob-area-workspace-side { position: sticky; top: .75rem; }
+.ob-area-workspace-side .ob-area-summary{grid-template-columns:1fr 1fr;gap:.4rem}.ob-area-workspace-side .ob-area-metric{padding:.5rem}.ob-area-workspace-side .ob-area-metric strong{font-size:.95rem}.ob-area-workspace-side .ob-area-metric em{line-height:1.35}.ob-area-workspace-side>.ob-area-boundaries{margin-top:.75rem}.ob-area-assets-details{margin-top:.8rem;border-top:1px solid var(--color-border);padding-top:.6rem}.ob-area-assets-details>summary{cursor:pointer;color:var(--color-fg-subtle);font-size:.72rem}.ob-area-assets-details[open]>summary{margin-bottom:.55rem}
 .ob-area-summary { gap: .75rem; }
 .ob-area-metric { min-height: 96px; justify-content: center; padding: .85rem 1rem; }
 .ob-area-metric > span { font-size: .72rem; line-height: 1.35; }
@@ -161,3 +162,33 @@
   .caos-focus-shell .ob-atlas-view > .ob-diagram-scroll,.caos-focus-shell .ob-area-inline-schematic > .ob-diagram-scroll,.caos-focus-shell .ob-water-balance > .ob-diagram-scroll { height: auto; max-height: none; }
   .caos-focus-shell .ob-diagram-scroll :is(.ob-overview-map,.ob-site-plan,.ob-global-schematic,.ob-process-schematic,.ob-water-schematic) { width: 1100px; height: auto; max-width: none; max-height: none; margin-inline: 0; }
 }
+
+/* Selected-area overview puts its circuit first at full width; detail follows below it. */
+.ob-area-overview-grid{grid-template-columns:minmax(0,1fr)}
+.ob-area-overview-grid .ob-area-workspace-side{position:static;max-height:none;overflow:visible;display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.85fr);align-items:start;gap:.7rem}
+.ob-area-overview-grid .ob-area-workspace-side>.ob-area-summary,.ob-area-overview-grid .ob-area-workspace-side>.ob-engine-summary{grid-column:1/-1}
+.ob-area-overview-grid .ob-area-workspace-side>.ob-area-boundaries{min-width:0;margin:0}
+.ob-area-overview-grid .ob-circuit-scroll{max-height:52vh}
+@media(max-width:720px){.ob-area-overview-grid .ob-area-workspace-side{grid-template-columns:minmax(0,1fr)}.ob-area-overview-grid .ob-area-workspace-side>.ob-area-summary,.ob-area-overview-grid .ob-area-workspace-side>.ob-engine-summary{grid-column:auto}}
+.caos-focus-shell .ob-area-overview-grid{grid-template-columns:minmax(0,1fr)}
+.ob-stage-config{display:none}
+.caos-focus-shell .ob-focus-layout{grid-template-rows:auto minmax(0,1fr)}
+.caos-focus-shell .ob-stage-config{display:grid;grid-column:1;grid-row:1;grid-template-columns:minmax(180px,1.15fr) minmax(170px,1fr) auto minmax(150px,.8fr) auto auto;align-items:end;gap:.5rem;padding:.55rem .65rem;border:1px solid var(--color-border);border-radius:8px;background:var(--color-surface-2)}
+.ob-stage-config>label,.ob-stage-config-source label{display:grid;gap:.22rem;min-width:0;color:var(--color-fg-subtle);font-size:.67rem}
+.ob-stage-config select,.ob-stage-config input:not([type=range]){width:100%;min-width:0;min-height:32px;padding:.3rem .4rem;color:var(--color-fg);background:var(--color-surface);border:1px solid var(--color-border);border-radius:5px;font-size:.72rem}
+.ob-stage-config input[type=range]{width:100%;accent-color:var(--color-accent)}
+.ob-stage-config-actions{display:flex;gap:.3rem;align-items:center}
+.ob-stage-config button{min-height:32px;padding:.3rem .5rem;color:var(--color-fg);background:var(--color-surface);border:1px solid var(--color-border);border-radius:5px;font-size:.7rem;cursor:pointer}
+.ob-stage-config details{position:relative;align-self:center;font-size:.7rem}
+.ob-stage-config summary{cursor:pointer;white-space:nowrap}
+.ob-stage-config-source>div{position:absolute;z-index:5;right:0;top:calc(100% + .45rem);display:grid;gap:.45rem;width:min(300px,80vw);padding:.65rem;background:var(--color-surface);border:1px solid var(--color-border);border-radius:7px;box-shadow:0 8px 24px #12202b30}
+.ob-stage-config-source p{margin:.2rem 0;color:#a43d46;font-size:.7rem}
+.ob-trends-view{width:100%;height:100%;min-width:0;min-height:0}
+.ob-trends-view>figure{height:100%;min-height:640px}
+@media(max-width:720px){.ob-trends-view>figure{min-height:520px}}
+.caos-focus-shell .ob-focus-layout>figure{grid-column:1;grid-row:2;width:100%;height:100%;min-width:0;min-height:0}
+.caos-focus-shell .ob-focus-layout>figure>div{height:100%;min-height:0}
+.caos-focus-shell .ob-focus-layout>.ob-view-surface{grid-column:1;grid-row:2;width:auto;max-width:100%;min-height:0;height:100%}
+.caos-focus-shell .ob-stage-inspector{grid-column:2;grid-row:1 / span 2}
+@media(max-width:1100px){.caos-focus-shell .ob-stage-config{grid-template-columns:minmax(180px,1fr) minmax(170px,1fr) auto minmax(150px,.8fr);}.ob-stage-config-model,.ob-stage-config-source{justify-self:start}}
+@media(max-width:720px){.caos-focus-shell .ob-focus-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(320px,1fr) minmax(220px,35vh);height:auto;min-height:100%}.caos-focus-shell .ob-stage-config{grid-column:1;grid-row:1;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.caos-focus-shell .ob-focus-layout>figure{grid-column:1;grid-row:2;min-height:320px}.caos-focus-shell .ob-focus-layout>.ob-view-surface{grid-column:1;grid-row:2;min-height:320px}.caos-focus-shell .ob-stage-inspector{grid-column:1;grid-row:3;max-height:35vh}}

@@ -48,14 +48,16 @@ describe('the mineral plant workspace entry', () => {
     expect(source).toContain('<Route path="*" element={<AppEntryRedirect />} />');
   });
 
-  it('declares the global explorer as a SurfacePage with area-aware Focus views', () => {
+  it('declares the global explorer as a SurfacePage with area-aware Focus views and equipment detail', () => {
     const product = JSON.parse(readFileSync(new URL('../../product.json', import.meta.url), 'utf8'));
     expect(product.app).toBe('surface');
     const workbench = readFileSync(new URL('./workbench/Workbench.tsx', import.meta.url), 'utf8');
     expect(workbench).toContain('tabs={tabs}');
     expect(workbench).toContain('instrument focus');
     expect(workbench).not.toContain('rail:focusControls');
-    expect(workbench).toContain("asScope(search.get('area'))!=='global'&&initial==='overview'?'schematic':initial");
+    expect(workbench).toContain("useState<PlantView>(()=>asView(search.get('view')))");
+    expect(workbench).not.toContain("initial==='overview'?'schematic':initial");
+    expect(workbench).toContain('<AssetInspector s={s} assetId={hoveredAsset??selected} focus/>');
   });
 
   it('the app holds direct-link state for area, view, asset and replay time', () => {

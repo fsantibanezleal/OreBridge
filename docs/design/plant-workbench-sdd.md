@@ -49,7 +49,19 @@ Mining extraction and hydrometallurgical extraction (leaching/SX-EW) are separat
 - Required informational coverage includes mine/extraction throughput; crushing/grinding feed and recycle; flotation feed, concentrate and tailings; leach solution, SX/EW outputs; concentrate/tailings thickener and filtration solids/water; water make-up, process demand, reclaim and external balance boundaries; tailings and utilities context. Every displayed number must resolve to an observation, graph stream, model output or engine artifact.
 - Selecting an area changes its diagram, 3D framing, area summary, stream set, equipment list, trends and engine-evidence set together. Selection is not only a highlight or a global panel filter.
 
-- Focus mode is a clean visualization layout: retain only the shell exit/language/theme affordances, use the full stage for the active 2D/3D/schematic view, remove the normal inspector and duplicate parameter rail, and hide repeated headings around the drawing.
+- Focus mode expands the active view and keeps its selected equipment inspector docked beside it. The app identity, area navigation and essential view configuration remain available; duplicate page framing and secondary rails are removed, and no inspector is placed over the drawing.
+
+## 6. Review corrections from PlantCraft and operating-system references
+
+- Area `overview` is a first-class route and view. Direct links such as `?area=water-balance&view=overview` must keep that area overview selected; they must never silently rewrite to the schematic.
+- Selecting an equipment symbol opens a persistent equipment inspector beside the active visualization. Hover and keyboard focus preview the same equipment identity and supported data. The inspector includes bound tags, value, unit, quality, source time and freshness when available; replay channel and evidence time when selected; connected incoming/outgoing process streams; and linked CAOS artifacts with provenance.
+- Signal-less equipment still gets an informative panel: equipment identity and role, connected streams, applicable area context, and an explicit list of unavailable/unbound signals. Reference rates and model estimates are never rendered as measured operating variables.
+- Focus mode keeps the active visualization, selection, area navigation, key view controls and an equipment inspector. Its available plotting area must grow by removing duplicate global navigation and secondary controls, with the inspector remaining docked beside the drawing rather than covering it. Focus does not remove the page identity or useful content.
+- Supported source families and their quality/time boundaries are stated per tag. A connected endpoint is not evidence that valid, fresh readings exist; empty, stale, invalid and unbound states remain distinct.
+
+## 7. Equipment-level variable coverage
+
+Display actual configured tag bindings first. The currently authored graph contains limited bindings for ROM/CR1/SAG/CY1, FL1, CTH/TTH and water utility equipment; most process assets do not yet have plant tag bindings. Area coverage must be shown from the data contract, not inferred from area names. Reference stream rates remain useful circuit context but must be visually and textually distinguished from tags. Where a variable family is relevant but not bound (for example grinding power/size, flotation air/level/grade/recovery, thickener underflow density/overflow solids/inventory, filtration cycle/solids), show it as an unbound measurement slot only if the product clearly identifies it as a missing source binding and never supplies a fabricated value.
 ## 5. Visual and interaction quality
 
 - Use a purpose-built, consistent symbol set for mine assets, crushers/screens, mills/cyclones, flotation cells, tanks/heaps, SX/EW, thickeners/filters, pumps, conveyors and utilities. Each class has a recognizable silhouette, connection ports and a selected/status treatment. Generic rounded rectangles with equipment IDs are not process equipment symbols.
