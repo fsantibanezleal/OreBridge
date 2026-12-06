@@ -29,13 +29,14 @@ try {
         callouts: boxes.length,
         collidingCards: boxes.some((box, index) => boxes.slice(index + 1).some((other) => overlap(box, other))),
         cardsCoverDrawing: !!drawing && boxes.some((box) => overlap(box, drawing)),
-        header: getComputedStyle(document.querySelector('.site-header')).display,
-        footer: getComputedStyle(document.querySelector('.site-footer')).display,
+        header: document.querySelector('.site-header') ? getComputedStyle(document.querySelector('.site-header')).display : 'absent',
+        footer: document.querySelector('.site-footer') ? getComputedStyle(document.querySelector('.site-footer')).display : 'absent',
         scrollWidth: document.documentElement.scrollWidth,
         viewport: innerWidth,
       };
     }, visual);
-    const ok = result.step === step && result.headline && result.panel && result.stageWidth > 600 && result.drawing && result.callouts === 3 && !result.collidingCards && !result.cardsCoverDrawing && !result.duplicateReadingCard && result.header === 'none' && result.footer === 'none' && result.scrollWidth === result.viewport;
+    const chromeHidden = ['none', 'absent'].includes(result.header) && ['none', 'absent'].includes(result.footer);
+    const ok = result.step === step && result.headline && result.panel && result.stageWidth > 600 && result.drawing && result.callouts === 3 && !result.collidingCards && !result.cardsCoverDrawing && !result.duplicateReadingCard && chromeHidden && result.scrollWidth === result.viewport;
     if (!ok) errors.push(`story/${step}: ${JSON.stringify(result)}`);
     console.log(`story/${step}: ${ok ? 'distinct drawing, evidence panel and reserved non-overlapping callout band' : 'FAILED'}`);
   }
@@ -67,6 +68,7 @@ try {
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${base}/app?case=PL-01&asset=RAF&area=leach-sx-ew&view=trends&step=80&method=threshold`, { waitUntil: 'networkidle' });
+  await page.getByRole('tab', { name: /Plant and data context|Contexto de planta y datos/ }).click();
   await page.getByRole('link', { name: /Guided walkthrough|Recorrido guiado/ }).click();
   await page.waitForURL(/\/story\/context/);
   const from = new URL(page.url()).searchParams.get('from');

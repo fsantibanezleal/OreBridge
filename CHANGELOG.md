@@ -3,6 +3,19 @@
 All notable changes to this product. Versions are X.XX.XXX (VERSION is the single source); every release is
 tagged.
 
+## [0.02.007] - 2026-12-06
+
+### Changed
+
+- Use the shared shell workbench for case and view state, with distinct global overview and 2D site plan controls inside Plant layout.
+- Recompose Focus around the selected visualization, docked equipment evidence and the shell Controls disclosure; restore the exact route state on exit.
+- Use the shell's immersive Story routes and remove product overrides of shell-reserved layout and chart classes.
+- Retain area-specific process content, explicit scroll affordances and source-bound observation limits across the nine-area plant.
+
+### Fixed
+
+- Preserve diagram viewport sizing within the product-owned workbench stage and avoid overlapping persistent shell content.
+
 ## [0.02.006] - 2026-11-05
 
 ### Changed

@@ -1,6 +1,6 @@
 # Software design document: OreBridge
 
-Status: revised product design, 2026-11-01. The global-plus-area visual architecture and acceptance criteria are specified in [plant-workbench-sdd.md](plant-workbench-sdd.md) and [plant-workbench-tdd.md](plant-workbench-tdd.md). The previous single-global-diagram behavior does not satisfy this design. The visual and reference review is recorded in [visual-reference-review.md](visual-reference-review.md).
+Status: revised product design, 2026-12-05. The global-plus-area visual architecture and acceptance criteria are specified in [plant-workbench-sdd.md](plant-workbench-sdd.md) and [plant-workbench-tdd.md](plant-workbench-tdd.md). The previous single-global-diagram behavior does not satisfy this design. The visual and reference review is recorded in [visual-reference-review.md](visual-reference-review.md).
 
 ## Problem and non-goals
 
@@ -45,7 +45,7 @@ Raw caches/models/screenshots stay outside the repository via environment roots.
 
 ## Technology and versions
 
-The verified runtime is Python 3.12.10 and Node v24.14.1. Template 0.14.001 and shell 0.20.0 are verified. All direct dependencies below are resolved from the installed environment and lock.
+The verified runtime is Python 3.12.10 and Node v24.14.1. The product adopts template 0.15.017 and the exact shell package 0.26.4. All direct dependencies below are resolved from the installed environment and lock.
 
 | component | package | version | use | alternative considered |
 |---|---|---|---|---|
@@ -69,7 +69,7 @@ The verified runtime is Python 3.12.10 and Node v24.14.1. Template 0.14.001 and 
 | Python | scikit-learn | 1.9.1 | Offline scientific model or explicit validation tool | Separate industrial runtime, rejected for public replay |
 | Python | scipy | 1.18.1 | Offline scientific model or explicit validation tool | Separate industrial runtime, rejected for public replay |
 | Python | uvicorn | 0.54.0 | Offline scientific model or explicit validation tool | Separate industrial runtime, rejected for public replay |
-| shell | @fasl-work/caos-app-shell | 0.20.0 | Visual client or build validation | Custom framework, rejected to preserve shared shell |
+| shell | @fasl-work/caos-app-shell | 0.26.4 | Shared workbench, Focus disclosure, visualization frame and build gates | Custom framework, rejected to preserve shared shell |
 | Browser | katex | 0.19.1 | Visual client or build validation | Custom framework, rejected to preserve shared shell |
 | Browser | lucide-react | 1.52.0 | Visual client or build validation | Custom framework, rejected to preserve shared shell |
 | Browser | react | 19.3.0 | Visual client or build validation | Custom framework, rejected to preserve shared shell |
@@ -154,10 +154,10 @@ Incorrect asset mapping: reject duplicate bindings and expose source node IDs. M
 
 | ADR | Rule | Carried by |
 |---|---|---|
-| ADR-0057 | Instantiate frozen product substrate | Current template 0.14.001, named offline stages and two data contracts |
+| ADR-0057 | Instantiate frozen product substrate | Template 0.15.017 adoption; named offline stages and versioned data contracts |
 | ADR-0058 | Five bilingual themed architecture diagrams | `frontend/src/architecture/` |
 | ADR-0069 | Complete scientific method verticals | Offline stages, checkpoint manifests, same-matrix benchmark and notebooks |
-| ADR-0070 | Plant explorer Focus and return state | `SurfacePage` Focus keeps the selected plant view, area, and replay state while exposing its controls in the Focus rail |
+| ADR-0070 | Plant explorer Focus and return state | `CaseWorkbench` Focus presents the selected plant visualization with a docked equipment inspector and preserves shell controls in the disclosure rail |
 | ADR-0071 | Viewport, reachable controls and stage dimensions | Shared shell and full browser gate |
 | ADR-0074 | CI never trains | Cheap artifact/contract/model smoke only |
 | ADR-0075 | Design and named verification gates before code | This SDD and feature requirements |

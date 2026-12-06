@@ -164,28 +164,44 @@
           "en": "Different equipment and tag identifiers",
           "es": "Identificadores distintos de equipos y variables"
         },
-        "weight": 30
+        "weight": null,
+        "weight_note": {
+          "en": "No site-wide asset inventory comparison quantifies this identifier mismatch.",
+          "es": "No existe comparación de inventarios de sitio que cuantifique estos desajustes."
+        }
       },
       {
         "cause": {
           "en": "Different sampling and model time bases",
           "es": "Bases temporales distintas de muestreo y modelación"
         },
-        "weight": 25
+        "weight": null,
+        "weight_note": {
+          "en": "No matched time-series audit measures the impact of sampling alignment.",
+          "es": "Ninguna auditoría de series temporales mide el efecto de alinear el muestreo."
+        }
       },
       {
         "cause": {
           "en": "Hidden data quality and source assumptions",
           "es": "Calidad de datos y supuestos de origen ocultos"
         },
-        "weight": 25
+        "weight": null,
+        "weight_note": {
+          "en": "No operating historian was audited to quantify these quality assumptions.",
+          "es": "No se auditó un historiador operacional para cuantificar estos supuestos."
+        }
       },
       {
         "cause": {
           "en": "Separate spatial and process representations",
           "es": "Representaciones espaciales y de proceso separadas"
         },
-        "weight": 20
+        "weight": null,
+        "weight_note": {
+          "en": "No comparative plant study quantifies the cost of separate representations.",
+          "es": "Ningún estudio comparativo de planta cuantifica el costo de representaciones separadas."
+        }
       }
     ]
   },

@@ -1,0 +1,539 @@
+\subsection{params-record}\label{sec:contract-params-record}
+This input boundary is the stable hand-off between a scenario request and the offline plant-data pipeline. Its owner validates the requested case parameters before any stage runs, so an absent file refuses execution instead of silently selecting a default scenario. The catalog pins schema 2.0.0 and identifies the checked example and producer/consumer swap test. Numeric parameter ranges matter because a syntactically valid value can still make a physical model undefined; domain checks therefore complement JSON Schema. The example is authored reference input, not an operating instruction or a measured sample. A downstream trace keeps the case identity so later visual selection cannot detach a model result from its originating parameter set. The contract deliberately describes one request record rather than a mutable UI state, which keeps replay links reproducible. The contract owner is \url{data-pipeline/pipeline/io/contract.py} and the producer stage is \url{data-pipeline}; the documented example is \url{docs/contracts/examples/params-record.json} and the provider is \url{fixture:docs/contracts/examples/params-record.json}. The producer check is \url{tests/contracts/test_plant_documents.py}, while the consumer check is \url{tests/contracts/test_plant_documents.py}; \url{tests/contracts/test_plant_documents.py} verifies that a compatible implementation can be substituted without changing this boundary. When data is absent, the required behavior is: missing: no scenario is executed; malformed inputs are rejected with reasons. These properties make schema release \url{2.0.0} a typed interoperability boundary rather than a display hint. Table~\ref{tab:contract-params-record} lists the schema fields, presence requirement, JSON type, unit basis and machine-enforced bounds; semantic limits that are not expressible in JSON Schema remain enforced by the named producer/consumer tests. The contract's provenance is carried with every consumer-facing interpretation so that replay, model output and an unavailable provider remain distinguishable.
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{.29\textwidth}p{.11\textwidth}p{.17\textwidth}p{.37\textwidth}@{}}
+\caption{Schema fields and constraints for the params-record schema release 2.0.0, used by the OreBridge pipeline and browser.}\label{tab:contract-params-record}\\
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endfirsthead
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endhead
+\url{case_id} & required & string & not applicable; min length 1 \\
+\url{family} & required & string & not applicable; min length 1 \\
+\url{seed} & required & integer & not applicable; min 0 \\
+\url{severity} & required & number & not applicable; min 0.\allowbreak{}1; max 5 \\
+\url{noise} & required & number & not applicable; min 0; max 5 \\
+\url{steps} & required & integer & not applicable; min 100; max 2000 \\
+\bottomrule\end{longtable}}
+
+\subsection{case-index}\label{sec:contract-case-index}
+The index is the site-build inventory of selectable cases. The pipeline produces it only after the corresponding manifests and traces have been baked and verified. The browser consumes the index before opening a case; if the index is absent, malformed, or references an unavailable object, the build or route fails closed and does not generate a sample case. schema release 3.0.0 separates this catalog-level promise from the selected-case details. Its ordered identifiers, labels, family information and artifact references are checked against the files on disk by the producer test and against browser parsing by the consumer test. This is important for direct URLs: a case name in the address bar is not evidence that its manifest exists. Index validation is therefore both discovery and reachability validation, while detailed trace dimensions and source provenance remain the manifest and trace contracts' responsibility. The contract owner is \url{data-pipeline/pipeline/stages/bake_plant.py} and the producer stage is \url{data-pipeline}; the documented example is \url{data/derived/manifests/index.json} and the provider is \url{fixture:docs/contracts/fixtures/data/derived/manifests/index.json}. The producer check is \url{tests/contracts/test_plant_documents.py}, while the consumer check is \url{frontend/src/lib/contract.test.ts}; \url{tests/contracts/test_plant_documents.py} verifies that a compatible implementation can be substituted without changing this boundary. When data is absent, the required behavior is: missing: the site build fails and no fake cases appear. These properties make schema release \url{3.0.0} a typed interoperability boundary rather than a display hint. Table~\ref{tab:contract-case-index} lists the schema fields, presence requirement, JSON type, unit basis and machine-enforced bounds; semantic limits that are not expressible in JSON Schema remain enforced by the named producer/consumer tests. The contract's provenance is carried with every consumer-facing interpretation so that replay, model output and an unavailable provider remain distinguishable.
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{.29\textwidth}p{.11\textwidth}p{.17\textwidth}p{.37\textwidth}@{}}
+\caption{Schema fields and constraints for the case-index schema release 3.0.0, used by the OreBridge pipeline and browser.}\label{tab:contract-case-index}\\
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endfirsthead
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endhead
+\url{schema} & required & constant orebridge.\allowbreak{}index\allowbreak/v1 & not applicable; fixed to orebridge.\allowbreak{}index\allowbreak/v1 \\
+\url{engine_version} & required & string & not applicable; min length 1 \\
+\url{n_cases} & required & integer & not applicable; min 1 \\
+\url{default_case} & required & string & not applicable; min length 1 \\
+\url{cases} & required & array & not applicable; min items 1 \\
+\url{cases[].case_id} & required & string & not applicable; min length 1 \\
+\url{cases[].title} & required & object & not applicable; not bounded by this schema \\
+\url{cases[].title.en} & required & string & not applicable; min length 1 \\
+\url{cases[].title.es} & required & string & not applicable; min length 1 \\
+\url{cases[].category} & required & object & not applicable; not bounded by this schema \\
+\url{cases[].category.en} & required & string & not applicable; min length 1 \\
+\url{cases[].category.es} & required & string & not applicable; min length 1 \\
+\url{cases[].manifest_path} & required & string & not applicable; min length 1 \\
+\url{files} & required & array & not applicable; min items 0 \\
+\bottomrule\end{longtable}}
+
+\subsection{case-manifest}\label{sec:contract-case-manifest}
+A manifest is the case-level provenance record connecting a user-visible scenario to its generated numerical artifacts. The pipeline writes schema release 5.0.0 manifests alongside the indexed trace; the browser refuses a selected case when the manifest is absent rather than displaying partial numeric state. Its case identifier, family, title, provenance, artifact digests and declared method/source references establish the boundary for the route. The schema is intentionally distinct from a trace: summaries can be indexed without loading every time row, while the trace carries aligned channels and measurements. Consumer tests parse the same checked fixture as the producer tests, preventing a permissive browser interpretation from widening the producer's contract. A manifest does not certify that a synthetic event occurred in a mine; its explicit authored-synthetic provenance limits interpretation to the replay case. The contract owner is \url{data-pipeline/pipeline/stages/bake_plant.py} and the producer stage is \url{data-pipeline}; the documented example is \url{data/derived/manifests/PL-01.json} and the provider is \url{fixture:docs/contracts/fixtures/data/derived/manifests/PL-01.json}. The producer check is \url{tests/contracts/test_plant_documents.py}, while the consumer check is \url{frontend/src/lib/contract.test.ts}; \url{tests/contracts/test_plant_documents.py} verifies that a compatible implementation can be substituted without changing this boundary. When data is absent, the required behavior is: missing: selected case refuses with unavailable state. These properties make schema release \url{5.0.0} a typed interoperability boundary rather than a display hint. Table~\ref{tab:contract-case-manifest} lists the schema fields, presence requirement, JSON type, unit basis and machine-enforced bounds; semantic limits that are not expressible in JSON Schema remain enforced by the named producer/consumer tests. The contract's provenance is carried with every consumer-facing interpretation so that replay, model output and an unavailable provider remain distinguishable.
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{.29\textwidth}p{.11\textwidth}p{.17\textwidth}p{.37\textwidth}@{}}
+\caption{Schema fields and constraints for the case-manifest schema release 5.0.0, used by the OreBridge pipeline and browser.}\label{tab:contract-case-manifest}\\
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endfirsthead
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endhead
+\url{schema} & required & constant orebridge.\allowbreak{}manifest\allowbreak/v1 & not applicable; fixed to orebridge.\allowbreak{}manifest\allowbreak/v1 \\
+\url{case_id} & required & string & not applicable; min length 1 \\
+\url{title} & required & object & not applicable; not bounded by this schema \\
+\url{title.en} & required & string & not applicable; min length 1 \\
+\url{title.es} & required & string & not applicable; min length 1 \\
+\url{category} & required & object & not applicable; not bounded by this schema \\
+\url{category.en} & required & string & not applicable; min length 1 \\
+\url{category.es} & required & string & not applicable; min length 1 \\
+\url{seed} & required & integer & not applicable; not bounded by this schema \\
+\url{params} & required & object & not applicable; not bounded by this schema \\
+\url{params.case_id} & required & string & not applicable; min length 1 \\
+\url{params.family} & required & string & not applicable; min length 1 \\
+\url{params.seed} & required & integer & not applicable; min 0 \\
+\url{params.severity} & required & number & not applicable; min 0.\allowbreak{}1; max 5 \\
+\url{params.noise} & required & number & not applicable; min 0; max 5 \\
+\url{params.steps} & required & integer & not applicable; min 100; max 2000 \\
+\url{engine} & required & string & not applicable; min length 1 \\
+\url{engine_version} & required & string & not applicable; min length 1 \\
+\url{real_or_synthetic} & required & constant synthetic & not applicable; fixed to synthetic \\
+\url{expected_band} & required & object & not applicable; not bounded by this schema \\
+\url{expected_band.en} & required & string & not applicable; min length 1 \\
+\url{expected_band.es} & required & string & not applicable; min length 1 \\
+\url{artifact} & required & object & not applicable; not bounded by this schema \\
+\url{artifact.path} & required & string & not applicable; min length 1 \\
+\url{artifact.format} & required & constant json & not applicable; fixed to json \\
+\url{artifact.trace_schema} & required & constant orebridge.\allowbreak{}trace\allowbreak/v1 & not applicable; fixed to orebridge.\allowbreak{}trace\allowbreak/v1 \\
+\url{artifact.bytes} & required & integer & not applicable; min 1 \\
+\url{artifact.sha256} & required & string & not applicable; pattern constraint \\
+\url{lane} & required & constant replay & not applicable; fixed to replay \\
+\url{gate} & required & object & not applicable; not bounded by this schema \\
+\url{gate.lane} & required & constant replay & not applicable; fixed to replay \\
+\url{gate.pure_python} & required & boolean & not applicable; not bounded by this schema \\
+\url{gate.input_contract} & required & boolean & not applicable; not bounded by this schema \\
+\url{gate.scientific_replay} & required & boolean & not applicable; not bounded by this schema \\
+\url{metrics} & required & array & not applicable; min items 8 \\
+\url{metrics[].method} & required & string & not applicable; min length 1 \\
+\url{metrics[].family} & required & string & not applicable; min length 1 \\
+\url{metrics[].seed} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].severity} & required & number & not applicable; not bounded by this schema \\
+\url{metrics[].numeric} & required & object & not applicable; not bounded by this schema \\
+\url{metrics[].numeric.tp} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].numeric.fp} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].numeric.fn} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].numeric.tn} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].numeric.precision} & required & number or null & not applicable; not bounded by this schema \\
+\url{metrics[].numeric.recall} & required & number or null & not applicable; not bounded by this schema \\
+\url{metrics[].numeric.false_positive_rate} & required & number or null & not applicable; not bounded by this schema \\
+\url{metrics[].source_quality} & required & object & not applicable; not bounded by this schema \\
+\url{metrics[].source_quality.tp} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].source_quality.fp} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].source_quality.fn} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].source_quality.tn} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].source_quality.precision} & required & number or null & not applicable; not bounded by this schema \\
+\url{metrics[].source_quality.recall} & required & number or null & not applicable; not bounded by this schema \\
+\url{metrics[].source_quality.false_positive_rate} & required & number or null & not applicable; not bounded by this schema \\
+\url{metrics[].event} & required & object & not applicable; not bounded by this schema \\
+\url{metrics[].event.tp} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].event.fp} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].event.fn} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].event.tn} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].event.precision} & required & number or null & not applicable; not bounded by this schema \\
+\url{metrics[].event.recall} & required & number or null & not applicable; not bounded by this schema \\
+\url{metrics[].event.false_positive_rate} & required & number or null & not applicable; not bounded by this schema \\
+\url{metrics[].detection_delay_s} & required & number or null & not applicable; not bounded by this schema \\
+\url{metrics[].scored_points} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].unscorable_points} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].timing_alignment_s} & required & integer & not applicable; not bounded by this schema \\
+\bottomrule\end{longtable}}
+
+\subsection{trace}\label{sec:contract-trace}
+The trace is the time-indexed numerical record consumed by trends, replay controls and method comparisons. schema release 3.0.0 binds one case identity and provenance to ordered time, channel definitions, observations, valid masks, known synthetic truth, fault masks, quality reasons, method scores, evidence lags, estimates, metrics and thresholds. Every row remains a fixed-width vector over the declared channel order. Null values represent unavailable numeric evidence; they are not converted into zero. The pipeline validates row count and shape before export, while the browser independently checks the schema at its public boundary. Evidence-lag vectors preserve the source reading used by each method at the snapshot's availability time. This lets a trend show observed values separately from a score that uses an earlier aligned sample. The truth and fault arrays are reference labels for synthetic evaluation only; the public UI does not relabel them as live sensor states. The contract owner is \url{data-pipeline/pipeline/stages/bake_plant.py} and the producer stage is \url{data-pipeline}; the documented example is \url{data/derived/PL-01/trace.json} and the provider is \url{fixture:docs/contracts/fixtures/data/derived/PL-01/trace.json}. The producer check is \url{tests/contracts/test_plant_documents.py}, while the consumer check is \url{frontend/src/lib/contract.test.ts}; \url{tests/contracts/test_plant_documents.py} verifies that a compatible implementation can be substituted without changing this boundary. When data is absent, the required behavior is: missing: no empty numeric trace is substituted. These properties make schema release \url{3.0.0} a typed interoperability boundary rather than a display hint. Table~\ref{tab:contract-trace} lists the schema fields, presence requirement, JSON type, unit basis and machine-enforced bounds; semantic limits that are not expressible in JSON Schema remain enforced by the named producer/consumer tests. The contract's provenance is carried with every consumer-facing interpretation so that replay, model output and an unavailable provider remain distinguishable.
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{.29\textwidth}p{.11\textwidth}p{.17\textwidth}p{.37\textwidth}@{}}
+\caption{Schema fields and constraints for the trace schema release 3.0.0, used by the OreBridge pipeline and browser.}\label{tab:contract-trace}\\
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endfirsthead
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endhead
+\url{schema} & required & constant orebridge.\allowbreak{}trace\allowbreak/v1 & not applicable; fixed to orebridge.\allowbreak{}trace\allowbreak/v1 \\
+\url{case_id} & required & string & not applicable; min length 1 \\
+\url{family} & required & string & not applicable; min length 1 \\
+\url{provenance} & required & constant authored\_\allowbreak{}synthetic\_\allowbreak{}known\_\allowbreak{}truth & not applicable; fixed to authored\_\allowbreak{}synthetic\_\allowbreak{}known\_\allowbreak{}truth \\
+\url{time_origin} & required & string & not applicable; min length 1 \\
+\url{time_s} & required & array & not applicable; min items 100 \\
+\url{channels} & required & array & not applicable; min items 16 \\
+\url{channels[].id} & required & string & not applicable; min length 1 \\
+\url{channels[].asset_id} & required & string & not applicable; min length 1 \\
+\url{channels[].label} & required & object & not applicable; not bounded by this schema \\
+\url{channels[].label.en} & required & string & not applicable; min length 1 \\
+\url{channels[].label.es} & required & string & not applicable; min length 1 \\
+\url{channels[].unit} & required & string & declared in this field; min length 1 \\
+\url{channels[].nominal} & required & number & not applicable; not bounded by this schema \\
+\url{channels[].delay_s} & required & number & not applicable; not bounded by this schema \\
+\url{channels[].sigma} & required & number & not applicable; exclusive min 0 \\
+\url{observed} & required & array & not applicable; min items 100 \\
+\url{valid} & required & array & not applicable; min items 100 \\
+\url{truth} & required & array & not applicable; min items 100 \\
+\url{fault} & required & array & not applicable; min items 100 \\
+\url{quality_reasons} & required & object & not applicable; not bounded by this schema \\
+\url{scores} & required & object & not applicable; not bounded by this schema \\
+\url{evidence_lag_s} & required & object & not applicable; not bounded by this schema \\
+\url{estimate} & required & array & not applicable; min items 100 \\
+\url{metrics} & required & array & not applicable; min items 8 \\
+\url{metrics[].method} & required & string & not applicable; min length 1 \\
+\url{metrics[].family} & required & string & not applicable; min length 1 \\
+\url{metrics[].seed} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].severity} & required & number & not applicable; not bounded by this schema \\
+\url{metrics[].numeric} & required & object & not applicable; not bounded by this schema \\
+\url{metrics[].numeric.tp} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].numeric.fp} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].numeric.fn} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].numeric.tn} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].numeric.precision} & required & number or null & not applicable; not bounded by this schema \\
+\url{metrics[].numeric.recall} & required & number or null & not applicable; not bounded by this schema \\
+\url{metrics[].numeric.false_positive_rate} & required & number or null & not applicable; not bounded by this schema \\
+\url{metrics[].source_quality} & required & object & not applicable; not bounded by this schema \\
+\url{metrics[].source_quality.tp} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].source_quality.fp} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].source_quality.fn} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].source_quality.tn} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].source_quality.precision} & required & number or null & not applicable; not bounded by this schema \\
+\url{metrics[].source_quality.recall} & required & number or null & not applicable; not bounded by this schema \\
+\url{metrics[].source_quality.false_positive_rate} & required & number or null & not applicable; not bounded by this schema \\
+\url{metrics[].event} & required & object & not applicable; not bounded by this schema \\
+\url{metrics[].event.tp} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].event.fp} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].event.fn} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].event.tn} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].event.precision} & required & number or null & not applicable; not bounded by this schema \\
+\url{metrics[].event.recall} & required & number or null & not applicable; not bounded by this schema \\
+\url{metrics[].event.false_positive_rate} & required & number or null & not applicable; not bounded by this schema \\
+\url{metrics[].detection_delay_s} & required & number or null & not applicable; not bounded by this schema \\
+\url{metrics[].scored_points} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].unscorable_points} & required & integer & not applicable; not bounded by this schema \\
+\url{metrics[].timing_alignment_s} & required & integer & not applicable; not bounded by this schema \\
+\url{threshold} & required & object & not applicable; not bounded by this schema \\
+\bottomrule\end{longtable}}
+
+\subsection{plant-graph}\label{sec:contract-plant-graph}
+The graph is the shared semantic source for equipment identity, process direction, authored reference coordinates and instrument bindings. schema release 2.0.0 declares the graph revision and synthetic provenance, then enumerates typed assets, directed streams and tags. Three dimensions use metres; stream rates retain their explicit unit, and water-volume fields remain separate from mass throughput. The diagram, site plan, 3D scene, selected-asset inspector, trends and engine adapters join on stable IDs instead of text labels or incidental mesh names. A dangling endpoint, duplicate identity or invalid geometry cannot produce a meaningful selection and is rejected by the graph producer and browser consumer tests. The \url{minimum} tag field is a configured domain boundary, not a replacement for a calibrated alarm policy. The graph is authored reference layout and does not claim as-built survey accuracy. The contract owner is \url{data-pipeline/pipeline/model/plant.py} and the producer stage is \url{data-pipeline}; the documented example is \url{data/derived/plant.json} and the provider is \url{fixture:docs/contracts/fixtures/data/derived/plant.json}. The producer check is \url{tests/test_plant.py}, while the consumer check is \url{frontend/src/lib/contract.test.ts}; \url{tests/test_plant.py} verifies that a compatible implementation can be substituted without changing this boundary. When data is absent, the required behavior is: missing: 3D and diagram cannot be bound, show unavailable. These properties make schema release \url{2.0.0} a typed interoperability boundary rather than a display hint. Table~\ref{tab:contract-plant-graph} lists the schema fields, presence requirement, JSON type, unit basis and machine-enforced bounds; semantic limits that are not expressible in JSON Schema remain enforced by the named producer/consumer tests. The contract's provenance is carried with every consumer-facing interpretation so that replay, model output and an unavailable provider remain distinguishable.
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{.29\textwidth}p{.11\textwidth}p{.17\textwidth}p{.37\textwidth}@{}}
+\caption{Schema fields and constraints for the plant-graph schema release 2.0.0, used by the OreBridge pipeline and browser.}\label{tab:contract-plant-graph}\\
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endfirsthead
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endhead
+\url{schema} & required & constant orebridge.\allowbreak{}plant\allowbreak/v1 & not applicable; fixed to orebridge.\allowbreak{}plant\allowbreak/v1 \\
+\url{id} & required & string & not applicable; min length 1 \\
+\url{revision} & required & string & not applicable; min length 1 \\
+\url{provenance} & required & constant authored\_\allowbreak{}synthetic & not applicable; fixed to authored\_\allowbreak{}synthetic \\
+\url{coordinate_unit} & required & constant m & declared in this field; fixed to m \\
+\url{assets} & required & array & not applicable; min items 35 \\
+\url{assets[].id} & required & string & not applicable; min length 1 \\
+\url{assets[].name} & required & object & not applicable; not bounded by this schema \\
+\url{assets[].name.en} & required & string & not applicable; min length 1 \\
+\url{assets[].name.es} & required & string & not applicable; min length 1 \\
+\url{assets[].stage} & required & string & not applicable; min length 1 \\
+\url{assets[].kind} & required & string & not applicable; min length 1 \\
+\url{assets[].position} & required & array & not applicable; min items 3; max items 3 \\
+\url{assets[].size} & required & array & not applicable; min items 3; max items 3 \\
+\url{assets[].description} & required & object & not applicable; not bounded by this schema \\
+\url{assets[].description.en} & required & string & not applicable; min length 1 \\
+\url{assets[].description.es} & required & string & not applicable; min length 1 \\
+\url{streams} & required & array & not applicable; min items 40 \\
+\url{streams[].id} & required & string & not applicable; min length 1 \\
+\url{streams[].source} & required & string & not applicable; min length 1 \\
+\url{streams[].target} & required & string & not applicable; min length 1 \\
+\url{streams[].material} & required & string & not applicable; min length 1 \\
+\url{streams[].nominal} & required & number & not applicable; min 0 \\
+\url{streams[].unit} & required & string & declared in this field; min length 1 \\
+\url{streams[].delay_s} & required & number & not applicable; min 0 \\
+\url{streams[].water_m3_h} & required & number & not applicable; min 0 \\
+\url{tags} & required & array & not applicable; min items 16 \\
+\url{tags[].tag_id} & required & string & not applicable; min length 1 \\
+\url{tags[].asset_id} & required & string & not applicable; min length 1 \\
+\url{tags[].label} & required & object & not applicable; not bounded by this schema \\
+\url{tags[].label.en} & required & string & not applicable; min length 1 \\
+\url{tags[].label.es} & required & string & not applicable; min length 1 \\
+\url{tags[].unit} & required & string & declared in this field; min length 1 \\
+\url{tags[].minimum} & required & number & not applicable; not bounded by this schema \\
+\bottomrule\end{longtable}}
+
+\subsection{engine-evidence}\label{sec:contract-engine-evidence}
+This evidence document binds a displayed external result to its source product, version, license, asset, lane, provenance and extracted metrics. It is produced by the locked adapters and checked against immutable public artifacts; the browser renders the records but does not execute foreign packages. schema release 1.0.0 requires at least fourteen records, while individual unavailable integrations carry a reason instead of a fabricated metric. Each numeric metric names a label, value and unit, and source extraction paths are retained where applicable. The adapter test verifies hashes, source identity and finite values before publishing evidence. The UI distinguishes an upstream replay artifact from a locally executed model, because those evidence classes have different computational provenance. A source record is not a plant observation, calibration, or evidence that another site's equipment shares its operating conditions. The contract owner is \url{data-pipeline/pipeline/io/engines.py} and the producer stage is \url{data-pipeline}; the documented example is \url{data/derived/engine-evidence.json} and the provider is \url{fixture:docs/contracts/fixtures/data/derived/engine-evidence.json}. The producer check is \url{tests/test_engine_adapters.py}, while the consumer check is \url{frontend/src/lib/contract.test.ts}; \url{tests/test_engine_adapters.py} verifies that a compatible implementation can be substituted without changing this boundary. When data is absent, the required behavior is: missing: affected engine panel declares unavailable; no mock engine result. These properties make schema release \url{1.0.0} a typed interoperability boundary rather than a display hint. Table~\ref{tab:contract-engine-evidence} lists the schema fields, presence requirement, JSON type, unit basis and machine-enforced bounds; semantic limits that are not expressible in JSON Schema remain enforced by the named producer/consumer tests. The contract's provenance is carried with every consumer-facing interpretation so that replay, model output and an unavailable provider remain distinguishable.
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{.29\textwidth}p{.11\textwidth}p{.17\textwidth}p{.37\textwidth}@{}}
+\caption{Schema fields and constraints for the engine-evidence schema release 1.0.0, used by the OreBridge pipeline and browser.}\label{tab:contract-engine-evidence}\\
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endfirsthead
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endhead
+\url{schema} & required & constant orebridge.\allowbreak{}engine-\allowbreak{}evidence\allowbreak/v1 & not applicable; fixed to orebridge.\allowbreak{}engine-\allowbreak{}evidence\allowbreak/v1 \\
+\url{records} & required & array & not applicable; min items 14 \\
+\url{records[].id} & required & string & not applicable; min length 1 \\
+\url{records[].asset_id} & required & string & not applicable; min length 1 \\
+\url{records[].lane} & required & enumerated string & not applicable; one of upstream\_\allowbreak{}replay, executed\_\allowbreak{}model \\
+\url{records[].source_url} & required & string & not applicable; min length 1 \\
+\url{records[].version} & required & string & not applicable; min length 1 \\
+\url{records[].license} & required & string & not applicable; min length 1 \\
+\url{records[].provenance} & required & string & not applicable; min length 1 \\
+\url{records[].metrics} & required & array & not applicable; min items 1 \\
+\url{records[].metrics[].path} & optional & string & not applicable; min length 1 \\
+\url{records[].metrics[].label} & required & string & not applicable; min length 1 \\
+\url{records[].metrics[].value} & required & number & sibling unit; not bounded by this schema \\
+\url{records[].metrics[].unit} & required & string & declared in this field; min length 1 \\
+\url{unavailable} & required & array & not applicable; min items 0 \\
+\url{unavailable[].id} & required & string & not applicable; min length 1 \\
+\url{unavailable[].reason} & required & string & not applicable; min length 1 \\
+\bottomrule\end{longtable}}
+
+\subsection{state-model}\label{sec:contract-state-model}
+The state-model manifest describes the trained normal-state predictor and its calibration boundary. schema release 1.0.0 is produced by the training stage and identifies the estimator family, channel order, causal input history, calibration threshold, training split and immutable checkpoint digest. The browser receives the derived score through trace artifacts; it does not load or execute the serialized estimator. The model contract tests require the checkpoint to match its declared digest and refuse prediction when the model is missing or its feature/channel mapping differs. A missing model therefore leaves the exact raw observation and engineering threshold available but removes only the learned estimate. The four past multichannel samples are inputs; no same-step or future target may leak into the feature matrix. The manifest states a reference synthetic domain, not a promise of transfer to a new plant. The contract owner is \url{data-pipeline/pipeline/model/learning.py} and the producer stage is \url{data-pipeline}; the documented example is \url{data/derived/state-model.json} and the provider is \url{baseline:data-pipeline/pipeline/model/baseline.py}. The producer check is \url{tests/test_learning.py}, while the consumer check is \url{frontend/src/lib/contract.test.ts}; \url{tests/test_learning.py} verifies that a compatible implementation can be substituted without changing this boundary. When data is absent, the required behavior is: missing: no model prediction; exact threshold and raw evidence remain separate. These properties make schema release \url{1.0.0} a typed interoperability boundary rather than a display hint. Table~\ref{tab:contract-state-model} lists the schema fields, presence requirement, JSON type, unit basis and machine-enforced bounds; semantic limits that are not expressible in JSON Schema remain enforced by the named producer/consumer tests. The contract's provenance is carried with every consumer-facing interpretation so that replay, model output and an unavailable provider remain distinguishable.
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{.29\textwidth}p{.11\textwidth}p{.17\textwidth}p{.37\textwidth}@{}}
+\caption{Schema fields and constraints for the state-model schema release 1.0.0, used by the OreBridge pipeline and browser.}\label{tab:contract-state-model}\\
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endfirsthead
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endhead
+\url{schema} & required & constant orebridge.\allowbreak{}state-\allowbreak{}model\allowbreak/v1 & not applicable; fixed to orebridge.\allowbreak{}state-\allowbreak{}model\allowbreak/v1 \\
+\url{algorithm} & required & string & not applicable; min length 1 \\
+\url{checkpoint_sha256} & required & string & not applicable; pattern constraint \\
+\url{train_seeds} & required & array & not applicable; min items 1 \\
+\url{calibration_seeds} & required & array & not applicable; min items 1 \\
+\bottomrule\end{longtable}}
+
+\subsection{observation}\label{sec:contract-observation}
+The observation boundary is used by the optional authenticated read-only gateway and is not embedded as live telemetry in the public static replay. schema release 2.0.0 carries stable tag and asset identity, nullable numeric value, canonical unit, source-change time, server-confirmation time, an explicit freshness basis, observation-arrival timestamp, nonnegative sequence and quality. It refuses unknown units and timezone-free timestamps before a reading can update the accepted browser snapshot. The producer is the gateway's allow-listed OPC UA mapping; the consumer is the observation store and display layer. Missing values remain null with quality context, whereas a missing live provider means that the public replay remains labelled as replay. A current server confirmation can support a constant value under server-based freshness, but it cannot by itself diagnose a frozen sensing element. These semantics prevent old-but-unchanged source time from being confused with browser arrival time. The contract owner is \url{app/gateway.py} and the producer stage is \url{app}; the documented example is \url{docs/contracts/examples/observation.json} and the provider is \url{fixture:docs/contracts/examples/observation.json}. The producer check is \url{tests/test_gateway.py}, while the consumer check is \url{frontend/src/lib/contract.test.ts}; \url{tests/test_gateway.py} verifies that a compatible implementation can be substituted without changing this boundary. When data is absent, the required behavior is: missing: no live source connected; replay remains explicitly replay. These properties make schema release \url{2.0.0} a typed interoperability boundary rather than a display hint. Table~\ref{tab:contract-observation} lists the schema fields, presence requirement, JSON type, unit basis and machine-enforced bounds; semantic limits that are not expressible in JSON Schema remain enforced by the named producer/consumer tests. The contract's provenance is carried with every consumer-facing interpretation so that replay, model output and an unavailable provider remain distinguishable.
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{.29\textwidth}p{.11\textwidth}p{.17\textwidth}p{.37\textwidth}@{}}
+\caption{Schema fields and constraints for the observation schema release 2.0.0, used by the OreBridge pipeline and browser.}\label{tab:contract-observation}\\
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endfirsthead
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endhead
+\url{tag_id} & required & string & not applicable; min length 1 \\
+\url{asset_id} & required & string & not applicable; min length 1 \\
+\url{value} & required & number or null & sibling unit; not bounded by this schema \\
+\url{unit} & required & string & declared in this field; min length 1 \\
+\url{source_time} & required & string or null & not applicable; not bounded by this schema \\
+\url{server_time} & required & string or null & not applicable; not bounded by this schema \\
+\url{freshness_basis} & required & enumerated string & not applicable; one of source, server \\
+\url{receipt_time} & required & string & not applicable; format date-\allowbreak{}time \\ % voice-ok: exact schema field identifier
+\url{sequence} & required & integer & not applicable; min 0 \\
+\url{quality} & required & enumerated string & not applicable; one of good, uncertain, bad \\
+\bottomrule\end{longtable}}
+
+\subsection{readiness}\label{sec:contract-readiness}
+Readiness is a typed availability statement for the application and its optional providers. schema release 2.0.0 is generated from actual build and runtime capabilities; the frontend consumes it to distinguish available, partial, stale, provider, training and missing states. A provider that is not configured is not reported as healthy, and a model missing its checkpoint is not treated as a zero-error estimate. The contract test checks both the serialized shape and the browser's presentation of unknown states. Static readiness cannot claim that a remote CAOS service or an industrial endpoint is currently reachable unless that condition was measured at runtime. This separation is especially important for the public GitHub Pages build, which has no secret gateway credential or configured plant endpoint. A missing readiness record stops the static copy gate rather than inviting a reassuring default. The contract owner is \url{data-pipeline/pipeline/core/readiness.py} and the producer stage is \url{data-pipeline}; the documented example is \url{data/derived/readiness.json} and the provider is \url{fixture:docs/contracts/fixtures/data/derived/readiness.json}. The producer check is \url{tests/contracts/test_plant_documents.py}, while the consumer check is \url{frontend/src/readiness/readiness.test.ts}; \url{tests/contracts/test_plant_documents.py} verifies that a compatible implementation can be substituted without changing this boundary. When data is absent, the required behavior is: missing: fail static copy, unknown runtime state stays unknown. These properties make schema release \url{2.0.0} a typed interoperability boundary rather than a display hint. Table~\ref{tab:contract-readiness} lists the schema fields, presence requirement, JSON type, unit basis and machine-enforced bounds; semantic limits that are not expressible in JSON Schema remain enforced by the named producer/consumer tests. The contract's provenance is carried with every consumer-facing interpretation so that replay, model output and an unavailable provider remain distinguishable.
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{.29\textwidth}p{.11\textwidth}p{.17\textwidth}p{.37\textwidth}@{}}
+\caption{Schema fields and constraints for the readiness schema release 2.0.0, used by the OreBridge pipeline and browser.}\label{tab:contract-readiness}\\
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endfirsthead
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endhead
+\url{schema} & required & constant orebridge.\allowbreak{}readiness\allowbreak/v1 & not applicable; fixed to orebridge.\allowbreak{}readiness\allowbreak/v1 \\
+\url{product_version} & required & structured value & not applicable; not bounded by this schema \\
+\url{catalog_sha256} & required & string & not applicable; pattern constraint \\
+\url{contracts} & required & array & not applicable; min items 1 \\
+\bottomrule\end{longtable}}
+
+\subsection{api}\label{sec:contract-api}
+The API contract is the versioned boundary between the local read-only gateway and a browser client. schema release 3.2.0 defines request and response shapes, authorization, unit and observation semantics, plus typed unavailable responses. An unconfigured provider returns HTTP 503; an unauthorized reader receives HTTP 401; it never returns a fabricated healthy observation to make a panel look populated. Gateway and browser contract tests independently exercise these cases. This local adapter is optional and separate from the static public site: no live endpoint, site credential or production certificate is shipped in the published replay. The contract currently polls a bounded snapshot at its declared cadence; it does not imply a push subscription, write path or control capability. Client code must preserve explicit null and quality states from the response all the way through the inspector and trend layer. The contract owner is \url{app/} and the producer stage is \url{app}; the documented example is \url{docs/contracts/examples/api-unavailable.json} and the provider is \url{fixture:docs/contracts/fixtures/data/derived}. The producer check is \url{tests/test_gateway.py}, while the consumer check is \url{frontend/src/lib/api.contract.test.ts}; \url{tests/test_gateway.py} verifies that a compatible implementation can be substituted without changing this boundary. When data is absent, the required behavior is: missing: gateway returns 503 without a configured source; unauthorized readers receive 401. These properties make schema release \url{3.2.0} a typed interoperability boundary rather than a display hint. Table~\ref{tab:contract-api} lists the schema fields, presence requirement, JSON type, unit basis and machine-enforced bounds; semantic limits that are not expressible in JSON Schema remain enforced by the named producer/consumer tests. The contract's provenance is carried with every consumer-facing interpretation so that replay, model output and an unavailable provider remain distinguishable.
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{.29\textwidth}p{.11\textwidth}p{.17\textwidth}p{.37\textwidth}@{}}
+\caption{Schema fields and constraints for the api schema release 3.2.0, used by the OreBridge pipeline and browser.}\label{tab:contract-api}\\
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endfirsthead
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endhead
+\bottomrule\end{longtable}}
+
+\subsection{benchmark}\label{sec:contract-benchmark}
+The benchmark record is the complete machine-readable result of the fixed synthetic comparison. schema release 2.0.0 carries the controlled-case identity, protocol provenance, method aggregates, scored and unscorable counts, and the comparisons required to reproduce the displayed performance summary. Pipeline stages produce it from case traces, labels, masks and fixed model checkpoints; the browser reads only validated values and preserves unavailable ratios as null. The unit test checks aggregate cardinality and arithmetic rather than trusting a preformatted manuscript table. Its denominator is critical: pointwise ratios count only finite eligible score points, while refusal support is reported separately. A benchmark average is descriptive of the seeded authored protocol and does not estimate field reliability. Missing benchmark evidence removes the associated comparison instead of implying that an unmeasured method performed perfectly. The contract owner is \url{data-pipeline/pipeline/stages/} and the producer stage is \url{data-pipeline}; the documented example is \url{data/derived/benchmark.json} and the provider is \url{fixture:docs/contracts/fixtures/data/derived/benchmark.json}. The producer check is \url{tests/contracts/test_plant_documents.py}, while the consumer check is \url{frontend/src/lib/contract.test.ts}; \url{tests/contracts/test_plant_documents.py} verifies that a compatible implementation can be substituted without changing this boundary. When data is absent, the required behavior is: missing: related numerical evidence is unavailable. These properties make schema release \url{2.0.0} a typed interoperability boundary rather than a display hint. Table~\ref{tab:contract-benchmark} lists the schema fields, presence requirement, JSON type, unit basis and machine-enforced bounds; semantic limits that are not expressible in JSON Schema remain enforced by the named producer/consumer tests. The contract's provenance is carried with every consumer-facing interpretation so that replay, model output and an unavailable provider remain distinguishable.
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{.29\textwidth}p{.11\textwidth}p{.17\textwidth}p{.37\textwidth}@{}}
+\caption{Schema fields and constraints for the benchmark schema release 2.0.0, used by the OreBridge pipeline and browser.}\label{tab:contract-benchmark}\\
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endfirsthead
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endhead
+\url{schema} & required & constant orebridge.\allowbreak{}benchmark\allowbreak/v1 & not applicable; fixed to orebridge.\allowbreak{}benchmark\allowbreak/v1 \\
+\url{provenance} & required & string & not applicable; min length 1 \\
+\url{protocol} & required & object & not applicable; not bounded by this schema \\
+\url{protocol.test_seeds} & required & array & not applicable; min items 1 \\
+\url{protocol.severity} & required & array & not applicable; min items 1 \\
+\url{protocol.train_seeds} & required & array & not applicable; min items 1 \\
+\url{protocol.forecast_calibration_seeds} & required & array & not applicable; min items 1 \\
+\url{protocol.state_calibration_seeds} & required & array & not applicable; min items 1 \\
+\url{protocol.point_adjustment} & required & constant False & not applicable; fixed to False \\
+\url{protocol.channels} & required & constant 16 & not applicable; fixed to 16 \\
+\url{protocol.steps} & required & constant 160 & not applicable; fixed to 160 \\
+\url{protocol.noise_scale} & required & constant 1.\allowbreak{}0 & not applicable; fixed to 1.\allowbreak{}0 \\
+\url{protocol.numerical_quality_separation} & required & constant True & not applicable; fixed to True \\
+\url{protocol.threshold_quantile} & required & number & not applicable; not bounded by this schema \\
+\url{aggregate} & required & array & not applicable; min items 8 \\
+\url{aggregate[].method} & required & string & not applicable; min length 1 \\
+\url{aggregate[].tp} & required & integer & not applicable; not bounded by this schema \\
+\url{aggregate[].fp} & required & integer & not applicable; not bounded by this schema \\
+\url{aggregate[].fn} & required & integer & not applicable; not bounded by this schema \\
+\url{aggregate[].tn} & required & integer & not applicable; not bounded by this schema \\
+\url{aggregate[].precision} & required & number or null & not applicable; not bounded by this schema \\
+\url{aggregate[].recall} & required & number or null & not applicable; not bounded by this schema \\
+\url{aggregate[].false_positive_rate} & required & number or null & not applicable; not bounded by this schema \\
+\url{aggregate[].cases} & required & integer & not applicable; not bounded by this schema \\
+\url{aggregate[].scored_points} & required & integer & not applicable; not bounded by this schema \\
+\url{aggregate[].unscorable_points} & required & integer & not applicable; not bounded by this schema \\
+\url{rows} & required & array & not applicable; min items 8 \\
+\url{rows[].method} & required & string & not applicable; min length 1 \\
+\url{rows[].family} & required & string & not applicable; min length 1 \\
+\url{rows[].seed} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].severity} & required & number & not applicable; not bounded by this schema \\
+\url{rows[].numeric} & required & object & not applicable; not bounded by this schema \\
+\url{rows[].numeric.tp} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].numeric.fp} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].numeric.fn} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].numeric.tn} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].numeric.precision} & required & number or null & not applicable; not bounded by this schema \\
+\url{rows[].numeric.recall} & required & number or null & not applicable; not bounded by this schema \\
+\url{rows[].numeric.false_positive_rate} & required & number or null & not applicable; not bounded by this schema \\
+\url{rows[].source_quality} & required & object & not applicable; not bounded by this schema \\
+\url{rows[].source_quality.tp} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].source_quality.fp} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].source_quality.fn} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].source_quality.tn} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].source_quality.precision} & required & number or null & not applicable; not bounded by this schema \\
+\url{rows[].source_quality.recall} & required & number or null & not applicable; not bounded by this schema \\
+\url{rows[].source_quality.false_positive_rate} & required & number or null & not applicable; not bounded by this schema \\
+\url{rows[].event} & required & object & not applicable; not bounded by this schema \\
+\url{rows[].event.tp} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].event.fp} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].event.fn} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].event.tn} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].event.precision} & required & number or null & not applicable; not bounded by this schema \\
+\url{rows[].event.recall} & required & number or null & not applicable; not bounded by this schema \\
+\url{rows[].event.false_positive_rate} & required & number or null & not applicable; not bounded by this schema \\
+\url{rows[].detection_delay_s} & required & number or null & not applicable; not bounded by this schema \\
+\url{rows[].scored_points} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].unscorable_points} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].timing_alignment_s} & required & integer & not applicable; not bounded by this schema \\
+\url{elapsed_s} & required & number & not applicable; not bounded by this schema \\
+\bottomrule\end{longtable}}
+
+\subsection{downstream}\label{sec:contract-downstream}
+The downstream record contains separately parameterized reference calculations such as thickener settling and hydrometallurgical balances. schema release 1.0.0 keeps their geometry, input basis, time horizon, numerical settings and outputs alongside explicit conservation or residual checks. The data pipeline produces this artifact independently of the plant graph's nominal equipment rates, and the browser consumes it as model evidence for the matching area or asset. Missing calculation output makes that model panel unavailable; it does not synthesize a continuous process history. Distinct basis fields prevent dry solids, slurry volume, solution flow, copper mass and electrical power from being silently combined. The current settling calculation is a one-dimensional reference, not a calibrated compression model of the displayed tailings thickener. Likewise ideal SX/EW examples describe their stated assumptions and do not establish plant recovery. The contract owner is \url{data-pipeline/pipeline/stages/} and the producer stage is \url{data-pipeline}; the documented example is \url{data/derived/downstream.json} and the provider is \url{fixture:docs/contracts/fixtures/data/derived/downstream.json}. The producer check is \url{tests/contracts/test_plant_documents.py}, while the consumer check is \url{frontend/src/lib/contract.test.ts}; \url{tests/contracts/test_plant_documents.py} verifies that a compatible implementation can be substituted without changing this boundary. When data is absent, the required behavior is: missing: related numerical evidence is unavailable. These properties make schema release \url{1.0.0} a typed interoperability boundary rather than a display hint. Table~\ref{tab:contract-downstream} lists the schema fields, presence requirement, JSON type, unit basis and machine-enforced bounds; semantic limits that are not expressible in JSON Schema remain enforced by the named producer/consumer tests. The contract's provenance is carried with every consumer-facing interpretation so that replay, model output and an unavailable provider remain distinguishable.
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{.29\textwidth}p{.11\textwidth}p{.17\textwidth}p{.37\textwidth}@{}}
+\caption{Schema fields and constraints for the downstream schema release 1.0.0, used by the OreBridge pipeline and browser.}\label{tab:contract-downstream}\\
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endfirsthead
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endhead
+\url{schema} & required & constant orebridge.\allowbreak{}downstream\allowbreak/v1 & not applicable; fixed to orebridge.\allowbreak{}downstream\allowbreak/v1 \\
+\url{leach} & required & object & not applicable; not bounded by this schema \\
+\url{leach.feed_copper_kg_h} & required & number & not applicable; not bounded by this schema \\
+\url{leach.dissolved_copper_kg_h} & required & number & not applicable; not bounded by this schema \\
+\url{leach.residue_copper_kg_h} & required & number & not applicable; not bounded by this schema \\
+\url{leach.acid_consumed_kg_h} & required & number & not applicable; not bounded by this schema \\
+\url{leach.acid_limited} & required & boolean & not applicable; not bounded by this schema \\
+\url{sx} & required & object & not applicable; not bounded by this schema \\
+\url{sx.raffinate_g_l} & required & number & not applicable; not bounded by this schema \\
+\url{sx.transferred_copper_kg_h} & required & number & not applicable; not bounded by this schema \\
+\url{sx.organic_loading_g_l} & required & number & not applicable; not bounded by this schema \\
+\url{sx.organic_total_m3_h} & required & number & not applicable; not bounded by this schema \\
+\url{sx.mass_residual_kg_h} & required & number & not applicable; not bounded by this schema \\
+\url{ew} & required & object & not applicable; not bounded by this schema \\
+\url{ew.cathode_kg_h} & required & number & not applicable; not bounded by this schema \\
+\url{ew.faraday_limit_kg_h} & required & number & not applicable; not bounded by this schema \\
+\url{ew.power_kw} & required & number & not applicable; not bounded by this schema \\
+\url{ew.specific_energy_kwh_kg} & required & number or null & not applicable; not bounded by this schema \\
+\url{ew.solution_limited} & required & boolean & not applicable; not bounded by this schema \\
+\url{thickener} & required & object & not applicable; not bounded by this schema \\
+\url{thickener.z_m} & required & array & not applicable; min items 2 \\
+\url{thickener.fraction_profile} & required & array & not applicable; min items 2 \\
+\url{thickener.solids_residual_m3} & required & number & not applicable; not bounded by this schema \\
+\url{thickener.underflow_fraction} & required & number & not applicable; not bounded by this schema \\
+\url{provenance} & required & string & not applicable; min length 1 \\
+\bottomrule\end{longtable}}
+
+\subsection{benchmark-analysis}\label{sec:contract-benchmark-analysis}
+The benchmark-analysis artifact stores derived comparisons that are not safely reconstructed from a headline percentage alone. schema release 1.0.0 includes seed-block paired differences, their interval endpoints and the method/reference pairing used to compute them. The pipeline creates it from the complete per-seed result matrix, retaining repeated case-family and severity slots within each sampled seed. The browser and manuscript can therefore present uncertainty without treating correlated rows as independent experiments. Producer checks recompute summary values from the raw benchmark result; the browser validates fields and units before rendering. If an interval is unavailable, it stays unavailable. The artifact summarizes the authored random-seed design and cannot be read as a confidence interval for an operating population. Pairing is meaningful only for methods applied to the same protocol slots and the same outcome definition. The contract owner is \url{data-pipeline/pipeline/stages/} and the producer stage is \url{data-pipeline}; the documented example is \url{data/derived/benchmark-analysis.json} and the provider is \url{fixture:docs/contracts/fixtures/data/derived/benchmark-analysis.json}. The producer check is \url{tests/contracts/test_plant_documents.py}, while the consumer check is \url{frontend/src/lib/contract.test.ts}; \url{tests/contracts/test_plant_documents.py} verifies that a compatible implementation can be substituted without changing this boundary. When data is absent, the required behavior is: missing: related numerical evidence is unavailable. These properties make schema release \url{1.0.0} a typed interoperability boundary rather than a display hint. Table~\ref{tab:contract-benchmark-analysis} lists the schema fields, presence requirement, JSON type, unit basis and machine-enforced bounds; semantic limits that are not expressible in JSON Schema remain enforced by the named producer/consumer tests. The contract's provenance is carried with every consumer-facing interpretation so that replay, model output and an unavailable provider remain distinguishable.
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{.29\textwidth}p{.11\textwidth}p{.17\textwidth}p{.37\textwidth}@{}}
+\caption{Schema fields and constraints for the benchmark-analysis schema release 1.0.0, used by the OreBridge pipeline and browser.}\label{tab:contract-benchmark-analysis}\\
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endfirsthead
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endhead
+\url{schema} & required & constant orebridge.\allowbreak{}benchmark-\allowbreak{}analysis\allowbreak/v1 & not applicable; fixed to orebridge.\allowbreak{}benchmark-\allowbreak{}analysis\allowbreak/v1 \\
+\url{protocol} & required & object & not applicable; not bounded by this schema \\
+\url{paired_differences} & required & array & not applicable; min items 1 \\
+\url{paired_differences[].method} & required & string & not applicable; min length 1 \\
+\url{paired_differences[].reference} & required & string & not applicable; min length 1 \\
+\url{paired_differences[].metric} & required & string & not applicable; min length 1 \\
+\url{paired_differences[].difference} & required & number & not applicable; not bounded by this schema \\
+\url{paired_differences[].ci95} & required & array & not applicable; min items 2; max items 2 \\
+\url{by_family} & required & array & not applicable; min items 1 \\
+\url{matched_source_valid} & required & array & not applicable; min items 8 \\
+\url{matched_source_valid[].method} & required & string & not applicable; min length 1 \\
+\url{matched_source_valid[].tp} & required & integer & not applicable; not bounded by this schema \\
+\url{matched_source_valid[].fp} & required & integer & not applicable; not bounded by this schema \\
+\url{matched_source_valid[].fn} & required & integer & not applicable; not bounded by this schema \\
+\url{matched_source_valid[].tn} & required & integer & not applicable; not bounded by this schema \\
+\url{matched_source_valid[].precision} & required & number or null & not applicable; not bounded by this schema \\
+\url{matched_source_valid[].recall} & required & number or null & not applicable; not bounded by this schema \\
+\url{matched_source_valid[].false_positive_rate} & required & number or null & not applicable; not bounded by this schema \\
+\url{matched_source_valid[].cases} & required & integer & not applicable; not bounded by this schema \\
+\url{conclusion} & required & string & not applicable; min length 1 \\
+\bottomrule\end{longtable}}
+
+\subsection{learned-comparison}\label{sec:contract-learned-comparison}
+The learned-comparison contract extends the original HGB result with the independently trained Ridge family and its paired summary. schema release 1.0.1 fixes exactly two declared families and records their separate checkpoint, calibration and evaluation counts. The learned-compare pipeline joins HGB and Ridge over the same known test slots, explicitly marking that Ridge is an extension evaluated after those test slots were already used in earlier work. A missing Ridge checkpoint cannot cause the HGB metrics to be copied into its row. Tests verify family cardinality, counts, input leakage rules and unit-consistent predictions. The route displays both models as learned comparisons rather than implying that the second model is a prospective untouched replication. This distinction makes reuse visible and prevents the numeric artifact from implying independent confirmation. The contract owner is \url{data-pipeline/pipeline/stages/learned_compare.py} and the producer stage is \url{data-pipeline}; the documented example is \url{data/derived/learned-comparison.json} and the provider is \url{fixture:docs/contracts/fixtures/data/derived/learned-comparison.json}. The producer check is \url{tests/test_ridge.py}, while the consumer check is \url{frontend/src/lib/contract.test.ts}; \url{tests/test_ridge.py} verifies that a compatible implementation can be substituted without changing this boundary. When data is absent, the required behavior is: missing: second learned comparison is unavailable; never reuse another model's result. These properties make schema release \url{1.0.1} a typed interoperability boundary rather than a display hint. Table~\ref{tab:contract-learned-comparison} lists the schema fields, presence requirement, JSON type, unit basis and machine-enforced bounds; semantic limits that are not expressible in JSON Schema remain enforced by the named producer/consumer tests. The contract's provenance is carried with every consumer-facing interpretation so that replay, model output and an unavailable provider remain distinguishable.
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{.29\textwidth}p{.11\textwidth}p{.17\textwidth}p{.37\textwidth}@{}}
+\caption{Schema fields and constraints for the learned-comparison schema release 1.0.1, used by the OreBridge pipeline and browser.}\label{tab:contract-learned-comparison}\\
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endfirsthead
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endhead
+\url{schema} & required & constant orebridge.\allowbreak{}learned-\allowbreak{}comparison\allowbreak/v1 & not applicable; fixed to orebridge.\allowbreak{}learned-\allowbreak{}comparison\allowbreak/v1 \\
+\url{provenance} & required & string & not applicable; min length 1 \\
+\url{protocol} & required & object & not applicable; not bounded by this schema \\
+\url{protocol.test_seeds} & required & array & not applicable; min items 1 \\
+\url{protocol.severity} & required & array & not applicable; min items 1 \\
+\url{protocol.train_seeds} & required & array & not applicable; min items 1 \\
+\url{protocol.forecast_calibration_seeds} & required & array & not applicable; min items 1 \\
+\url{protocol.state_calibration_seeds} & required & array & not applicable; min items 1 \\
+\url{protocol.point_adjustment} & required & constant False & not applicable; fixed to False \\
+\url{protocol.channels} & required & constant 16 & not applicable; fixed to 16 \\
+\url{protocol.steps} & required & constant 160 & not applicable; fixed to 160 \\
+\url{protocol.noise_scale} & required & constant 1.\allowbreak{}0 & not applicable; fixed to 1.\allowbreak{}0 \\
+\url{protocol.numerical_quality_separation} & required & constant True & not applicable; fixed to True \\
+\url{protocol.threshold_quantile} & required & number & not applicable; not bounded by this schema \\
+\url{aggregate} & required & array & not applicable; min items 2; max items 2 \\
+\url{aggregate[].method} & required & string & not applicable; min length 1 \\
+\url{aggregate[].tp} & required & integer & not applicable; not bounded by this schema \\
+\url{aggregate[].fp} & required & integer & not applicable; not bounded by this schema \\
+\url{aggregate[].fn} & required & integer & not applicable; not bounded by this schema \\
+\url{aggregate[].tn} & required & integer & not applicable; not bounded by this schema \\
+\url{aggregate[].precision} & required & number or null & not applicable; not bounded by this schema \\
+\url{aggregate[].recall} & required & number or null & not applicable; not bounded by this schema \\
+\url{aggregate[].false_positive_rate} & required & number or null & not applicable; not bounded by this schema \\
+\url{aggregate[].cases} & required & integer & not applicable; not bounded by this schema \\
+\url{aggregate[].scored_points} & required & integer & not applicable; not bounded by this schema \\
+\url{aggregate[].unscorable_points} & required & integer & not applicable; not bounded by this schema \\
+\url{rows} & required & array & not applicable; min items 8 \\
+\url{rows[].method} & required & string & not applicable; min length 1 \\
+\url{rows[].family} & required & string & not applicable; min length 1 \\
+\url{rows[].seed} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].severity} & required & number & not applicable; not bounded by this schema \\
+\url{rows[].numeric} & required & object & not applicable; not bounded by this schema \\
+\url{rows[].numeric.tp} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].numeric.fp} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].numeric.fn} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].numeric.tn} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].numeric.precision} & required & number or null & not applicable; not bounded by this schema \\
+\url{rows[].numeric.recall} & required & number or null & not applicable; not bounded by this schema \\
+\url{rows[].numeric.false_positive_rate} & required & number or null & not applicable; not bounded by this schema \\
+\url{rows[].source_quality} & required & object & not applicable; not bounded by this schema \\
+\url{rows[].source_quality.tp} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].source_quality.fp} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].source_quality.fn} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].source_quality.tn} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].source_quality.precision} & required & number or null & not applicable; not bounded by this schema \\
+\url{rows[].source_quality.recall} & required & number or null & not applicable; not bounded by this schema \\
+\url{rows[].source_quality.false_positive_rate} & required & number or null & not applicable; not bounded by this schema \\
+\url{rows[].event} & required & object & not applicable; not bounded by this schema \\
+\url{rows[].event.tp} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].event.fp} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].event.fn} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].event.tn} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].event.precision} & required & number or null & not applicable; not bounded by this schema \\
+\url{rows[].event.recall} & required & number or null & not applicable; not bounded by this schema \\
+\url{rows[].event.false_positive_rate} & required & number or null & not applicable; not bounded by this schema \\
+\url{rows[].detection_delay_s} & required & number or null & not applicable; not bounded by this schema \\
+\url{rows[].scored_points} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].unscorable_points} & required & integer & not applicable; not bounded by this schema \\
+\url{rows[].timing_alignment_s} & required & integer & not applicable; not bounded by this schema \\
+\url{elapsed_s} & required & number & not applicable; not bounded by this schema \\
+\url{validation_design} & required & string & not applicable; min length 50 \\
+\url{channels} & required & array & not applicable; min items 16; max items 16 \\
+\url{examples} & required & array & not applicable; not bounded by this schema \\
+\url{examples[].family} & required & string & not applicable; not bounded by this schema \\
+\url{examples[].seed} & required & integer & not applicable; not bounded by this schema \\
+\url{examples[].severity} & required & number & not applicable; not bounded by this schema \\
+\url{examples[].time_s} & required & array & not applicable; min items 160; max items 160 \\
+\url{examples[].scores} & required & array & not applicable; min items 160; max items 160 \\
+\url{paired_recall} & required & object & not applicable; not bounded by this schema \\
+\url{paired_recall.method} & required & constant ridge & not applicable; fixed to ridge \\
+\url{paired_recall.reference} & required & constant forecast & not applicable; fixed to forecast \\
+\url{paired_recall.seed_blocks} & required & integer & not applicable; min 1 \\
+\url{paired_recall.resamples} & required & constant 5000 & not applicable; fixed to 5000 \\
+\url{paired_recall.seed} & required & constant 414 & not applicable; fixed to 414 \\
+\url{paired_recall.difference} & required & number & not applicable; not bounded by this schema \\
+\url{paired_recall.ci95} & required & array & not applicable; min items 2; max items 2 \\
+\bottomrule\end{longtable}}
+
+\subsection{model-registry}\label{sec:contract-model-registry}
+The registry is the release-level inventory that ties each supported model family to its checkpoint digest, metadata contract and evaluation coverage. schema release 1.0.0 requires two-family completeness for the current release extension. The Ridge pipeline and release gate produce and validate it; it is not a browser-executable package index. The registry links model identifiers to input schema, feature history, output units and held-out coverage so that a checkpoint cannot be substituted while retaining an old evaluation label. If a registry entry or its checkpoint is missing, the release validator reports model coverage as unknown and refuses release; the frontend cannot create an estimate from a registry placeholder. This artifact binds the exact learned evidence in the repository release and is distinct from live engine integration or site telemetry. The contract owner is \url{models/registry.json} and the producer stage is \url{models}; the documented example is \url{models/registry.json} and the provider is \url{fixture:models/registry.json}. The producer check is \url{tests/test_ridge.py}, while the consumer check is \url{tests/test_ridge.py}; \url{tests/test_ridge.py} verifies that a compatible implementation can be substituted without changing this boundary. When data is absent, the required behavior is: missing: trained model coverage is unknown and validation refuses the release. These properties make schema release \url{1.0.0} a typed interoperability boundary rather than a display hint. Table~\ref{tab:contract-model-registry} lists the schema fields, presence requirement, JSON type, unit basis and machine-enforced bounds; semantic limits that are not expressible in JSON Schema remain enforced by the named producer/consumer tests. The contract's provenance is carried with every consumer-facing interpretation so that replay, model output and an unavailable provider remain distinguishable.
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{.29\textwidth}p{.11\textwidth}p{.17\textwidth}p{.37\textwidth}@{}}
+\caption{Schema fields and constraints for the model-registry schema release 1.0.0, used by the OreBridge pipeline and browser.}\label{tab:contract-model-registry}\\
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endfirsthead
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endhead
+\url{schema} & required & constant orebridge.\allowbreak{}model-\allowbreak{}registry\allowbreak/v1 & not applicable; fixed to orebridge.\allowbreak{}model-\allowbreak{}registry\allowbreak/v1 \\
+\url{models} & required & array & not applicable; min items 2; max items 2 \\
+\url{models[].id} & required & enumerated string & not applicable; one of forecast, ridge \\
+\url{models[].family} & required & string & not applicable; min length 1 \\
+\url{models[].trained} & required & constant True & not applicable; fixed to True \\
+\url{models[].manifest} & required & string & not applicable; pattern constraint \\
+\url{models[].fit} & required & string & not applicable; pattern constraint \\
+\url{models[].checkpoint} & required & enumerated string & not applicable; one of forecast-\allowbreak{}model.\allowbreak{}joblib, ridge-\allowbreak{}model.\allowbreak{}joblib \\
+\url{models[].evaluation} & required & enumerated string & not applicable; one of data\allowbreak/derived\allowbreak/benchmark.\allowbreak{}json, data\allowbreak/derived\allowbreak/learned-\allowbreak{}comparison.\allowbreak{}json \\
+\bottomrule\end{longtable}}

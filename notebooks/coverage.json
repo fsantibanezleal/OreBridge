@@ -1,0 +1,102 @@
+{
+  "methods": {
+    "M-1": [
+      "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
+    ],
+    "M-2": [
+      "01-plant-state/02-time-storage-and-robustness.ipynb"
+    ],
+    "M-3": [
+      "01-plant-state/02-time-storage-and-robustness.ipynb"
+    ],
+    "M-4": [
+      "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
+    ],
+    "M-5": [
+      "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
+    ],
+    "BS-1": [
+      "01-plant-state/04-tasc-evidence-and-refusal.ipynb"
+    ]
+  },
+  "contracts": {
+    "params-record": [
+      "01-plant-state/01-reconcile-a-flotation-parcel.ipynb"
+    ],
+    "case-index": [
+      "01-plant-state/01-reconcile-a-flotation-parcel.ipynb"
+    ],
+    "case-manifest": [
+      "01-plant-state/01-reconcile-a-flotation-parcel.ipynb"
+    ],
+    "trace": [
+      "01-plant-state/01-reconcile-a-flotation-parcel.ipynb"
+    ],
+    "plant-graph": [
+      "01-plant-state/01-reconcile-a-flotation-parcel.ipynb"
+    ],
+    "engine-evidence": [
+      "01-plant-state/04-tasc-evidence-and-refusal.ipynb"
+    ],
+    "state-model": [
+      "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
+    ],
+    "observation": [
+      "01-plant-state/04-tasc-evidence-and-refusal.ipynb"
+    ],
+    "readiness": [
+      "01-plant-state/04-tasc-evidence-and-refusal.ipynb"
+    ],
+    "api": [
+      "01-plant-state/04-tasc-evidence-and-refusal.ipynb"
+    ],
+    "benchmark": [
+      "01-plant-state/04-tasc-evidence-and-refusal.ipynb"
+    ],
+    "downstream": [
+      "01-plant-state/02-time-storage-and-robustness.ipynb"
+    ],
+    "benchmark-analysis": [
+      "01-plant-state/04-tasc-evidence-and-refusal.ipynb"
+    ],
+    "learned-comparison": [
+      "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
+    ],
+    "model-registry": [
+      "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
+    ]
+  },
+  "stages": {
+    "bake_plant": [
+      "01-plant-state/01-reconcile-a-flotation-parcel.ipynb"
+    ],
+    "preprocess": [
+      "01-plant-state/02-time-storage-and-robustness.ipynb"
+    ],
+    "train": [
+      "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
+    ],
+    "infer": [
+      "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
+    ],
+    "evaluate": [
+      "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
+    ],
+    "feature_extraction": [
+      "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
+    ],
+    "plant_evaluate": [
+      "01-plant-state/04-tasc-evidence-and-refusal.ipynb"
+    ],
+    "analysis": [
+      "01-plant-state/04-tasc-evidence-and-refusal.ipynb"
+    ],
+    "learned_compare": [
+      "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
+    ],
+    "export": [
+      "01-plant-state/04-tasc-evidence-and-refusal.ipynb"
+    ]
+  },
+  "packages": {}
+}

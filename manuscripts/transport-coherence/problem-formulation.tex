@@ -1,0 +1,46 @@
+\section{Problem formulation}
+\label{sec:problem-formulation}
+
+Let $G=(V,E)$ be an authored directed plant graph and let $p$ denote the number of numerical channels attached to its process streams. At availability time $t$, the estimator receives $y_t\in\mathbb R^p$, an admission mask $q_t\in\{0,1\}^p$, channel scales $\sigma_i>0$, a fixed factor matrix $A\in\mathbb R^{r\times p}$ and a delay vector $d$. The controlled generator supplies a current state $x_t^\star$ and a labeled set $J_t$ of affected coordinates. Those labels define an artificial detection target only. They are unavailable to inference, model selection, calibration and scoring thresholds.
+
+The baseline estimate is the covariance-weighted projection onto the model's feasible set:
+\begin{equation}
+ \widehat x_t=\arg\min_{Ax=b}\;(x-y_t)^T\Sigma^{-1}(x-y_t),
+ \qquad \Sigma=\operatorname{diag}(\sigma_1^2,\ldots,\sigma_p^2).
+ \label{eq:baseline-problem}
+\end{equation}
+The experiment uses the homogeneous case $b=0$ and admits only complete frames for this constrained comparison. A causal predictor estimates a channel vector from past admitted values, while TASC replaces simultaneous input by an explicitly lag-aligned vector and adds a compatible fixed relation on the dry-solids subgraph. The output is a per-channel adjustment score, evidence lag and availability state. It is not a posterior probability, fault cause, operating recommendation or safety function.
+
+The statistical evaluation asks whether a thresholded score identifies coordinates with an injected measurement or modeled-process disturbance under the experiment's stated support. For eligible entries, precision, recall and false-positive rate are
+\begin{equation}
+ P=\frac{TP}{TP+FP},\qquad R=\frac{TP}{TP+FN},\qquad
+ FPR=\frac{FP}{FP+TN}.
+ \label{eq:point-metrics}
+\end{equation}
+Counts refer to pointwise channel-time observations. Undefined ratios remain undefined if their denominator is zero. A withheld score is not a true negative and is separately counted. Event latency is measured only when the affected channel is correctly detected inside its event window; no value is imputed for a completely missed event. The statistical claim is descriptive for this finite synthetic design and its paired seed resampling.
+
+The comparison is constructed to falsify three tempting but different statements. First, a conservation-consistent estimate need not identify the disturbed channel. Second, causal delay alignment can help when channels refer to one parcel but can react to a change in delay itself. Third, a prior derived from an observed feed is not independent evidence. The full method, no-timing variant, no-prior comparator and no-topology variant preserve common train/test seeds and score definitions so that a result cannot be attributed to a changed matrix or post hoc threshold.
+
+\subsection{Notation}
+Table~\ref{tab:paper-notation} defines the symbols and their units. Flow variables keep their process-specific units; measurement scales use the same unit as the affected channel; robust loss inputs and final scores are dimensionless. A factor row may contain only terms with compatible dimensions. The table is deliberately concise, while the process section specifies the authored channel order, factor support and delay values used by the experiment.
+
+\begin{table}[htbp]\centering\small
+\caption{Notation for the authored process, lag alignment, robust objective and pointwise measurements, with units and index domains.}
+\label{tab:paper-notation}
+\begin{tabular}{p{.17\linewidth}p{.54\linewidth}p{.20\linewidth}}\toprule
+Symbol & Definition in this experiment & Unit or domain\\\midrule
+$G=(V,E)$ & Directed authored graph of equipment and process streams & stable identifiers\\
+$p,r$ & Number of measured channels and independent factors & counts\\
+$y_t,x_t,\widehat x_t$ & Measured, generated and reconciled channel vectors & channel-specific\\
+$q_t$ & Input-admission mask, not a learned quality estimate & Boolean vector\\
+$A,b$ & Dimensional factor matrix and feasible right-hand side & consistent factor rows\\
+$\Sigma,\sigma_i$ & Measurement covariance and channel scale & squared/channel unit\\
+$d_i,D,\ell_i$ & Stream delay, maximum delay and evidence lag & seconds\\
+$m_i,\tau_i$ & Fixed reference relation and robust prior scale & channel-specific\\
+$\rho_\delta,\delta$ & Huber loss and transition in standardized residual & dimensionless\\
+$TP,FP,FN,TN$ & Pointwise counts on eligible label support & counts\\
+$P,R,FPR$ & Precision, recall and false-positive rate & dimensionless\\
+$s$ & Complete held-out seed block in paired resampling & integer index\\
+\bottomrule\end{tabular}
+\end{table}
+The notation keeps generated truth $x_t$ distinct from the reconciled estimate $\widehat x_t$. The generator creates truth before noise and disturbance injection; inference never reads this latent vector, and it is used only after predictions are frozen. Likewise, $m_i$ denotes a penalty derived from the feed, not a second instrument. The covariance matrix is diagonal in this benchmark, although correlated mineral-stream errors have been reported in process studies. Diagonal $\Sigma$ is an experimental condition, not a universal measurement law. The homogeneous factor right-hand side represents a closed synthetic network; a real process with accumulation would require an inventory state and time-dependent balance. That extension changes both the feasible set and the evidence needed for diagnosis.

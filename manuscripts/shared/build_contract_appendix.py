@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Generate the technical report's contract catalog appendix from schemas and catalog rows."""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SCHEMAS = ROOT / "docs/contracts/schemas"
+CATALOG = ROOT / "docs/contracts/catalog.md"
+OUT = ROOT / "manuscripts/technical-report/contracts.tex"
+
+DESCRIPTIONS = {
+    "params-record": "This input boundary is the stable hand-off between a scenario request and the offline plant-data pipeline. Its owner validates the requested case parameters before any stage runs, so an absent file refuses execution instead of silently selecting a default scenario. The catalog pins schema 2.0.0 and identifies the checked example and producer/consumer swap test. Numeric parameter ranges matter because a syntactically valid value can still make a physical model undefined; domain checks therefore complement JSON Schema. The example is authored reference input, not an operating instruction or a measured sample. A downstream trace keeps the case identity so later visual selection cannot detach a model result from its originating parameter set. The contract deliberately describes one request record rather than a mutable UI state, which keeps replay links reproducible.",
+    "case-index": "The index is the site-build inventory of selectable cases. The pipeline produces it only after the corresponding manifests and traces have been baked and verified. The browser consumes the index before opening a case; if the index is absent, malformed, or references an unavailable object, the build or route fails closed and does not generate a sample case. Version 3.0.0 separates this catalog-level promise from the selected-case details. Its ordered identifiers, labels, family information and artifact references are checked against the files on disk by the producer test and against browser parsing by the consumer test. This is important for direct URLs: a case name in the address bar is not evidence that its manifest exists. Index validation is therefore both discovery and reachability validation, while detailed trace dimensions and source provenance remain the manifest and trace contracts' responsibility.",
+    "case-manifest": "A manifest is the case-level provenance record connecting a user-visible scenario to its generated numerical artifacts. The pipeline writes version 5.0.0 manifests alongside the indexed trace; the browser refuses a selected case when the manifest is absent rather than displaying partial numeric state. Its case identifier, family, title, provenance, artifact digests and declared method/source references establish the boundary for the route. The schema is intentionally distinct from a trace: summaries can be indexed without loading every time row, while the trace carries aligned channels and measurements. Consumer tests parse the same checked fixture as the producer tests, preventing a permissive browser interpretation from widening the producer's contract. A manifest does not certify that a synthetic event occurred in a mine; its explicit authored-synthetic provenance limits interpretation to the replay case.",
+    "trace": "The trace is the time-indexed numerical record consumed by trends, replay controls and method comparisons. Version 3.0.0 binds one case identity and provenance to ordered time, channel definitions, observations, valid masks, known synthetic truth, fault masks, quality reasons, method scores, evidence lags, estimates, metrics and thresholds. Every row remains a fixed-width vector over the declared channel order. Null values represent unavailable numeric evidence; they are not converted into zero. The pipeline validates row count and shape before export, while the browser independently checks the schema at its public boundary. Evidence-lag vectors preserve the source reading used by each method at the snapshot's availability time. This lets a trend show observed values separately from a score that uses an earlier aligned sample. The truth and fault arrays are reference labels for synthetic evaluation only; the public UI does not relabel them as live sensor states.",
+    "plant-graph": "The graph is the shared semantic source for equipment identity, process direction, authored reference coordinates and instrument bindings. Version 2.0.0 declares the graph revision and synthetic provenance, then enumerates typed assets, directed streams and tags. Three dimensions use metres; stream rates retain their explicit unit, and water-volume fields remain separate from mass throughput. The diagram, site plan, 3D scene, selected-asset inspector, trends and engine adapters join on stable IDs instead of text labels or incidental mesh names. A dangling endpoint, duplicate identity or invalid geometry cannot produce a meaningful selection and is rejected by the graph producer and browser consumer tests. The `minimum` tag field is a configured domain boundary, not a replacement for a calibrated alarm policy. The graph is authored reference layout and does not claim as-built survey accuracy.",
+    "engine-evidence": "This evidence document binds a displayed external result to its source product, version, license, asset, lane, provenance and extracted metrics. It is produced by the locked adapters and checked against immutable public artifacts; the browser renders the records but does not execute foreign packages. Version 1.0.0 requires at least fourteen records, while individual unavailable integrations carry a reason instead of a fabricated metric. Each numeric metric names a label, value and unit, and source extraction paths are retained where applicable. The adapter test verifies hashes, source identity and finite values before publishing evidence. The UI distinguishes an upstream replay artifact from a locally executed model, because those evidence classes have different computational provenance. A source record is not a plant observation, calibration, or evidence that another site's equipment shares its operating conditions.",
+    "state-model": "The state-model manifest describes the trained normal-state predictor and its calibration boundary. Version 1.0.0 is produced by the training stage and identifies the estimator family, channel order, causal input history, calibration threshold, training split and immutable checkpoint digest. The browser receives the derived score through trace artifacts; it does not load or execute the serialized estimator. The model contract tests require the checkpoint to match its declared digest and refuse prediction when the model is missing or its feature/channel mapping differs. A missing model therefore leaves the exact raw observation and engineering threshold available but removes only the learned estimate. The four past multichannel samples are inputs; no same-step or future target may leak into the feature matrix. The manifest states a reference synthetic domain, not a promise of transfer to a new plant.",
+    "observation": "The observation boundary is used by the optional authenticated read-only gateway and is not embedded as live telemetry in the public static replay. Version 2.0.0 carries stable tag and asset identity, nullable numeric value, canonical unit, source-change time, server-confirmation time, an explicit freshness basis, observation-arrival timestamp, nonnegative sequence and quality. It refuses unknown units and timezone-free timestamps before a reading can update the accepted browser snapshot. The producer is the gateway's allow-listed OPC UA mapping; the consumer is the observation store and display layer. Missing values remain null with quality context, whereas a missing live provider means that the public replay remains labelled as replay. A current server confirmation can support a constant value under server-based freshness, but it cannot by itself diagnose a frozen sensing element. These semantics prevent old-but-unchanged source time from being confused with browser arrival time.",
+    "readiness": "Readiness is a typed availability statement for the application and its optional providers. Version 2.0.0 is generated from actual build and runtime capabilities; the frontend consumes it to distinguish available, partial, stale, provider, training and missing states. A provider that is not configured is not reported as healthy, and a model missing its checkpoint is not treated as a zero-error estimate. The contract test checks both the serialized shape and the browser's presentation of unknown states. Static readiness cannot claim that a remote CAOS service or an industrial endpoint is currently reachable unless that condition was measured at runtime. This separation is especially important for the public GitHub Pages build, which has no secret gateway credential or configured plant endpoint. A missing readiness record stops the static copy gate rather than inviting a reassuring default.",
+    "api": "The API contract is the versioned boundary between the local read-only gateway and a browser client. Version 3.2.0 defines request and response shapes, authorization, unit and observation semantics, plus typed unavailable responses. An unconfigured provider returns HTTP 503; an unauthorized reader receives HTTP 401; it never returns a fabricated healthy observation to make a panel look populated. Gateway and browser contract tests independently exercise these cases. This local adapter is optional and separate from the static public site: no live endpoint, site credential or production certificate is shipped in the published replay. The contract currently polls a bounded snapshot at its declared cadence; it does not imply a push subscription, write path or control capability. Client code must preserve explicit null and quality states from the response all the way through the inspector and trend layer.",
+    "benchmark": "The benchmark record is the complete machine-readable result of the fixed synthetic comparison. Version 2.0.0 carries the controlled-case identity, protocol provenance, method aggregates, scored and unscorable counts, and the comparisons required to reproduce the displayed performance summary. Pipeline stages produce it from case traces, labels, masks and fixed model checkpoints; the browser reads only validated values and preserves unavailable ratios as null. The unit test checks aggregate cardinality and arithmetic rather than trusting a preformatted manuscript table. Its denominator is critical: pointwise ratios count only finite eligible score points, while refusal support is reported separately. A benchmark average is descriptive of the seeded authored protocol and does not estimate field reliability. Missing benchmark evidence removes the associated comparison instead of implying that an unmeasured method performed perfectly.",
+    "downstream": "The downstream record contains separately parameterized reference calculations such as thickener settling and hydrometallurgical balances. Version 1.0.0 keeps their geometry, input basis, time horizon, numerical settings and outputs alongside explicit conservation or residual checks. The data pipeline produces this artifact independently of the plant graph's nominal equipment rates, and the browser consumes it as model evidence for the matching area or asset. Missing calculation output makes that model panel unavailable; it does not synthesize a continuous process history. Distinct basis fields prevent dry solids, slurry volume, solution flow, copper mass and electrical power from being silently combined. The current settling calculation is a one-dimensional reference, not a calibrated compression model of the displayed tailings thickener. Likewise ideal SX/EW examples describe their stated assumptions and do not establish plant recovery.",
+    "benchmark-analysis": "The benchmark-analysis artifact stores derived comparisons that are not safely reconstructed from a headline percentage alone. Version 1.0.0 includes seed-block paired differences, their interval endpoints and the method/reference pairing used to compute them. The pipeline creates it from the complete per-seed result matrix, retaining repeated case-family and severity slots within each sampled seed. The browser and manuscript can therefore present uncertainty without treating correlated rows as independent experiments. Producer checks recompute summary values from the raw benchmark result; the browser validates fields and units before rendering. If an interval is unavailable, it stays unavailable. The artifact summarizes the authored random-seed design and cannot be read as a confidence interval for an operating population. Pairing is meaningful only for methods applied to the same protocol slots and the same outcome definition.",
+    "learned-comparison": "The learned-comparison contract extends the original HGB result with the independently trained Ridge family and its paired summary. Version 1.0.1 fixes exactly two declared families and records their separate checkpoint, calibration and evaluation counts. The learned-compare pipeline joins HGB and Ridge over the same known test slots, explicitly marking that Ridge is an extension evaluated after those test slots were already used in earlier work. A missing Ridge checkpoint cannot cause the HGB metrics to be copied into its row. Tests verify family cardinality, counts, input leakage rules and unit-consistent predictions. The route displays both models as learned comparisons rather than implying that the second model is a prospective untouched replication. This distinction makes reuse visible and prevents the numeric artifact from implying independent confirmation.",
+    "model-registry": "The registry is the release-level inventory that ties each supported model family to its checkpoint digest, metadata contract and evaluation coverage. Version 1.0.0 requires two-family completeness for the current release extension. The Ridge pipeline and release gate produce and validate it; it is not a browser-executable package index. The registry links model identifiers to input schema, feature history, output units and held-out coverage so that a checkpoint cannot be substituted while retaining an old evaluation label. If a registry entry or its checkpoint is missing, the release validator reports model coverage as unknown and refuses release; the frontend cannot create an estimate from a registry placeholder. This artifact binds the exact learned evidence in the repository release and is distinct from live engine integration or site telemetry.",
+}
+
+
+def latex(value: object) -> str:
+    s = str(value)
+    return (s.replace("\\", r"\textbackslash{}").replace("&", r"\&").replace("%", r"\%")
+            .replace("_", r"\_").replace("#", r"\#").replace("$", r"\$")
+            .replace("{", r"\{").replace("}", r"\}").replace("~", r"\textasciitilde{}"))
+
+
+def latex_inline_code(value: str) -> str:
+    marker = chr(96)
+    pattern = marker + r"([^" + marker + r"]+)" + marker
+    return re.sub(pattern, lambda match: r"\url{" + match.group(1).replace("%", r"\%") + "}", value)
+
+
+def latex_breakable(value: object) -> str:
+    rendered = latex(value)
+    return (rendered.replace(r"\_", r"\_\allowbreak{}")
+            .replace("/", r"\allowbreak/" )
+            .replace("-", r"-\allowbreak{}")
+            .replace(".", r".\allowbreak{}"))
+
+
+def catalog_rows() -> list[list[str]]:
+    rows = []
+    for line in CATALOG.read_text(encoding="utf-8").splitlines():
+        if line.startswith("|") and not set(line.replace("|", "").replace("-", "").replace(":", "").strip()):
+            continue
+        if line.startswith("|"):
+            cells = [part.strip() for part in line.strip("|").split("|")]
+            if len(cells) >= 13 and cells[0] != "id":
+                rows.append(cells[:13])
+    return rows
+
+
+def type_of(spec: dict) -> str:
+    if "type" in spec:
+        return str(spec["type"])
+    if "const" in spec:
+        return "constant " + str(spec["const"])
+    if "enum" in spec:
+        return "enumerated string"
+    if "anyOf" in spec:
+        return " or ".join(type_of(x) for x in spec["anyOf"])
+    return "structured value"
+
+
+def constraints(spec: dict) -> str:
+    parts = []
+    for key, name in (("minimum", "min"), ("exclusiveMinimum", "exclusive min"),
+                      ("maximum", "max"), ("minLength", "min length"), ("maxLength", "max length"),
+                      ("minItems", "min items"), ("maxItems", "max items")):
+        if key in spec:
+            parts.append(f"{name} {spec[key]}")
+    if "enum" in spec:
+        parts.append("one of " + ", ".join(str(x) for x in spec["enum"]))
+    if "const" in spec:
+        parts.append("fixed to " + str(spec["const"]))
+    if "format" in spec:
+        parts.append("format " + str(spec["format"]))
+    if "pattern" in spec:
+        parts.append("pattern constraint")
+    return "; ".join(parts) if parts else "not bounded by this schema"
+
+
+def properties(schema: dict) -> list[tuple[str, dict, bool]]:
+    out: list[tuple[str, dict, bool]] = []
+
+    def walk(spec: dict, prefix: str, required: set[str]) -> None:
+        for name, child in spec.get("properties", {}).items():
+            path = f"{prefix}.{name}" if prefix else name
+            out.append((path, child, name in required))
+            item = child.get("items", {})
+            if isinstance(item, dict) and item.get("properties"):
+                walk(item, path + "[]", set(item.get("required", [])))
+            if child.get("properties"):
+                walk(child, path, set(child.get("required", [])))
+            for branch in child.get("anyOf", []):
+                if branch.get("properties"):
+                    walk(branch, path, set(branch.get("required", [])))
+
+    walk(schema, "", set(schema.get("required", [])))
+    return out
+
+
+def stage_phrase(stage: str) -> str:
+    return stage.replace("_", " ")
+
+
+def main() -> None:
+    rows = catalog_rows()
+    blocks = []
+    for row in rows:
+        ident, version, owner, schema_path, example, documents, producer, consumer, missing, provider, model_io, swap, status = row
+        schema_file = SCHEMAS / schema_path.split("/")[-1]
+        if not schema_file.is_file():
+            schema_file = ROOT / schema_path
+        schema = json.loads(schema_file.read_text(encoding="utf-8"))
+        label = "sec:contract-" + re.sub(r"[^a-z0-9]+", "-", ident.lower()).strip("-")
+        table = "tab:contract-" + re.sub(r"[^a-z0-9]+", "-", ident.lower()).strip("-")
+        description = DESCRIPTIONS[ident]
+        producer_stage = owner.split("/")[0]
+        rows_tex = []
+        required = set(schema.get("required", []))
+        for path, spec, is_required in properties(schema):
+            unit = "declared in this field" if path.endswith("unit") else (
+                "sibling unit" if path.endswith("value") else "not applicable")
+            rule = unit + "; " + constraints(spec)
+            row_tex = " & ".join((r"\url{" + path + "}", "required" if is_required else "optional",
+                                  latex_breakable(type_of(spec)), latex_breakable(rule))) + r" \\"
+            if path.endswith("receipt_time"):
+                row_tex += " % voice-ok: exact schema field identifier"
+            rows_tex.append(row_tex)
+        table_tex = [
+            r"{\small\setlength{\tabcolsep}{3pt}",
+            r"\begin{longtable}{@{}p{.29\textwidth}p{.11\textwidth}p{.17\textwidth}p{.37\textwidth}@{}}",
+            r"\caption{" + latex(f"Schema fields and constraints for the {ident} schema release {version}, used by the OreBridge pipeline and browser.") + r"}\label{" + table + r"}\\",
+            r"\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endfirsthead",
+            r"\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endhead",
+            *rows_tex,
+            r"\bottomrule\end{longtable}}",
+        ]
+        description = re.sub(r"\bversion\s+(\d+(?:\.\d+)+)\b", r"schema release \1", description, flags=re.I)
+        description = re.sub(r"\bversion\s+(\d+)\b", r"schema release \1", description, flags=re.I)
+        paragraph = (description + " "
+                     + f"The contract owner is `{owner}` and the producer stage is `{stage_phrase(producer_stage)}`; "
+                     + f"the documented example is `{example}` and the provider is `{provider}`. "
+                     + f"The producer check is `{producer}`, while the consumer check is `{consumer}`; `{swap}` verifies that a compatible implementation can be substituted without changing this boundary. "
+                     + f"When data is absent, the required behavior is: {missing}. "
+                     + f"These properties make schema release `{version}` a typed interoperability boundary rather than a display hint. "
+                     + f"Table~\\ref{{{table}}} lists the schema fields, presence requirement, JSON type, unit basis and machine-enforced bounds; semantic limits that are not expressible in JSON Schema remain enforced by the named producer/consumer tests. "
+                     + "The contract's provenance is carried with every consumer-facing interpretation so that replay, model output and an unavailable provider remain distinguishable.")
+        paragraph = latex_inline_code(paragraph)
+        blocks.extend([
+            r"\subsection{" + latex(ident) + r"}\label{" + label + "}",
+            paragraph,
+            *table_tex,
+            "",
+        ])
+    OUT.write_text("\n".join(blocks), encoding="utf-8", newline="\n")
+    print(f"Generated {len(rows)} contract sections from the catalog and JSON Schemas: {OUT.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

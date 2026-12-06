@@ -4,6 +4,7 @@
 \usepackage{lmodern}
 \usepackage[margin=24mm]{geometry}
 \usepackage{amsmath,amssymb,booktabs,array,graphicx,xcolor,microtype}
+\usepackage{algorithm,algpseudocode}
 \usepackage{xurl}
 \usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,breaklinks=true]{hyperref}
 \emergencystretch=2em
@@ -42,16 +43,11 @@ The question is whether causal parcel alignment, Huber projection and an uncerta
 
 The experiment is deliberately synthetic and short. Its value is the ability to inspect causal support, null-space ambiguity, known input rejection and paired failure cases. A negative result is substantial: removing topology improves recall and precision. This motivates examining how an equality projection spreads innovations, while separating that finding from a claim about all conservation-based estimators.
 
-\section{Related work and task definition}
-\subsection{Reconciliation and robust residuals}
-Weighted constrained least squares chooses the nearest admissible state under a covariance model. Huber reconciliation replaces a globally quadratic penalty with one that grows linearly for large standardized residuals. Mineralogical constraints can add information beyond bulk balances~\cite{sadeghi}; the present network uses only eleven homogeneous bulk solids/water factors. Its numerical implementation is not a replication of that publication's complete mineralogical formulation.
+The paper makes four bounded contributions. It defines a reproducible parcel-time transformation for a heterogeneous delayed network; derives the implemented robust objective and states its covariance and identifiability limits; compares the fit against thresholds, weighted projection, aligned Huber and an actually trained causal histogram predictor; and reports a component removal that refutes the expectation that equality topology improves this localization target. It also separates frame coverage from detector ratios and uses whole-seed resampling. Each contribution is tied to code, an input artifact or a numbered result, rather than to a field-performance claim.
 
-The target here is pointwise discrepancy detection and localization under stated labels. A changed recovery relation is a modeled process change with affected coordinates, whereas a changed healthy transport delay is a no-sensor-fault control. Those choices define the task and should not be mistaken for universal operational alarm truth. A transport change may be worth investigating even when counted as a false fault alert in this experiment.
+The analysis proceeds from process and observation semantics to the estimator, then states what can be proved from the factor matrix before describing the seeded evaluation. Results report the method matrix and component ablations. Independent optimization checks address whether the objective was solved as intended, while the discussion asks whether that objective represents a real plant. Keeping these questions separate is necessary: a correct optimizer can return a misleading fault explanation when the model, timing or noise assumptions are wrong.
 
-\subsection{Temporal learning and missing observations}
-GDN learns sensor relationships for multivariate anomaly detection~\cite{gdn}. GST-Pro addresses missing values and irregular multivariate observations~\cite{gstpro}. They are related work and not implemented comparators. The actual learned alternative is maintained histogram gradient boosting~\cite{hgb}, fitted per channel using four complete earlier multichannel vectors. This representative model supplies a real temporal comparison without a global best-detector claim.
-
-Known quality masks emulate acceptance by an ingestion contract. They are provided to the numerical preparation and are not discovered by a learned quality detector. Rejected finite values must be excluded before lag construction, not merely removed from the final target confusion count. Otherwise a misunit or misbound value can alter predictions of valid neighboring channels. Last accepted input is carried only inside the predictor, with explicit nominal initialization.
+\input{related-work.tex}
 
 \section{Controlled process and causal support}
 \subsection{Channels and conservation factors}
@@ -64,6 +60,10 @@ Let $\mu$ denote positive nominal flows, $d_i$ the channel delays and $L(t)$ an 
 \end{equation}
 with independent reference sensor noise at $\sigma_i=\max(0.01\mu_i,0.1)$. Eleven fixed conservation rows form $A$. The clean aligned process obeys $Ax=0$ by construction. This is an algebraic control, not independent evidence that the assumed delays describe a real plant.
 
+The experiment indexes the channel vector once in the generated trace and preserves that order through noise injection, lagging, inference and scoring. Eleven factor rows encode upstream splitting, recycle, grinding transfer, flotation products and separate water closure. Their rank is eleven in the numerical fixture, leaving five feasible state degrees of freedom before robust weights or the prior are considered. This explains why a correction can move several coordinates and still satisfy every encoded balance. It does not imply that five independent plant inventories are directly observable.
+
+The nominal ratios are a reference design, not a measured operating distribution. Each stream is scaled from the seeded source load and its authored delay, with additive Gaussian noise at $\max(0.01\mu_i,0.1)$. This floor prevents the standard deviation from vanishing for low-flow channels but does not represent meter quantization, heteroscedasticity or calibration drift. Constant sensor-noise scale is also why severity changes can be compared without changing the noise denominator.
+
 \subsection{Alignment and availability time}
 With $D=\max_i d_i=14$\,s, causal alignment is
 \begin{equation}
@@ -74,11 +74,16 @@ Only present or earlier observations contribute. The first fourteen rows are una
 Each exported method has a per-channel evidence-lag vector. Aligned methods use $D-d_i$ and simultaneous methods zero. Both numerical truth and source validity receive the same alignment for comparison. A physical change in the recovery or delay family updates current synthetic process truth; an old reference trajectory is not mislabeled as the current state.
 
 \begin{figure}[htbp]\centering
-\includegraphics[width=.96\textwidth]{../shared/evidence-time.png}
+\includegraphics[width=.96\textwidth]{../shared/evidence-time.pdf}
 \caption{An actual held-out feed-bias example. Aligned method scores refer to the earlier evidence shown at availability time. Common normalized boundaries do not imply equivalent losses or information sources.}
+\label{fig:evidence-time}
 \end{figure}
+Figure~\ref{fig:evidence-time} makes the time index explicit for one held-out feed bias. A score arriving at $t$ can refer to older raw observations, so a viewer must not attach it to a same-index live reading without the lag contract.
 
-\section{Methods and mechanism tests}
+\input{problem-formulation.tex}
+
+\section{Proposed method}
+\label{sec:proposed-method}
 \subsection{Threshold, WLS and Huber alternatives}
 The engineering score is $u_i=|y_i-\mu_i|/(0.20\mu_i)$, with discrepancy above one. It is a broad reference margin, not an optimized industrial alarm threshold. Weighted least squares minimizes
 \begin{equation}
@@ -95,10 +100,14 @@ Iterative reweighting alternates standardized residual weights and constrained p
 
 WLS uses simultaneous readings; the reported robust alternative uses causal alignment. Their difference therefore does not isolate the loss function alone. The TASC timing ablation preserves the robust objective and prior while removing alignment, providing the more specific timing comparison. A separate worked lesson compares WLS/Huber on an identical admitted vector.
 
+The engineering threshold supplies an interpretable baseline rather than a tuned detector: an absolute departure greater than twenty percent of nominal produces a positive. It can have high precision while missing lower-magnitude events, as the aggregate recall of 0.3065 shows. WLS is solved using the declared diagonal covariance; its adjustment vector is compared with calibration boundaries from eight held-out normal seeds. Huber's bounded score function reduces a large residual's marginal contribution after 1.5 standardized units, but the factor equations still couple coordinates. Both constrained methods use the complete-frame rule and withhold 256,000 potential entries over the 768-case matrix when a required coordinate is invalid.
+
 \subsection{Fitted causal predictor}
 One histogram gradient boosting regressor per channel predicts $y_t$ from $(y_{t-1},\ldots,y_{t-4})$ across all sixteen channels. Training on seeds 100--107 yields 1568 rows, while forecast calibration on 200--203 yields 784 rows. The configuration has seventy iterations, twelve maximum leaves, sixty-four bins, L2 regularization one and random seed forty-one. Training-target standard deviations scale features and targets.
 
 The higher 99.5th percentile of absolute normal-calibration error fixes each channel threshold, bounded below by $10^{-8}$. No current/future target enters its features and no held-out disturbance selects a threshold. Rejected values are masked before carry-forward preparation. Invalid targets remain excluded even though model input is finite. The predictor is actually fitted; it is not a nominal reference relabeled as learning.
+
+Each model predicts one target coordinate from the same flattened four-step history, so there are sixteen regressors and a 64-feature input window before scaling. Predictor training rows come from eight independent sequences. Their within-sequence overlap is expected for an autoregressive model; train, calibration and test separation occurs at the seed level rather than by randomly mixing neighboring windows. The 784 forecast-calibration rows determine channel thresholds, and predictions for all sixteen test seeds are generated with frozen parameters. This avoids target leakage from the current sample while allowing other channels to inform a forecast.
 
 \subsection{Transport-aware coherence}
 For aligned observations and uncertain compatible reference $m$, TASC minimizes
@@ -115,16 +124,29 @@ Four water channels have no dry-solids prior. Nominal ratios are anchored to one
 
 Three variants remove timing, prior or topology. No-prior equals aligned Huber by construction. No-timing uses simultaneous observations with the same relation. No-topology retains robust measurement/prior terms without equality constraints. All variants use the same seeded protocol and fixed calibration. Removing a factor can test necessity within the controlled setup; it cannot establish that all physical constraints are harmful.
 
+The prior scale is four percent of each solids nominal rate, subject to a 0.4\,t/h floor. A prior residual is therefore measured relative to a broader engineering scale than the one-percent observation noise used for ordinary streams. This choice controls how strongly the reference relation competes with the data, but it was not selected on held-out fault scores. Since the same feed drives all twelve prior values, one feed disturbance can induce correlated prior innovations across the network. The objective has no explicit covariance term for that dependence, which is a reason to interpret the prior as a regularizer rather than a probabilistic fusion.
+
 \subsection{Missingness and physical ambiguity}
 The batch policy withholds a complete constrained frame if any required aligned observation is invalid. It does not silently treat carry-forward values as healthy instruments. The reusable single-row method can supply a distinct estimate when a missing dry-solids coordinate has a compatible prior, while keeping its observation score unavailable. An uncovered coordinate yields a conservative refusal, even where a more general rank analysis might recover it from constraints.
 
 Algebraic factor membership is useful context but not causal diagnosis. For $A_f=(1,-1,-1)$, both candidate changes $(10,0,0)$ and $(0,0,-10)$ produce syndrome 10\,t/h. One factor leaves a two-dimensional null space. The weighted optimum can be unique while these physical explanations remain indistinguishable. Huber projection may redistribute one innovation among correlated coordinates and thereby reduce localization performance.
 
-\section{Experimental protocol}
+\input{tasc-derivation.tex}
+
+\input{theory.tex}
+
+\section{Experimental design}
 \subsection{Cases and fixed information boundaries}
 The twelve families are healthy load change, bias, drift, frozen source, incompatible unit, incorrect asset mapping, missing water, out-of-order delivery, concentrate imbalance, changed recovery relation, water discrepancy and unmodeled delay. A disturbance interval occupies $65\le t<115$ where applicable. The recovery change affects six solids coordinates and is balanced at simultaneous raw time. Unequal alignment can break transient factors at the event boundaries, so this family does not isolate prior compatibility. Delay is a healthy negative control.
 
 Sixteen test seeds 1000--1015 and four severity slots give 768 protocol scenarios, each evaluated by eight methods. Noise scale is one. Severity changes magnitude-bearing disturbances; controls and quality-rejection cases repeat across slots. They are not independent new data. Training and both calibration groups are disjoint from test seeds. Each numerical comparison uses 146 samples after fourteen history rows, even though the forecast's own lag horizon is only four.
+
+Table~\ref{tab:protocol} lists every random-seed partition and severity axis that defines those comparisons. The entries are loaded from the committed benchmark protocol by the table builder, so changing a seed range changes the printed design when the artifact is regenerated.
+\begin{table}[htbp]\centering\small
+\caption{Seed partitions, process length and severity slots used by every method in the shared comparison protocol.}
+\label{tab:protocol}
+\input{../shared/protocol-table.tex}
+\end{table}
 
 Known validity masks emulate input admission. They allow controlled study of rejected-data handling, not independent discovery of frozen sensors or mapping failures. Normal source-time and unit behavior is exercised separately by the application's source boundary. Operating quality errors and physical fault labels would need independent validation before field use.
 
@@ -147,9 +169,11 @@ The full experiment contains 6144 method/scenario cells. Table~\ref{tab:paper-re
 Aligned Huber reaches recall 0.3362188 and TASC 0.3419063. The causal predictor reaches 0.8399375 with false-positive rate 0.0159102. No-topology reaches recall 0.5190938 and precision 0.6557578, better than TASC on both metrics. No-prior coincides with aligned Huber. No-timing has lower recall and lower false-positive rate, so neither dimension alone describes its tradeoff.
 
 \begin{figure}[htbp]\centering
-\includegraphics[width=\textwidth]{../shared/comparison.png}
+\includegraphics[width=\textwidth]{../shared/comparison.pdf}
 \caption{Detection, false alerts and refusal support are separate outcomes. The combined formulation is not the strongest detector in this matrix.}
+\label{fig:comparison}
 \end{figure}
+Figure~\ref{fig:comparison} shows why coverage belongs beside detector ratios: the projection methods score fewer entries than the threshold and causal predictor. The shape of the comparison is a result of the full finite test matrix, not a calibrated deployment ROC.
 
 Threshold and forecast leave 16000 entries unscorable; complete-frame projection variants leave 256000. The source-invalid coordinate is excluded in either case, but a constrained method additionally withholds otherwise valid coordinates of that frame. Lower pooled false-positive rate must be interpreted with that support loss. On the common source-valid subset, recall remains 0.341906 for TASC, 0.839938 for prediction and 0.519094 without topology.
 
@@ -157,29 +181,76 @@ Threshold and forecast leave 16000 entries unscorable; complete-frame projection
 The TASC-minus-Huber recall difference is 0.0056875, paired interval $[0.0043750,0.0070938]$. The difference from prediction is $-0.4980312$, interval $[-0.5293133,-0.4610281]$. The difference from no-topology is $-0.1771875$, interval $[-0.1792188,-0.1752812]$. The small gain over aligned Huber is insufficient to support general superiority of the combined formulation.
 
 \begin{figure}[htbp]\centering
-\includegraphics[width=.96\textwidth]{../shared/paired.png}
+\includegraphics[width=.96\textwidth]{../shared/paired.pdf}
 \caption{Paired recall differences. Repeated protocol slots remain within their seed blocks; they do not artificially multiply independent sample size.}
+\label{fig:paired}
 \end{figure}
+Figure~\ref{fig:paired} preserves seed blocks for all pointwise dependence. The TASC-minus-Huber interval excludes zero narrowly; the much larger TASC deficits against prediction and no-topology are not explained by treating 768 slots as independent replicates.
 
 \begin{figure}[htbp]\centering
-\includegraphics[width=.98\textwidth]{../shared/severity.png}
+\includegraphics[width=.98\textwidth]{../shared/severity.pdf}
 \caption{Severity response at fixed sensor-noise scale. Magnitude-bearing faults vary while the repeated controls retain their weight.}
+\label{fig:severity}
 \end{figure}
+Figure~\ref{fig:severity} describes the fixed-severity aggregate; repeated controls remain in each severity slot by design and therefore affect the pooled value.
 
 The delay negative control produces 3532 TASC false alerts in the full matrix and has undefined recall because no sensor fault exists. The held-out recovery case with seed 1000 and severity 2 has TASC recall 0.036667 and predictor recall 0.970000. This case combines a changed recovery relation with alignment-boundary effects. These local examples illustrate failure cases; neither is presented as a representative average. A graph-local correction should not be used as proof that the identified instrument failed.
 
+The family plot in Figure~\ref{fig:family-recall} resolves this aggregate hiding effect: scores differ substantially between a balanced recovery change, a water discrepancy and source-rejection cases. Figure~\ref{fig:family-tradeoff} places false-positive rate against recall per family, so blank recall on healthy controls is not interpreted as a zero-valued detection success. The control family still contributes false alerts, and delay is particularly important because it changes timing while leaving sensor labels healthy.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{../shared/family-method-recall.pdf}
+\caption{Pointwise recall by each authored disturbance family and comparator, calculated from all held-out seeds and severity slots in the committed benchmark.}
+\label{fig:family-recall}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.88\textwidth]{../shared/family-error-tradeoff.pdf}
+\caption{Family-specific recall versus false-positive rate for five methods; each point aggregates the same seeds and supported channel-time labels.}
+\label{fig:family-tradeoff}
+\end{figure}
+
+\begin{table}[htbp]\centering\scriptsize
+\caption{Per-family TASC, fitted predictor and no-topology recall recomputed from the complete benchmark-analysis artifact, with undefined cases kept blank.}
+\label{tab:family-recall}
+\input{../shared/family-recall-table.tex}
+\end{table}
+Table~\ref{tab:family-recall} supplies the values behind Figure~\ref{fig:family-recall}; the heatmap's color cannot reveal the family denominators or undefined healthy-case recall by itself. The table also makes clear that an overall ranking is not a property of every process disturbance. In particular, the method's value on the water and recovery cases differs from its behavior under the source-quality rejection families.
+
+\section{Ablation}
+\label{sec:ablation}
+The component tests target distinct causal mechanisms rather than changing multiple settings at once. The aligned Huber comparator removes the prior, the no-timing variant removes the lag alignment while retaining the robust objective and relation, and the no-topology variant removes the equality factors but keeps the observation and prior penalties. The no-prior row is exactly the aligned Huber implementation, so a duplicate estimate is not presented as an independent method. The table reports full-matrix aggregates, including the projection methods' complete-frame withholding. This is important because the lower false-positive rate of a method can arise partly from a narrower set of scored rows.
+
+\begin{table}[htbp]\centering\scriptsize
+\caption{One-component ablations on the same 768 scenarios, reporting localization, false alerts and entries withheld by each implementation.}
+\label{tab:ablation}
+\input{../shared/ablation-table.tex}
+\end{table}
+Table~\ref{tab:ablation} directly contradicts the prediction that all three ingredients jointly improve the target. Removing timing lowers recall to 0.2348, which supports its usefulness for this generator's parcel correspondence, although its false-positive rate also falls. Removing topology raises recall from 0.3419 to 0.5191 and precision from 0.4499 to 0.6558 while reducing false-positive rate. The measured evidence therefore isolates equality projection as harmful to the specified localization objective under the fixed synthetic cases. It does not show that a different factor matrix, independently calibrated covariance, inventory observation or site-specific diagnosis model would behave the same way.
+
+The prior ablation is exact rather than approximate: when no reference relation is added, TASC reduces to the aligned Huber code path and the aggregate counts match. That test guards against accidentally changing thresholds or scales while describing an engine contribution. The no-topology variant still contains the feed-derived prior, so its performance cannot be read as a pure unconstrained predictor. Similarly, no-timing still uses a reference formula at the same array index. These ablations answer the narrow component questions their implementation allows; they do not form a factorial study over all possible prior strengths, delay estimates and graph structures.
+
+The family-level evidence in Table~\ref{tab:family-recall} explains why aggregate ablation alone would be inadequate. TASC has very high point recall for the authored imbalance and water events, yet the no-topology variant improves on the overall label mixture by detecting more affected coordinates across the full case weighting. In unit and mapping rejection families, constrained variants withhold valid neighboring coordinates because the batch frame is incomplete. Those rows measure conservative abstention rather than successful diagnosis. A change in case weights, in the mix of source faults, or in event duration can change the pooled ranking without changing a single per-family estimate.
+
 \section{Independent optimization checks}
+\label{sec:verification}
 The production vectorized reweighting is compared with an independently defined Huber objective and gradient. Write $x=y+\operatorname{diag}(\sigma)z$. An SVD null-space parameterization eliminates equality constraints before BFGS, independently of the production iterates. Six families, four availability times and presence/absence of the prior yield 48 systems with fixed numerical seeds.
 
 Maximum absolute objective gap is approximately $2.64\times10^{-12}$, maximum equality residual $6.83\times10^{-13}$ and maximum projected-gradient infinity norm $1.50\times10^{-8}$. Forty-three BFGS runs report success flags and five report non-success flags. All 48 satisfy the stated objective, equality and projected-stationarity criteria. The exported verification retains these flags, but not optimizer status messages. State-coordinate differences alone would also be inappropriate because a Huber problem can have nonunique minimizers.
 
 An independent KKT solution checks the small weighted problem. Aggregate, coverage and event-latency counts are independently reconciled over all 6144 cells. These checks support numerical correctness within the bounded systems. They do not convert the negative localization result into a favorable result or validate the process assumptions.
 
-\section{Discussion and limitations}
+The verification has three distinct numerical targets. First, each robust candidate is evaluated using the original Huber expression rather than the iteratively reweighted surrogate, so equality of the returned objective is tested even if optimizer coordinates differ. Second, the candidate is mapped back through the null-space basis and checked against the original factor matrix, which detects sign, scaling and basis errors in the independent reduction. Third, the projected gradient is evaluated on feasible directions; an unconstrained gradient can be nonzero at a valid constrained optimum and would be the wrong stopping diagnostic. These checks explain why a few BFGS status flags are not treated as proof of failure when all three numerical criteria pass.
+
+The benchmark-count reconciliation is separate from the optimizer study. It sums TP, FP, FN and TN from each exported case row and compares the totals with the summary artifact, while separately summing scored and withheld entries. Paired intervals are regenerated by resampling all records belonging to one seed together, preserving the dependence across fault family, severity, channel and time. A test of these summaries can detect stale figures or a hand-edited table, but it cannot correct a biased synthetic generator. No field-level inference is claimed by either the objective check or the bootstrap.
+
+\section{Discussion}
 \subsection{Why an admissible state is not a diagnosis}
 Conservation makes some observation combinations impossible under the model. It does not make the remaining explanation unique. A regularizer derived from upstream feed adds correlated assumed structure, not an independent instrument. When projection distributes a local error over several channels, the correction's spatial explanation can look more specific than the data justify.
 
 The no-topology result is evidence against this particular equality/prior formulation as a stronger detector of the defined disturbances. It does not show that balances should be discarded in operating plants. Mineral-specific constraints, independently measured inventory, process timing and a calibrated error structure may add information absent here. Such changes require a new held-out evaluation rather than tuning the current test matrix until the proposed method wins.
+
+The practical meaning depends on the decision target. Estimating a balanced set of flows and localizing a failed instrument are different optimization problems. Projection is designed to distribute adjustments so the model constraints hold; a detector that thresholds those adjustments inherits that redistribution. A process engineer may still value the reconciled state for a downstream mass balance while rejecting its colors as fault attribution. The application consequently exposes method, evidence time and input status with the visualization and avoids presenting a single reconciled value as a verified plant measurement.
 
 \subsection{External validity and time policy}
 The generator is short, seeded and anchored to one operating reference. It omits many nonlinear regimes, chemistry changes, maintenance conditions, correlated errors and industrial modes. Delay metadata are known and normal aligned closure is exact by construction. Quality masks are supplied. The sixteen seeds support descriptive paired comparisons of this authored design, not estimated field reliability.
@@ -193,10 +264,26 @@ The public repository supplies compact observations, masks, current truth, all m
 
 Python 3.12.10, NumPy 2.2.6, SciPy 1.18.1 and scikit-learn 1.9.1 were used with numerical threads bounded to one. Full comparison with the fitted checkpoint took approximately 80.3\,s on the recorded workstation. Raw source cache and checkpoint remain external, with checkpoint digest in the public model manifest. Code, data and computational material: \url{https://github.com/fsantibanezleal/CAOS_OreBridge}.
 
+To regenerate the numerical data from source, run \url{data-pipeline/run.py} with the \texttt{all --benchmark} target and the configured model and cache roots documented in the repository guide. Rebuild the paired analysis with \url{scripts/analyze_plant_benchmark.py}; rebuild plots with \url{manuscripts/shared/build_release_figures.py}; and rebuild comparison tables with \url{manuscripts/shared/build_transport_tables.py}. The bilingual lessons execute through \url{scripts/run_notebooks.py}. The pinned Python environments are described in the repository setup files. These commands reproduce the summarized comparisons and manuscript artifacts; they do not retrieve the external source-cache payload when it has not been configured or train on an operating plant. The committed fixtures and their hashes remain the reproducible boundary for this paper.
+
+\section{Limitations}
+\label{sec:limitations}
+The strongest limitation is the data-generating design. It has sixteen channels, a single authored reference network, seeded temporal load and independent per-channel Gaussian noise. A real concentrator has correlated measurement errors, operating-mode transitions, uncertain inventory, unmeasured streams, nonlinear recoveries, changing ore properties, control-loop feedback, sensor maintenance, communication gaps and operator interventions. The simulation intentionally omits these mechanisms so that timing and topology ablations are interpretable. That control reduces realism and prevents extrapolation to false-alarm rates, fault prevalence, plant availability or production value.
+
+The synthetic labels are known because the generator injects them. Field fault labels are delayed, incomplete and often describe maintenance decisions rather than the physical onset. The present score aggregates over channels and steps under a fixed label rule. It does not evaluate cost-weighted operator decisions, alarm persistence, time-to-action, shared-cause events or whether an alert would improve recovery. The healthy delay case is deliberately labeled non-fault for sensor localization; an operator may still need to investigate a changed transport delay. A different decision task would need its own truth and scoring.
+
+The factor matrix and delay metadata are treated as known. Errors in stream identity or transport estimates can shift residuals and create false equipment explanations. A dynamic reconciliation model with measured inventories and correlated-error covariance could add evidence, but would also introduce parameters whose identifiability must be tested. The experiment has no independent instrumentation to calibrate its feed-derived reference ratio; the ratio is a regularizer rather than a second observation. Its penalty may therefore count correlated information twice.
+
+The source masks are supplied and the batch reconciler refuses an entire frame when a required coordinate is absent. This is a conservative contract decision, not an optimal missing-data estimator. The learned comparator uses last accepted input for features and has a different coverage policy. The reported common-source-valid subset narrows the input-rejection families but does not repair the mismatched estimator support. Although that subset preserves the direction of the principal ranking, a fairer future comparison should define a matched abstention policy before any threshold calibration.
+
+Finally, sixteen seed blocks cannot support fine-grained population claims, and the bootstrap interval quantifies only resampling over this authored generator. Numerical validation checks optimization and bookkeeping, not physical validity. The application demonstrates evidence navigation and model visualization but is neither certified process-control software nor an operating digital twin. Every external-source result remains tied to its own asset mapping, timestamps, quality code and release; no automatic combination is inferred by graphical proximity.
+
 \section{Conclusion}
 Transport alignment and robust constrained optimization can be numerically correct while producing weak discrepancy localization. The combined TASC formulation barely improves aligned-Huber recall and loses to causal prediction and its no-topology ablation on this controlled network. The paired intervals and common-support comparison preserve that result.
 
 A useful interpretation must keep optimization, evidence timing, input quality, coverage and physical identifiability separate. A coherent estimate and a persuasive asset explanation do not establish which instrument or process mechanism caused a discrepancy. Those distinctions remain necessary before extending a plant visualization into operational diagnosis.
+
+Within the authored cases, the fitted temporal predictor provides the highest recall, and removing equality factors improves TASC's recall and precision. The conclusion is specific to the fixed factor matrix, feed-derived relation, channel scales, event weights and synthetic delay model. Future evidence that could change it includes independently measured inventories, calibrated correlated errors, site-specific parcel tracking and fault labels determined without reference to the evaluated score. Those data would support a new paired test; they cannot be supplied by reinterpreting this finite experiment.
 
 \input{../shared/paper-references.tex}
 \end{document}
