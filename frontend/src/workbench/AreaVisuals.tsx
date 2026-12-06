@@ -602,6 +602,18 @@ const GLOBAL_PROCESS_POS: Record<AreaId, XY> = {
   'mine-extraction': { x: 250, y: 110 },
   'crushing-stockpiling': { x: 750, y: 110 },
   grinding: { x: 1250, y: 110 },
+  flotation: { x: 1250, y: 490 },
+  'thickening-filtration': { x: 750, y: 490 },
+  'leach-sx-ew': { x: 250, y: 490 },
+  'water-balance': { x: 250, y: 920 },
+  tailings: { x: 750, y: 920 },
+  utilities: { x: 1250, y: 920 },
+};
+
+const GLOBAL_OVERVIEW_POS: Record<AreaId, XY> = {
+  'mine-extraction': { x: 250, y: 110 },
+  'crushing-stockpiling': { x: 750, y: 110 },
+  grinding: { x: 1250, y: 110 },
   flotation: { x: 1250, y: 465 },
   'thickening-filtration': { x: 750, y: 465 },
   'leach-sx-ew': { x: 250, y: 465 },
@@ -610,8 +622,9 @@ const GLOBAL_PROCESS_POS: Record<AreaId, XY> = {
   utilities: { x: 1250, y: 820 },
 };
 
-export function GlobalProcessMap({ s, overview = false, onPreview, linkedSelection, onLinkedSelect, modeControls }: { s: ViewState; overview?: boolean; onPreview?: (id: AreaId | null) => void; linkedSelection?: string | null; onLinkedSelect?: (id: string) => void; modeControls?: ReactNode }) {
+export function GlobalProcessMap({ s, overview = false, onPreview, linkedSelection, onLinkedSelect }: { s: ViewState; overview?: boolean; onPreview?: (id: AreaId | null) => void; linkedSelection?: string | null; onLinkedSelect?: (id: string) => void }) {
   const lang = useShellLang();
+  const positions = overview ? GLOBAL_OVERVIEW_POS : GLOBAL_PROCESS_POS;
   const areaOf = (assetId: string) => PLANT_AREAS.find((area) => area.assetIds.includes(assetId));
   const routeGroups = new Map<string, { source: AreaId; target: AreaId; streams: Plant['streams']; nominal: number; water: number; material: string; unit: string }>();
   for (const stream of s.plant.streams) {
@@ -625,15 +638,13 @@ export function GlobalProcessMap({ s, overview = false, onPreview, linkedSelecti
   }
   const routes = [...routeGroups.values()];
   return <section className={`ob-global-flowsheet ${overview ? 'overview' : 'schematic'}`} aria-label={lang === 'es' ? 'Flujograma global mina a producto' : 'Global mine-to-product flowsheet'}>
-    {!overview&&<div className="ob-section-title ob-global-flow-title"><h3>{lang === 'es' ? 'Rutas de proceso y servicios de planta' : 'Plant process and service routes'}</h3><div className="ob-global-flow-tools">{modeControls}<span>{lang === 'es' ? 'Concentración · lixiviación / SX-EW · agua y servicios' : 'Concentration · leach / SX-EW · water and utilities'}</span></div></div>}
-    {!overview&&<span className="ob-diagram-scroll-hint">{lang === 'es' ? 'Seleccione un área para abrir su circuito detallado; el plano muestra toda la red de proceso.' : 'Select an area to open its detailed circuit; the drawing shows the complete process network.'}</span>}
-    <div className="ob-diagram-scroll" role="region" tabIndex={0} aria-label={lang === 'es' ? 'Flujograma global por área' : 'Global area process flowsheet'}><svg className="ob-global-flowsheet-svg" viewBox="0 0 1500 950" role="img" aria-label={lang === 'es' ? 'Circuito global de mina y planta en tres filas conectadas' : 'Three-row connected global mine and plant flowsheet'}>
+    <div className="ob-diagram-scroll" role="region" tabIndex={0} aria-label={lang === 'es' ? 'Flujograma global por área' : 'Global area process flowsheet'}><svg className="ob-global-flowsheet-svg" viewBox={overview ? '0 0 1500 950' : '0 0 1500 1020'} role="img" aria-description={lang === 'es' ? 'Elija una de las nueve áreas para abrir su flujograma detallado. Los caudales son tasas de referencia sintéticas; el balance no está calculado.' : 'Select any of the nine areas to open its detailed flowsheet. Rates are synthetic references; no balance is calculated.'} aria-label={lang === 'es' ? 'Circuito global mina a producto con rutas de proceso y servicio' : 'Global mine-to-product process and service flowsheet'}>
       <defs><marker id="ob-global-flow-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="context-stroke"/></marker></defs>
-      <text className="ob-flowsheet-lane-title" x="140" y="32">{lang === 'es' ? '01 · EXTRACCIÓN Y CONCENTRACIÓN' : '01 · EXTRACTION AND CONCENTRATION'}</text>
-      <text className="ob-flowsheet-lane-title" x="140" y="295">{lang === 'es' ? '02 · FLOTACIÓN, LIXIVIACIÓN Y ESPESAMIENTO' : '02 · FLOTATION, LEACHING AND THICKENING'}</text>
-      <text className="ob-flowsheet-lane-title water" x="140" y="650">{lang === 'es' ? '03 · AGUA, RELAVES Y SERVICIOS' : '03 · WATER, TAILINGS AND UTILITIES'}</text>
+      <text className="ob-flowsheet-lane-title" x="140" y={overview ? 32 : 18}>{lang === 'es' ? '01 · EXTRACCIÓN Y CONCENTRACIÓN' : '01 · EXTRACTION AND CONCENTRATION'}</text>
+      <text className="ob-flowsheet-lane-title" x="140" y={overview ? 295 : 300}>{lang === 'es' ? '02 · FLOTACIÓN, LIXIVIACIÓN Y ESPESAMIENTO' : '02 · FLOTATION, LEACHING AND THICKENING'}</text>
+      <text className="ob-flowsheet-lane-title water" x="140" y={overview ? 650 : 690}>{lang === 'es' ? '03 · AGUA, RELAVES Y SERVICIOS' : '03 · WATER, TAILINGS AND UTILITIES'}</text>
       {routes.map((route, index) => {
-        const a = GLOBAL_PROCESS_POS[route.source], b = GLOBAL_PROCESS_POS[route.target];
+        const a = positions[route.source], b = positions[route.target];
         const dx = b.x - a.x, dy = b.y - a.y;
         const horizontal = Math.abs(dx) >= Math.abs(dy);
         const rowSpan = Math.abs(dy) > 400;
@@ -671,7 +682,7 @@ export function GlobalProcessMap({ s, overview = false, onPreview, linkedSelecti
         </g>;
       })}
       {PLANT_AREAS.map((area) => {
-        const point = GLOBAL_PROCESS_POS[area.id];
+        const point = positions[area.id];
         const model = buildAreaModel(s.plant, area.id);
         const reps = representativeAssets(model, 3);
         const selectArea = () => onLinkedSelect ? onLinkedSelect(area.id) : s.onScopeChange(area.id);
@@ -691,10 +702,9 @@ export function GlobalProcessMap({ s, overview = false, onPreview, linkedSelecti
 }
 
 export function ProcessSchematicView({ s }: { s: ViewState }) {
-  const lang = useShellLang();
   const model = useMemo(() => buildAreaModel(s.plant, s.scope), [s.plant, s.scope]);
   return <AtlasFrame s={s} title={{ en: 'Process schematic', es: 'Esquema de proceso' }}>
-    <div className="ob-atlas-view" data-scope={s.scope}>{s.scope === 'global' && <div className="ob-view-caption"><div><span className="ob-eyebrow">{lang === 'es' ? 'DIAGRAMA DE PROCESO' : 'PROCESS SCHEMATIC'}</span><h2>{areaName(s.scope, lang)}</h2></div><span>{lang === 'es' ? 'Seleccione una zona para abrir su propio esquema detallado.' : 'Select an area to open its own detailed schematic.'}</span></div>}{s.scope !== 'global' && <ProcessKpis s={s} model={model}/>}
+    <div className="ob-atlas-view" data-scope={s.scope}>{s.scope !== 'global' && <ProcessKpis s={s} model={model}/>}
       {s.scope === 'global' ? <GlobalProcessMap s={s}/> : <><AreaSchematicDiagram s={s} model={model}/><AreaProcessGuide areaId={model.area!.id}/></>}
     </div>
   </AtlasFrame>;
