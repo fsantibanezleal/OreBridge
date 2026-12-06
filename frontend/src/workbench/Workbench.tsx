@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { SurfacePage, useShellLang, type TabDef } from '@fasl-work/caos-app-shell';
+import { CaseWorkbench, useShellLang, type RailSection, type WorkbenchGroup } from '@fasl-work/caos-app-shell';
 import { getJSON, loadCase, loadIndex, useArtifact, type CaseData } from '../api/artifacts';
 import type { Plant, EngineEvidence, Observation, SiteSample } from '../lib/contract.types';
-import { acceptSnapshot, assetState, channelIndices, formatValue, linked, liveValue, METHODS, safeStep, snapshotValue } from './model';
+import { acceptSnapshot, assetState, linked, METHODS, safeStep } from './model';
 import { EvidenceView, ModelView, SceneView, TrendsView, type ViewState } from './views';
 import { AssetInspector } from './AssetInspector';
-import { PlantOverviewView, ProcessSchematicView, SitePlanView } from './AreaVisuals';
-import type { PlantScope } from './areas';
+import { AreaInformation, AreaPreview, PlantOverviewView, ProcessSchematicView, SitePlanView } from './AreaVisuals';
+import type { AreaId, PlantScope } from './areas';
 import { buildAreaModel, PLANT_AREAS } from './areas';
 import { ProcessRail, type ProcessControls } from './ProcessView';
 import './plant.css';
@@ -24,6 +24,8 @@ const VIEWS: Array<{ id: PlantView; en: string; es: string }> = [
 ];
 const asView = (value: string | null): PlantView => value === 'map' ? 'overview' : value === 'diagram' ? 'schematic' : VIEWS.some((view) => view.id === value) ? value as PlantView : 'overview';
 const asScope = (value: string | null): PlantScope => value === 'global' || PLANT_AREAS.some((area) => area.id === value) ? value as PlantScope : 'global';
+const groupForView = (view: PlantView) => view === 'overview' || view === 'site-plan' ? 'plant-layout' : view === 'schematic' ? 'process' : view === '3d' ? 'spatial' : view === 'trends' ? 'trends' : 'engines';
+const defaultViewForGroup: Record<string, PlantView> = { 'plant-layout': 'overview', process: 'schematic', spatial: '3d', trends: 'trends', engines: 'engines' };
 
 export function Workbench() {
  const lang=useShellLang(), t=(en:string,es:string)=>lang==='es'?es:en;
@@ -34,6 +36,8 @@ export function Workbench() {
  const loaded=useArtifact(s=>selectedCase?loadCase(selectedCase,s):new Promise<CaseData>(()=>undefined),[selectedCase]);
  const [scope,setScopeState]=useState<PlantScope>(()=>asScope(search.get('area')));
  const [view,setViewState]=useState<PlantView>(()=>asView(search.get('view')));
+ const [showingContext,setShowingContext]=useState(false);
+ const [overviewPreviewArea,setOverviewPreviewArea]=useState<AreaId|null>(null);
  const [selected,setSelectedState]=useState(()=>search.get('asset')||'SAG');
  const [hoveredAsset,setHoveredAsset]=useState<string|null>(null);
  const [step,setStepState]=useState(()=>safeStep(Number(search.get('step')??80),160));
@@ -68,10 +72,11 @@ export function Workbench() {
    setCaseId(search.get('case')??'');
  },[search]);
  useEffect(()=>{if(graph.state!=='ready'||scope==='global')return;const core=buildAreaModel(graph.data,scope).coreAssets;if(core.some(asset=>asset.id===selected)||!core[0])return;setSelectedState(core[0].id);updateQuery({asset:core[0].id});},[graph,scope,selected]);
- const chooseView=(next:PlantView)=>{setViewState(next);updateQuery({view:next});};
+ const chooseView=(next:PlantView)=>{setShowingContext(false);setViewState(next);updateQuery({view:next});};
  const chooseScope=(next:PlantScope)=>{
    setScopeState(next);
    setHoveredAsset(null);
+   setOverviewPreviewArea(null);
    let nextAsset=selected;
    if(next!=='global'&&graph.state==='ready'){
      const core=buildAreaModel(graph.data,next).coreAssets;
@@ -91,61 +96,113 @@ export function Workbench() {
  const s:ViewState|null=graph.state==='ready'&&engines.state==='ready'&&data?{plant:graph.data,trace:data.trace,engines:engines.data,selected,hoveredAsset,onHoverAsset:setHoveredAsset,step,method,highlight,playing,live,now,onSelect:chooseAsset,history,processControls,overlay,onOverlay:setOverlay,scope,onScopeChange:chooseScope}:null;
  const pending=<p data-state={loaded.state==='error'?'unavailable':'loading'} className="caos-pending" role="status">{loaded.state==='error'?loaded.error:t('Loading plant and verified replay artifacts…','Cargando planta y artefactos verificados…')}</p>;
  const scopeName=scope==='global'?t('Whole plant','Planta completa'):PLANT_AREAS.find(area=>area.id===scope)?.name[lang]??scope;
- const availableCases=index.state==='ready'?index.data.cases:[];
  const renderView=(active:PlantView):React.ReactNode=>{
    if(!s)return pending;
-   if(active==='overview')return <PlantOverviewView s={s}/>;
+   if(active==='overview')return <PlantOverviewView s={s} onPreviewArea={setOverviewPreviewArea}/>;
    if(active==='site-plan')return <SitePlanView s={s}/>;
    if(active==='schematic')return <ProcessSchematicView s={s}/>;
    if(active==='3d')return <SceneView s={s}/>;
    if(active==='trends')return <TrendsView s={s}/>;
    return <div className="ob-analysis-view"><div className="ob-area-nav" role="tablist" aria-label={t('Engine views','Vistas de motores')}><button type="button" role="tab" aria-selected={analysisMode==='engines'} className={`ob-area-chip ${analysisMode==='engines'?'active':''}`} onClick={()=>setAnalysisMode('engines')}>{t('CAOS engine evidence','Evidencia de motores CAOS')}</button><button type="button" role="tab" aria-selected={analysisMode==='models'} className={`ob-area-chip ${analysisMode==='models'?'active':''}`} onClick={()=>setAnalysisMode('models')}>{t('Method comparison','Comparar métodos')}</button></div>{analysisMode==='engines'?<EvidenceView s={s}/>:<ModelView s={s}/>}</div>;
  };
- const controls=<aside className="ob-explorer-side" data-explorer-controls="" aria-label={t('Plant inspection and replay controls','Inspección de planta y reproducción')}>
-   <section className="ob-side-section"><span className="ob-eyebrow">{t('CURRENT AREA','ÁREA ACTUAL')}</span><h2>{scopeName}</h2><p>{scope==='global'?t('Open an area to inspect its dedicated process diagram, assets, boundaries and connected engine evidence.','Abra un área para inspeccionar su diagrama de proceso, equipos, límites y evidencia de motores.'):PLANT_AREAS.find(area=>area.id===scope)?.purpose[lang]}</p></section>
-   <label className="ob-control">{t('Equipment','Equipo')}<select aria-label={t('Equipment','Equipo')} value={selected} onChange={event=>chooseAsset(event.target.value)}>{graph.state==='ready'&&(scope==='global'?graph.data.assets:buildAreaModel(graph.data,scope).coreAssets).map(asset=><option key={asset.id} value={asset.id}>{asset.id} · {asset.name[lang]}</option>)}</select></label>
-   {s&&<AssetInspector s={s} assetId={hoveredAsset??selected}/>}
-   <details className="ob-side-section" open><summary>{t('Replay and methods','Reproducción y métodos')}</summary>
-     <label className="ob-control">{t('Replay case','Caso de reproducción')}<select aria-label={t('Replay case','Caso de reproducción')} value={selectedCase} onChange={event=>chooseCase(event.target.value)}>{availableCases.map(item=><option key={item.case_id} value={item.case_id}>{item.case_id} · {item.title[lang]}</option>)}</select></label>
-     <label className="ob-control">{t('Replay time','Tiempo de reproducción')} · {step} s<input type="range" aria-label={t('Replay time','Tiempo de reproducción')} min="0" max="159" step="1" value={step} disabled={live!==null} onChange={event=>{setStep(+event.target.value);setPlaying(false);}}/></label>
-     <div className="ob-toolbar"><button disabled={live!==null} onClick={()=>setPlaying(!playing)} aria-pressed={playing}>{playing?t('Pause','Pausar'):t('Play replay','Reproducir')}</button><button disabled={live!==null} onClick={()=>{setStep(0);setPlaying(false);}}>{t('Reset','Reiniciar')}</button></div>
-     <label className="ob-control">{t('Discrepancy method','Método de discrepancia')}<select aria-label={t('Discrepancy method','Método de discrepancia')} value={method} disabled={live!==null} onChange={event=>setMethod(event.target.value)}>{METHODS.map(item=><option key={item}>{item}</option>)}</select></label>
-   </details>
-   <details className="ob-side-section"><summary>{t('Process model controls','Controles del modelo de proceso')}</summary><ProcessRail value={processControls} onChange={setProcessControls}/></details>
-   <details className="ob-side-section"><summary>{t('Connect read-only plant source','Conectar fuente de planta de solo lectura')}</summary><p className="ob-note">{t('Credentials stay in memory. Plant observations are never used to run synthetic replay models.','Las credenciales permanecen en memoria. Las observaciones de planta nunca se usan para ejecutar modelos de reproducción sintética.')}</p><label className="ob-control">{t('Gateway URL','URL del gateway')}<input type="url" value={url} disabled={connected} onChange={event=>setUrl(event.target.value)} placeholder="https://gateway.example"/></label><label className="ob-control">{t('Access token','Token de acceso')}<input type="password" autoComplete="off" value={token} disabled={connected} onChange={event=>setToken(event.target.value)}/></label><button disabled={!connected&&(!url||!token)} onClick={()=>{if(connected){setConnected(false);setLive(null);setHistory([]);setToken('');setSourceError('');}else{setPlaying(false);setLive([]);setHistory([]);setConnected(true);}}}>{connected?t('Disconnect','Desconectar'):t('Connect read-only','Conectar solo lectura')}</button>{sourceError&&<p role="alert">{sourceError}</p>}</details>
- </aside>;
  const liveState=<span className={`ob-live-state ${live===null?'synthetic':sourceError?'unavailable':'live'}`}><i/>{live===null?t('Synthetic reference','Referencia sintética'):sourceError?t('Source unavailable','Fuente no disponible'):t('Read-only plant source','Fuente de planta de solo lectura')}</span>;
  const areaControl=<label className="ob-area-control"><span>{t('Area','Área')}</span><select aria-label={t('Plant area','Área de planta')} value={scope} onChange={event=>chooseScope(event.target.value as PlantScope)}><option value="global">{t('Whole plant','Planta completa')}</option>{PLANT_AREAS.map(area=><option key={area.id} value={area.id}>{area.name[lang]}</option>)}</select></label>;
+ const replayCaseControl=index.state==='ready'?<label className="ob-control">{t('Reference replay case','Caso de reproducción')}<select data-control="case" aria-label={t('Replay case','Caso de reproducción')} value={selectedCase} onChange={event=>chooseCase(event.target.value)}>{index.data.cases.map(item=><option key={item.case_id} value={item.case_id}>{item.case_id} · {item.title[lang]}</option>)}</select></label>:null;
+ const plantModeSelector = (className = '') => <div className={`ob-plant-mode-selector ${className}`} role="group" aria-label={t('Plant layout mode','Modo de plano de planta')}>
+    {(['overview','site-plan'] as const).map(mode => <button key={mode} type="button" aria-pressed={view===mode} onClick={()=>chooseView(mode)}>{mode==='overview'?t('Global overview','Vista global'):t('2D site plan','Plano 2D')}</button>)}
+  </div>;
  const focused=search.get('focus')==='1';
  const pageTitle=scope==='global'?t('Mine and mineral processing plant','Mina y planta de procesamiento mineral'):scopeName;
- const focusDescription=pageTitle===scopeName?`OreBridge · ${scopeName}`:`${pageTitle} · ${scopeName}`;
  const focusAssetId=hoveredAsset??selected;
  const focusAsset=graph.state==='ready'?graph.data.assets.find(asset=>asset.id===focusAssetId):undefined;
  const focusStatus=focusAsset&&s?assetState(focusAsset,s.trace,s.step,s.method,s.live,s.now,s.plant):'unavailable';
- const focusChannel=focusAsset&&data?channelIndices(data.trace,focusAsset.id)[0]:undefined;
- const focusReading=focusAsset&&s&&s.live!==null
-   ? s.live.filter(record=>record.asset_id===focusAsset.id).map(record=>({value:liveValue(record,s.now,s.plant),unit:record.unit})).find(record=>record.value!==null)
-   : s&&focusChannel!==undefined&&data?{value:snapshotValue(data.trace,s.step,s.method,focusChannel),unit:data.trace.channels[focusChannel].unit}:undefined;
  const focusStatusText=focusStatus==='normal'?t('Within threshold','Dentro del umbral'):focusStatus==='alarm'?t('Model discrepancy','Discrepancia del modelo'):focusStatus==='context'?t('Reference context','Contexto de referencia'):t('Unavailable','No disponible');
- const focusControls=<aside className="ob-focus-rail" aria-label={t('Visualization configuration','Configuración de visualización')}>
-   <section className="ob-focus-selection" aria-live="polite" aria-label={t('Focus selection and reading','Selección y lectura de enfoque')}>
-     <strong>{focusAsset?.id??selected} · {focusStatusText}</strong>
-     <span className="ob-focus-reading">{focusReading&&focusReading.value!==null?`${formatValue(focusReading.value,lang)} ${focusReading.unit}`:t('No bound channel','Sin canal asociado')}</span>
-     <small className="ob-focus-reading-source">{live!==null?t('Read-only plant observation','Observación de planta de solo lectura'):`${t('Synthetic replay','Reproducción sintética')} · ${step} s`}</small>
-   </section>
-   {areaControl}
-   <label className="ob-control">{t('Equipment','Equipo')}<select aria-label={t('Equipment','Equipo')} value={selected} onChange={event=>chooseAsset(event.target.value)}>{graph.state==='ready'&&(scope==='global'?graph.data.assets:buildAreaModel(graph.data,scope).coreAssets).map(asset=><option key={asset.id} value={asset.id}>{asset.id} · {asset.name[lang]}</option>)}</select></label>
-   <label className="ob-control">{t('Replay case','Caso de reproducción')}<select aria-label={t('Replay case','Caso de reproducción')} value={selectedCase} onChange={event=>chooseCase(event.target.value)}>{availableCases.map(item=><option key={item.case_id} value={item.case_id}>{item.case_id} · {item.title[lang]}</option>)}</select></label>
-   <label className="ob-control">{t('Replay time','Tiempo de reproducción')} · {step} s<input type="range" aria-label={t('Replay time','Tiempo de reproducción')} min="0" max="159" step="1" value={step} disabled={live!==null} onChange={event=>{setStep(+event.target.value);setPlaying(false);}}/></label>
-   <div className="ob-toolbar"><button disabled={live!==null} onClick={()=>setPlaying(!playing)} aria-pressed={playing}>{playing?t('Pause','Pausar'):t('Play replay','Reproducir')}</button><button disabled={live!==null} onClick={()=>{setStep(0);setPlaying(false);}}>{t('Reset','Reiniciar')}</button></div>
-   <label className="ob-control">{t('Discrepancy method','Método de discrepancia')}<select aria-label={t('Discrepancy method','Método de discrepancia')} value={method} disabled={live!==null} onChange={event=>setMethod(event.target.value)}>{METHODS.map(item=><option key={item}>{item}</option>)}</select></label>
-   <details><summary>{t('Process model controls','Controles del modelo de proceso')}</summary><ProcessRail value={processControls} onChange={setProcessControls}/></details>
-   <details><summary>{t('Read-only plant source','Fuente de planta de solo lectura')}</summary><p className="ob-note">{t('Credentials stay in memory. Plant observations are never used to run synthetic replay models.','Las credenciales permanecen en memoria. Las observaciones de planta nunca se usan para ejecutar modelos de reproducción sintética.')}</p><label className="ob-control">{t('Gateway URL','URL del gateway')}<input type="url" value={url} disabled={connected} onChange={event=>setUrl(event.target.value)} placeholder="https://gateway.example"/></label><label className="ob-control">{t('Access token','Token de acceso')}<input type="password" autoComplete="off" value={token} disabled={connected} onChange={event=>setToken(event.target.value)}/></label><button disabled={!connected&&(!url||!token)} onClick={()=>{if(connected){setConnected(false);setLive(null);setHistory([]);setToken('');setSourceError('');}else{setPlaying(false);setLive([]);setHistory([]);setConnected(true);}}}>{connected?t('Disconnect','Desconectar'):t('Connect read-only','Conectar solo lectura')}</button>{sourceError&&<p role="alert">{sourceError}</p>}</details>
- </aside>;
- // Keep the live selection and reading in the configuration rail so the Focus frame never places a HUD over map targets or plot controls.
- const focusHud: Array<{label:string;value:string}> = [];
- const tabs:TabDef[]=VIEWS.map(item=>({id:item.id,label:item.id==='overview'&&scope!=='global'?t('Area overview','Vista del área'):item[lang],content:<div className={`ob-view-layout${focused?' ob-focus-layout':''}`} aria-label={`${scopeName} · ${item[lang]}`}>{!focused&&!(view==='overview'&&scope==='global')&&controls}<div className="ob-explorer-stage"><div className="ob-plot-layout">{renderView(item.id)}</div></div></div>,focus:{title:item.id==='overview'&&scope!=='global'?t('Area overview','Vista del área'):item[lang],description:focusDescription,hud:item.id==='engines'||item.id==='site-plan'?[]:focusHud,rail:focusControls}}));
+  const equipmentOptions = graph.state === 'ready'
+    ? (scope === 'global' ? graph.data.assets : buildAreaModel(graph.data, scope).coreAssets)
+    : [];
+  const selectedScope = PLANT_AREAS.find(area => area.id === scope);
+  const rail: RailSection[] = [
+    {
+      id: 'area-assets',
+      label: { en: 'Area and equipment', es: 'Área y equipo' },
+      content: <div className="ob-case-rail-section">
+        <section className="ob-side-section"><span className="ob-eyebrow">{t('CURRENT AREA','ÁREA ACTUAL')}</span><h2>{scopeName}</h2><p>{selectedScope?.purpose[lang] ?? t('Open an area to inspect its dedicated process diagrams, assets, boundaries and connected evidence.','Abra un área para inspeccionar sus diagramas, equipos, límites y evidencia asociada.')}</p></section>
+        <div className="ob-rail-layout-modes">{plantModeSelector('rail')}</div>
+        {areaControl}
+        {replayCaseControl}
+        {s&&scope==='global'&&<section className="ob-overview-rail-context" aria-label={t('Whole-plant reference context','Contexto de referencia de toda la planta')}><AreaInformation s={s} model={buildAreaModel(s.plant,'global')}/><div className="ob-plant-route-legend"><span><i className="ob-plan-swatch"/>{t('Ore and solids','Mineral y sólidos')}</span><span><i className="ob-plan-swatch water"/>{t('Water and solutions','Agua y soluciones')}</span><small>{t('Authored reference rates · no balance closure claimed','Tasas de referencia · sin cierre de balance declarado')}</small></div>{view==='overview'&&<div className="ob-overview-rail-preview"><h3>{t('Area under pointer','Área bajo el cursor')}</h3><AreaPreview s={s} areaId={overviewPreviewArea}/></div>}</section>}
+        <label className="ob-control">{t('Equipment','Equipo')}<select aria-label={t('Equipment','Equipo')} value={selected} onChange={event=>chooseAsset(event.target.value)}>{equipmentOptions.map(asset=><option key={asset.id} value={asset.id}>{asset.id} · {asset.name[lang]}</option>)}</select></label>
+        {s&&scope==='global'&&<details className="ob-selected-asset-disclosure"><summary>{t('Selected equipment','Equipo seleccionado')} · {hoveredAsset??selected}</summary><AssetInspector s={s} assetId={hoveredAsset??selected}/></details>}
+        {s&&scope!=='global'&&<AssetInspector s={s} assetId={hoveredAsset??selected}/>}
+      </div>,
+    },
+    {
+      id: 'replay-methods',
+      label: { en: 'Replay and methods', es: 'Reproducción y métodos' },
+      content: <div className="ob-case-rail-section">
+        <label className="ob-control">{t('Replay time','Tiempo de reproducción')} · {step} s<input type="range" aria-label={t('Replay time','Tiempo de reproducción')} min="0" max="159" step="1" value={step} disabled={live!==null} onChange={event=>{setStep(+event.target.value);setPlaying(false);}}/></label>
+        <div className="ob-toolbar"><button disabled={live!==null} onClick={()=>setPlaying(!playing)} aria-pressed={playing}>{playing?t('Pause','Pausar'):t('Play replay','Reproducir')}</button><button disabled={live!==null} onClick={()=>{setStep(0);setPlaying(false);}}>{t('Reset','Reiniciar')}</button></div>
+        <label className="ob-control">{t('Discrepancy method','Método de discrepancia')}<select aria-label={t('Discrepancy method','Método de discrepancia')} value={method} disabled={live!==null} onChange={event=>setMethod(event.target.value)}>{METHODS.map(item=><option key={item}>{item}</option>)}</select></label>
+        <details><summary>{t('Process model controls','Controles del modelo de proceso')}</summary><ProcessRail value={processControls} onChange={setProcessControls}/></details>
+      </div>,
+    },
+    {
+      id: 'plant-source',
+      label: { en: 'Plant data source', es: 'Fuente de datos de planta' },
+      content: <div className="ob-case-rail-section">
+        {liveState}
+        <p className="ob-note">{t('Credentials stay in memory. Observations are read through the HTTPS gateway and never run synthetic replay models.','Las credenciales permanecen en memoria. Las observaciones se leen mediante el gateway HTTPS y nunca ejecutan modelos de reproducción sintética.')}</p>
+        <label className="ob-control">{t('Gateway URL','URL del gateway')}<input type="url" value={url} disabled={connected} onChange={event=>setUrl(event.target.value)} placeholder="https://gateway.example"/></label>
+        <label className="ob-control">{t('Access token','Token de acceso')}<input type="password" autoComplete="off" value={token} disabled={connected} onChange={event=>setToken(event.target.value)}/></label>
+        <button type="button" disabled={!connected&&(!url||!token)} onClick={()=>{if(connected){setConnected(false);setLive(null);setHistory([]);setToken('');setSourceError('');}else{setPlaying(false);setLive([]);setHistory([]);setConnected(true);}}}>{connected?t('Disconnect','Desconectar'):t('Connect read-only','Conectar solo lectura')}</button>
+        {sourceError&&<p role="alert">{sourceError}</p>}
+      </div>,
+    },
+  ];
+  const focusSelection = <aside className="ob-focus-inspector" aria-label={t('Selected equipment and readings','Equipo seleccionado y lecturas')}>
+    <header><span className="ob-eyebrow">{t('SELECTION','SELECCIÓN')}</span><h2>{focusAsset?.id??selected} · {focusStatusText}</h2><p>{focusAsset?.name[lang]??t('Select an asset in the drawing','Seleccione un equipo en el diagrama')}</p></header>
+    {s&&scope==='global'&&view==='overview'&&<><AreaInformation s={s} model={buildAreaModel(s.plant,'global')}/><div className="ob-plant-route-legend"><span><i className="ob-plan-swatch"/>{t('Ore and solids','Mineral y sólidos')}</span><span><i className="ob-plan-swatch water"/>{t('Water and solutions','Agua y soluciones')}</span><small>{t('Authored reference rates · no balance closure claimed','Tasas de referencia · sin cierre de balance declarado')}</small></div></>}
+    {s&&<AssetInspector s={s} assetId={hoveredAsset??selected} focus/>}
+    <p className="ob-note">{live===null?`${t('Synthetic replay','Reproducción sintética')} · ${step} s`:t('Read-only plant observations','Observaciones de planta de solo lectura')}</p>
+  </aside>;
+  const focusStage = <section className="ob-focus-workspace" aria-label={t('Focused plant visualization and selected data','Visualización enfocada y datos seleccionados')}>
+    <div className="ob-focus-drawing">{(view==='overview'||view==='site-plan')&&plantModeSelector('focus')}{renderView(view)}</div>
+    {focusSelection}
+  </section>;
+  const groups: WorkbenchGroup[] = [
+    { id: 'plant-layout', label: { en: 'Plant layout', es: 'Plano de planta' }, content: focused ? <div className="ob-case-focused-placeholder" aria-hidden="true"/> : <div className="ob-case-stage" aria-label={`${scopeName} · ${t('Plant layout','Plano de planta')}`}>{view==='site-plan'&&plantModeSelector('compact')}{renderView(view==='site-plan'?'site-plan':'overview')}</div> },
+    { id: 'process', label: { en: 'Process circuit', es: 'Circuito de proceso' }, content: focused ? <div className="ob-case-focused-placeholder" aria-hidden="true"/> : <div className="ob-case-stage" aria-label={`${scopeName} · ${t('Process circuit','Circuito de proceso')}`}>{renderView('schematic')}</div> },
+    { id: 'spatial', label: { en: '3D scene', es: 'Escena 3D' }, content: focused ? <div className="ob-case-focused-placeholder" aria-hidden="true"/> : <div className="ob-case-stage" aria-label={`${scopeName} · 3D`}>{renderView('3d')}</div> },
+    { id: 'trends', label: { en: 'Trends', es: 'Tendencias' }, content: focused ? <div className="ob-case-focused-placeholder" aria-hidden="true"/> : <div className="ob-case-stage" aria-label={`${scopeName} · ${t('Trends','Tendencias')}`}>{renderView('trends')}</div> },
+    { id: 'engines', label: { en: 'CAOS engines', es: 'Motores CAOS' }, content: focused ? <div className="ob-case-focused-placeholder" aria-hidden="true"/> : <div className="ob-case-stage" aria-label={`${scopeName} · ${t('CAOS engines','Motores CAOS')}`}>{renderView('engines')}</div> },
+  ];
  const storyReturn=`/app?${new URLSearchParams({case:selectedCase,asset:selected,area:scope,view,step:String(step),method}).toString()}`;
  const storyHref=`/story/context?${new URLSearchParams({case:selectedCase,from:storyReturn}).toString()}`;
- return <SurfacePage title={{en:pageTitle,es:pageTitle}} lede={scope==='global'?t('Mine to plant · global and area views','Mina a planta · vistas globales y por área'):PLANT_AREAS.find(area=>area.id===scope)?.purpose[lang]} actions={<div className="ob-surface-actions"><Link className="ob-story-launch" to={storyHref}>{t('Guided walkthrough','Recorrido guiado')}</Link>{areaControl}{liveState}</div>} tabs={tabs} value={view} onChange={id=>chooseView(id as PlantView)} deepLinkView="view" ariaLabel={{en:'Plant views',es:'Vistas de planta'}} instrument focus />;
+  if (!selectedCase) return pending;
+  return <CaseWorkbench
+    caseId={selectedCase}
+    source="synthetic"
+    controls={{ area: scope, asset: selected, step, method, live: live !== null, playing, analysisMode, view }}
+    replayOnly
+    rail={rail}
+    railWidth={260}
+    railLabel={{ en: 'Plant area, asset and source controls', es: 'Controles de área, equipo y fuente' }}
+    tabDensity="compact"
+    groups={groups}
+    context={{
+      label: { en: 'Plant and data context', es: 'Contexto de planta y datos' },
+      content: <section className="ob-case-context">
+        <h2>{scopeName}</h2>
+        <p>{selectedScope?.purpose[lang] ?? t('A connected mine-to-plant reference model with area-specific plans, process circuits, spatial scenes, trends and engine evidence.','Un modelo de referencia conectado mina-planta con planos por área, circuitos de proceso, escenas espaciales, tendencias y evidencia de motores.')}</p>
+        <p>{t('The published plant model and replay are synthetic reference data. Configured source values remain read-only and retain their source, time, unit and quality. No control or setpoint writes are available.','El modelo de planta y la reproducción publicados son datos sintéticos de referencia. Los valores de una fuente configurada son de solo lectura y conservan origen, hora, unidad y calidad. No se permiten escrituras de control ni consignas.')}</p>
+        <dl><div><dt>{t('Selected replay','Reproducción seleccionada')}</dt><dd>{selectedCase}</dd></div><div><dt>{t('Selected area','Área seleccionada')}</dt><dd>{scopeName}</dd></div><div><dt>{t('Replay time','Tiempo de reproducción')}</dt><dd>{step} s</dd></div><div><dt>{t('Data source','Fuente de datos')}</dt><dd>{live===null?t('Synthetic reference','Referencia sintética'):t('Read-only gateway','Gateway de solo lectura')}</dd></div></dl>
+        <Link className="ob-story-launch" to={storyHref}>{t('Guided walkthrough','Recorrido guiado')}</Link>
+      </section>,
+    }}
+     group={showingContext?'context':groupForView(view)}
+     onGroupChange={id=>{if(id==='context'){setShowingContext(true);return;}chooseView(defaultViewForGroup[id]??'overview');}}
+    deepLinkView={false}
+    ariaLabel={{ en: 'Plant visualization modes', es: 'Modos de visualización de planta' }}
+    focus={{ railLayout: 'disclosure', title: { en: VIEWS.find(item=>item.id===view)?.en??'Plant view', es: VIEWS.find(item=>item.id===view)?.es??'Vista de planta' }, description: { en: `${pageTitle} · ${scopeName}`, es: `${pageTitle} · ${scopeName}` }, stage: focusStage }}
+  />;
 }

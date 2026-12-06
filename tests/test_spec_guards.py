@@ -500,7 +500,7 @@ def test_sdd_crlf_in_every_file_still_passes(tmp_path):
     assert r.returncode == 0, r.stdout
 
 
-# ---------------------------------------------------------------- check_sdd: the executive view (problem-context-first, schema 2.0.0, 0.07.000)
+# ---------------------------------------------------------------- check_sdd: the executive view (problem-context-first, schema 2.1.0, 0.07.000)
 
 GUIDE = "docs/guides/06_executive-brief.md"
 EXEC = "content/executive.json"
@@ -598,10 +598,10 @@ def test_view_a_schema_of_the_old_version_is_refused(tmp_path):
     tree = view_tree(tmp_path)
     schema = tree / SCHEMA_REL
     doc = json.loads(schema.read_text(encoding="utf-8"))
-    doc["title"] = doc["title"].replace("2.0.0", "1.0.0")
+    doc["title"] = doc["title"].replace("2.1.0", "2.0.0")
     schema.write_text(json.dumps(doc), encoding="utf-8")
     r = run("check_sdd.py", str(tree))
-    assert r.returncode == 1 and "2.0.0" in r.stdout and "npm ci" in r.stdout, r.stdout
+    assert r.returncode == 1 and "2.1.0" in r.stdout and "npm ci" in r.stdout, r.stdout
 
 
 @pytest.mark.parametrize("path,value,expected", [
@@ -713,6 +713,20 @@ def test_view_the_causes_weights_over_one_hundred_fail(tmp_path):
         cause["weight"] = 60
     r = view_run(tmp_path, data)
     assert r.returncode == 1 and "pain.causes" in r.stdout and "at most 100" in r.stdout, r.stdout
+
+
+def test_view_unquantified_causes_require_bilingual_evidence_notes(tmp_path):
+    data = example_data()
+    data["pain"]["causes"][0]["weight"] = None
+    data["pain"]["causes"][0]["weight_note"] = {
+        "en": "No evidence supports a quantified share for this cause.",
+        "es": "Ninguna evidencia respalda una proporción cuantificada para esta causa.",
+    }
+    r = view_run(tmp_path / "valid", data)
+    assert r.returncode == 0, r.stdout
+    data["pain"]["causes"][0]["weight_note"]["en"] = "No measured share is available."
+    r = view_run(tmp_path / "invalid", data)
+    assert r.returncode == 1 and "pain.causes[0].weight_note.en" in r.stdout and "at least 8" in r.stdout, r.stdout
 
 
 def test_view_an_action_whose_owner_is_not_a_role_of_the_situation_fails(tmp_path):

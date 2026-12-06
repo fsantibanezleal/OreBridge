@@ -4,6 +4,7 @@
 \usepackage{lmodern}
 \usepackage[margin=23mm]{geometry}
 \usepackage{amsmath,amssymb,booktabs,longtable,array,graphicx,xcolor,microtype}
+\usepackage{algorithm,algpseudocode}
 \usepackage{xurl}
 \usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,breaklinks=true]{hyperref}
 \emergencystretch=2em
@@ -30,13 +31,13 @@ Not peer reviewed. Source code, data and computational results:\\
 \maketitle
 \headerblock
 \begin{abstract}
-Plant observations are difficult to interpret when equipment identity, engineering units, process relationships and time support are fragmented across views. OreBridge connects an authored copper-processing complex of 36 assets and 47 streams to synchronized three-dimensional geometry, diagrams, trends and source evidence. Four released Python engines are executed and ten public CAOS artifacts verified at immutable source identifiers. An optional authenticated read-only OPC UA adapter preserves source-change, server-confirmation and arrival times. A controlled sixteen-channel network compares thresholds, constrained reconciliation, a fitted causal histogram predictor and transport-aware fusion over 6144 method/scenario cells. TASC recall is 0.3419, compared with 0.8399 for the predictor and 0.5191 without topology. An additional regularized linear causal model is fitted separately and evaluated on the same already-known test slots: 768 new ridge evaluations accompany 768 reused histogram rows. Ridge recall is 0.9204, with false-positive rate 0.02921 versus 0.01591 for the histogram predictor. Seed-block intervals preserve dependence; the extension is not prospectively untouched validation. Independent constrained and linear-algebra checks, source recomputation, timestamp tests and a settling-grid study distinguish numerical consistency from applicability. The evidence supports working integration and reproducible controlled models, without establishing field detection, automatic diagnosis or facility safety.
+Plant observations are difficult to interpret when equipment identity, engineering units, process relationships and time support are fragmented across views. OreBridge connects an authored copper-processing complex of 36 assets and 47 streams to synchronized three-dimensional geometry, diagrams, trends and source evidence. Four released Python engines are executed and ten public CAOS artifacts verified at immutable source identifiers. An optional authenticated read-only OPC UA adapter preserves source-change, server-confirmation and arrival times. A controlled sixteen-channel network compares thresholds, constrained reconciliation, a fitted causal histogram predictor and transport-aware fusion over 6144 method/scenario cells. TASC recall is 0.3419, compared with 0.8399 for the predictor and 0.5191 without topology. An additional regularized linear causal model is fitted separately and evaluated on the same already-known test slots: 768 new ridge evaluations accompany 768 reused histogram rows. Ridge recall is 0.9204, with false-positive rate 0.02921 versus 0.01591 for the histogram predictor. Seed-block intervals preserve dependence; the extension is not prospectively untouched validation. Independent constrained and linear-algebra checks, source recomputation, timestamp tests and a settling-grid study distinguish numerical consistency from applicability. The evidence supports working integration and reproducible controlled models, without establishing field detection, automatic diagnosis or facility safety. The report also records the global and nine area-specific visualization requirements, the versioned interfaces used to join their evidence, and the release-time gates applied to the public application. All public plant state remains authored reference or seeded synthetic replay; operational telemetry requires a separately configured read-only source.
 \end{abstract}
 \clearpage
 \tableofcontents
 \clearpage
 
-\section{Problem and scope}
+\section{Introduction}\label{sec:introduction}
 A plant engineer may inspect a flow reading, a motor-condition example, a mass-balance residual and a vessel model in different tools. Those quantities do not describe the same physical state merely because they share an equipment name. A reading needs an unambiguous asset, a quantity and unit, an observation time, source quality and a defined relationship to the displayed process. A model adds assumptions and uncertainty rather than turning itself into an instrument.
 
 The central object here is one connected visual plant. Selecting equipment in geometry, a directed diagram or a keyboard control selects the same graph asset and its upstream/downstream context. Time-series and scalar displays retain the evidence time of their numerical interpretation. Existing CAOS calculations enter through their released interfaces or public result artifacts, instead of private-module copying or independent calculator panels.
@@ -45,55 +46,139 @@ The authored layout represents distinct sulfide-concentrator and oxide-leach rou
 
 Energy and water provide relevant industrial context, but a visualization does not itself demonstrate savings. Chilean copper-sector projections describe increasing electricity use and growing seawater reliance~\cite{cochilco-energy,cochilco-water}. These sector observations motivate joined process context. Economic value, improved decisions or reduced resource consumption would require an independent operating-site study.
 
-\section{Related systems and modeling choices}
+This report makes four bounded contributions. First, it describes a typed graph and the interaction contract that keep the authored mine, process areas, assets, streams and source evidence joined across a spatial plan, a flowsheet, a three-dimensional scene, trends and a selected-equipment inspector. Second, it documents the versioned data boundaries, explicit missing states, timestamp policy, optional read-only source adapter and immutable engine-artifact consumers that support those views. Third, it specifies the executable numerical ladder, including independent engineering limits, weighted and robust reconciliation, two separately fitted causal predictors and the proposed transport-aware fusion. Fourth, it reports the seeded comparison and the controlled failure cases, including the negative result that the proposal underperformed simpler alternatives on discrepancy localization. The rest of the report formalizes the problem and notation, inventories the contracts and architecture, derives the methods, reports controlled measurements, validates the implementation, and states what evidence is still absent for operating use.
+
+The work is intentionally both a software description and a scientific account. A click target can be correct while its displayed value is semantically wrong; a solver can satisfy its constraints while the underlying process model is inapplicable; an engine file can have a verified digest while its number is not calibrated to this plant. Each layer is therefore described with its own evidence boundary. This separation lets a reader reproduce the authored application without mistaking its replay data for a site's historian, its reference geometry for a survey, or a residual distribution for an equipment diagnosis.
+
+\section{Problem formulation}\label{sec:problem-formulation}
+Let the authored plant be a directed attributed graph $G=(V,E)$, with asset set $V$, stream set $E$, semantic tags $T$, and graph revision $r_G$. A view state is $q=(c,a,v,i,t,m,s)$, denoting case, selected area, visualization mode, selected asset, replay time, numerical method and evidence source. The user-visible product is a function $U(G,q,O,K)$ of graph, route state, admitted observations $O$ and versioned evidence $K$. Its correctness condition is not that a panel merely changes color: every rendered equipment or stream item must resolve to the same stable graph identifier and to a supported value, explicit absence, or authored reference quantity.
+
+For a numerical case, let $y_t\in\mathbb R^p$ be the observed channel vector at availability time $t$, $q_t\in\{0,1\}^p$ its quality/validity mask, $x_t\in\mathbb R^p$ the latent authored reference vector and $A\in\mathbb R^{r\times p}$ the fixed homogeneous process-factor matrix. The baseline reconciliation objective is the weighted projection
+\begin{equation}
+ \widehat{x}_t=\arg\min_x (x-y_t)^T\Sigma^{-1}(x-y_t)\quad\text{such that }A x=0,\quad x_i\text{ admitted only if }q_{t,i}=1.
+ \label{eq:problem-wls}
+\end{equation}
+The learned methods instead estimate a next-step normal reference from a finite causal history and calibrate channel-wise error thresholds on disjoint normal seeds. TASC adds a fixed compatible prior $m_t$ and lag alignment, but retains the same factor equalities. These are different estimands: the residual score asks whether an admitted observation differs from an estimate under one model; the application does not estimate a root cause, recommend an operator action, or close an inventory balance during accumulation.
+
+The visualization problem has a separate acceptance objective. For each global or area scope and each mode $v$, the authored drawing must expose the required route and boundaries, preserve readable labels at desktop and phone widths, and support pan/zoom or fit behavior without clipping the area selection, inspector or legend. Focus increases the visualization's share of the workspace while retaining selected-asset evidence and reachable configuration. This objective is tested with direct URLs and measured browser routes, not inferred from the existence of JSX components. The declared global and per-area coverage is recorded in the design requirements and evaluated independently of the numerical experiment.
+The route and numerical problem have a common state but distinct truth conditions. A URL resolving to a selected area is only a navigation result; it does not prove that a new area-specific diagram, detail boundary, KPIs, trends or engine links are shown. Conversely, a geometrically correct process graph does not validate its timestamps or metric units. This report therefore treats state synchronization as a cross-layer invariant: case, area, view, asset, replay position, method and source must be preserved in the URL and used by the view composition; evidence contracts must then bind the resulting value to its declared graph entity. Direct URL, back-forward and keyboard-selection gates exercise that invariant.
+
+\section{Notation}\label{sec:notation}
+\begin{table}[htbp]\centering\small
+\caption{Notation used for the process graph, measured state and evaluation, with units and scope made explicit.}\label{tab:notation}
+\begin{tabular}{p{.16\textwidth}p{.53\textwidth}p{.21\textwidth}}\toprule
+Symbol & Meaning in this report & Unit or domain\\\midrule
+$G=(V,E)$ & Typed authored plant graph, assets and directed streams & identifiers\\
+$p,r$ & Number of channels and independent conservation factors & counts\\
+$y_t,x_t,\widehat{x}_t$ & Observation, reference state and reconciled state at availability time $t$ & channel-specific SI unit\\
+$q_t$ & Per-channel source-admission mask & Boolean\\
+$A,b$ & Linear process factors and right-hand side & dimensionally homogeneous rows\\
+$\Sigma,\sigma_i$ & Observation error covariance and channel standard deviation & squared/unit\\
+$d_i,D,\ell_i$ & Stream delay, maximum delay and evidence lag & s\\
+$m_i,\tau_i$ & Fixed reference prior and its uncertainty scale & channel-specific SI unit\\
+$\rho_\delta$ & Huber loss with transition parameter $\delta$ & dimensionless\\
+$TP,FP,FN,TN$ & Pointwise confusion counts for stated target support & counts\\
+$R,P,FPR$ & Recall, precision and false-positive rate & dimensionless\\
+$s$ & Seed block used for paired resampling & integer index\\
+\bottomrule\end{tabular}\end{table}
+
+Table~\ref{tab:notation} is the compact reference for every symbol used in the equations, and its unit column prevents a silent dimensional substitution when a method combines observations. For example, a dry-solids flow in tonnes per hour cannot be standardized by a water-volume scale in cubic metres per hour. The numerical methods use channel-specific standard deviations and thresholds in the source quantity's unit, then report dimensionless normalized scores. When a graph stream stores an auxiliary water volume beside a solids flow, the two values remain separate coordinates rather than being collapsed into a scalar flow without a dimension.
+
+All mass-rate rows use tonnes per hour, water volume uses cubic metres per hour, concentration fractions are dimensionless, spatial coordinates use metres and evidence/event timing uses seconds. A variance has the square of its channel unit; standardizing an innovation makes the argument to the robust loss dimensionless. Channel indices follow the serialized trace's declared order and are never inferred from display-label order. Availability time is the time at which the application can evaluate the snapshot; evidence time is the earlier raw source time selected by a method's lag. Those times coincide only for an unaligned method or a zero-delay channel. The distinction is why the UI and the plots carry an evidence-lag vector instead of assuming that one array index names one physical instant.
+
+The graph notation and statistical notation are intentionally separate: $V$ and $E$ name equipment and process streams, while $p$ and $r$ describe the numerical feature and factor dimensions. A channel label is a localized description and not an index; the manifest fixes the index ordering for every model and trace. The symbols $q_t$ and quality text have related but different roles. The former is a Boolean admission mask used in an experiment, whereas the latter is a source status with an explicit domain vocabulary. A bad source state can create a false entry in a mask only in a controlled fixture; a live source adapter must report the actual status and cannot infer a fault label from a numerical mask. The table also defines $s$ as a seed block because bootstrap resampling takes whole seeds rather than independent channel-time rows.
+
+Equation units are checked by the contract and model tests at the boundary, not by the typesetting. For a vector objective, every standardized residual must be dimensionless before the loss is summed. A table of these symbols cannot convey a missing source or undefined denominator; those states remain null in JSON and are documented per contract below. Readers should therefore use this notation table together with the versioned field table and the stated admission rules instead of assuming that a mathematical variable guarantees a measured quantity exists.
+
+\section{Related work and modeling choices}\label{sec:related-work}
 \subsection{Geometry and semantic identity}
-Azure 3D Scenes and AWS IoT TwinMaker already connect spatial elements, entities, data-driven behavior and graph relationships~\cite{azure,aws}. Three-dimensional data binding is therefore an established capability. The question examined here is whether a small independently reproducible implementation preserves identity, time support and provenance across its own views. No platform-superiority claim follows from reproducing a visual pattern.
+Azure 3D Scenes and AWS IoT TwinMaker already connect spatial elements, entities, data-driven behavior and graph relationships~\cite{azure,aws}. PlantCraft is a more directly relevant open process-plant suite: its repository separates shared plant objects and an API from independently packaged Historian, View, Analytics, Models, Alarms and Documents apps~\cite{plantcraft}. Its public structure is useful prior art for product boundaries and the role of diagrams inside a broader engineering workspace; OreBridge's design review also uses its per-area schematic reference without copying that project's UI or product code. This report instead evaluates the OreBridge-specific requirement that global and area views remain synchronized with this authored mine-to-plant graph, its six modes and its evidence contracts. Three-dimensional data binding is therefore an established capability, not the novel claim. The question examined here is whether a small independently reproducible implementation preserves identity, time support and provenance across its own views. No platform-superiority claim follows from reproducing a visual pattern.
 
 Khronos glTF provides hierarchical nodes, transforms and application extras~\cite{gltf}. OreBridge uses a unique \texttt{extras.assetId} to bind an imported node to graph equipment. DEXPI addresses structured plant/process engineering exchange~\cite{dexpi}; the bounded asset graph is not a complete DEXPI implementation. Likewise, mining information definitions provide a semantic reference without establishing conformance to the full OPC UA Mining companion specification~\cite{mining}.
 
 \subsection{Observation time and reconciliation}
-An OPC UA DataValue distinguishes status, source time and server time~\cite{datavalue}. Source time may denote the last value or status change, while server time can confirm an unchanged value. Treating every old source-change timestamp as stale would reject healthy constant signals. The adapter therefore requires a stated policy and retains both timestamps, rather than collapsing them into a browser arrival time.
+An OPC UA DataValue distinguishes status, source time and server time~\cite{datavalue,opc-part4}. Source time may denote the last value or status change, while server time can confirm an unchanged value. Treating every old source-change timestamp as stale would reject healthy constant signals. The adapter therefore requires a stated policy and retains both timestamps, rather than collapsing them into a browser arrival time.
 
-Constrained reconciliation is established in mineral processing~\cite{sadeghi}. Conservation reduces inconsistent measurement combinations to a feasible state, subject to uncertainty assumptions and observability. Huber loss limits the influence of large standardized innovations~\cite{huber}. Neither conservation closure nor robust optimization proves the cause of a process discrepancy. This distinction is central when an equipment color accompanies a mathematical residual.
+Constrained reconciliation is established in mineral processing~\cite{sadeghi,hodouin-dynamic-2012,hodouin-control-2011,singh-rage}. Conservation reduces inconsistent measurement combinations to a feasible state, subject to uncertainty assumptions and observability. The correlation structure of mineral-stream integration errors has also been studied directly, showing why independent channel variances are an assumption rather than a universal property~\cite{correlated-mineral-errors}. Huber loss limits the influence of large standardized innovations~\cite{huber}. Neither conservation closure nor robust optimization proves the cause of a process discrepancy. This distinction is central when an equipment color accompanies a mathematical residual.
+The classic mineral-processing literature includes both steady-state and delayed dynamic reconciliation, which are not interchangeable: delayed transfer relations and the measurement window influence which streams belong to the same process parcel~\cite{hodouin-makni-1996}. The OreBridge experiment deliberately uses known authored delays to study a restricted alignment mechanism, while retaining steady-state equality factors. It therefore does not reproduce the full dynamic observer setting of the cited work. This boundary limits its claim but also makes the method differences testable on an explicit seeded matrix.
 
 \subsection{Learned temporal comparisons}
-Graph-based multivariate forecasting and detection have prior literature, including GDN~\cite{gdn}; missing observations also motivate dedicated spatiotemporal methods~\cite{gstpro}. Those methods are cited as related work and are not executed comparators here. The actual trained comparison uses maintained histogram gradient boosting~\cite{hgb}, with a separate regressor for every channel and four causal multichannel lags. Its inclusion establishes a reproducible learned comparison, without implying global best performance.
+Graph-based multivariate forecasting and detection have prior literature, including GDN and a spatiotemporal graph-convolution process monitor~\cite{gdn,ren-graph-process}; missing observations also motivate dedicated spatiotemporal methods~\cite{gstpro}. Those methods are cited as related work and are not executed comparators here. The actual trained comparison uses maintained histogram gradient boosting~\cite{hgb}, with a separate regressor for every channel and four causal multichannel lags, following the general additive tree-boosting family~\cite{friedman-boosting}. Ridge supplies a regularized linear comparator~\cite{ridge,hoerl-ridge}. The split by independent seeded sequences is more conservative than randomly splitting adjacent time rows; temporal cross-validation guidance further motivates preserving time dependence in an evaluation design~\cite{roberts-cv,bergmeir-tscv}. Its inclusion establishes reproducible learned comparisons, without implying global best performance.
+The distinction between “related” and “run” is material. GDN, GSTPro and the spatial-temporal graph monitor use different graph construction, temporal state, missingness and objective assumptions than the fitted univariate-output regressors in this product. Quoting their reported published metrics would mix data, train/test split and label definitions, so the report only runs the maintained histogram and Ridge models on the same authored rows as the reconciliation methods. A later comparator should be admitted only after its public implementation, dependency license, missing-data contract, evaluation inputs and runtime budget are pinned and its method is tested under the same split and scoring support.
 
-\section{Plant graph and physical quantities}
+\section{Plant graph and physical quantities}\label{sec:plant-graph}
 \subsection{Equipment, streams and coordinate system}
 The plant includes extraction/loading context, run-of-mine stockpile, primary and secondary crushing, feed bin, grinding/classification, rougher/cleaner flotation, concentrate thickening/filtering, tailings thickening, recovered/make-up water, leach, solvent extraction, electrowinning and utility context. Equipment geometry is distinct by type. Mill charge, stockpile terrain and other external engine examples remain separate evidence, rather than being interpreted as the geometry generator for every displayed mesh.
 
+The user-facing visual inventory contains nine area scopes and six selectable modes. Figure~\ref{fig:area-mode-coverage} states the complete area-to-mode requirement from the product design; it is a design coverage matrix, not a claim that every cell has live telemetry. The inventory makes mining extraction distinct from hydrometallurgical leaching and keeps water and utilities navigable across the connected plant.
+
 Coordinates use metres with vertical $Y$. Directed stream identity is independent of geometry. A stream carries material, nominal rate, unit, delay and separately represented water volume where applicable. Dry solids in tonnes per hour cannot be added to slurry volume or electrical power. The nominal concentrator routes 720\,t/h fresh dry solids and 1800\,t/h recycle through a 2520\,t/h combined grinding reference. The combined circuit channel must not be mistaken for the fresh feed of one SAG vessel.
 
+Figure~\ref{fig:plant-map} plots the authored horizontal coordinates and directional links. It is a composition check and a graph overview, not a survey, scale drawing or mine-planning surface. Asset class names are preserved in the underlying graph so the client can draw a distinct silhouette and select the same ID in each view.
+
 \begin{figure}[htbp]\centering
-\includegraphics[width=\textwidth]{../shared/plant-map.png}
-\caption{Authored reference layout in horizontal coordinates. Arrows preserve graph direction; water is distinguished from other material context. This is a synthetic engineering layout, not a surveyed facility.}
+\includegraphics[width=\textwidth]{../shared/plant-map.pdf}
+\caption{Authored reference layout in horizontal coordinates. Arrows preserve graph direction; water is distinguished from other material context. This is a synthetic engineering layout, not a surveyed facility.}\label{fig:plant-map}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.95\textwidth]{../shared/area-mode-coverage.pdf}
+\caption{The required area-mode matrix from the product specification. Each marked cell denotes an implemented navigation/view scope and says nothing about live source availability.}\label{fig:area-mode-coverage}
 \end{figure}
 
 \subsection{Accounting and separate model bases}
 The nominal water accounting supplies 415\,m$^3$/h, divided into 265\,m$^3$/h recovered water and 150\,m$^3$/h make-up. The authored water delivered to grinding and flotation is tracked separately from dry solids. A closed accounting graph does not imply that every nominal hydrodynamic state is feasible. The finite-volume settling reference uses its own flow and geometry, rather than calibrating the displayed plant thickener.
 
 The concentrate and cathode products are separate boundaries. The ideal leach/SX/EW example uses a 100\,t/h feed at copper fraction 0.005. A different oxide route does not establish that all ores can be routed interchangeably through flotation or chemical extraction. No mineral-general kinetic law or industrial operating prescription is inferred from those reference inputs.
+These products remain separate because a copper-bearing concentrate and a cathode stream are different accounting outputs with different assay, moisture, recovery and processing assumptions. A global overview may show both routes to orient the user, but it does not imply that the same parcel can be sent through both routes or that the displayed nominal rates are simultaneous mine production. A proper plant-wide metal account would require assay uncertainty, stockpile and tank inventories, sampling periods, moisture basis and reconciliation of feeds and products. None of these is supplied by the visual graph alone.
 
-\section{Observation contract and read-only access}
+\section{Data and observation contracts}\label{sec:data}
 \subsection{Identity, units and accepted state}
 The graph includes a semantic catalog fixing tag identifier, asset identifier and canonical unit. The gateway configuration must match that tuple. A source unit may differ only within a supported dimension. For example, 100\,kg/s becomes 360\,t/h. Conversion overflow, non-finite values, an unsupported dimension or an out-of-domain quantity cannot become a zero-valued healthy reading.
 
 Each observation preserves value or explicit absence, quality, source time, server time, arrival time, delivery sequence and freshness basis. The default maximum freshness window is 15\,s, with 2\,s future-clock tolerance. Time strings require an explicit timezone. Accepted delivery sequences increase and source times cannot regress. The browser independently checks the graph revision and binding before replacing its accepted connection state.
+For source-based admission, the age bound is evaluated against a single explicit arrival-time clock:
+\begin{equation}
+ -\Delta_{future}\le t_{arrival}-t_{source}\le\Delta_{fresh},\qquad
+ \Delta_{future}=2\,\mathrm{s},\quad \Delta_{fresh}=15\,\mathrm{s}.
+ \label{eq:source-freshness}
+\end{equation}
+The tuple check is atomic: a valid value for the wrong asset is no more admissible than an invalid value for the right one. Unit conversion is performed only after the tag's declared dimension and the supplied unit agree; for example, mass-flow conversion retains the same dimension, while converting a mass rate to a volume rate is rejected without a density model. This ordering prevents a plausible numeric value from being accepted under an unrelated label. The accepted record retains the original unit alongside the normalized value so that diagnostics can distinguish a valid conversion from a source that already publishes the canonical unit.
 
 \subsection{Freshness and its limits}
-With source-based freshness, the observation must have a recently renewed source timestamp. With server-based freshness, a current server confirmation may retain a constant value whose source-change time is older. Both remain available for interpretation. Fresh server confirmation proves availability from that server under the configured policy; it does not prove that a physical sensing element cannot freeze. That distinction needs source-specific heartbeat or diagnostic information.
+With source-based freshness, the observation must have a recently renewed source timestamp. With server-based freshness, a current server confirmation may retain a constant value whose source-change time is older. Both remain available for interpretation, consistent with the distinct source and server timestamps in the OPC UA DataValue structure~\cite{opc-part4}. Fresh server confirmation proves availability from that server under the configured policy; it does not prove that a physical sensing element cannot freeze. That distinction needs source-specific heartbeat or diagnostic information.
 
 The local adapter makes one allow-listed batch read, preserving individual DataValue status. A missing node is unavailable without erasing the valid state of another configured node. The browser keeps a bounded connection history and leaves gaps for rejected sources. Carry-forward preparation inside a forecast feature vector is never displayed as a new observed value.
+The two freshness bases answer different questions, so the server cannot silently substitute one for the other. Source age asks when the value or quality last changed at its origin; server age asks when that server last received or confirmed it. An operator should be able to inspect both timestamps and the configured basis. If the source timestamp is absent, the source-based rule refuses the record; it does not invent a source clock from the browser's wall clock. A stale sequence remains stale even when the message arrives recently, because transport delay and out-of-order delivery do not become correct merely by arriving now. This explicit policy is critical for trends: a retained value may be useful context, but its age and validity cannot be hidden in a connected-line graphic.
 
 \subsection{Transport and authorization boundary}
 Remote OPC access requires signed encrypted transport and a server certificate. The web boundary requires a bearer token and explicit origins; the token stays in browser memory and clears on disconnect. Unencrypted OPC is restricted to an explicitly enabled loopback test. Security mechanisms and trust remain application responsibilities~\cite{opc-security}.
 
 The implemented surface is read-only: there is no write, setpoint, PLC method, dispatch or control endpoint. Public static delivery contains no site endpoint, node identifiers or private certificates. Connecting a new source requires its own mapping and source policy. The synthetic replay's trained detectors do not silently begin scoring new site instruments.
 
-\section{Spatial synchronization and interaction}
+The detailed catalog that follows is generated directly from the versioned JSON Schemas and \url{docs/contracts/catalog.md}, so a field or range change must update this rendered reference on the next build. Each entry states the contract owner, producer, consumer, version, provider fixture, swap test and missing-data behavior. Nested arrays use \url{[]} in table paths to distinguish an item schema from an object property. Where a measurement has a sibling \url{unit} field, the value row names that basis rather than hard-coding one unit across a heterogeneous record. JSON Schema enforces shape and machine-readable ranges; producer tests additionally hold semantic conditions such as stable identifier resolution, physical unit compatibility, digest verification, finite model output and paired-result cardinality. The table reference is intended as a reproducibility aid and does not supersede the live executable contract tests.
+
+\input{contracts.tex}
+
+\section{System architecture}\label{sec:architecture}
+The public system is a static, bilingual client built from committed, validated artifacts. Its offline pipeline reads authored parameter records, source manifests and numerical inputs; runs named baking, preprocessing, training, inference, evaluation, feature extraction, plant-model evaluation, analysis, learned comparison and export stages; and writes versioned graph, case, trace, engine-evidence, model and comparison contracts. A frontend contract parser admits only documents with the declared schema and joins their stable IDs into the active \url{CaseWorkbench}. The optional local gateway is a separate authenticated read-only boundary and is not a dependency of the public replay. This architecture avoids placing plant credentials in the static deployment and allows an unavailable provider to be represented without substituting synthetic measurements.
+
+Figure~\ref{fig:pipeline-architecture} shows the actual artifact path at a level that distinguishes numerical production from the static user interface. The optional gateway is deliberately drawn outside the public artifact path because it has separate authentication, source and trust configuration. It is not an unimplemented live connector concealed by the architecture: a public replay can be used without plant credentials and reports that it is a replay.
+
+Each stage has one artifact boundary so that an error can be attributed to source preparation, model fitting, evaluation or display. Training consumes only declared training seeds; calibration determines fixed thresholds from disjoint normal seeds; evaluation writes the known protocol slots and seed blocks; export hashes files and records a registry. The app never retrains a model or refits thresholds when the user changes a visualization. Instead, route state selects an already validated case, area, asset, replay cursor, method and evidence source, and each visualization derives its composition from the same graph IDs. The shell owns navigation and the Focus controls disclosure; the product owns plant composition, route-specific details and the docked evidence inspector.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{../shared/pipeline-architecture.pdf}
+\caption{OreBridge's offline computation and static visual-client boundary. The figure is derived from the named pipeline stages and architecture, with the optional authenticated gateway kept separate.}\label{fig:pipeline-architecture}
+\end{figure}
+
+The architecture deliberately keeps different evidential objects separate. \url{Observation} values carry measured-source semantics and timestamp/quality fields; \url{EngineEvidence} carries immutable third-party or executed-model records; \url{Trace} carries a seeded reference sequence, validity mask and method outputs; and \url{PlantGraph} carries authored geometry and process topology. A 2D symbol can therefore resolve to a tag without claiming that a point in the trace came from that physical tag. This split also allows the client to show geometry when no source is connected, while labelling unavailable data and keeping replay status visible. Static build verification checks files and contracts; interactive acceptance checks that the route really reaches the intended scene.
+
+\section{Spatial synchronization and interaction}\label{sec:interaction}
 \subsection{A common snapshot}
 The workbench shares selected asset, case, method, snapshot availability time, source and graph traversal across geometry, diagram, scalar values and trends. The graph defines equipment identity; a label or mesh name alone is insufficient. Engine references form a separate information layer, with their original case descriptions and units. Equipment without an observation channel remains context instead of receiving a fabricated time series.
+
+Figure~\ref{fig:evidence-time} illustrates the separate source-evidence clock and snapshot-availability axis for one held-out bias case. It is not a live trend: the values come from a fixed seeded trace and the method thresholds use a disjoint normal calibration split.
 
 For aligned method $m$, the exported evidence lag $\ell_{m,j}$ identifies the raw reading used for channel $j$:
 \begin{equation}
@@ -104,8 +189,8 @@ For aligned method $m$, the exported evidence lag $\ell_{m,j}$ identifies the ra
 where $D=14$\,s is the largest authored delay, $d_j$ is channel delay and $t_a$ is snapshot availability. Unaligned methods use zero lag. Scalar value, validity and color resolve the same evidence reading as the score. A trend comparing TASC state with observations uses aligned observations and truth on the availability axis. This prevents a causally older alarm from being attached to a newer raw value merely because both occupy array row $t_a$.
 
 \begin{figure}[htbp]\centering
-\includegraphics[width=.96\textwidth]{../shared/evidence-time.png}
-\caption{Held-out flotation-feed bias. Earlier source evidence is displayed at its coherent snapshot availability time. Numerical scores use their own normal calibration; their common boundary of one does not make the algorithms' information sources equivalent.}
+\includegraphics[width=.96\textwidth]{../shared/evidence-time.pdf}
+\caption{Held-out flotation-feed bias. Earlier source evidence is displayed at its coherent snapshot availability time. Numerical scores use their own normal calibration; their common boundary of one does not make the algorithms' information sources equivalent.}\label{fig:evidence-time}
 \end{figure}
 
 \subsection{Imported geometry and resource behavior}
@@ -121,8 +206,12 @@ Four exact released packages are executed: minehaulsim 0.12.1, bedblend 0.7.3, m
 
 Ten companion applications contribute exact public artifacts: ChancaDEM, OreFlow, PitForge, CutoffGrade, FragmentIQ, FrothSeg, TailWatch, RotorVitals, StockTwin and DispatchLab. Each is pinned by immutable source identifier, expected schema, bytes, SHA-256 and actual numeric path. A missing path, changed hash or non-finite metric refuses the import. Private or unpublished capabilities remain explicitly unavailable.
 
+The adapters are consumers of public outputs and are kept out of the numerical training loop unless an explicit experiment names that source. That boundary avoids an accidental data dependency where an upstream application's version change silently shifts the learned result. The source manifest records the actual path extracted from each artifact so that a reviewer can distinguish, for example, a stockpile terrain mesh from a truck-haul total or an assay output. Every source is checked in the exact locked version and under its own declared license. If a package releases a new semantic version, the lock and output interpretation must be reviewed and the artifact digest regenerated; a package name alone is not sufficient evidence for a reproducible integration.
+
+Table~\ref{tab:sources} records the inspected public and executed sources; its license and evidence class explain why consuming a file is not equivalent to calibrating a sensor.
+
 \begin{table}[htbp]\centering\small
-\caption{Executed or verified external evidence. Release pins and declared software licenses identify the source; full immutable identifiers, hashes and extracted numeric paths are in the public source manifest. Original cases remain independent of the connected plant's synthetic observations.}
+\caption{Executed or verified external evidence. Release pins and declared software licenses identify the source; full immutable identifiers, hashes and extracted numeric paths are in the public source manifest. Original cases remain independent of the connected plant's synthetic observations.}\label{tab:sources}
 \input{../shared/sources-table.tex}
 \end{table}
 
@@ -130,6 +219,7 @@ Ten companion applications contribute exact public artifacts: ChancaDEM, OreFlow
 The selected examples are synthetic or analytic. The ten application sources use MIT; minehaulsim uses Apache-2.0, while bedblend, milldem and oreblocks use MIT. Each license remains attached to its source. No measured froth image, private vibration waveform or site geometry is reassigned to this plant. A verified file is evidence that a particular upstream calculation was consumed correctly. It is not evidence that the result applies to a different ore, machine, throughput or observation time.
 
 The benchmark's uncertain prior is a fixed dry-solids relation anchored to one OreFlow operating reference. It is not a runtime merger of all fourteen external outputs. The visual integration can display each actual source while the numerical experiment remains intentionally narrower. This separation prevents the breadth of the interface from being mistaken for breadth of physical validation.
+The compact external artifacts provide integration evidence, not representative sampling. A verified source can prove that the application parses a released file and binds its metrics to the intended asset; it cannot prove that the source's process assumptions match the authored plant. Likewise a license permits the stated use but does not establish scientific validity. Each engine panel therefore exposes product/version, provenance, units and evidence class, and the manuscript summarizes integration separately from calibration, performance and field applicability.
 
 \section{Bounded downstream physical models}
 \subsection{Settling transport and numerical resolution}
@@ -143,8 +233,8 @@ A Rusanov flux and step bounded by a 0.4 CFL factor preserve the accounting of f
 Default inputs are a 6\,m column, 40\,m$^2$ area, 20\,m$^3$/h feed at fraction 0.08, 8\,m$^3$/h underflow, settling coefficient 0.8\,m/h, initial solids fraction 0.06, mid-depth feed and a 2\,h transient. Conservation and resolution are distinct checks. Forty cells close solids accounting but substantially diffuse the outlet response. At 640 cells the endpoint fraction differs by 0.7562\% from a 2000-cell reference under these inputs. Other flows, durations or constitutive parameters require their own refinement.
 
 \begin{figure}[htbp]\centering
-\includegraphics[width=.98\textwidth]{../shared/grid-study.png}
-\caption{Actual grid-refinement calculations. Exact feed/outlet/inventory accounting does not guarantee an adequately resolved concentration profile. The reference is independently parameterized from the displayed plant thickener.}
+\includegraphics[width=.98\textwidth]{../shared/grid-study.pdf}
+\caption{Actual grid-refinement calculations. Exact feed/outlet/inventory accounting does not guarantee an adequately resolved concentration profile. The reference is independently parameterized from the displayed plant thickener.}\label{fig:grid-study}
 \end{figure}
 
 The 640-cell transient releases approximately 0.290800\,m$^3$ of initial solids inventory. Its integrated balance is
@@ -152,6 +242,8 @@ The 640-cell transient releases approximately 0.290800\,m$^3$ of initial solids 
  V_{in}-V_{out}=M_{final}-M_{initial}.
 \end{equation}
 All four terms are integrated solids volumes in cubic metres: incoming and outgoing solids, and final and initial stored solids. Ignoring storage would manufacture measurement corrections even when numerical accounting is exact. This example illustrates the missing term; the sixteen-channel detection experiment does not infer dynamic vessel inventories.
+
+Figure~\ref{fig:grid-study} shows why a conservation residual and a spatially converged profile are separate acceptance tests. The 40-cell result can close the integrated balance while smoothing the outlet response; the 640-cell output is reported relative to the 2000-cell reference with the stated input set. Grid sensitivity is local to these inputs and cannot establish convergence for arbitrary thickener geometry or constitutive parameters.
 
 \subsection{Leach conversion and acid limit}
 The particle conversion $X$ follows a combined reaction/diffusion shrinking-core reference,
@@ -170,7 +262,7 @@ For feed copper rate $\dot m_f$, available acid $\dot m_A$ and coefficient $a=1.
  \dot m_{dissolved}=\min(\dot m_f\overline X,\dot m_A/a),\qquad
  \dot m_{residue}=\dot m_f-\dot m_{dissolved}.
 \end{equation}
-The default route dissolves approximately 411.1237\,kg/h. Acid and copper closure are checked independently. The coefficient and conversion parameters describe the authored reference rather than arbitrary ore chemistry.
+The default route dissolves approximately 411.1237\,kg/h. Acid and copper closure are checked independently. The coefficient and conversion parameters describe the authored reference rather than arbitrary ore chemistry. Heap-leach forecasting literature reviews a much broader range of reaction, transport and scale-up models than this route implements~\cite{vesilind-heap}. Figure~\ref{fig:grid-study} similarly shows the difference between conservative inventory accounting and adequate spatial resolution in the separate settling reference; neither calculation is a site-calibrated process model.
 
 \subsection{Ideal solvent extraction and electrowinning}
 Two ideal crosscurrent contacts use fresh organic at each stage. With aqueous flow $Q_a$, organic flow per stage $Q_o$, distribution ratio $K$ and initial aqueous concentration $C_0$,
@@ -186,33 +278,158 @@ Electrowinning uses two-electron charge accounting~\cite{ew}:
  P=IV/1000,
 \end{equation}
 where $M_{Cu}=0.063546$\,kg/mol and $F=96485.33212$\,C/mol. At $I=400$\,kA, efficiency 0.92 and 2.1\,V, solution copper limits cathode production to approximately 350.3066\,kg/h at 840\,kW. Specific energy is approximately 2.3979\,kWh/kg. Increasing current after the solution limit raises power without raising this calculated output. The browser computes the same bounded route and is compared with Python at common inputs.
+The ideal Faraday expression assumes a fixed current efficiency and the two-electron copper reaction. It excludes side reactions, current distribution, electrolyte impurities, anode behavior and plant availability. The browser/Python parity gate checks arithmetic agreement at selected inputs, not agreement with an industrial cellhouse. A numerical result expressed to four decimal places is retained to support reproducibility of this particular input set, not to imply that field precision is available.
 
-\section{Numerical state and discrepancy methods}
-\subsection{Engineering thresholds and weighted reconciliation}
+\section{Methods}\label{sec:methods}
+\subsection{Independent engineering thresholds}\label{sec:method-m1}
 For positive authored nominal $\mu_i$, the independent threshold score is $|y_i-\mu_i|/(0.20\mu_i)$. Values above one indicate a discrepancy. These nominal margins are reference choices, not approved site operating limits.
 
+The threshold is the first method in the ladder because its interpretation is simple enough to audit channel by channel. For observation $y_i$ and authored reference $\mu_i>0$, the tolerance is $h_i=0.20\mu_i$, and the score is $s_i=|y_i-\mu_i|/h_i$. The implementation emits a positive alarm only for a finite admitted observation whose score is strictly greater than one. Equality at the threshold is not an alarm, the reference is not altered by neighboring channels, and no factor graph is needed. This independence makes the method an important adversarial baseline: if a more complex inference method cannot justify the additional constraint and training assumptions on a matched case, the transparent threshold should remain visible as the simpler comparison.
+
+The observation gate is a separate computation from the score. A candidate point is admitted only when its tag and asset binding match the graph, its unit converts to the channel's canonical dimension, its timestamps satisfy the configured freshness policy, its sequence does not regress, its value is finite and its source quality is acceptable. The gate's result is a state, not a numeric score: unavailable, invalid and stale points are refused and remain explicitly unscored. Thus the threshold method cannot turn a missing sample into a healthy zero or use a carry-forward value as a fresh alarm decision. The dimensional conversion test exercises the exact conversion $100\,\mathrm{kg/s}=360\,\mathrm{t/h}$; an incompatible dimension or overflow is rejected before comparison.
+
+For an admitted channel the normalized reference margin and its Boolean decision are
+\begin{align}
+ h_i&=\max(0.20|\mu_i|,h_{min,i}),\\
+ z_i&=\frac{|y_i-\mu_i|}{h_i},\qquad a_i=\mathbb{1}[z_i>1].
+ \label{eq:threshold}
+\end{align}
+In the benchmark the minimum margin is zero for the positive authored nominal channels, while the reusable observation contract separately tests lower bounds and missing values. The threshold is fixed in physical engineering units and does not use the calibration percentile used by learned predictors. It is consequently interpretable but not statistically optimal under heterogeneous noise, serial correlation or operating-mode changes.
+
+Its cost is linear in channel count, $O(p)$ time and $O(1)$ working memory per sample when the output is streamed. The batch implementation stores the score matrix so it can compute paired per-channel counts and refusal support. Acceptance is exact: hand-worked boundary cases verify below/equal/above decisions, and invalid identity, unit, freshness, sequence, null and non-finite values must refuse with an explicit reason. These tests establish software behavior, not that a 20 percent band is a good alarm limit for a mine. Site adoption would require a signed engineering envelope, mode-specific normal limits, sensor error budgets and an operator acceptance study. The interface therefore labels this channel margin as a reference threshold and keeps its source and quality evidence beside the displayed value.
+The score's validity indicator is computed before thresholding and is independent of the alarm decision:
+\begin{equation}
+\begin{aligned}
+ q_i &= \mathbb{1}[\text{all observation admission checks pass}],\\
+ a_i &= \begin{cases}\mathbb{1}[z_i>1],&q_i=1,\\\mathrm{unavailable},&q_i=0.\end{cases}
+\end{aligned}
+ \label{eq:threshold-admission}
+\end{equation}
+The Boolean output is therefore not a three-state alarm encoded as zero/one: a failed admission is outside the numerical confusion matrix. This distinction is reflected in the \url{source_quality} and \url{numeric} counts in the exported benchmark and in the view's explicit stale/invalid/unavailable badges.
+
+The chosen fixed margin also exposes a deliberate simplicity-versus-adaptation trade-off. A single nominal baseline and 20-percent relative band can be explained to an engineer and inspected against the authored stream, but it does not accommodate changing throughput, feed hardness, control modes, instrument ranges or correlated sampling errors. A per-mode threshold could address some distribution shift, yet its modes and transition handling would themselves need measured operating data and a predeclared calibration protocol. The current benchmark holds all thresholds fixed and avoids estimating alarm bands from fault labels. The resulting fixed baseline can be compared transparently with fitted alternatives without tuning it against the evaluation scenarios. It also means the low false-alarm count should be interpreted jointly with its 0.3065 recall rather than presented as an unqualified performance score.
+
+The decision is a binary flag attached to one channel and one time support. It does not define alarm priority, persistence, deadband, shelving, operator response or a plant's ISA-18.2 alarm philosophy. An industrial alarm system would additionally need rationalization, consequence analysis, event-history review and human-factors validation. OreBridge presents the reference threshold as one method among alternatives and provides its source and quality evidence; it does not turn this numerical comparator into an alarm-management system.
+\begin{algorithm}[htbp]
+\caption{Admit one observation and compute an independent engineering threshold.}\label{alg:threshold}
+\begin{algorithmic}[1]
+\Require Observation $o_i$, graph binding $g_i$, reference $\mu_i$, freshness policy $F$
+\Ensure Score state and, only when admitted, normalized residual $z_i$
+\If{binding, unit conversion, quality, sequence or freshness check fails}
+  \State \Return explicit unavailable/refused state with reason
+\EndIf
+\If{$o_i.value$ is null or non-finite}
+  \State \Return unavailable/refused state; do not replace the value with zero
+\EndIf
+\State $h_i\gets\max(0.20|\mu_i|,h_{min,i})$
+\State $z_i\gets|o_i.value-\mu_i|/h_i$
+\State \Return admitted score $z_i$ and alarm indicator $\mathbb{1}[z_i>1]$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Linear constrained weighted least squares}\label{sec:method-m2}
 Weighted reconciliation minimizes
 \begin{equation}
  \frac12(y-x)^T\Sigma^{-1}(y-x)\quad\hbox{subject to }Ax=b,
+ \label{eq:wls-objective}
 \end{equation}
 with diagonal $\Sigma_{ii}=\max(0.01\mu_i,0.1)^2$. The reusable solver supports redundant equations through a rank-aware least-squares projection and rejects inconsistent constraints. With no constraints it returns the observations. The batch experiment uses eleven independent homogeneous factors and complete finite frames.
 
-\subsection{Huber projection and fixed calibration}
+This estimator asks which feasible state is closest to the measurement vector under a declared covariance metric. With full-rank independent rows in $A$ and positive-definite covariance, the KKT system yields
+\begin{equation}
+ \widehat{x}=y-\Sigma A^T(A\Sigma A^T)^{-1}(Ay-b),\qquad
+ \|A\widehat{x}-b\|_\infty<10^{-9}.
+ \label{eq:wls-closed-form}
+\end{equation}
+The inverse is not formed in the production implementation; a rank-aware least-squares solve avoids unstable explicit inversion. Redundant factors are admitted when the right-hand sides remain consistent, while an inconsistent or rank-deficient system returns a typed refusal rather than a singular estimate. The independent implementation solves the constrained problem by a separate KKT calculation on small systems. Agreement of the two algorithms, plus the residual tolerance, is stronger evidence than checking only that the result looks balanced.
+
+In the channel model, $\Sigma$ is diagonal and $\sigma_i=\max(0.01\mu_i,0.1)$ supplies the observation scale. This is an authored noise assumption, not a covariance estimated from an operating historian. Correlated errors can change both the solution and its uncertainty; published mineral-processing work explicitly treats covariance induced by stream variation and sampling integration~\cite{correlated-mineral-errors}. The current diagonal model is adequate for controlled solver tests but insufficient evidence for a plant-wide metal accounting system. More elaborate covariance structure would need measured calibration data and an identifiability check before it could be safely introduced.
+
+For $r$ factors and $p$ channels, the dominant dense solve is cubic in the smaller factor dimension after forming $A\Sigma A^T$, with storage $O(r^2+rp)$. Sparse graph structure could lower this cost for a much larger plant, but the current reference has only sixteen measured channels, so sparse solver maintenance is not justified. The estimator accepts complete frames in the batch experiment. Its refusal rule is conservative: a rejected required channel withholds the whole reconciled vector, while the independent threshold may still score another admitted channel. The visual comparison reports that coverage loss beside alert ratios, so a lower false-positive rate cannot be mistaken for better monitoring if the method simply abstains more often.
+
+Acceptance requires an independent constrained reference solution, conservation residual below $10^{-9}$, no singular solve on deficient graphs and exact no-factor identity behavior. These checks verify projection under the declared equations. They do not validate the physical equations, steady-state assumption, covariance, instrument uncertainty, or cause of a nonzero residual. A balanced estimate can be unique mathematically while multiple process explanations remain indistinguishable. Those limitations are carried into the selected-asset inspector and the prose around each method score.
+
+Under the linear-Gaussian assumptions alone, the uncertainty of the projected state is
+\begin{equation}
+ \widehat{\Sigma}=\Sigma-\Sigma A^T(A\Sigma A^T)^{+}A\Sigma,
+ \label{eq:wls-projected-covariance}
+\end{equation}
+where $+$ denotes the Moore--Penrose inverse on the independent factor subspace. This expression is not an output currently published by OreBridge; it is included to state what a covariance-aware extension would need to report and which assumptions it requires. For the present diagonal $\Sigma$, uncertain measurements that directly affect a factor receive larger corrections than highly precise ones, but all channels may move when they share a conservation row. A numerically valid projected covariance would still omit uncertainty in the factor coefficients, transport delay, process mode, sampling integration and graph topology. No posterior interval is therefore implied by the colored state estimate.
+
+An observability review should precede interpretation of any estimate. A factor matrix with full row rank can still leave a null space of dimension $p-r$; a unique constrained optimum arises from the metric, not necessarily from physical identifiability. The pseudoinverse formula is only a local linear-Gaussian result and should not be used to assign cause to a single asset. In the interface, the selected component shows its connected factor context and source readings so that users can see the scope of the constraint, while the documentation avoids a root-cause label. This is a more conservative use of a reconciled state than presenting a single corrected number without its measurement vector and equation provenance.
+
+\begin{algorithm}[htbp]
+\caption{Solve a linear reconciliation using a rank-aware constrained projection.}\label{alg:wls}
+\begin{algorithmic}[1]
+\Require Complete admitted vector $y$, positive channel scales $\sigma$, factor matrix $A$, right-hand side $b$
+\Ensure Reconciled vector $\widehat{x}$ or explicit refusal
+\State Form the scaled factor matrix $B=A\,\mathrm{diag}(\sigma)$ and residual $r=Ay-b$
+\State Determine numerical rank of $B$ without explicitly forming a matrix inverse
+\If{constraints are inconsistent at the declared tolerance}
+  \State \Return refusal with the inconsistent-factor status
+\EndIf
+\State Solve the rank-aware least-squares projection for the minimum weighted correction $\Delta$
+\State $\widehat{x}\gets y-\mathrm{diag}(\sigma)\Delta$
+\If{$\|A\widehat{x}-b\|_\infty\ge10^{-9}$ or any output is non-finite}
+  \State \Return numerical refusal
+\EndIf
+\State \Return $\widehat{x}$ and the residual vector
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Huber robust reconciliation}\label{sec:method-m3}
 Huber loss is quadratic for $|r|\le1.5$ and linear beyond that transition. Iterative reweighting uses
 \begin{equation}
  w_i^{(k)}=\min\left(1,\frac{1.5}{\max(|(x_i^{(k)}-y_i)/\sigma_i|,10^{-12})}\right).
+ \label{eq:huber-weights}
 \end{equation}
 The reusable single-frame routine allows 25 iterations; the vectorized experiment allows 30 with maximum-change tolerance $10^{-7}$. Normal state-calibration seeds 300--307 fix the higher 99.5th percentile of each score, bounded below by 0.1. Displayed scores divide by these fixed boundaries. Neither iteration convergence nor a small equality residual establishes fault identifiability.
 
-\subsection{Causal histogram prediction}
+The objective is a sum of Huber losses on standardized innovations. For residual $r_i=(x_i-y_i)/\sigma_i$, $\rho_\delta(r_i)$ is quadratic near zero and linear in the tails, so a single large measurement discrepancy has bounded marginal influence relative to squared error. Iteratively reweighted least squares replaces each robust term with a local quadratic weight, then solves a constrained weighted projection. At each iteration the weight in Equation~\ref{eq:huber-weights} is one inside $\delta=1.5$ and approximately $\delta/|r_i|$ outside. It is not a redescending estimator: large residual influence declines but does not become zero. This matters when interpreting output, because the solver can still distribute a gross error across correlated channels to satisfy $Ax=b$.
+
+Convergence is measured by the maximum coordinate change between iterates and bounded by a fixed iteration limit. The executable's production convergence check uses finite objective values, finite solution coordinates and the stated tolerance; a fixed maximum without convergence is a method refusal, not a success. An independent validation computes the full robust objective and a projected gradient in a null-space parameterization. In 48 selected systems the maximum objective gap was approximately $2.64\times10^{-12}$, maximum equality residual $6.83\times10^{-13}$ and maximum projected-gradient infinity norm $1.50\times10^{-8}$. Five BFGS runs reported non-success flags, but all 48 satisfied the independent objective, equality and projected-stationarity criteria. The optimizer status flag is preserved rather than hidden; these checks do not establish that a factor graph is appropriate for a live operating state.
+
+The reusable single-frame method and the vectorized benchmark are distinct execution contexts. The former uses a 25-iteration cap and explicit handling for missing channels or prior coverage; the latter uses 30 iterations and refuses an incomplete frame. The comparison uses the batch contract and complete fixed test matrix. Calibration seeds are disjoint from both training and testing; the 99.5th percentile determines each channel's score boundary and a 0.1 floor avoids a zero divisor. A high calibrated boundary can reduce apparent alarms but also reduces sensitivity, so the threshold is frozen before any test labels are evaluated.
+
+The dense per-frame iterative cost is at most $K$ constrained solves, where $K\le30$ in the benchmark. Each solve has the same factor-matrix complexity as weighted reconciliation. Vectorization batches scenarios but does not change the mathematical independence between their state vectors. Explicit limitations are known homogeneous steady-state factors, diagonal scales, the fixed Huber transition, lack of dynamic inventories and complete-frame refusal. Published dynamic reconciliation research for flotation circuits motivates explicit delays and dynamic balance models rather than treating asynchronous measurements as simultaneous steady state~\cite{hodouin-makni-1996,hodouin-dynamic-2012}. Here the benchmark provides a narrower parcel-aligned comparison and must not be called a dynamic plant estimator.
+The robust objective evaluated at an accepted iterate is
+\begin{equation}
+ J(x)=\sum_i\rho_{1.5}\!\left(\frac{x_i-y_i}{\sigma_i}\right),\qquad Ax=b,
+ \label{eq:huber-objective}
+\end{equation}
+and the implementation's stopping criterion is based on finite iterate change and feasibility, not on the alarm score reaching a preferred value. This matters because a solver with a numerically small objective can still be uninformative for a particular fault channel. The separate score calibration fixes the upper quantile of normal projection adjustments; it does not alter the optimizer's objective or use fault labels to choose $\delta$.
+
+The robustness-versus-efficiency choice is explicit. Huber's score is quadratic at small standardized deviations, retaining local efficiency under approximately normal noise, and has bounded derivative magnitude beyond the transition~\cite{huber}. A redescending loss might suppress extreme errors more strongly, but could introduce additional local minima and method-specific convergence behavior; a multivariate RAGE implementation for mineral-processing balances uses a different gross-error procedure, so it is contextual prior art rather than a comparator in this matched matrix~\cite{singh-rage}. The selected method remains bounded and testable, but it neither labels the originating sensor nor verifies the physical meaning of each factor. The 48 independent stationary solutions and the comparison counts establish numerical behavior for the declared objective, not a reason to prefer Huber in every plant or for every error distribution.
+
+\subsection{Calibrated multichannel histogram prediction}\label{sec:method-m4}
 The fitted model predicts sixteen next-step channels from four earlier multichannel vectors, giving 64 lag features. Normal training uses eight 200-sample sequences from seeds 100--107: 1568 target rows after lag construction. Forecast calibration uses seeds 200--203 and 784 rows. Each channel regressor uses 70 boosting iterations, at most 12 leaves, 64 bins, L2 regularization 1 and random seed 41. Training-target standard deviations scale inputs and targets.
 
 Absolute prediction errors on disjoint normal calibration define higher 99.5th-percentile channel thresholds, bounded below by $10^{-8}$. Test labels never set these parameters. Rejected source values are masked before lag preparation. Last accepted values are carried only inside model input, with nominal initialization before the first accepted sample. Display and scoring retain the rejected target state; missing information is not physically restored.
 
-\subsection{Regularized linear causal prediction}
+The data unit for training is a timestamped sixteen-dimensional vector with four earlier vectors available. The supervised input is $X_t=[y_{t-1},y_{t-2},y_{t-3},y_{t-4}]$ and target $Y_t=y_t$. Each channel has its own histogram-gradient-boosting regressor; the model family can represent nonlinear thresholds and interactions in lagged inputs without imposing a dense neural sequence model. Feature and target scales are derived from training-target standard deviations, fit only on seeds 100--107. The fitted training matrix has 1568 target rows because each of eight 200-step traces loses four warm-up rows. The architecture and iteration, leaf and bin parameters are fixed in the model manifest; they are not searched on the held-out test matrix.
+
+Calibration uses only seeds 200--203 and compares predicted values with clean normal targets. For channel $i$, the upper empirical 99.5th percentile of absolute residuals defines threshold $c_i$, with $c_i\ge10^{-8}$. The displayed score is $|y_{t,i}-\widehat y_{t,i}|/c_i$ for a valid target with valid causal history. The model still takes a masked input when an earlier measurement is absent: the pipeline carries the last admitted reading within feature construction and records that substitution in quality state. The target itself is never imputed for output or benchmark scoring. Without enough prior history or with an inadmissible target, score support is reduced rather than silently filled.
+
+This is a one-step next-value normality score, not an event classifier and not a causal diagnosis. The same model can respond to benign operating-mode changes if the training distribution does not represent them. A fixed four-lag window has a memory horizon of four seconds in the authored one-second traces; it cannot learn a fourteen-second transport delay unless indirect correlations expose it. A future field model would need mode-aware training, historian quality semantics, time-step irregularity handling, instrument calibration, drift policy and external evaluation. The controlled result tests a genuine fitted nonlinear baseline under a leakage-resistant seed split rather than comparing the proposal against literature numbers.
+
+With $N$ training rows, $q=64$ input features, $p=16$ separate targets and $B=70$ boosting iterations, training cost depends on tree construction and is bounded by estimator histogram bins and leaf cap rather than a dense $q^3$ solve. Prediction is linear in the number of trees and traversed tree depth per output channel; the checkpoint remains a trusted release artifact with digest. The pipeline performs training offline, while the public static client consumes exported scores. UI interactions therefore do not incur estimator startup or JIT compilation and cannot refit the detector after a user changes the active area. The run manifest also identifies library version, thread limits and training seed so that a rebuild can be compared against the released checkpoint digest rather than accepted on model-family name alone.
+For each channel $i$, the learned estimate is the fixed fitted ensemble $\widehat y_{t,i}=f_i(X_t)$; the estimator is selected from the training split and not from the benchmark outcome. Calibration stores the threshold
+\begin{equation}
+ c_i=\max\!\left(10^{-8},Q_{0.995}\left\{|y_{t,i}-f_i(X_t)|:t\in\mathcal C_{normal}\right\}\right),
+ \label{eq:hgb-calibration}
+\end{equation}
+with $\mathcal C_{normal}$ indexing only seeds 200--203. For a valid target and adequate causal history, the standardized score is
+\begin{equation}
+ s_{t,i}=\frac{|y_{t,i}-f_i(X_t)|}{c_i};\qquad s_{t,i}>1\text{ is the calibrated threshold event}.
+ \label{eq:hgb-score}
+\end{equation}
+These equations describe a marginal channel score, not a joint likelihood across the sixteen outputs. Correlated channel residuals and seasonal drift can change the false-alarm behavior without changing any stored threshold. The actual feature history, model identifier, threshold and source validity accompany the exported trace so a reader can determine which earlier readings were used and why a point was withheld.
+
+\subsection{Regularized linear causal prediction}\label{sec:method-m5}
 A second fitted family uses native multioutput ridge regression on the same four earlier multichannel vectors. With $\tilde X\in\mathbb R^{1568\times64}$, $\tilde Y\in\mathbb R^{1568\times16}$, coefficient matrix $W\in\mathbb R^{16\times64}$ and intercept $b\in\mathbb R^{16}$,
 \begin{equation}
  (\widehat W,\widehat b)=\arg\min_{W,b}\|\tilde Y-\tilde XW^T-\mathbf1b^T\|_F^2+\alpha\|W\|_F^2,\qquad\alpha=1.
+ \label{eq:ridge-objective}
 \end{equation}
 The squared residual sum is unaveraged; the intercept is unpenalized. Native multiple targets share the input design without estimating a coupled output-error covariance. Ridge is a regularized linear causal predictor, not an advanced nonlinear model merely because its implementation is maintained~\cite{ridge}.
 
@@ -220,7 +437,22 @@ The training-target standard deviation scales both targets and the corresponding
 
 The linear penalty, SVD solver and intercept setting were fixed before viewing the added aggregate. The test seeds were already known from the published controlled study. This is a post-publication extension rather than prospectively untouched model selection. The additional artifact reuses the original 768 histogram rows and adds 768 ridge evaluations; it does not create 1536 independent new trials. The original eight-method counts, paired analysis and twelve trace byte sequences are preserved.
 
-\subsection{Transport-aware fusion and ablations}
+Ridge gives a low-capacity causal comparator with different failure modes from the histogram family. A linear autoregression is more interpretable at the lag-feature level and has a convex objective, but its coefficients cannot express threshold interactions without feature engineering. The intercept is deliberately unpenalized so that an additive baseline offset is not forced to zero. The SVD solver is selected over a normal-equation-only implementation to handle rank-deficient or collinear lag columns more safely. An independent augmented least-squares calculation verifies the coefficients on small fixtures, and the tests check that changing a future sample cannot alter the current row's prediction.
+
+Training and calibration are separate from HGB despite sharing seeds and raw reference traces. The output returns to physical units after training-target scaling; residuals are calibrated by channel on the same normal-calibration seeds with the same higher-quantile rule. Evaluation covers 768 rows in the already-known test slots. The Ridge result therefore answers the limited question “how did a pre-specified linear family compare on the preserved protocol?” It does not provide an untouched prospective validation. The model's own registry entry and \url{learned-comparison} artifact prevent the app from copying HGB values into the Ridge column if a checkpoint or evaluation record is absent.
+
+For $n=1568$ rows, $q=64$ features and $p=16$ outputs, a direct multi-output ridge fit solves the regularized design for a shared input matrix, with the SVD path dominated by decomposition of that matrix. Inference for a single vector is $O(pq)$ multiply-adds. Offline fitting and immutable export were preferred over browser training because the UI needs rapid view switching, deterministic scores and no hidden model warm-up. A GPU or Rust port would add distribution and parity burdens without evidence that this workload is compute-limited. Performance comparison must include end-to-end artifact preparation and validation, not only a low-level matrix kernel.
+For each channel the fixed calibration threshold and score are
+\begin{equation}
+ c_i^{R}=\max(10^{-8},Q_{0.995}(|y_{t,i}-\widehat y_{t,i}|\mid t\in\mathcal C_{normal})),\qquad
+ s_{t,i}^{R}=|y_{t,i}-\widehat y_{t,i}|/c_i^{R}.
+ \label{eq:ridge-score}
+\end{equation}
+The calibration quantile does not select $\alpha$; the penalty remains fixed at one. This separation matters for the post-publication extension because it prevents choosing both model complexity and alarm threshold against a known test outcome. At the same time, the known test seeds mean that a second evaluation on those rows cannot be called prospective confirmation. The result is a paired extension with explicit reuse, published for transparency and for subsequent independent protocol design.
+
+The model's linearity makes coefficients inspectable but does not make them process-causal. Four lagged values can be correlated proxies for unmeasured operating modes, and the ridge penalty trades coefficient magnitude against training fit without expressing a physical conservation law. The SVD design and separate output regressions are appropriate for the small tabular workload; adding process constraints to the regression target would define a different method and require new calibration and acceptance tests. The release therefore preserves the fitted model, feature order, scaler parameters, calibration thresholds and evaluation matrix under digests. A corrupted or absent checkpoint is a release refusal, not permission to reconstruct a visually similar substitute.
+
+\subsection{Transport-aware fusion and ablations}\label{sec:claim-bs1}
 TASC combines aligned observations with compatible uncertain pseudo-observations under the same conservation factors:
 \begin{equation}
  \min_{Ax=0}\sum_i\rho_{1.5}\left(\frac{x_i-y_i^{aligned}}{\sigma_i}\right)
@@ -230,7 +462,45 @@ For the twelve dry-solids channels, $m_i=y_0^{aligned}\mu_i/\mu_0$ and $\tau_i=\
 
 Removing the prior reproduces aligned Huber. Removing timing uses simultaneous readings. Removing topology removes equality factors while retaining the compatible prior. Those variants test the mechanisms under a fixed authored process. They do not establish that conservation is useless generally. The current batch withholds a complete constrained frame when any required observation is invalid; the separate single-row implementation has an explicitly narrower missing-input admission rule and can expose algebraic factor membership. Neither is a validated industrial diagnosis system.
 
-\section{Controlled experiment}
+The proposal has three admission gates before optimization: identity, unit, sequence and timestamp checks; causal alignment to the declared transport delay; and compatibility of the fixed reference with the measured channel family. At availability time $t_a$, the raw evidence assigned to channel $i$ is selected by
+\begin{equation}
+ t_{e,i}=t_a-\ell_i,\qquad \ell_i=D-d_i,\qquad D=\max_jd_j=14\,\mathrm{s}.
+ \label{eq:tasc-evidence}
+\end{equation}
+This is a causal index operation, not a fitted delay estimate. It discards initial rows without sufficient history and preserves the mapping in exported trace metadata. The prior relation for dry solids is
+\begin{equation}
+ m_i(t_a)=y_0(t_{e,0})\frac{\mu_i}{\mu_0},\qquad
+ \tau_i=\max(0.04\mu_i,0.4),\quad i<12;
+ \qquad E=\{0,\ldots,11\}.
+ \label{eq:tasc-prior}
+\end{equation}
+Four water channels are excluded because a dry-solids ratio cannot supply a physically compatible water prior. A reference from the wrong unit or route is not coerced into the relation; incompatibility removes it or refuses the calculation according to the product's explicit policy.
+
+The loss combines robust measurement deviations with robust deviations from the pseudo-observation under $Ax=0$. The robust threshold limits the effect of a single large standardized residual, while the equality projection couples channels. The two properties can work against localization: one bad observation may be partially allocated to connected channels in order to satisfy a factor. The prior also depends on $y_0$, so its error is not independent of the observation term. Treating the two terms as independent likelihoods would understate uncertainty; this work instead calls the prior a fixed regularizer with an authored scale. There is no posterior covariance or calibrated probability of fault in the implementation.
+The compatibility gate is intentionally narrower than a general engine plugin framework. It accepts only the declared OreFlow dry-solids reference with a known channel ratio and unit basis; a different engine metric must not be routed to this prior merely because it also carries a mass-flow unit. The display may still show a separately verified engine result as context when its manifest binds it to an asset, but inference does not consume it unless a new method specification declares its uncertainty and calibration role.
+
+The ablation design is part of the method specification. No-prior drops only the ratio term and is equivalent to aligned Huber; no-timing drops the delay alignment; no-topology drops the factors while retaining prior and robust measurement terms. A matched comparison can test whether each declared mechanism helps this generated protocol, but it does not establish universal component necessity. A changed recovery factor, for example, is balanced at simultaneous raw time while different channel lags can create transition residuals; it cannot isolate prior mismatch from the alignment transient. The benchmark discloses this coupling and does not tune thresholds on test faults to improve the proposal's result.
+
+For $p=16$ channels and $r=11$ independent factors, each outer reweighting step is a small dense constrained solve. The batch is vectorized across case rows; the operation count is at most thirty solves per scored row and storage grows with the full score and estimate matrices. The current implementation refuses an entire constrained row when a required source is invalid, so its score coverage is lower than per-channel methods. The single-row helper has a narrower prior-coverage recovery path, but this cannot be projected onto batch performance without a new, explicitly matched evaluation. This scope distinction is surfaced in the contract and user interface. Negative localization findings are evidence against claiming the proposal as the preferred detector; the method remains a reproducible proposed mechanism whose usefulness under a different independently measured process remains an open hypothesis.
+\begin{algorithm}[htbp]
+\caption{Apply transport-aligned robust fusion without converting invalid inputs into estimates.}\label{alg:tasc}
+\begin{algorithmic}[1]
+\Require Timestamped channel frame, validity mask, channel delays $d_i$, nominal ratios $\mu_i$, factors $A$
+\Ensure Scores with evidence-lag vector, or a typed unavailable state
+\State Refuse identity, unit, sequence, quality or freshness failures and preserve their reasons
+\State Compute $D=\max_i d_i$ and $\ell_i=D-d_i$; require each needed past sample
+\State Align admitted channels to evidence time $t_a-\ell_i$
+\State Construct compatible dry-solids reference only for its declared channel set
+\State Solve the bounded Huber reweighting iterations subject to the declared factors
+\If{the system is infeasible, non-finite or not converged within its limit}
+  \State \Return unavailable with the solver refusal reason
+\EndIf
+\State Apply fixed normal-calibration limits and retain explicit score coverage
+\State \Return scores, evidence lags and source/reference provenance
+\end{algorithmic}
+\end{algorithm}
+
+\section{Experimental protocol}
 \subsection{Families, splits and dependence}
 The experiment spans twelve families: healthy load transition, feed bias, cyclone drift, frozen source, incompatible unit, incorrect binding, missing observation, out-of-order sequence, concentrate imbalance, changed recovery relation, water discrepancy and unmodeled transport delay. Known quality masks emulate an ingestion decision; they are not a learned source-fault detector.
 
@@ -250,7 +520,7 @@ Event aggregation is separate from pointwise scoring. Detection latency is finit
 
 Paired percentile intervals use 5000 resamples of the sixteen complete test-seed blocks with random seed 414. Family, severity, channel and time dependence remain together. A source-valid analysis also removes all five quality-rejection families, leaving 448 common-support scenario slots. The intervals describe this synthetic process and its weighting, without estimating industrial population uncertainty.
 
-\section{Measured comparisons}
+\section{Results}
 \subsection{Detection, false alerts and coverage}
 Table~\ref{tab:results} gives pooled pointwise results. The engineering threshold has no false alerts in this matrix but recall only 0.3065. That observation does not make its field false-positive probability zero. Simultaneous WLS has recall 0.1481; aligned Huber reaches 0.3362. The causal predictor has recall 0.8399 and false-positive rate approximately 0.01591 after rejected finite values are excluded from its feature history.
 
@@ -261,24 +531,34 @@ Table~\ref{tab:results} gives pooled pointwise results. The engineering threshol
 
 TASC reaches recall 0.3419, precision 0.4499 and false-positive rate approximately 0.00888. Removing topology improves recall to 0.5191 and precision to 0.6558. Removing the prior reproduces aligned Huber. Removing timing reduces both recall and false alerts, a tradeoff rather than evidence of an unqualified improvement. The source-valid subset preserves the unfavorable recall ordering.
 
+Figure~\ref{fig:comparison} places the alert ratios beside the separate score-support quantity, so the constrained methods' refusal rate is visible when comparing their false-positive rate.
+
+Figure~\ref{fig:family-method-recall} exposes which disturbance families contribute to pooled ratios. Blank cells denote families without positive-label support, not zero detection. The family-level view prevents a high pooled score from concealing that the method succeeds on only a subset of fault mechanisms.
+
 \begin{figure}[htbp]\centering
-\includegraphics[width=\textwidth]{../shared/comparison.png}
-\caption{All eight alternatives, including every ablation. Detection, false-alert rate and score coverage have different denominators; lower alert rate with larger refusal support is not a free accuracy gain.}
+\includegraphics[width=\textwidth]{../shared/comparison.pdf}
+\caption{All eight alternatives, including every ablation. Detection, false-alert rate and score coverage have different denominators; lower alert rate with larger refusal support is not a free accuracy gain.}\label{fig:comparison}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{../shared/family-method-recall.pdf}
+\caption{Pointwise recall calculated from every method and family row in the committed benchmark. Blank cells have no positive support, and the heatmap does not portray site-fault prevalence.}\label{fig:family-method-recall}
 \end{figure}
 
 Complete-frame methods have 256000 unscorable entries, compared with 16000 for the independent threshold and forecast. Source-invalid coordinates are excluded from numerical scoring; constrained methods additionally withhold other coordinates of those incomplete frames. This difference affects false-positive denominators and must accompany any pooled comparison.
 
 \subsection{Paired uncertainty and severity}
 TASC minus aligned-Huber recall is 0.0056875, with paired 95\% interval $[0.0043750,0.0070938]$. Its recall difference from the predictor is $-0.4980312$, interval $[-0.5293133,-0.4610281]$. The difference from no-topology is $-0.1771875$, interval $[-0.1792188,-0.1752812]$. The small positive gain over aligned Huber coexists with much larger losses to the other comparisons.
+Each interval resamples sixteen complete held-out seed blocks with 5000 bootstrap draws and fixed seed 414. The protocol rows within a seed are kept together because family, severity and channel-time observations share its generated load/noise history. Resampling individual channel-time cells would falsely increase the effective sample size and narrow the interval. These percentile intervals summarize the fixed synthetic generator and evaluation weights; they are not a field-performance confidence interval and do not account for model-development reuse of the test seeds in the Ridge extension.
 
 \begin{figure}[htbp]\centering
-\includegraphics[width=.95\textwidth]{../shared/paired.png}
-\caption{Paired recall differences using complete seed blocks. The narrow negative interval against no-topology applies to this authored process and fixed prior, not to every conservation-based estimator.}
+\includegraphics[width=.95\textwidth]{../shared/paired.pdf}
+\caption{Paired recall differences using complete seed blocks. The narrow negative interval against no-topology applies to this authored process and fixed prior, not to every conservation-based estimator.}\label{fig:paired}
 \end{figure}
 
 \begin{figure}[htbp]\centering
-\includegraphics[width=.98\textwidth]{../shared/severity.png}
-\caption{Measured severity response at fixed noise scale. Repeated controls and quality scenarios retain the same protocol weight at each slot. Curves summarize the controlled matrix rather than a distribution of industrial failure magnitudes.}
+\includegraphics[width=.98\textwidth]{../shared/severity.pdf}
+\caption{Measured severity response at fixed noise scale. Repeated controls and quality scenarios retain the same protocol weight at each slot. Curves summarize the controlled matrix rather than a distribution of industrial failure magnitudes.}\label{fig:severity}
 \end{figure}
 
 \subsection{Paired extension with a second fitted family}
@@ -286,9 +566,11 @@ Ridge has 29454 true positives, 51003 false positives and 2546 false negatives. 
 
 The ridge-minus-histogram recall difference is 0.0805. A 5000-resample, seed-414 bootstrap over the same sixteen complete seed blocks gives the 95\% interval $[0.0482797,0.1189695]$. Family, severity, channel and time dependence remain inside each block. Reused test slots and supplied admission masks limit this interpretation to the authored design.
 
+Figure~\ref{fig:ridge-comparison} isolates the paired recall gain and the accompanying false-positive and precision costs, while Figure~\ref{fig:paired} shows seed-block uncertainty for TASC's original comparisons. Figure~\ref{fig:severity} shows how the fixed-scale scores respond to the four authored magnitudes; repeated healthy and quality-control rows retain their protocol weight at every severity.
+
 \begin{figure}[htbp]\centering
-\includegraphics[width=.98\textwidth]{../shared/ridge-comparison.png}
-\caption{The additional fitted linear family gains recall at a higher false-alert rate. These are paired records on the already-known synthetic protocol, including 768 reused histogram rows. No universal advantage is inferred.}
+\includegraphics[width=.98\textwidth]{../shared/ridge-comparison.pdf}
+\caption{The additional fitted linear family gains recall at a higher false-alert rate. These are paired records on the already-known synthetic protocol, including 768 reused histogram rows. No universal advantage is inferred.}\label{fig:ridge-comparison}
 \end{figure}
 
 Independent augmented least squares reproduces ridge coefficients to approximately $3.1\times10^{-14}$, the intercept to $2.2\times10^{-14}$ and original-unit predictions to $4.0\times10^{-12}$. Separate recomputation from the actual checkpoint reconciles all 768 ridge counts and event latencies, its higher-quantile calibration and the paired interval. Missing model manifests, wrong checkpoint identities and missing or duplicate protocol cells fail validation.
@@ -296,7 +578,10 @@ Independent augmented least squares reproduces ridge coefficients to approximate
 \subsection{Why closure can hurt localization}
 A balance factor observes a syndrome, not an instrument identity. In a three-channel flotation balance, an extra 10\,t/h at feed and a missing 10\,t/h at tailings produce the same scalar residual. One equation leaves two unconstrained physical directions. A unique weighted optimum comes from uncertainty assumptions; it does not eliminate that ambiguity.
 
+Formally, for one row $a^Tx=0$ and a discrepancy syndrome $s=a^Ty$, any error vector $e$ with $a^Te=s$ explains the observation residual. The solution set has dimension two in this three-channel example unless bounds or additional independent measurements are introduced. Choosing a quadratic metric selects a minimum-cost member of this set, but the result depends on the variance weights and does not identify which sensor is wrong. The display can therefore show the factor and contributing streams as context, but a specific alarm badge must remain tied to the method's numerical evidence rather than being promoted to an equipment-cause diagnosis.
+
 Projection can spread one contaminated observation among correlated channels. A graph-local correction may therefore appear persuasive while mislocalizing the underlying disturbance. The negative no-topology comparison indicates that the particular equality/prior combination is not justified as a generally better detector on this process. A different site, storage model or uncertainty structure requires a new held-out experiment, not retrospective threshold adjustment.
+This result is a concrete counterexample to the intuition that adding more graph structure must improve a detector. The prior is correlated with upstream measurement, the equality rows couple errors, and all constrained methods lose more score support when one required source is absent. The negative result should remain in the product and manuscript even if a future experiment changes the ranking; a new model would need its own predeclared hypothesis, matched baseline, held-out data, ablations and interval. It would be methodologically incorrect to tune the current fixed test matrix until TASC appears preferable, then report that result as independent validation.
 
 \section{Independent numerical and software verification}
 Weighted solutions were compared with independent constrained/KKT calculations. Forty-eight robust systems were independently optimized in constraint null spaces; maximum objective differences were at numerical precision. Aggregate counts were recomputed over all 6144 cells. Scored-point counts match numerical denominators, and wholly missed events have no finite latency.
@@ -307,7 +592,11 @@ Channel snapshot checks resolved 245760 method/channel/time values to their exac
 
 Four progressive bilingual lesson pairs, eight EN/ES notebook files, import the maintained methods. They execute weighted correction sensitivity, healthy transport alignment, changing solids inventory, identical-input Huber/HGB comparison, missingness, ambiguity and full paired analysis. Every lesson has numerical answers, figures and explicit limitations. Fresh copied executions reproduce their accepted output bytes. Successful execution alone would not establish physical interpretation; the inventory sign and null-ratio meanings are checked as part of the scientific explanation.
 
-\section{Limitations and applicability}
+The acceptance suite also separates artifact, browser, model and route checks. Schema tests refuse malformed or absent records; model tests compare weighted and robust solutions against independent small-system solvers; learned-method tests check the checkpoint digests, causal lag construction, calibration boundary and original-unit predictions. The shell and product browser gate exercises 1,162 measured states across route, shell, Focus disclosure, language/theme, view, area, asset and replay states. Dedicated diagram geometry checks cover all nine area circuits, while screenshot review must still judge composition and legibility because a route-count test cannot detect a visually poor diagram. These gates are complementary: exact bytes do not prove visual usefulness, and a screenshot does not prove numerical correctness.
+
+Verification establishes conformance to committed schemas, declared reference calculations and interactive state contracts in the tested environment. It does not establish uptime, production cybersecurity certification, operator acceptance, compatibility with a specific DCS, actual plant measurement accuracy or useful alarms. The public domain check is separate from all local test results. The final deployment is accepted only after the current release identifier is read from the canonical HTTPS origin and its public route interactions are rechecked; a successful CI workflow or generic HTTP 200 alone is insufficient evidence.
+
+\section{Discussion and limitations}
 The sixteen-channel generator is a short authored process anchored to one reference. It omits many chemical changes, maintenance states, nonlinear dynamics, correlated measurement errors and industrial modes. Known quality masks emulate input rejection. Delay and uncertainty metadata are assumed, not estimated from field instruments. The current constrained batch does not infer dynamic inventory or general missing-coordinate observability.
 
 The fourteen external sources retain independent cases. Their breadth cannot be interpreted as fourteen calibrated models of one operating plant. The fixed dry-solids prior covers no water chemistry and is not a live engine ensemble. Algebraic factor membership and an interpretable diagram are not automatic root-cause diagnosis. No site historian, surveyed geometry, production authorization or operator acceptance establishes external validity.
@@ -315,6 +604,10 @@ The fourteen external sources retain independent cases. Their breadth cannot be 
 The settling column's convergence result applies only to its default input. Its geometry and throughput do not size the displayed thickener. Ideal crosscurrent SX, shrinking-core kinetics and Faraday accounting exclude industrial countercurrent transport, mineral-general chemistry and electrochemical side effects beyond the stated efficiency. No tailings stability or safe operating assurance follows from an equipment view.
 
 A visual integration may still be useful for inspecting relationships, provenance and missing data when these boundaries are explicit. Evaluating operational benefit requires measured site use, independently calibrated mappings/time support and outcomes that remain favorable under held-out operating regimes.
+
+The internal-validity boundary is the scripted generator, known delays, fixed factor matrix, fixed noise law, explicit quality masks and test-seed reuse by the follow-on Ridge analysis. The external-validity boundary includes one small authored plant, one fixed OreFlow ratio reference, no operating historian, no surveyed geometry and no process-mode variation from a real mine. Construct validity is also limited: pointwise recall measures the defined synthetic channel labels, not alarm usefulness, time to intervention, metal-accounting accuracy or a human engineer's ability to locate a fault. The visual system's area requirements are justified by process context and reference review, while its current data still cannot establish live operating condition. Each claim should be read within the boundary named by its source artifact and test.
+
+The main risk in the current method study is not only sample size but model-form mismatch: steady-state equality factors, known lags, fixed variances and a correlated prior are strong assumptions. The main risk in the user-facing plant interface is evidence confusion: authored nominal rates, simulated trace values, third-party engine outputs and live observations can look numerically similar unless labels, time, unit and provenance stay visible. A future operating deployment needs a real read-only source configuration, signed tag/asset mapping, certified units and clock policy, process-owner review of every boundary, alert rationalization, observation-quality diagnostics and an independent trial. Any public operating claim should follow those gates rather than the fact that the visual drawing is clickable.
 
 \section{Reproduction and availability}
 The public repository supplies source, source lock, compact observations, metadata for both fitted families, comparison counts, paired analysis, notebook outputs and figure code. External roots hold raw caches, the trusted joblib checkpoint and temporary computations. Each checkpoint digest is in its model manifest; an unknown serialized model must not be loaded merely because it has a filename resembling the expected one.
@@ -327,6 +620,8 @@ The source and model commands are \texttt{run.py sources}, \texttt{run.py all --
 A connected plant view can preserve equipment identity, dimensional meaning, source quality and causal evidence time while consuming actual independent process-engine outputs. The implementation provides synchronized geometry, directed diagrams, observations and provenance, together with a bounded read-only source path.
 
 The controlled models also expose a substantive limitation: robust conservation fusion does not automatically improve discrepancy localization. TASC's small recall gain over aligned Huber is outweighed by losses to causal prediction and its no-topology ablation in this experiment. Retaining coverage and those comparisons is necessary before interpreting an equipment color as evidence about a physical process.
+
+The next scientifically justified step is to test the model family against independently acquired, de-identified plant observations with verified source clocks, unit mappings, storage dynamics and adjudicated events, while preserving an untouched temporal holdout. For the interface, the next acceptance step is real user review of the global and area-specific views at desktop and phone sizes after the release build is verified on the canonical domain. Until those evidence gaps are closed, OreBridge is a reproducible reference engineering workspace and controlled methods study, not an operating diagnosis or control product.
 
 \input{../shared/references.tex}
 \end{document}

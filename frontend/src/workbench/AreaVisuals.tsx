@@ -32,6 +32,17 @@ const AREA_POS: Record<AreaId, XY> = {
   utilities: { x: 1360, y: 380 },
 };
 
+const WATER_PLAN_POS: Record<Exclude<AreaId, 'water-balance'>, XY> = {
+  'mine-extraction': { x: 200, y: 215 },
+  'crushing-stockpiling': { x: 560, y: 215 },
+  grinding: { x: 920, y: 215 },
+  flotation: { x: 1280, y: 215 },
+  'thickening-filtration': { x: 200, y: 545 },
+  'leach-sx-ew': { x: 560, y: 545 },
+  tailings: { x: 920, y: 545 },
+  utilities: { x: 1280, y: 545 },
+};
+
 const DETAIL_LAYOUT: Partial<Record<AreaId, Record<string, XY>>> = {
   'mine-extraction': { PIT:{x:390,y:380}, SHV:{x:650,y:380}, TRK:{x:910,y:380} },
   'crushing-stockpiling': { ROM:{x:300,y:380}, CV1:{x:520,y:380}, CR1:{x:740,y:380}, SC1:{x:990,y:250}, CR2:{x:990,y:510} },
@@ -130,7 +141,7 @@ function AreaHoverInfo({ s, model }: { s: ViewState; model: AreaModel }) {
   </span>;
 }
 
-function AreaPreview({ s, areaId }: { s: ViewState; areaId: AreaId | null }) {
+export function AreaPreview({ s, areaId }: { s: ViewState; areaId: AreaId | null }) {
   const lang = useShellLang();
   if (!areaId) return <div className="ob-area-preview empty">{lang === 'es' ? 'Pase el cursor o enfoque un área para ver su circuito y límites.' : 'Hover or focus an area to inspect its circuit and boundaries.'}</div>;
   const model = buildAreaModel(s.plant, areaId), area = model.area!;
@@ -172,7 +183,7 @@ function Metric({ label, value, unit, note }: { label: string; value: string | n
   return <div className="ob-area-metric"><span>{label}</span><strong>{value}{unit && <small> {unit}</small>}</strong>{note && <em>{note}</em>}</div>;
 }
 
-function AreaInformation({ s, model }: { s: ViewState; model: AreaModel }) {
+export function AreaInformation({ s, model }: { s: ViewState; model: AreaModel }) {
   const lang = useShellLang();
   const area = model.area;
   if (!area) return <div className="ob-overview-summary">
@@ -232,17 +243,15 @@ function AreaProcessGuide({ areaId }: { areaId: NonNullable<AreaModel['area']>['
   </section>;
 }
 
-export function PlantOverviewView({ s }: { s: ViewState }) {
+export function PlantOverviewView({ s, onPreviewArea }: { s: ViewState; onPreviewArea: (id: AreaId | null) => void }) {
   const lang = useShellLang();
-  const [previewArea, setPreviewArea] = useState<AreaId | null>(null);
   const model = buildAreaModel(s.plant, s.scope);
   const isGlobal = s.scope === 'global';
   return <AtlasFrame s={s} title={{ en: isGlobal ? 'Connected plant overview' : `${model.area!.name.en} · area workspace`, es: isGlobal ? 'Vista general de planta conectada' : `${model.area!.name.es} · área de trabajo` }}>
     <div className="ob-atlas-view" data-scope={s.scope}>
       {!isGlobal && <AreaSelector s={s}/>}
       {!isGlobal && <header className="ob-atlas-heading"><div><span className="ob-eyebrow">{isGlobal ? (lang === 'es' ? 'MINA → PLANTA' : 'MINE → PLANT') : (lang === 'es' ? 'ÁREA DE PROCESO' : 'PROCESS AREA')}</span><h2>{isGlobal ? (lang === 'es' ? 'Operación minera y planta de procesos' : 'Mine and mineral processing plant') : model.area!.name[lang]}</h2><p>{isGlobal ? (lang === 'es' ? 'Seleccione un área para abrir su vista de proceso, información y evidencia.' : 'Select an area to open its process views, information and evidence.') : model.area!.purpose[lang]}</p></div><span className={`ob-source-badge ${s.live === null ? 'synthetic' : 'live'}`}><i/>{s.live === null ? (lang === 'es' ? 'REPRODUCCIÓN SINTÉTICA' : 'SYNTHETIC REPLAY') : (lang === 'es' ? 'GATEWAY SOLO LECTURA' : 'READ-ONLY GATEWAY')}</span></header>}
-      {isGlobal && <AreaInformation s={s} model={model}/>}
-      {isGlobal ? <div className="ob-overview-body ob-overview-flowsheet"><div className="ob-overview-card"><GlobalProcessMap s={s} overview onPreview={setPreviewArea}/></div><aside className="ob-overview-side"><h3>{lang === 'es' ? 'Detalle del área' : 'Area detail preview'}</h3><AreaPreview s={s} areaId={previewArea}/></aside></div> : <>
+      {isGlobal ? <div className="ob-overview-body ob-overview-flowsheet"><div className="ob-overview-card"><GlobalProcessMap s={s} overview onPreview={onPreviewArea}/></div></div> : <>
         <AreaInformation s={s} model={model}/>
         <section className="ob-area-overview-grid" aria-label={lang === 'es' ? 'Resumen del área' : 'Area overview'}>
         <div className="ob-area-workspace-main"><div className="ob-section-title"><h3>{lang === 'es' ? 'Activos y límites del área' : 'Area assets and boundaries'}</h3><span>{model.coreAssets.length} {lang === 'es' ? 'equipos internos' : 'core assets'}</span></div>
@@ -323,9 +332,6 @@ export function SitePlanView({ s }: { s: ViewState }) {
   const model = buildAreaModel(s.plant, s.scope);
   const selectedArea = s.scope === 'global' ? null : model.area;
   const visibleAreas = selectedArea ? [selectedArea] : PLANT_AREAS;
-  // The water-balance reference layout uses the full plant coordinate range.
-  // Match the labeled area footprint to the SVG boundary so edge equipment is
-  // not falsely shown outside its own area.
   const siteFootprint = { x: 40, y: 70, width: 1400, height: 670 };
   const positions = useMemo(() => {
     const raw = layoutFor(model);
@@ -343,7 +349,7 @@ export function SitePlanView({ s }: { s: ViewState }) {
         </defs>
         <rect width={W} height={H} fill="url(#ob-site-grid)"/>
         <rect className="ob-site-boundary" x="40" y="70" width="1400" height="670" rx="10"/>
-        {s.scope !== 'global' && <g aria-label={lang === 'es' ? 'Huella de referencia del área' : 'Reference area footprint'}>
+        {s.scope !== 'global' && s.scope !== 'water-balance' && <g aria-label={lang === 'es' ? 'Huella de referencia del área' : 'Reference area footprint'}>
           <rect className="ob-site-building" x={siteFootprint.x} y={siteFootprint.y} width={siteFootprint.width} height={siteFootprint.height} rx="4"/>
           <text className="ob-site-building-label" x="110" y="120">{areaName(s.scope, lang).toLocaleUpperCase(lang)} · {lang === 'es' ? 'DISTRIBUCIÓN DE REFERENCIA · NO ES LEVANTAMIENTO' : 'REFERENCE LAYOUT · NOT SURVEYED'}</text>
         </g>}
@@ -356,6 +362,34 @@ export function SitePlanView({ s }: { s: ViewState }) {
           <path d="M150 258H365M535 258H628M800 258H900M1072 258H1190" markerEnd="url(#ob-site-arrow)"/>
           <path d="M472 330V516H702M1010 330V516H1252" markerEnd="url(#ob-site-arrow)"/>
         </g>}
+        {s.scope === 'water-balance' && <g className="ob-water-site-map" data-water-spatial-network="true">
+          <text className="ob-site-building-label" x="82" y="62">{lang === 'es' ? 'PLANO DE REFERENCIA DE PLANTA · ACTIVOS CON APORTE DE AGUA · NO ES LEVANTAMIENTO' : 'PLANT REFERENCE PLAN · WATER-BEARING ASSETS · NOT SURVEYED'}</text>
+          <path className="ob-water-site-road" d="M70 370H1410M380 96V650M740 96V650M1100 96V650"/>
+          <path className="ob-water-site-road-center" d="M70 370H1410M380 96V650M740 96V650M1100 96V650"/>
+          <g className="ob-site-north" transform="translate(1390 55)"><path d="M0 28 12 0 24 28 12 21Z"/><text x="12" y="43" textAnchor="middle">N</text></g>
+          {PLANT_AREAS.filter((area) => area.id !== 'water-balance').map((area) => {
+            const point = WATER_PLAN_POS[area.id as Exclude<AreaId, 'water-balance'>];
+            const assets = model.coreAssets.filter((asset) => area.assetIds.includes(asset.id));
+            const zoneX = point.x - 160, zoneY = point.y - 110;
+            return <g key={area.id} className="ob-water-plan-zone" data-area-id={area.id} style={{ '--area-color': area.color } as CSSProperties}>
+              <rect x={zoneX} y={zoneY} width="320" height="220" rx="8"/>
+              <text className="ob-water-plan-area-name" x={zoneX + 16} y={zoneY + 24}>{area.name[lang]}</text>
+              <text className="ob-water-plan-area-count" x={zoneX + 16} y={zoneY + 43}>{assets.length ? `${assets.length} ${lang === 'es' ? 'equipos con aporte de agua' : 'water-bearing assets'}` : (lang === 'es' ? 'Sin corrientes de agua modeladas' : 'No water-bearing streams modeled')}</text>
+              {assets.map((asset, index) => {
+                const status = assetState(asset, s.trace, s.step, s.method, s.live, s.now, s.plant);
+                const x = zoneX + 44 + (index % 4) * 80;
+                const y = zoneY + 84 + Math.floor(index / 4) * 82;
+                return <g key={asset.id} className={`ob-plan-asset-dot core ob-water-plan-asset ${s.selected === asset.id ? 'selected' : ''}`} transform={`translate(${x} ${y})`} role="button" tabIndex={0} aria-label={`${asset.id} ${asset.name[lang]} · ${status}`} aria-pressed={s.selected === asset.id}
+                  onMouseEnter={() => s.onHoverAsset(asset.id)} onMouseLeave={() => s.onHoverAsset(null)} onFocus={() => s.onHoverAsset(asset.id)} onBlur={() => s.onHoverAsset(null)} onClick={() => s.onSelect(asset.id)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); s.onSelect(asset.id); } }}>
+                  <circle className={`ob-water-plan-status state-${status}`} r="32"/>
+                  <PlanGlyph asset={asset} width={62} height={42}/>
+                  <text className="ob-water-plan-asset-id" y="31" textAnchor="middle">{asset.id}</text>
+                  <title>{asset.name[lang]} · {area.name[lang]} · {status}</title>
+                </g>;
+              })}
+            </g>;
+          })}
+        </g>}
         {s.scope === 'global' ? visibleAreas.map((area) => {
           const areaModel = buildAreaModel(s.plant, area.id);
           const group = areaModel.coreAssets;
@@ -365,7 +399,7 @@ export function SitePlanView({ s }: { s: ViewState }) {
             <rect className="ob-site-area-hit" width="210" height="136" fill="transparent" pointerEvents="all"/><text className="ob-plan-title" x="16" y="25">{area.name[lang]}</text><text className="ob-plan-count" x="16" y="43">{group.length} {lang === 'es' ? 'equipos' : 'assets'} · {lang === 'es' ? 'abrir' : 'open'} ↗</text>
             {assets.map((asset, index) => <g key={asset.id} transform={`translate(${10 + index * 48},57)`} className="ob-plan-asset" onClick={(e) => { e.stopPropagation(); s.onSelect(asset.id); s.onScopeChange(area.id); }}><EquipmentGlyph asset={asset} compact/><text x="30" y="57" textAnchor="middle">{asset.id}</text></g>)}
           </g>;
-        }) : model.coreAssets.map((asset) => {
+        }) : s.scope === 'water-balance' ? null : model.coreAssets.map((asset) => {
           const point = positions.get(asset.id) ?? sortedFallback(model, asset, 0); const core = model.coreAssets.some((item) => item.id === asset.id); const status = assetState(asset, s.trace, s.step, s.method, s.live, s.now, s.plant);
           const footprintWidth = core ? Math.max(132, Math.min(230, asset.size[0] * 2.15)) : 72;
           const footprintDepth = core ? Math.max(92, Math.min(166, asset.size[2] * 2.05)) : 52;
@@ -383,7 +417,7 @@ export function SitePlanView({ s }: { s: ViewState }) {
           </g>;
         })}
       </svg></div>
-      <div className="ob-plan-legend"><span><i className="ob-plan-swatch mine"/>{lang === 'es' ? 'Minería' : 'Mining'}</span><span><i className="ob-plan-swatch process"/>{lang === 'es' ? 'Proceso' : 'Process'}</span><span><i className="ob-plan-swatch water"/>{lang === 'es' ? 'Agua/solución' : 'Water/solution'}</span><span>{lang === 'es' ? 'Los valores de referencia no son telemetría de sitio.' : 'Authored reference values are not site telemetry.'}</span></div>
+      <div className="ob-plan-legend"><span><i className="ob-plan-swatch mine"/>{lang === 'es' ? 'Minería' : 'Mining'}</span><span><i className="ob-plan-swatch process"/>{lang === 'es' ? 'Proceso' : 'Process'}</span><span><i className="ob-plan-swatch water"/>{lang === 'es' ? 'Agua/solución' : 'Water/solution'}</span>{s.scope === 'water-balance' && <span>{model.coreAssets.length} {lang === 'es' ? 'activos participantes en 8 áreas de planta' : 'participating assets across 8 plant areas'}</span>}<span>{lang === 'es' ? 'Los valores de referencia no son telemetría de sitio.' : 'Authored reference values are not site telemetry.'}</span></div>
       {s.scope === 'global' && <AreaPreview s={s} areaId={previewArea}/>}
     </div>
   </AtlasFrame>;
@@ -601,19 +635,32 @@ function WaterBalanceDiagram({ s, model }: { s: ViewState; model: AreaModel }) {
 }
 
 const GLOBAL_PROCESS_POS: Record<AreaId, XY> = {
-  'mine-extraction': { x: 160, y: 175 },
-  'crushing-stockpiling': { x: 480, y: 175 },
-  grinding: { x: 800, y: 175 },
-  flotation: { x: 1120, y: 175 },
-  'thickening-filtration': { x: 1440, y: 175 },
-  'leach-sx-ew': { x: 480, y: 425 },
-  'water-balance': { x: 800, y: 425 },
-  tailings: { x: 1120, y: 425 },
-  utilities: { x: 1440, y: 425 },
+  'mine-extraction': { x: 250, y: 110 },
+  'crushing-stockpiling': { x: 750, y: 110 },
+  grinding: { x: 1250, y: 110 },
+  flotation: { x: 1250, y: 490 },
+  'thickening-filtration': { x: 750, y: 490 },
+  'leach-sx-ew': { x: 250, y: 490 },
+  'water-balance': { x: 250, y: 920 },
+  tailings: { x: 750, y: 920 },
+  utilities: { x: 1250, y: 920 },
+};
+
+const GLOBAL_OVERVIEW_POS: Record<AreaId, XY> = {
+  'mine-extraction': { x: 250, y: 110 },
+  'crushing-stockpiling': { x: 750, y: 110 },
+  grinding: { x: 1250, y: 110 },
+  flotation: { x: 1250, y: 465 },
+  'thickening-filtration': { x: 750, y: 465 },
+  'leach-sx-ew': { x: 250, y: 465 },
+  'water-balance': { x: 250, y: 820 },
+  tailings: { x: 750, y: 820 },
+  utilities: { x: 1250, y: 820 },
 };
 
 export function GlobalProcessMap({ s, overview = false, onPreview, linkedSelection, onLinkedSelect }: { s: ViewState; overview?: boolean; onPreview?: (id: AreaId | null) => void; linkedSelection?: string | null; onLinkedSelect?: (id: string) => void }) {
   const lang = useShellLang();
+  const positions = overview ? GLOBAL_OVERVIEW_POS : GLOBAL_PROCESS_POS;
   const areaOf = (assetId: string) => PLANT_AREAS.find((area) => area.assetIds.includes(assetId));
   const routeGroups = new Map<string, { source: AreaId; target: AreaId; streams: Plant['streams']; nominal: number; water: number; material: string; unit: string }>();
   for (const stream of s.plant.streams) {
@@ -626,31 +673,43 @@ export function GlobalProcessMap({ s, overview = false, onPreview, linkedSelecti
     route.streams.push(stream); route.nominal += stream.nominal; route.water += water; routeGroups.set(key, route);
   }
   const routes = [...routeGroups.values()];
-  return <section className="ob-global-flowsheet" aria-label={lang === 'es' ? 'Flujograma global mina a producto' : 'Global mine-to-product flowsheet'}>
-    <div className="ob-section-title"><h3>{lang === 'es' ? 'Rutas de proceso y servicios de planta' : 'Plant process and service routes'}</h3><span>{lang === 'es' ? 'Concentración · lixiviación / SX-EW · agua y servicios' : 'Concentration · leach / SX-EW · water and utilities'}</span></div>
-    <span className="ob-diagram-scroll-hint">{lang === 'es' ? overview ? 'Desplace horizontalmente para ver toda la planta y verticalmente para llegar a la fila inferior' : 'Desplace horizontalmente para inspeccionar el flujograma completo' : overview ? 'Scroll horizontally to see the full plant; scroll down to reach the lower row' : 'Scroll horizontally to inspect the full plant flowsheet'}</span>
-    <div className="ob-diagram-scroll" role="region" tabIndex={0} aria-label={lang === 'es' ? 'Flujograma global desplazable' : 'Scrollable global flowsheet'}><svg className="ob-global-flowsheet-svg" viewBox="0 0 1700 600" role="img" aria-label={lang === 'es' ? 'Rutas separadas de concentrador y lixiviación con áreas conectadas' : 'Separate concentrator and leach routes with connected plant areas'}>
+  return <section className={`ob-global-flowsheet ${overview ? 'overview' : 'schematic'}`} aria-label={lang === 'es' ? 'Flujograma global mina a producto' : 'Global mine-to-product flowsheet'}>
+    {!overview && <span className="ob-diagram-scroll-hint">{lang === 'es' ? 'Seleccione un área para abrir su circuito detallado.' : 'Select an area to inspect its detailed process circuit.'}</span>}
+    <div className="ob-diagram-scroll" role="region" tabIndex={0} aria-label={lang === 'es' ? 'Flujograma global por área' : 'Global area process flowsheet'}><svg className="ob-global-flowsheet-svg" viewBox={overview ? '0 0 1500 950' : '0 0 1500 1020'} role="img" aria-description={lang === 'es' ? 'Elija una de las nueve áreas para abrir su flujograma detallado. Los caudales son tasas de referencia sintéticas; el balance no está calculado.' : 'Select any of the nine areas to open its detailed flowsheet. Rates are synthetic references; no balance is calculated.'} aria-label={lang === 'es' ? 'Circuito global mina a producto con rutas de proceso y servicio' : 'Global mine-to-product process and service flowsheet'}>
       <defs><marker id="ob-global-flow-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="context-stroke"/></marker></defs>
-      <rect className="ob-flowsheet-band sulfide" x="26" y="38" width="1648" height="220"/>
-      <text className="ob-flowsheet-lane-title" x="48" y="64">{lang === 'es' ? 'RUTA DE SULFUROS · CONCENTRADOR' : 'SULFIDE ROUTE · CONCENTRATOR'}</text>
-      <rect className="ob-flowsheet-band oxide" x="345" y="298" width="1329" height="208"/>
-      <text className="ob-flowsheet-lane-title" x="370" y="324">{lang === 'es' ? 'RUTA DE ÓXIDOS · LIXIVIACIÓN / SX-EW' : 'OXIDE ROUTE · LEACH / SX-EW'}</text>
-      <text className="ob-flowsheet-lane-title water" x="45" y="558">{lang === 'es' ? 'AGUA, RECUPERACIÓN Y SERVICIOS COMPARTIDOS' : 'SHARED WATER, RECOVERY AND UTILITIES'}</text>
+      <text className="ob-flowsheet-lane-title" x="140" y={overview ? 32 : 18}>{lang === 'es' ? '01 · EXTRACCIÓN Y CONCENTRACIÓN' : '01 · EXTRACTION AND CONCENTRATION'}</text>
+      <text className="ob-flowsheet-lane-title" x="140" y={overview ? 295 : 300}>{lang === 'es' ? '02 · FLOTACIÓN, LIXIVIACIÓN Y ESPESAMIENTO' : '02 · FLOTATION, LEACHING AND THICKENING'}</text>
+      <text className="ob-flowsheet-lane-title water" x="140" y={overview ? 650 : 690}>{lang === 'es' ? '03 · AGUA, RELAVES Y SERVICIOS' : '03 · WATER, TAILINGS AND UTILITIES'}</text>
       {routes.map((route, index) => {
-        const a = GLOBAL_PROCESS_POS[route.source], b = GLOBAL_PROCESS_POS[route.target];
-        const sourceY = a.y + 54, targetY = b.y + 54;
-        const start = { x: a.x + 114, y: sourceY + ((index % 3) - 1) * 8 };
-        const end = { x: b.x - 114, y: targetY - ((index % 3) - 1) * 8 };
+        const a = positions[route.source], b = positions[route.target];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const horizontal = Math.abs(dx) >= Math.abs(dy);
+        const rowSpan = Math.abs(dy) > 400;
+        const trackX = a.x <= b.x ? 72 : 1428;
+        const start = horizontal
+          ? { x: a.x + Math.sign(dx || 1) * 114, y: a.y + 50 + ((index % 3) - 1) * 7 }
+          : { x: rowSpan ? trackX : a.x, y: a.y + Math.sign(dy) * 78 };
+        const end = horizontal
+          ? { x: b.x - Math.sign(dx || 1) * 114, y: b.y + 50 - ((index % 3) - 1) * 7 }
+          : { x: rowSpan ? trackX : b.x, y: b.y - Math.sign(dy) * 78 };
         const color = route.material === 'water' || route.material === 'solution' ? '#39a8c8' : streamColor(route.streams[0]);
         const isWater = route.material === 'water' || route.material === 'solution';
-        const lane = Math.max(90, Math.min(520, (start.y + end.y) / 2 + ((index % 3) - 1) * 22));
-        const d = Math.abs(start.y - end.y) < 20 ? `M${start.x} ${start.y} H${end.x}` : `M${start.x} ${start.y} H${start.x + 28} V${lane} H${end.x - 28} V${end.y} H${end.x}`;
-        const labelShift = route.source === 'utilities' && route.target === 'grinding' ? 82 : 0;
-        const midY = Math.abs(start.y - end.y) < 20 ? start.y - 13 - (index % 3) * 15 : lane - 8;
+        const lane = horizontal ? (start.x + end.x) / 2 : (start.y + end.y) / 2;
+        const d = horizontal
+          ? `M${start.x} ${start.y} H${lane} V${end.y} H${end.x}`
+          : rowSpan
+            ? `M${a.x} ${a.y + Math.sign(dy) * 78} H${trackX} V${end.y} H${b.x}`
+            : `M${start.x} ${start.y} V${lane} H${end.x} V${end.y}`;
+        // Parallel solids and water return routes share the same elbow between rows.
+        // Give each branch its own label lane so IDs and rates never stack on one another.
+        const labelShift = route.target === 'tailings' ? -86
+          : route.source === 'thickening-filtration' && route.target === 'utilities' ? 86
+          : route.source === 'utilities' && route.target === 'grinding' ? 82 : 0;
+        const mid = horizontal
+          ? { x: lane + labelShift, y: (start.y + end.y) / 2 - 10 - (index % 3) * 8 }
+          : { x: (start.x + end.x) / 2 + labelShift, y: lane - 8 };
         // S32 connects the concentrator to the oxide route and its natural mid-lane label
         // collides with the oxide lane heading. Keep the rate label with its stream below it.
-        const laneHeadingClearance = route.streams.some((stream) => stream.id === 'S32') ? 25 : 0;
-        const mid = { x: (start.x + end.x) / 2 + labelShift, y: midY + laneHeadingClearance };
         const value = `${formatValue(route.nominal, lang, 1)} ${route.unit}`;
         return <g key={`${route.source}-${route.target}-${route.material}-${route.unit}`} className={`ob-global-route ${isWater ? 'water' : 'material'}`}>
           <path d={d} fill="none" stroke={color} strokeWidth={isWater ? 3 : 4} strokeDasharray={isWater ? '10 7' : undefined} markerEnd="url(#ob-global-flow-arrow)"/>
@@ -660,7 +719,7 @@ export function GlobalProcessMap({ s, overview = false, onPreview, linkedSelecti
         </g>;
       })}
       {PLANT_AREAS.map((area) => {
-        const point = GLOBAL_PROCESS_POS[area.id];
+        const point = positions[area.id];
         const model = buildAreaModel(s.plant, area.id);
         const reps = representativeAssets(model, 3);
         const selectArea = () => onLinkedSelect ? onLinkedSelect(area.id) : s.onScopeChange(area.id);
@@ -675,15 +734,14 @@ export function GlobalProcessMap({ s, overview = false, onPreview, linkedSelecti
         </g>;
       })}
     </svg></div>
-    <div className="ob-plan-legend"><span><i className="ob-plan-swatch"/>{lang === 'es' ? 'Mineral / sólidos' : 'Ore / solids'}</span><span><i className="ob-plan-swatch water"/>{lang === 'es' ? 'Agua / soluciones' : 'Water / solutions'}</span><span>{lang === 'es' ? 'Tasas de referencia sintéticas · balance no calculado' : 'Synthetic reference rates · balance not calculated'}</span></div>
+    {!overview&&<div className="ob-plan-legend"><span><i className="ob-plan-swatch"/>{lang === 'es' ? 'Mineral / sólidos' : 'Ore / solids'}</span><span><i className="ob-plan-swatch water"/>{lang === 'es' ? 'Agua / soluciones' : 'Water / solutions'}</span><span>{lang === 'es' ? 'Tasas de referencia sintéticas · balance no calculado' : 'Synthetic reference rates · balance not calculated'}</span></div>}
   </section>;
 }
 
 export function ProcessSchematicView({ s }: { s: ViewState }) {
-  const lang = useShellLang();
   const model = useMemo(() => buildAreaModel(s.plant, s.scope), [s.plant, s.scope]);
   return <AtlasFrame s={s} title={{ en: 'Process schematic', es: 'Esquema de proceso' }}>
-    <div className="ob-atlas-view" data-scope={s.scope}>{s.scope === 'global' && <div className="ob-view-caption"><div><span className="ob-eyebrow">{lang === 'es' ? 'DIAGRAMA DE PROCESO' : 'PROCESS SCHEMATIC'}</span><h2>{areaName(s.scope, lang)}</h2></div><span>{lang === 'es' ? 'Seleccione una zona para abrir su propio esquema detallado.' : 'Select an area to open its own detailed schematic.'}</span></div>}{s.scope !== 'global' && <ProcessKpis s={s} model={model}/>}
+    <div className="ob-atlas-view" data-scope={s.scope}>{s.scope !== 'global' && <ProcessKpis s={s} model={model}/>}
       {s.scope === 'global' ? <GlobalProcessMap s={s}/> : <><AreaSchematicDiagram s={s} model={model}/><AreaProcessGuide areaId={model.area!.id}/></>}
     </div>
   </AtlasFrame>;

@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Please cite this software and the scientific report relevant to the result you use."
 type: software
 title: "OreBridge: Global and area-level mine-to-plant process workspace"
-version: 0.02.006
+version: 0.02.007
 authors:
   - family-names: Santibáñez-Leal
     given-names: Felipe

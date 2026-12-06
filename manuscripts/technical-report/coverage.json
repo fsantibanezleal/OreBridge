@@ -1,0 +1,33 @@
+{
+  "kind": "technical-report",
+  "title_support": [
+    "fig:plant-map",
+    "fig:evidence-time",
+    "tab:sources"
+  ],
+  "methods": {
+    "M-1": "sec:method-m1",
+    "M-2": "sec:method-m2",
+    "M-3": "sec:method-m3",
+    "M-4": "sec:method-m4",
+    "M-5": "sec:method-m5",
+    "BS-1": "sec:claim-bs1"
+  },
+  "contracts": {
+    "params-record": "sec:contract-params-record",
+    "case-index": "sec:contract-case-index",
+    "case-manifest": "sec:contract-case-manifest",
+    "trace": "sec:contract-trace",
+    "plant-graph": "sec:contract-plant-graph",
+    "engine-evidence": "sec:contract-engine-evidence",
+    "state-model": "sec:contract-state-model",
+    "observation": "sec:contract-observation",
+    "readiness": "sec:contract-readiness",
+    "api": "sec:contract-api",
+    "benchmark": "sec:contract-benchmark",
+    "downstream": "sec:contract-downstream",
+    "benchmark-analysis": "sec:contract-benchmark-analysis",
+    "learned-comparison": "sec:contract-learned-comparison",
+    "model-registry": "sec:contract-model-registry"
+  }
+}

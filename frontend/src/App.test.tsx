@@ -25,13 +25,13 @@ describe('the mineral plant workspace entry', () => {
     expect(introduction).toContain('ExecutiveView data={data}');
   });
 
-  it('the App route renders the global plant workspace, not the legacy case workbench', () => {
+  it('the App route renders the integrated global plant workspace', () => {
     expect(source).toContain("const Workbench = lazy(() => import('./workbench/Workbench')");
     expect(source).toContain('<Route path="/app" element={<Workbench />} />');
     const workbench = readFileSync(new URL('./workbench/Workbench.tsx', import.meta.url), 'utf8');
-    expect(workbench).toContain('<PlantOverviewView s={s}/>');
+    expect(workbench).toContain('<PlantOverviewView s={s} onPreviewArea={setOverviewPreviewArea}/>');
     expect(workbench).toContain("en: 'Global overview'");
-    expect(workbench).not.toContain('<CaseWorkbench');
+    expect(workbench).toContain('<CaseWorkbench');
   });
 
   it('the bare root lands on the Introduction and query-bearing root links reach the App', () => {
@@ -48,18 +48,20 @@ describe('the mineral plant workspace entry', () => {
     expect(source).toContain('<Route path="*" element={<AppEntryRedirect />} />');
   });
 
-  it('declares the global explorer as a SurfacePage with area-aware Focus views', () => {
+  it('declares the global explorer as a CaseWorkbench with area-aware Focus views', () => {
     const product = JSON.parse(readFileSync(new URL('../../product.json', import.meta.url), 'utf8'));
-    expect(product.app).toBe('surface');
+    expect(product.app).toBe('workbench');
     const workbench = readFileSync(new URL('./workbench/Workbench.tsx', import.meta.url), 'utf8');
-    expect(workbench).toContain('tabs={tabs}');
-    expect(workbench).toContain('instrument focus');
-    expect(workbench).toContain('rail:focusControls');
-    expect(workbench).toContain("hud:item.id==='engines'||item.id==='site-plan'?[]:focusHud");
-    expect(workbench).toContain('description:focusDescription');
+    expect(workbench).toContain('<CaseWorkbench');
+    expect(workbench).toContain('groups={groups}');
+    expect(workbench).toContain("railLayout: 'disclosure'");
+    expect(workbench).toContain('stage: focusStage');
+    expect(workbench).toContain('className="ob-focus-workspace"');
+    expect(workbench).not.toContain('<SurfacePage');
     expect(workbench).toContain("useState<PlantView>(()=>asView(search.get('view')))");
     expect(workbench).toContain('const nextView=requestedView;');
-    expect(workbench).toContain("item.id==='overview'&&scope!=='global'?t('Area overview','Vista del área')");
+    expect(workbench).toContain("id: 'plant-layout'");
+    expect(workbench).toContain("id: 'process'");
     expect(workbench).toContain('<AssetInspector s={s} assetId={hoveredAsset??selected}/>');
   });
 

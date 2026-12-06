@@ -299,6 +299,8 @@ def _version_tree(tmp: Path) -> Path:
     root = tmp / "repo"
     _put(root, "VERSION", "0.03.000\n")
     _put(root, "frontend/package.json", {"name": "p", "version": "0.3.0"})
+    _put(root, "CITATION.cff", "cff-version: 1.2.0\nversion: 0.03.000\n")
+    _put(root, ".zenodo.json", {"title": "Product"})
     _put(root, "CHANGELOG.md", "# Changelog\n\n## [0.03.000] - 2026-10-07\n")
     return root
 

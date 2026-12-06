@@ -1,7 +1,7 @@
 {
   "name": "orebridge-frontend",
   "private": true,
-  "version": "0.2.6",
+  "version": "0.2.7",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -19,7 +19,7 @@
     "check:story": "node scripts/check_story_mode.mjs"
   },
   "dependencies": {
-    "@fasl-work/caos-app-shell": "0.20.0",
+    "@fasl-work/caos-app-shell": "0.26.4",
     "katex": "0.19.1",
     "lucide-react": "^1.52.0",
     "react": "^19.3.0",
