@@ -32,6 +32,17 @@ const AREA_POS: Record<AreaId, XY> = {
   utilities: { x: 1360, y: 380 },
 };
 
+const WATER_PLAN_POS: Record<Exclude<AreaId, 'water-balance'>, XY> = {
+  'mine-extraction': { x: 200, y: 215 },
+  'crushing-stockpiling': { x: 560, y: 215 },
+  grinding: { x: 920, y: 215 },
+  flotation: { x: 1280, y: 215 },
+  'thickening-filtration': { x: 200, y: 545 },
+  'leach-sx-ew': { x: 560, y: 545 },
+  tailings: { x: 920, y: 545 },
+  utilities: { x: 1280, y: 545 },
+};
+
 const DETAIL_LAYOUT: Partial<Record<AreaId, Record<string, XY>>> = {
   'mine-extraction': { PIT:{x:390,y:380}, SHV:{x:650,y:380}, TRK:{x:910,y:380} },
   'crushing-stockpiling': { ROM:{x:300,y:380}, CV1:{x:520,y:380}, CR1:{x:740,y:380}, SC1:{x:990,y:250}, CR2:{x:990,y:510} },
@@ -321,9 +332,6 @@ export function SitePlanView({ s }: { s: ViewState }) {
   const model = buildAreaModel(s.plant, s.scope);
   const selectedArea = s.scope === 'global' ? null : model.area;
   const visibleAreas = selectedArea ? [selectedArea] : PLANT_AREAS;
-  // The water-balance reference layout uses the full plant coordinate range.
-  // Match the labeled area footprint to the SVG boundary so edge equipment is
-  // not falsely shown outside its own area.
   const siteFootprint = { x: 40, y: 70, width: 1400, height: 670 };
   const positions = useMemo(() => {
     const raw = layoutFor(model);
@@ -341,7 +349,7 @@ export function SitePlanView({ s }: { s: ViewState }) {
         </defs>
         <rect width={W} height={H} fill="url(#ob-site-grid)"/>
         <rect className="ob-site-boundary" x="40" y="70" width="1400" height="670" rx="10"/>
-        {s.scope !== 'global' && <g aria-label={lang === 'es' ? 'Huella de referencia del área' : 'Reference area footprint'}>
+        {s.scope !== 'global' && s.scope !== 'water-balance' && <g aria-label={lang === 'es' ? 'Huella de referencia del área' : 'Reference area footprint'}>
           <rect className="ob-site-building" x={siteFootprint.x} y={siteFootprint.y} width={siteFootprint.width} height={siteFootprint.height} rx="4"/>
           <text className="ob-site-building-label" x="110" y="120">{areaName(s.scope, lang).toLocaleUpperCase(lang)} · {lang === 'es' ? 'DISTRIBUCIÓN DE REFERENCIA · NO ES LEVANTAMIENTO' : 'REFERENCE LAYOUT · NOT SURVEYED'}</text>
         </g>}
@@ -354,6 +362,34 @@ export function SitePlanView({ s }: { s: ViewState }) {
           <path d="M150 258H365M535 258H628M800 258H900M1072 258H1190" markerEnd="url(#ob-site-arrow)"/>
           <path d="M472 330V516H702M1010 330V516H1252" markerEnd="url(#ob-site-arrow)"/>
         </g>}
+        {s.scope === 'water-balance' && <g className="ob-water-site-map" data-water-spatial-network="true">
+          <text className="ob-site-building-label" x="82" y="62">{lang === 'es' ? 'PLANO DE REFERENCIA DE PLANTA · ACTIVOS CON APORTE DE AGUA · NO ES LEVANTAMIENTO' : 'PLANT REFERENCE PLAN · WATER-BEARING ASSETS · NOT SURVEYED'}</text>
+          <path className="ob-water-site-road" d="M70 370H1410M380 96V650M740 96V650M1100 96V650"/>
+          <path className="ob-water-site-road-center" d="M70 370H1410M380 96V650M740 96V650M1100 96V650"/>
+          <g className="ob-site-north" transform="translate(1390 55)"><path d="M0 28 12 0 24 28 12 21Z"/><text x="12" y="43" textAnchor="middle">N</text></g>
+          {PLANT_AREAS.filter((area) => area.id !== 'water-balance').map((area) => {
+            const point = WATER_PLAN_POS[area.id as Exclude<AreaId, 'water-balance'>];
+            const assets = model.coreAssets.filter((asset) => area.assetIds.includes(asset.id));
+            const zoneX = point.x - 160, zoneY = point.y - 110;
+            return <g key={area.id} className="ob-water-plan-zone" data-area-id={area.id} style={{ '--area-color': area.color } as CSSProperties}>
+              <rect x={zoneX} y={zoneY} width="320" height="220" rx="8"/>
+              <text className="ob-water-plan-area-name" x={zoneX + 16} y={zoneY + 24}>{area.name[lang]}</text>
+              <text className="ob-water-plan-area-count" x={zoneX + 16} y={zoneY + 43}>{assets.length ? `${assets.length} ${lang === 'es' ? 'equipos con aporte de agua' : 'water-bearing assets'}` : (lang === 'es' ? 'Sin corrientes de agua modeladas' : 'No water-bearing streams modeled')}</text>
+              {assets.map((asset, index) => {
+                const status = assetState(asset, s.trace, s.step, s.method, s.live, s.now, s.plant);
+                const x = zoneX + 44 + (index % 4) * 80;
+                const y = zoneY + 84 + Math.floor(index / 4) * 82;
+                return <g key={asset.id} className={`ob-plan-asset-dot core ob-water-plan-asset ${s.selected === asset.id ? 'selected' : ''}`} transform={`translate(${x} ${y})`} role="button" tabIndex={0} aria-label={`${asset.id} ${asset.name[lang]} · ${status}`} aria-pressed={s.selected === asset.id}
+                  onMouseEnter={() => s.onHoverAsset(asset.id)} onMouseLeave={() => s.onHoverAsset(null)} onFocus={() => s.onHoverAsset(asset.id)} onBlur={() => s.onHoverAsset(null)} onClick={() => s.onSelect(asset.id)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); s.onSelect(asset.id); } }}>
+                  <circle className={`ob-water-plan-status state-${status}`} r="32"/>
+                  <PlanGlyph asset={asset} width={62} height={42}/>
+                  <text className="ob-water-plan-asset-id" y="31" textAnchor="middle">{asset.id}</text>
+                  <title>{asset.name[lang]} · {area.name[lang]} · {status}</title>
+                </g>;
+              })}
+            </g>;
+          })}
+        </g>}
         {s.scope === 'global' ? visibleAreas.map((area) => {
           const areaModel = buildAreaModel(s.plant, area.id);
           const group = areaModel.coreAssets;
@@ -363,7 +399,7 @@ export function SitePlanView({ s }: { s: ViewState }) {
             <rect className="ob-site-area-hit" width="210" height="136" fill="transparent" pointerEvents="all"/><text className="ob-plan-title" x="16" y="25">{area.name[lang]}</text><text className="ob-plan-count" x="16" y="43">{group.length} {lang === 'es' ? 'equipos' : 'assets'} · {lang === 'es' ? 'abrir' : 'open'} ↗</text>
             {assets.map((asset, index) => <g key={asset.id} transform={`translate(${10 + index * 48},57)`} className="ob-plan-asset" onClick={(e) => { e.stopPropagation(); s.onSelect(asset.id); s.onScopeChange(area.id); }}><EquipmentGlyph asset={asset} compact/><text x="30" y="57" textAnchor="middle">{asset.id}</text></g>)}
           </g>;
-        }) : model.coreAssets.map((asset) => {
+        }) : s.scope === 'water-balance' ? null : model.coreAssets.map((asset) => {
           const point = positions.get(asset.id) ?? sortedFallback(model, asset, 0); const core = model.coreAssets.some((item) => item.id === asset.id); const status = assetState(asset, s.trace, s.step, s.method, s.live, s.now, s.plant);
           const footprintWidth = core ? Math.max(132, Math.min(230, asset.size[0] * 2.15)) : 72;
           const footprintDepth = core ? Math.max(92, Math.min(166, asset.size[2] * 2.05)) : 52;
@@ -381,7 +417,7 @@ export function SitePlanView({ s }: { s: ViewState }) {
           </g>;
         })}
       </svg></div>
-      <div className="ob-plan-legend"><span><i className="ob-plan-swatch mine"/>{lang === 'es' ? 'Minería' : 'Mining'}</span><span><i className="ob-plan-swatch process"/>{lang === 'es' ? 'Proceso' : 'Process'}</span><span><i className="ob-plan-swatch water"/>{lang === 'es' ? 'Agua/solución' : 'Water/solution'}</span><span>{lang === 'es' ? 'Los valores de referencia no son telemetría de sitio.' : 'Authored reference values are not site telemetry.'}</span></div>
+      <div className="ob-plan-legend"><span><i className="ob-plan-swatch mine"/>{lang === 'es' ? 'Minería' : 'Mining'}</span><span><i className="ob-plan-swatch process"/>{lang === 'es' ? 'Proceso' : 'Process'}</span><span><i className="ob-plan-swatch water"/>{lang === 'es' ? 'Agua/solución' : 'Water/solution'}</span>{s.scope === 'water-balance' && <span>{model.coreAssets.length} {lang === 'es' ? 'activos participantes en 8 áreas de planta' : 'participating assets across 8 plant areas'}</span>}<span>{lang === 'es' ? 'Los valores de referencia no son telemetría de sitio.' : 'Authored reference values are not site telemetry.'}</span></div>
       {s.scope === 'global' && <AreaPreview s={s} areaId={previewArea}/>}
     </div>
   </AtlasFrame>;
