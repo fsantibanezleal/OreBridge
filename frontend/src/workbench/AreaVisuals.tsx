@@ -33,14 +33,14 @@ const AREA_POS: Record<AreaId, XY> = {
 };
 
 const WATER_PLAN_POS: Record<Exclude<AreaId, 'water-balance'>, XY> = {
-  'mine-extraction': { x: 200, y: 195 },
-  'crushing-stockpiling': { x: 560, y: 195 },
-  grinding: { x: 920, y: 195 },
-  flotation: { x: 1280, y: 195 },
-  'thickening-filtration': { x: 200, y: 525 },
-  'leach-sx-ew': { x: 560, y: 525 },
-  tailings: { x: 920, y: 525 },
-  utilities: { x: 1280, y: 525 },
+  'mine-extraction': { x: 200, y: 215 },
+  'crushing-stockpiling': { x: 560, y: 215 },
+  grinding: { x: 920, y: 215 },
+  flotation: { x: 1280, y: 215 },
+  'thickening-filtration': { x: 200, y: 545 },
+  'leach-sx-ew': { x: 560, y: 545 },
+  tailings: { x: 920, y: 545 },
+  utilities: { x: 1280, y: 545 },
 };
 
 const DETAIL_LAYOUT: Partial<Record<AreaId, Record<string, XY>>> = {
@@ -363,10 +363,10 @@ export function SitePlanView({ s }: { s: ViewState }) {
           <path d="M472 330V516H702M1010 330V516H1252" markerEnd="url(#ob-site-arrow)"/>
         </g>}
         {s.scope === 'water-balance' && <g className="ob-water-site-map" data-water-spatial-network="true">
-          <text className="ob-site-building-label" x="82" y="92">{lang === 'es' ? 'PLANO DE REFERENCIA DE PLANTA · ACTIVOS CON APORTE DE AGUA · NO ES LEVANTAMIENTO' : 'PLANT REFERENCE PLAN · WATER-BEARING ASSETS · NOT SURVEYED'}</text>
+          <text className="ob-site-building-label" x="82" y="62">{lang === 'es' ? 'PLANO DE REFERENCIA DE PLANTA · ACTIVOS CON APORTE DE AGUA · NO ES LEVANTAMIENTO' : 'PLANT REFERENCE PLAN · WATER-BEARING ASSETS · NOT SURVEYED'}</text>
           <path className="ob-water-site-road" d="M70 370H1410M380 96V650M740 96V650M1100 96V650"/>
           <path className="ob-water-site-road-center" d="M70 370H1410M380 96V650M740 96V650M1100 96V650"/>
-          <g className="ob-site-north" transform="translate(1390 90)"><path d="M0 28 12 0 24 28 12 21Z"/><text x="12" y="43" textAnchor="middle">N</text></g>
+          <g className="ob-site-north" transform="translate(1390 55)"><path d="M0 28 12 0 24 28 12 21Z"/><text x="12" y="43" textAnchor="middle">N</text></g>
           {PLANT_AREAS.filter((area) => area.id !== 'water-balance').map((area) => {
             const point = WATER_PLAN_POS[area.id as Exclude<AreaId, 'water-balance'>];
             const assets = model.coreAssets.filter((asset) => area.assetIds.includes(asset.id));
@@ -374,12 +374,12 @@ export function SitePlanView({ s }: { s: ViewState }) {
             return <g key={area.id} className="ob-water-plan-zone" data-area-id={area.id} style={{ '--area-color': area.color } as CSSProperties}>
               <rect x={zoneX} y={zoneY} width="320" height="220" rx="8"/>
               <text className="ob-water-plan-area-name" x={zoneX + 16} y={zoneY + 24}>{area.name[lang]}</text>
-              <text className="ob-water-plan-area-count" x={zoneX + 16} y={zoneY + 43}>{assets.length} {lang === 'es' ? 'equipos con aporte de agua' : 'water-bearing assets'}</text>
+              <text className="ob-water-plan-area-count" x={zoneX + 16} y={zoneY + 43}>{assets.length ? `${assets.length} ${lang === 'es' ? 'equipos con aporte de agua' : 'water-bearing assets'}` : (lang === 'es' ? 'Sin corrientes de agua modeladas' : 'No water-bearing streams modeled')}</text>
               {assets.map((asset, index) => {
                 const status = assetState(asset, s.trace, s.step, s.method, s.live, s.now, s.plant);
                 const x = zoneX + 44 + (index % 4) * 80;
-                const y = zoneY + 92 + Math.floor(index / 4) * 63;
-                return <g key={asset.id} className={`ob-plan-asset-dot ob-water-plan-asset ${s.selected === asset.id ? 'selected' : ''}`} transform={`translate(${x} ${y})`} role="button" tabIndex={0} aria-label={`${asset.id} ${asset.name[lang]} · ${status}`} aria-pressed={s.selected === asset.id}
+                const y = zoneY + 84 + Math.floor(index / 4) * 82;
+                return <g key={asset.id} className={`ob-plan-asset-dot core ob-water-plan-asset ${s.selected === asset.id ? 'selected' : ''}`} transform={`translate(${x} ${y})`} role="button" tabIndex={0} aria-label={`${asset.id} ${asset.name[lang]} · ${status}`} aria-pressed={s.selected === asset.id}
                   onMouseEnter={() => s.onHoverAsset(asset.id)} onMouseLeave={() => s.onHoverAsset(null)} onFocus={() => s.onHoverAsset(asset.id)} onBlur={() => s.onHoverAsset(null)} onClick={() => s.onSelect(asset.id)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); s.onSelect(asset.id); } }}>
                   <circle className={`ob-water-plan-status state-${status}`} r="32"/>
                   <PlanGlyph asset={asset} width={62} height={42}/>
