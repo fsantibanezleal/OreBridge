@@ -59,9 +59,7 @@
 .ob-explorer-stage{display:flex;flex:1 1 auto;flex-direction:column;min-width:0;min-height:0;overflow:auto;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface)}
 .ob-plot-layout{display:flex;flex:1 1 auto;flex-direction:column;min-width:0;min-height:0;padding:.55rem}
 .ob-plot-layout>.ob-analysis-view{flex:1 1 auto;min-height:0}
-.ob-plot-layout .ob-fill{flex:1 1 auto;min-height:0;height:100%}
-.ob-plot-layout .ob-fill>.caos-chart.fill{flex:1 1 0;min-height:240px;height:auto}
-.ob-plot-layout .ob-fill>.caos-chart.fill>.caos-chart-plot{min-height:200px}
+.ob-plot-layout .ob-fill{flex:1 1 0;min-height:240px;height:100%}
 .ob-plot-layout .ob-score-map{height:100%;min-height:360px;flex:1 1 auto}
 .ob-area-flow .ob-flow-dir.in,.ob-area-flow .ob-flow-dir.out{color:var(--color-fg)}
 .ob-flow-text{fill:#fff;stroke:#17212b;stroke-width:4px;paint-order:stroke}

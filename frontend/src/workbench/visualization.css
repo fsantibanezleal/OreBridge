@@ -434,26 +434,14 @@
 .ob-story-mode>header{gap:.25rem;padding-block:.2rem}
 .ob-story-mode>header button{min-height:28px;padding:.2rem .4rem}
 .ob-story-mode>nav{gap:.3rem;margin-top:.15rem}
-.ob-story-mode>nav .caos-story-step{min-height:38px;padding:.18rem .35rem}
-body:has(.ob-story-mode) .site-footer{display:none}
-body:has(.ob-story-mode) .site-header{display:none}
 @media(max-width:760px){.ob-story-visual>.ob-global-flowsheet,.ob-story-visual>.ob-area-inline-schematic{padding-top:132px}}
 
 /* The case shell mounts the normal App tab in .ob-case-stage.  The overview drawing must use
    the last pixels below its header so the actual authored flowsheet clears ADR-0071's 60% floor. */
 @media(min-width:901px){.ob-case-stage .ob-atlas-view[data-scope="global"] .ob-global-flowsheet.overview .ob-global-flowsheet-svg{height:calc(100% + 16px);max-height:none}}
 
-/* Tighten the guided-story chrome while keeping its finding, explanation and all step summaries. */
-.ob-story-mode[data-story]{gap:.08rem;padding:.15rem .35rem!important}
-.ob-story-mode .caos-story-verb{font-size:.62rem;line-height:1}
-.ob-story-mode .caos-story-headline{margin:.05rem 0;font-size:1.1rem;line-height:1.15}
-.ob-story-mode>header>div:first-child>p{margin-top:0;font-size:.68rem;line-height:1.1}
-.ob-story-mode>nav .caos-story-step{min-height:30px;padding:.08rem .25rem;gap:.15rem}
-.ob-story-mode>nav .caos-story-step-verb{font-size:.8rem;line-height:1.1}
-.ob-story-mode>nav .caos-story-step-headline{font-size:.65rem;line-height:1.1}
-.ob-story-mode>nav{gap:.25rem;margin-top:.05rem}
-.ob-fill>.caos-chart.fill{flex:1 1 0;min-height:240px;height:auto}
-.ob-fill>.caos-chart.fill>.caos-chart-plot{min-height:200px}
+/* Chart sizing is expressed on the product-owned fill frame. The shell chart retains its published defaults. */
+.ob-fill{flex:1 1 0;min-height:240px;height:100%}
 
 /* The shell carries the active process tab and area in its persistent header/rail. Give the
    global circuit those pixels back so all three process rows are visible in the instrument. */
