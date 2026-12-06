@@ -1,0 +1,85 @@
+The method combines a temporal correspondence rule, an equality-constrained robust adjustment and one fixed reference relation. These ingredients are separable in the code and in the experiment. The lag vector is fixed before evaluation, the matrix of process factors is authored once, and the reference ratio is not fitted against test labels. This matters because a score improvement could otherwise come from a threshold or mapping revised after observing the held-out fault. Let $q_i(t)$ indicate whether the observation is admitted at its raw source time. For each availability time, the aligned admission mask follows the same raw index as its aligned value:
+\begin{equation}
+ \widetilde q_i(t)=q_i\!\left(t-(D-d_i)\right),\qquad
+ \ell_i=D-d_i,\quad D=\max_j d_j .
+ \label{eq:aligned-mask}
+\end{equation}
+This mask does not assert that source quality was inferred. It carries an externally authored acceptance decision through the temporal transformation. A comparison is eligible only on the common truth and quality support described in the experimental design.
+
+For a fully admitted aligned vector $\widetilde y$, the feasible correction may be parameterized by a null-space basis. If $N$ has orthonormal columns spanning $\operatorname{null}(A)$, any state satisfying the homogeneous factors can be written $x=N z$. Substitution converts the constrained minimization to an unconstrained convex problem in the physically feasible coordinates:
+\begin{equation}
+ \widehat z=\arg\min_z
+ \sum_i\rho_\delta\!\left(\frac{(Nz)_i-\widetilde y_i}{\sigma_i}\right)
+ +\sum_{i\in E}\rho_\delta\!\left(\frac{(Nz)_i-m_i}{\tau_i}\right),
+ \qquad \widehat x=N\widehat z .
+ \label{eq:nullspace-tasc}
+\end{equation}
+The displayed form clarifies identifiability. The number of independent factors reduces the feasible dimension, but does not assign a unique causal owner to each innovation. Repeated or nearly dependent factor rows add no independent diagnostic direction. The production routine keeps the original equality form and iteratively updates weights; null-space coordinates appear here to expose the geometry and are also used by the independent optimizer.
+
+The Huber score function is the derivative of the loss. With $\psi_\delta(r)=\operatorname{clip}(r,-\delta,\delta)$, a stationary point satisfies a projected balance of measurement and prior innovations:
+\begin{equation}
+ N^T\left[
+ \operatorname{diag}(\sigma)^{-1}\psi_\delta\!\left(
+ \operatorname{diag}(\sigma)^{-1}(N z-\widetilde y)\right)
+ + I_E^T\operatorname{diag}(\tau)^{-1}\psi_\delta\!\left(
+ \operatorname{diag}(\tau)^{-1}(I_E N z-m_E)\right)
+ \right]=0 .
+ \label{eq:tasc-stationarity}
+\end{equation}
+Here $I_E$ selects the twelve dry-solids coordinates with a reference relation, and the selector also fixes their ordering. The four water channels remain in the measurement term and the conservation factors but receive no dry-solids prior. This is a structural boundary: extending a solids ratio to water would be dimensionally wrong and could create a numerically convincing but physically meaningless penalty.
+
+Iteratively reweighted least squares replaces each Huber term with its current local quadratic weight. For a residual $r$, the weight is one inside the quadratic region and $\delta/|r|$ outside it. In the whitened coordinates, one update solves a weighted constrained projection:
+\begin{equation}
+ \widehat x^{(k+1)}=\arg\min_{Ax=0}
+ \left\|W_y^{(k)1/2}\Sigma^{-1/2}(x-\widetilde y)\right\|_2^2
+ +\left\|W_m^{(k)1/2}T^{-1/2}(I_E x-m_E)\right\|_2^2 .
+ \label{eq:tasc-irls}
+\end{equation}
+The batch implementation uses $\delta=1.5$, a maximum of 30 reweighting iterations and a maximum-coordinate-change tolerance of $10^{-7}$. The robust scales are the channel reference standard deviations; prior scales are $\max(0.04\mu_i,0.4)$ in the channel's own units. If the cap is reached, its termination status is retained instead of being silently relabeled as convergence. The stationarity residual and equality residual are checked independently for the small validation suite.
+
+The prior $m_i=\widetilde y_0\mu_i/\mu_0$ is a deterministic transformation of the same observed feed that contributes to the measurement loss. Thus the two penalty blocks are statistically dependent. Treating them as independent Gaussian measurements would double-count feed information and understate uncertainty. TASC is therefore a compatibility regularizer; no posterior covariance or calibrated Bayesian probability is claimed. If the feed contains an undetected gross error, it propagates into every derived prior coordinate. If the true relation changes, the prior may oppose the current state. These are falsifiable mechanisms, not exceptions hidden by the term “engine evidence.”
+
+In a locally quadratic region, the equality projection illustrates how an innovation can spread. For diagonal weight matrix $W$ and covariance scale $\Sigma$, the measurement-only local map is
+\begin{equation}
+ P_W=I-\Sigma A^T(A\Sigma A^T)^+A,\qquad
+ \Delta \widehat x=P_W\Delta y .
+ \label{eq:local-projection}
+\end{equation}
+The Moore--Penrose inverse represents redundant rows without pretending that they add information. A unit perturbation at coordinate $j$ can therefore change many entries of $\widehat x$, according to column $j$ of $P_W$. That algebraic redistribution may be appropriate for estimating a balanced state, but a fault-localization score based on adjustments can assign evidence to neighboring channels. Robust reweighting changes the local matrix as outlying residuals move into the linear part of Huber loss. It limits influence; it does not generally make $P_W$ diagonal or recover the causal source of a fault.
+
+The product's score divides each absolute state adjustment by a separately calibrated channel boundary. For calibration residuals $a_{i,s,t}$ from disjoint normal seeds, the boundary is
+\begin{equation}
+ b_i=\max\!\left(b_{\min},Q_{0.995}\{a_{i,s,t}:s\in\mathcal C,\; t\in\mathcal T_s\}\right),
+ \qquad
+ \operatorname{score}_{i,t}=\frac{|\widehat x_{i,t}-\widetilde y_{i,t}|}{b_i}.
+ \label{eq:state-calibration}
+\end{equation}
+The set $\mathcal C$ contains only state-calibration seeds and is disjoint from predictor training, predictor calibration and test seeds. Threshold $1$ is fixed after this quantile calibration. The quantile is empirical; it is not a finite-sample guarantee of a 0.5 percent false-positive rate under process drift, correlated error or distribution shift.
+
+The input policy controls what the equations are allowed to see. A rejected source observation is excluded before temporal feature construction. In the batch constrained experiment, one invalid required coordinate makes the entire reconciled frame unscorable, because solving a reduced factor problem would define a different estimator and could change rank. The channel whose source is invalid is not counted as an ordinary negative target. Other channels in the frame are also withheld, creating a visible coverage cost. The companion single-row API can use a compatible prior in a different mode, but that API behavior is not substituted into these batch scores.
+
+The calculation scales with channel count $p$, factor rank $r$ and the fixed iteration cap. A dense equality-constrained solve has an approximate cubic cost in the smaller system dimension after a rank-revealing factorization; sparse process factors could reduce it, but this 16-channel experiment is too small to establish a useful sparse crossover. Precomputing the SVD of the fixed $A$, covariance diagonals and channel selectors amortizes setup across frames. The batch runner stores complete frame outputs and is not a streaming memory benchmark. Reported wall time includes the fitted predictor comparison, so it is not assigned to TASC alone. A real-time claim would require end-to-end latency, source I/O, calibration, graph joins, retries and hardware measurements at a representative plant scale.
+
+Algorithm~\ref{alg:tasc} specifies the production decision path. Its refusal rule is part of the method: it does not fill a missing channel and then present that value as an observation. The selected state remains conditional on a fixed graph, delay vector, robust scale and reference ratio. Changes to any of those inputs require a new evidence revision and a new analysis, rather than a hidden change to the cached result.
+\begin{algorithm}[htbp]
+\caption{Causal alignment and robust constrained state scoring for one complete frame.}
+\label{alg:tasc}
+\begin{algorithmic}[1]
+\Require Raw observations $y$, admission mask $q$, delays $d$, factors $A$, scales $\sigma,\tau$, feed ratio $\mu$
+\Ensure Reconciled state, calibrated channel scores, and evidence lags; or explicit refusal
+\State $D\gets\max_i d_i$; align values and masks using only raw times no later than availability
+\If{any required aligned coordinate is invalid}
+  \State \Return refusal with invalid source identifiers and no numerical diagnosis
+\EndIf
+\State Form $m_i\gets y_0^{aligned}\mu_i/\mu_0$ for dry-solids coordinates only
+\State Initialize Huber weights from standardized measurement and prior residuals
+\For{$k=1,\ldots,30$}
+  \State Solve the weighted least-squares projection subject to $Ax=0$
+  \State Recompute Huber weights and maximum coordinate change
+  \If{maximum change $<10^{-7}$} \State break \EndIf
+\EndFor
+\State Compute adjustment scores using disjoint normal-calibration boundaries $b_i$
+\State Attach evidence lag $D-d_i$, quality support, termination and source lineage to each score
+\State \Return state and scores without a root-cause label
+\end{algorithmic}
+\end{algorithm}

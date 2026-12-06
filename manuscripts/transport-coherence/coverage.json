@@ -1,0 +1,10 @@
+{
+  "kind": "manuscript",
+  "title_support": [
+    "tab:ablation",
+    "fig:family-tradeoff"
+  ],
+  "claims": {
+    "BS-1": "sec:proposed-method"
+  }
+}

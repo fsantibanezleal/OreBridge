@@ -22,6 +22,8 @@ def read(name):
 
 
 def save(fig, name):
+    fig.savefig(OUT / (name + ".pdf"), bbox_inches="tight",
+                metadata={"Creator": "OreBridge committed artifact figure builder"})
     fig.savefig(OUT / (name + ".png"), bbox_inches="tight")
     plt.close(fig)
 
