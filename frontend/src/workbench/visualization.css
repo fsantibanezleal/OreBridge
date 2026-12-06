@@ -22,6 +22,19 @@
 .ob-site-boundary { fill: color-mix(in srgb, var(--color-surface) 70%, transparent); stroke: var(--color-border); stroke-width: 2; stroke-dasharray: 12 7; }
 .ob-site-road { fill: none; stroke: color-mix(in srgb, var(--color-fg-subtle) 16%, var(--color-surface)); stroke-width: 42; stroke-linecap: round; stroke-linejoin: round; }
 .ob-site-road-center { fill: none; stroke: color-mix(in srgb, var(--color-fg-subtle) 62%, var(--color-surface)); stroke-width: 1.5; stroke-dasharray: 12 12; stroke-linecap: round; }
+.ob-water-site-road { fill:none; stroke:color-mix(in srgb,var(--color-fg-subtle) 12%,var(--color-surface)); stroke-width:18; stroke-linecap:round; stroke-linejoin:round; }
+.ob-water-site-road-center { fill:none; stroke:color-mix(in srgb,var(--color-fg-subtle) 52%,var(--color-surface)); stroke-width:1.2; stroke-dasharray:8 10; stroke-linecap:round; }
+.ob-water-plan-zone>rect { fill:color-mix(in srgb,var(--area-color) 5%,var(--color-surface)); stroke:color-mix(in srgb,var(--area-color) 54%,var(--color-border)); stroke-width:1.5; }
+.ob-water-plan-area-name { fill:var(--color-fg); font:650 14px system-ui,sans-serif; }
+.ob-water-plan-area-count { fill:var(--color-fg-subtle); font:10px var(--font-mono,monospace); }
+.ob-water-plan-asset { cursor:pointer; }
+.ob-plan-asset-dot .ob-water-plan-status { fill:var(--color-surface); stroke:#39a8c8; stroke-width:1.5; }
+.ob-water-plan-status.state-alarm { stroke:#d45b50; stroke-width:2.5; }
+.ob-water-plan-status.state-unavailable { stroke:#d59b42; stroke-dasharray:4 3; }
+.ob-water-plan-asset .ob-plan-glyph { color:#237f99; }
+.ob-water-plan-asset .ob-water-plan-asset-id { fill:var(--color-fg); stroke:var(--color-surface); stroke-width:2px; paint-order:stroke; font:750 10px var(--font-mono,monospace); }
+.ob-water-plan-asset:hover .ob-water-plan-status,.ob-water-plan-asset:focus-visible .ob-water-plan-status,.ob-water-plan-asset.selected .ob-water-plan-status { stroke:var(--color-accent); stroke-width:3; filter:drop-shadow(0 0 4px color-mix(in srgb,var(--color-accent) 45%,transparent)); }
+.ob-water-plan-asset:focus { outline:none; }
 .ob-site-main-route { fill: none; stroke: #bc8d56; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
 .ob-site-main-route path:nth-child(2) { stroke: #41a1bc; stroke-dasharray: 11 8; }
 .ob-site-north path { fill: var(--color-fg); }
