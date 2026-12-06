@@ -365,3 +365,92 @@
 .ob-scene-wrap > .ob-scene-frame { width: 100%; height: min(68vh, 700px); min-height: 560px; }
 .ob-scene-wrap .ob-scene-stage { width: 100%; height: 100%; min-height: 0; }
 .ob-scene-wrap .ob-scene-stage > .ob-scene { width: 100%; height: 100%; min-height: 0; }
+
+/* Give the whole-plant flowsheet a readable three-row footprint in the viewport. */
+.ob-global-flowsheet-svg{width:100%;min-width:0;max-width:100%;height:auto;max-height:none;min-height:0;aspect-ratio:3/2}
+.ob-overview-flowsheet .ob-global-flowsheet-svg{min-width:0}
+@media(max-width:1600px){.ob-overview-flowsheet{grid-template-columns:minmax(0,1fr)}.ob-overview-flowsheet .ob-overview-side{max-width:none}}
+@media(min-width:721px){.ob-view-layout.ob-focus-layout .ob-global-flowsheet-svg{width:100%;min-width:0;max-width:100%;height:auto;aspect-ratio:1500/950}.ob-view-layout.ob-focus-layout .ob-overview-flowsheet{grid-template-columns:minmax(0,1fr)}}
+
+/* Keep the guided walkthrough's full-plant diagram operable in both directions on small screens. */
+.ob-story-visual .ob-global-flowsheet>.ob-diagram-scroll{overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.ob-story-visual .ob-global-flowsheet>.ob-diagram-scroll-hint{position:static;inset:auto;z-index:auto;display:block;max-width:100%;margin:.25rem .1rem .4rem;padding:0;background:transparent;border-radius:0;line-height:1.35}
+.ob-story-mode[data-story]{gap:.2rem;padding:.3rem .45rem!important}
+.ob-story-mode>.nav a{min-height:36px;padding-block:.12rem}
+.ob-story-mode>header button{min-height:30px;padding-block:.18rem}
+.ob-story-mode>nav a{min-height:36px;padding-block:.12rem}
+
+/* Fit the three-row whole-plant view into the normal workbench canvas. */
+.ob-global-flowsheet-svg{display:block;width:100%;min-width:0;max-width:100%;height:auto;max-height:none;min-height:0;aspect-ratio:1500/950}
+.ob-overview-summary{display:flex;align-items:stretch;gap:0;margin:0;border-block:1px solid var(--color-border);background:transparent}
+.ob-overview-summary>div{flex:1 1 0;min-width:0;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:.5rem;padding:.38rem .7rem;background:transparent;border:0;border-right:1px solid var(--color-border);border-radius:0}
+.ob-overview-summary>div:last-child{border-right:0}
+.ob-overview-summary span{font-size:.66rem;line-height:1.2}
+.ob-overview-summary strong{font-size:.8rem;white-space:nowrap}
+.ob-global-flowsheet>.ob-diagram-scroll-hint{position:static;display:block;max-width:100%;margin:.25rem .1rem .45rem;padding:0;background:transparent;border-radius:0;line-height:1.35;pointer-events:auto}
+.ob-atlas-view[data-scope="global"]:has(.ob-global-flowsheet.overview){display:flex;flex-direction:column;height:100%;min-height:0}
+.ob-atlas-view[data-scope="global"] .ob-overview-body.ob-overview-flowsheet{display:flex;flex:1 1 auto;min-height:0;height:100%;margin:0}
+.ob-atlas-view[data-scope="global"] .ob-overview-card{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;padding:.25rem .45rem}
+.ob-atlas-view[data-scope="global"] .ob-global-flowsheet.overview{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;height:100%}
+.ob-atlas-view[data-scope="global"] .ob-global-flowsheet.overview .ob-diagram-scroll{display:flex;flex:1 1 auto;min-height:0;align-items:center;justify-content:center;overflow:auto}
+.ob-atlas-view[data-scope="global"] .ob-global-flowsheet.overview .ob-global-flowsheet-svg{width:100%;height:100%;max-width:100%;max-height:100%;aspect-ratio:1500/950}
+.ob-atlas-view[data-scope="global"] .ob-global-route-label.overview,.ob-atlas-view[data-scope="global"] .ob-global-route-value.overview{display:block}
+.ob-rail-layout-modes .ob-plant-mode-selector.rail{padding:0;border:0;background:transparent}
+.ob-plant-mode-selector.rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}
+.ob-plant-mode-selector.rail button{min-width:0;min-height:32px;padding:.25rem .35rem;font-size:.69rem;white-space:normal}
+.ob-overview-rail-context .ob-overview-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem;margin:.15rem 0;border:0}
+.ob-overview-rail-context .ob-overview-summary>div{display:grid;grid-template-columns:1fr;gap:.15rem;padding:.35rem .4rem;border:1px solid var(--color-border);border-radius:6px;background:var(--color-surface-2)}
+.ob-overview-rail-context .ob-overview-summary span{font-size:.62rem}
+.ob-overview-rail-context .ob-overview-summary strong{font-size:.74rem;white-space:normal}
+.ob-overview-rail-context .ob-plant-route-legend{display:grid;gap:.28rem;margin:.4rem 0;padding:.45rem .5rem;border:1px solid var(--color-border);border-radius:6px;font-size:.68rem}
+.ob-overview-rail-context .ob-plant-route-legend{grid-template-columns:repeat(2,minmax(0,1fr));gap:.2rem .35rem;margin:.3rem 0;padding:.35rem .4rem;font-size:.62rem}
+.ob-overview-rail-context .ob-plant-route-legend>span{gap:.28rem}
+.ob-overview-rail-context .ob-plant-route-legend .ob-plan-swatch{width:8px;height:8px}
+.ob-overview-rail-context .ob-plant-route-legend small{grid-column:1/-1;font-size:.58rem}
+.ob-plant-route-legend>span{display:flex;align-items:center;gap:.4rem}
+.ob-plant-route-legend small{color:var(--color-fg-subtle);font-size:.61rem;line-height:1.35}
+.ob-overview-rail-preview>h3{margin:.5rem 0 .35rem;font-size:.75rem}
+.ob-overview-rail-preview .ob-area-preview{margin:.25rem 0 0;padding:.5rem .55rem;border-radius:6px}
+.ob-overview-rail-preview .ob-area-preview>header{gap:.25rem}
+.ob-overview-rail-preview .ob-area-preview>header span{font-size:.84rem}
+.ob-overview-rail-preview .ob-area-preview>header b{font-size:.5rem;letter-spacing:.03em}
+.ob-overview-rail-preview .ob-area-preview>p{margin:.35rem 0;font-size:.7rem;line-height:1.3;font-weight:550}
+.ob-overview-rail-preview .ob-area-preview-facts{gap:.2rem;margin:.3rem 0}
+.ob-overview-rail-preview .ob-area-preview-facts>span{gap:.15rem;padding:.22rem .28rem;font-size:.6rem}
+.ob-overview-rail-preview .ob-area-preview-facts strong{font-size:.62rem}
+.ob-overview-rail-preview .ob-area-preview .ob-area-flows{gap:.2rem}
+.ob-overview-rail-preview .ob-area-preview .ob-area-flow{padding:.28rem;font-size:.62rem}
+.ob-overview-rail-preview .ob-area-preview .ob-flow-dir,.ob-overview-rail-preview .ob-area-preview .ob-flow-label{font-size:.58rem}
+.ob-overview-rail-preview .ob-area-preview .ob-area-flow strong{font-size:.62rem}
+.ob-overview-rail-preview .ob-area-preview>small{margin-top:.35rem;font-size:.58rem;line-height:1.3}
+.ob-selected-asset-disclosure{border-top:1px solid var(--color-border);padding-top:.45rem}
+.ob-selected-asset-disclosure>summary{font-size:.7rem;font-weight:650;cursor:pointer}
+.ob-selected-asset-disclosure>.ob-asset-inspector{margin-top:.45rem}
+@media(min-width:901px){.ob-view-layout:not(.ob-focus-layout) .ob-atlas-view[data-scope="global"] .ob-global-flowsheet.overview .ob-global-flowsheet-svg{height:calc(100% + 14px);max-height:none}}
+.ob-story-visual>.ob-global-flowsheet,.ob-story-visual>.ob-area-inline-schematic{padding-top:91px}
+.ob-story-visual .ob-global-flowsheet>.ob-section-title,.ob-story-visual .ob-global-flowsheet>.ob-diagram-scroll-hint,.ob-story-visual .ob-global-flowsheet>.ob-plan-legend{display:none}
+.ob-story-visual .ob-global-flowsheet>.ob-diagram-scroll{flex:1 1 auto;min-height:0;overflow:auto}
+.ob-story-visual .ob-global-flowsheet-svg{width:100%;min-width:0;max-width:100%;height:100%;max-height:100%;aspect-ratio:1500/950}
+.ob-story-mode>header{gap:.25rem;padding-block:.2rem}
+.ob-story-mode>header button{min-height:28px;padding:.2rem .4rem}
+.ob-story-mode>nav{gap:.3rem;margin-top:.15rem}
+.ob-story-mode>nav .caos-story-step{min-height:38px;padding:.18rem .35rem}
+body:has(.ob-story-mode) .site-footer{display:none}
+body:has(.ob-story-mode) .site-header{display:none}
+@media(max-width:760px){.ob-story-visual>.ob-global-flowsheet,.ob-story-visual>.ob-area-inline-schematic{padding-top:132px}}
+
+/* The case shell mounts the normal App tab in .ob-case-stage.  The overview drawing must use
+   the last pixels below its header so the actual authored flowsheet clears ADR-0071's 60% floor. */
+@media(min-width:901px){.ob-case-stage .ob-atlas-view[data-scope="global"] .ob-global-flowsheet.overview .ob-global-flowsheet-svg{height:calc(100% + 16px);max-height:none}}
+
+/* Tighten the guided-story chrome while keeping its finding, explanation and all step summaries. */
+.ob-story-mode[data-story]{gap:.08rem;padding:.15rem .35rem!important}
+.ob-story-mode .caos-story-verb{font-size:.62rem;line-height:1}
+.ob-story-mode .caos-story-headline{margin:.05rem 0;font-size:1.1rem;line-height:1.15}
+.ob-story-mode>header>div:first-child>p{margin-top:0;font-size:.68rem;line-height:1.1}
+.ob-story-mode>nav .caos-story-step{min-height:30px;padding:.08rem .25rem;gap:.15rem}
+.ob-story-mode>nav .caos-story-step-verb{font-size:.8rem;line-height:1.1}
+.ob-story-mode>nav .caos-story-step-headline{font-size:.65rem;line-height:1.1}
+.ob-story-mode>nav{gap:.25rem;margin-top:.05rem}
+.ob-fill>.caos-chart.fill{flex:1 1 0;min-height:240px;height:auto}
+.ob-fill>.caos-chart.fill>.caos-chart-plot{min-height:200px}

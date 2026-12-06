@@ -67,6 +67,7 @@ try {
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${base}/app?case=PL-01&asset=RAF&area=leach-sx-ew&view=trends&step=80&method=threshold`, { waitUntil: 'networkidle' });
+  await page.getByRole('tab', { name: /Plant and data context|Contexto de planta y datos/ }).click();
   await page.getByRole('link', { name: /Guided walkthrough|Recorrido guiado/ }).click();
   await page.waitForURL(/\/story\/context/);
   const from = new URL(page.url()).searchParams.get('from');

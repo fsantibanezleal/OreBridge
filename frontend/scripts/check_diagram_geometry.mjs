@@ -96,15 +96,16 @@ try {
     const languageButton = selectionPage.locator('button[aria-label="Switch language"]');
     await languageButton.waitFor({ state: 'visible', timeout: 15000 });
     if ((await languageButton.innerText()).trim().toUpperCase() !== language) await languageButton.click();
-    await selectionPage.locator('button[data-tab="site-plan"]').waitFor({ state: 'visible', timeout: 15000 });
+    await selectionPage.locator('button[data-tab="plant-layout"]').waitFor({ state: 'visible', timeout: 15000 });
 
-    await selectionPage.locator('button[data-tab="site-plan"]').click();
+    await selectionPage.locator('button[data-tab="plant-layout"]').click();
+    await selectionPage.getByRole('tabpanel', { name: /Area and equipment|Área y equipo/ }).getByRole('button', { name: /2D site plan|Plano 2D/ }).click();
     const waterPlanArea = selectionPage.locator('.ob-site-plan .ob-plan-area[data-area-id="water-balance"]');
     const waterPlanSummary = await waterPlanArea.textContent() ?? '';
     const hasWaterAssets = language === 'ES' ? /22\s+equipos/.test(waterPlanSummary) : /22\s+assets/.test(waterPlanSummary);
     if (!hasWaterAssets) errors.push(`${language}/global-site-plan/water-balance: water-linked asset count is missing or zero`);
     console.log(`${language}/global-site-plan/water-balance: ${hasWaterAssets ? 'water-linked assets are represented' : 'FAILED'}`);
-    await selectionPage.locator('button[data-tab="overview"]').click();
+    await selectionPage.getByRole('tabpanel', { name: /Area and equipment|Área y equipo/ }).getByRole('button', { name: /Global overview|Vista global/ }).click();
 
     const overviewArea = selectionPage.locator('.ob-global-process-area[data-area-id="crushing-stockpiling"]');
     await overviewArea.hover();
@@ -124,7 +125,7 @@ try {
     const assetCard = selectionPage.locator('.ob-area-asset-grid button').first();
     const hoveredAssetId = (await assetCard.innerText()).match(/[A-Z0-9]+/)?.[0];
     await assetCard.hover();
-    const hoverInspector = selectionPage.locator('.ob-explorer-side .ob-asset-inspector');
+    const hoverInspector = selectionPage.locator('.ob-case-rail-section .ob-asset-inspector');
     await hoverInspector.waitFor({ state: 'visible', timeout: 5000 });
     const hoverAssetMatches = await hoverInspector.getAttribute('data-asset-inspector') === hoveredAssetId;
     const inspectorHasEvidence = await hoverInspector.getByText(/Process connections|Conexiones de proceso/).count() > 0
@@ -135,24 +136,24 @@ try {
     await selectionPage.locator('.ob-atlas-view[data-scope="mine-extraction"] .ob-area-overview-grid').waitFor({ state: 'visible', timeout: 15000 });
     const mineDeepLink = await selectionPage.locator('.ob-atlas-view[data-scope="mine-extraction"] .ob-area-asset-grid button').count() === 3;
     if (!mineDeepLink) errors.push(`${language}/deep-link/mine-extraction: asset URL did not open its own area overview`);
-    await selectionPage.locator('button[data-tab="schematic"]').click();
+    await selectionPage.locator('button[data-tab="process"]').click();
     await selectionPage.getByTestId('area-schematic-mine-extraction').waitFor({ state: 'visible', timeout: 15000 });
-    const focusButton = selectionPage.getByRole('button', { name: /Open this view in focus mode|Abrir esta vista en modo enfoque/ });
+    const focusButton = selectionPage.getByRole('button', { name: /Open this case in focus mode|Abrir este caso en modo enfoque/ });
     await focusButton.click();
     await selectionPage.waitForURL(/focus=1/);
     const focusLayout = await selectionPage.locator('[data-focus-shell]').evaluate((root) => {
       const stage = root.querySelector('.caos-focus-stage')?.getBoundingClientRect();
       const diagram = root.querySelector('.ob-process-schematic')?.getBoundingClientRect();
-      const side = root.querySelector('.caos-focus-rail');
-      return { stageWidth: stage?.width ?? 0, diagramWidth: diagram?.width ?? 0, railCount: root.querySelectorAll('.caos-focus-rail').length, railControls: !!side?.querySelector('select[aria-label="Replay case"], select[aria-label="Caso de reproducción"]') };
+      const controlsDisclosure = [...root.querySelectorAll('button')].some((button) => /^(Controls|Controles)$/.test(button.textContent?.trim() ?? ''));
+      return { stageWidth: stage?.width ?? 0, diagramWidth: diagram?.width ?? 0, inspector: !!root.querySelector('.ob-focus-inspector'), railCount: root.querySelectorAll('.caos-focus-rail').length, controlsDisclosure };
     });
-    if (!(focusLayout.diagramWidth > focusLayout.stageWidth * 0.8) || focusLayout.railCount !== 1 || !focusLayout.railControls) errors.push(`${language}/focus: visualization does not use the clean full-width stage (${JSON.stringify(focusLayout)})`);
+    if (!(focusLayout.diagramWidth > focusLayout.stageWidth * 0.8) || !focusLayout.inspector || focusLayout.railCount !== 1 || !focusLayout.controlsDisclosure) errors.push(`${language}/focus: visualization does not use the clean full-width stage (${JSON.stringify(focusLayout)})`);
     console.log(`${language}/focus: diagram fills stage and duplicate rails are absent`);
     await selectionPage.locator('[data-focus-exit]').click();
     await selectionPage.locator('[data-focus-shell]').waitFor({ state: 'detached', timeout: 5000 });
 
     await selectionPage.goto(`${baseUrl}/app?view=overview`, { waitUntil: 'domcontentloaded' });
-    await selectionPage.locator('button[data-tab="site-plan"]').waitFor({ state: 'visible', timeout: 15000 });
+    await selectionPage.locator('button[data-tab="plant-layout"]').waitFor({ state: 'visible', timeout: 15000 });
 
     await selectionPage.locator('.ob-global-process-area[data-area-id="crushing-stockpiling"]').click();
     await selectionPage.waitForURL(/area=crushing-stockpiling.*view=schematic|view=schematic.*area=crushing-stockpiling/);
@@ -161,7 +162,8 @@ try {
     console.log(`${language}/overview-selection/crushing-stockpiling: ${overviewDrillDown ? 'opens its own area diagram' : 'FAILED'}`);
 
     await selectionPage.locator('select').first().selectOption('global');
-    await selectionPage.locator('button[data-tab="site-plan"]').click();
+    await selectionPage.locator('button[data-tab="plant-layout"]').click();
+    await selectionPage.getByRole('button', { name: /2D site plan|Plano 2D/ }).click();
     const planArea = selectionPage.locator('.ob-site-plan .ob-plan-area').nth(1);
     await planArea.hover();
     const planPreview = selectionPage.locator('.ob-area-preview[data-preview-area="crushing-stockpiling"]');
@@ -172,14 +174,15 @@ try {
       const scopedPlanCount = await selectionPage.locator('.ob-plan-asset-dot.core').count();
       const expectedPlanCount = expectedPlanAssets[area];
       if (scopedPlanCount !== expectedPlanCount) errors.push(`${language}/${area}: detailed site plan contains ${scopedPlanCount} core assets; expected ${expectedPlanCount}`);
-      await selectionPage.locator('button[data-tab="schematic"]').click();
+      await selectionPage.locator('button[data-tab="process"]').click();
       const detailExists = area === 'water-balance'
         ? await selectionPage.locator('.ob-water-schematic').count() > 0
         : await selectionPage.getByTestId(`area-schematic-${area}`).count() > 0;
       if (!detailExists) errors.push(`${language}/${area}: selecting the 2D area did not open its detailed schematic`);
       console.log(`${language}/selection/${area}: ${detailExists ? 'opens its own detailed view' : 'FAILED'}`);
       await selectionPage.locator('select').first().selectOption('global');
-      await selectionPage.locator('button[data-tab="site-plan"]').click();
+      await selectionPage.locator('button[data-tab="plant-layout"]').click();
+      await selectionPage.getByRole('button', { name: /2D site plan|Plano 2D/ }).click();
     }
     await selectionPage.close();
     await browser.close();

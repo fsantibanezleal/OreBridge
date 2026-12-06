@@ -60,6 +60,8 @@
 .ob-plot-layout{display:flex;flex:1 1 auto;flex-direction:column;min-width:0;min-height:0;padding:.55rem}
 .ob-plot-layout>.ob-analysis-view{flex:1 1 auto;min-height:0}
 .ob-plot-layout .ob-fill{flex:1 1 auto;min-height:0;height:100%}
+.ob-plot-layout .ob-fill>.caos-chart.fill{flex:1 1 0;min-height:240px;height:auto}
+.ob-plot-layout .ob-fill>.caos-chart.fill>.caos-chart-plot{min-height:200px}
 .ob-plot-layout .ob-score-map{height:100%;min-height:360px;flex:1 1 auto}
 .ob-area-flow .ob-flow-dir.in,.ob-area-flow .ob-flow-dir.out{color:var(--color-fg)}
 .ob-flow-text{fill:#fff;stroke:#17212b;stroke-width:4px;paint-order:stroke}
@@ -77,3 +79,30 @@
 .ob-view-layout.ob-focus-layout .ob-scene-stage,.ob-view-layout.ob-focus-layout .ob-scene-stage>.ob-scene{height:100%;min-height:0}
 .ob-view-layout.ob-focus-layout .ob-area-overview-grid{grid-template-columns:minmax(0,1fr) minmax(260px,340px);align-content:start}
 @media(max-width:900px){.ob-view-layout.ob-focus-layout .ob-area-overview-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* The App uses the shared case workbench; view content fills its instrument and Focus composes the selected data beside it. */
+.ob-case-stage{display:flex;flex-direction:column;width:100%;height:100%;min-width:0;min-height:0;overflow:auto}
+.ob-plant-mode-selector{display:flex;flex:none;gap:.35rem;padding:.4rem .55rem;border-bottom:1px solid var(--color-border);background:var(--color-surface)}
+.ob-plant-mode-selector button{min-height:34px;padding:.35rem .65rem;border:1px solid var(--color-border);border-radius:5px;background:var(--color-surface-2);color:var(--color-fg);font:600 .76rem system-ui,sans-serif;cursor:pointer}
+.ob-plant-mode-selector button[aria-pressed=true]{border-color:var(--color-accent);background:color-mix(in srgb,var(--color-accent) 12%,var(--color-surface));color:var(--color-fg)}
+.ob-focus-drawing>.ob-plant-mode-selector{margin:0 .5rem .35rem;border:1px solid var(--color-border);border-radius:7px}
+.ob-plant-mode-selector button:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+.ob-case-stage>.ob-view-surface{flex:1 1 auto;height:100%;min-height:0}
+.ob-case-rail-section{display:grid;align-content:start;gap:.75rem;min-width:0;min-height:0;overflow:auto}
+.ob-case-focused-placeholder{width:0;height:0;overflow:hidden}
+.ob-focus-workspace{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:.5rem;width:100%;height:100%;min-width:0;min-height:0;padding:.25rem;box-sizing:border-box}
+.ob-focus-drawing{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain}
+.ob-focus-drawing>.ob-view-surface{flex:1 1 auto;height:100%;min-height:0}
+.ob-focus-inspector{display:flex;flex-direction:column;gap:.7rem;min-width:0;min-height:0;overflow:auto;padding:.8rem 0 .8rem 1rem;border-left:1px solid var(--color-border);background:var(--color-bg)}
+.ob-focus-inspector header h2{margin:.25rem 0;font-size:1rem;line-height:1.35}
+.ob-focus-inspector header p{margin:0;color:var(--color-fg-subtle);font-size:.8rem;line-height:1.45}
+.ob-focus-inspector>.ob-asset-inspector{min-height:0}
+.ob-case-context{display:grid;gap:.8rem;max-width:80rem;padding:1rem}
+.ob-case-context h2,.ob-case-context p{margin:0}
+.ob-case-context p{max-width:78ch;color:var(--color-fg-subtle);line-height:1.55}
+.ob-case-context dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:0}
+.ob-case-context dl>div{display:flex;justify-content:space-between;gap:.7rem;padding:.55rem .7rem;border:1px solid var(--color-border);border-radius:6px;background:var(--color-surface)}
+.ob-case-context dt{color:var(--color-fg-subtle)}
+.ob-case-context dd{margin:0;font-weight:650;text-align:right}
+@media(max-width:900px){.ob-focus-workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(52dvh,1fr) minmax(0,auto);overflow:auto}.ob-focus-inspector{max-height:34dvh;padding:.65rem;border:1px solid var(--color-border);border-radius:8px}.ob-case-stage>.ob-view-surface{height:auto;min-height:58dvh}}
+@media(max-width:520px){.ob-case-context dl{grid-template-columns:minmax(0,1fr)}}
