@@ -1,6 +1,6 @@
 # BS-4 Dense Shrinkage-Precision Residual: frozen candidate design
 
-Status before experiment: **specified, not yet evaluated**. This is a falsifiable candidate and not a novelty claim.
+Status: **refuted on the authored-synthetic OreBridge benchmark**. No novelty, superiority, field or product-acceptance claim follows.
 
 ## Question and evidence
 
@@ -30,3 +30,20 @@ Falsify the candidate if it fails any joint gate, changes when the committed che
 ## Resource contract
 
 For C=16 channels and about 600 normal fit rows, fitting costs O(N C² + C³), calibration storage is O(N C), and per-frame score computation is O(C²) with O(C²) model memory (at most 256 covariance/precision coefficients plus vectors). Use the existing CPU scientific stack and bound BLAS threads to two. No GPU, browser inference, network service or new dependency is justified. Measure full matrix wall time, fit time, score p95 per 160-step scenario, peak process working set and exact source/model hashes; report local measurements as synthetic benchmark evidence only.
+
+
+## Frozen held-out result
+
+The runner used HGB checkpoint SHA-256 `b5a2f385c766f696bf6717bce94ec4e7927c65f987adf2767fe226d9dfdfc5fa`, which the runner verified against `data/derived/state-model.json` before loading. The full matrix produced 1,778,048 comparable channel-points and 16,000 unscorable points. Thresholds were frozen from seeds 304–307 before the 768 held-out scenarios were scored.
+
+| Arm | Recall | FPR | Event F1 | TP | FP | FN | TN | Score p95/scenario |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| HGB reference | 0.83994 | 0.01591 | 0.66838 | 26,878 | 27,780 | 5,122 | 1,718,268 | reference |
+| DSPR Ledoit-Wolf | 0.90622 | 0.02361 | 0.66572 | 28,999 | 41,219 | 3,001 | 1,704,829 | 0.0316 ms |
+| Diagonal covariance | 0.85016 | 0.01633 | 0.66640 | 27,205 | 28,507 | 4,795 | 1,717,541 | 0.0359 ms |
+| Permuted channel identity | 0.86381 | 0.02789 | 0.63951 | 27,642 | 48,696 | 4,358 | 1,697,352 | 0.0303 ms |
+| Empirical covariance | 0.90709 | 0.02737 | 0.65773 | 29,027 | 47,797 | 2,973 | 1,698,251 | 0.0336 ms |
+
+DSPR increased recall by +0.06628 over HGB (paired 16-seed bootstrap 95% CI [+0.04334,+0.09331]) but exceeded the fixed FPR limit by 0.00770. Its event F1 was slightly below HGB. The diagonal ablation also narrowly exceeded the FPR cap; permutation and unshrunk empirical covariance increased false alarms further. Therefore BS-4 fails the unchanged joint gate and is not an accepted detector. Do not adjust its thresholds against these test outcomes. Full per-case counts, four calibration thresholds, covariance conditioning, all ablations and runtime evidence are retained in [`results/orebridge-dspr-20261212.json`](results/orebridge-dspr-20261212.json).
+
+The four-arm run took 8.97 s end-to-end on this Windows host; peak working set was 352,743,424 bytes. The full covariance condition number was 5.6805, with Ledoit-Wolf shrinkage 0.2241. Per-scenario scoring p95 was 0.0316 ms. These are local synthetic benchmark measurements, not a production guarantee.
