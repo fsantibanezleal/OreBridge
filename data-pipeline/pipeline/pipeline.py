@@ -30,6 +30,7 @@ def main():
             "sref-experiment",
             "dspr-experiment",
             "mcre-experiment",
+            "w1acas-experiment",
             "export",
             "validate",
             "readiness",
@@ -92,6 +93,12 @@ def main():
         from .stages.mcre_experiment import run_to_path
 
         run_to_path(a.models_root, a.output / "benchmark.json", a.output / "mcre-comparison.json")
+    elif a.stage == "w1acas-experiment":
+        if not a.models_root:
+            p.error("w1acas-experiment requires --models-root outside the repository")
+        from .stages.w1acas_experiment import run_to_path
+
+        run_to_path(a.models_root, a.output / "state-model.json", a.output / "w1acas-comparison.json")
     elif a.stage == "export":
         bake_plant.finalize_existing(a.output)
     elif a.stage == "train-ridge":
