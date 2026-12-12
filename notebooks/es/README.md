@@ -9,9 +9,9 @@ El [árbol en inglés](../en/README.md) conserva las mismas rutas y cálculos; e
 | 01 Estado de planta | 1 · Fundamentos | [Conciliar una parcela de flotación](01-plant-state/01-reconcile-a-flotation-parcel.ipynb) | Distribuir una corrección observada de cierre con WLS y examinar su sensibilidad a la confianza del medidor de alimentación. |
 | 01 Estado de planta | 2 · El método en la práctica | [Tiempo, almacenamiento y robustez](01-plant-state/02-time-storage-and-robustness.ipynb) | Separar una transición sana de transporte y acumulación modelada de un sesgo inyectado, y comparar WLS con Huber. |
 | 01 Estado de planta | 3 · Comparación con métodos publicados | [Predicción causal y estimación robusta](01-plant-state/03-causal-prediction-and-robust-estimation.ipynb) | Ajustar árboles potenciados por histogramas, inspeccionar retardos y calibración separada, y comparar Huber y TranAD con las mismas observaciones. |
-| 01 Estado de planta | 4 · Métodos propuestos | [Evidencia y rechazo de TASC](01-plant-state/04-tasc-evidence-and-refusal.ipynb) | Ejecutar fusión y fronteras de calidad, exponer localización ambigua, evaluar ablaciones de tiempo/motor/topología y recalcular incertidumbre pareada conservando resultados negativos. |
-| 01 Estado de planta | 4 · Métodos propuestos | [Refutación de residuos con grafo](01-plant-state/05-graph-residual-refutation.ipynb) | Recalcular evidencia del grafo de factores y sus controles, verificar los conteos comprometidos y revisar el resultado reservado negativo. |
-| 01 Estado de planta | 4 · Métodos propuestos | [Refutación de evidencia secuencial](01-plant-state/06-sequential-residual-refutation.ipynb) | Recalcular variantes CUSUM con reinicio ante datos inválidos, revisar detección por punto y evento y conservar sus fallas de falsas alarmas. |
+| 01 Estado de planta | 4 · Métodos propuestos | [Evidencia y rechazo de TASC](01-plant-state/05-tasc-evidence-and-refusal.ipynb) | Ejecutar fusión y fronteras de calidad, exponer localización ambigua, evaluar ablaciones de tiempo/motor/topología y recalcular incertidumbre pareada conservando resultados negativos. |
+| 01 Estado de planta | 4 · Métodos propuestos | [Refutación de residuos con grafo](01-plant-state/06-graph-residual-refutation.ipynb) | Recalcular evidencia del grafo de factores y sus controles, verificar los conteos comprometidos y revisar el resultado reservado negativo. |
+| 01 Estado de planta | 4 · Métodos propuestos | [Refutación de evidencia secuencial](01-plant-state/07-sequential-residual-refutation.ipynb) | Recalcular variantes CUSUM con reinicio ante datos inválidos, revisar detección por punto y evento y conservar sus fallas de falsas alarmas. |
 
 El ajuste usa el estimador mantenido efectivo de scikit-learn. GDN se cita como antecedente de relaciones entre sensores;
 no se presenta como comparador implementado. La matriz completa es un benchmark sintético registrado: la lección 04 ejecuta
@@ -20,5 +20,7 @@ casos seleccionados nuevos y recalcula el análisis de todos sus conteos. Ningú
 La [entrada bilingüe](../README.md) explica preparación y ejecución. Las definiciones y alcance están en
 `docs/design/SDD.md` y `docs/problem-types/02_state-coherence-experiment.md`.
 
-| 01 Estado de planta | 4 · Métodos propuestos | [Refutación de residuos de precisión densa](01-plant-state/07-dense-shrinkage-precision-refutation.ipynb) | Reproduce las variantes de covarianza y conserva el fallo por falsas alarmas. |
-| 01 Estado de planta | 4 · Métodos propuestos | [Límites residuales condicionados por modo](01-plant-state/08-mode-conditioned-residual-envelope.ipynb) | Reajusta regímenes causales y límites sanos, y reproduce la comparación negativa reservada completa. |
+| 01 Estado de planta | 4 · Métodos propuestos | [Refutación de residuos de precisión densa](01-plant-state/08-dense-shrinkage-precision-refutation.ipynb) | Reproduce las variantes de covarianza y conserva el fallo por falsas alarmas. |
+| 01 Estado de planta | 4 · Métodos propuestos | [Límites residuales condicionados por modo](01-plant-state/09-mode-conditioned-residual-envelope.ipynb) | Reajusta regímenes causales y límites sanos, y reproduce la comparación negativa reservada completa. |
+
+| 01 Estado de planta | 3 · Comparación con métodos publicados | [Puntuación conformal adaptativa](01-plant-state/04-adaptive-conformal-scoring.ipynb) | Ejecuta W1-ACAS por canal con residuos sintéticos calibrados en estado sano e inspecciona su comparación pareada completa frente a HGB congelado. |
