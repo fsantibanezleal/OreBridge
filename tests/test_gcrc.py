@@ -1,5 +1,8 @@
 """Adversarial contracts for the predeclared graph-conditioned experiment."""
 
+import hashlib
+import json
+
 import numpy as np
 import pytest
 
@@ -9,6 +12,7 @@ from pipeline.stages.gcrc_experiment import (
     raw_score,
     signed_innovations,
     evaluate,
+    verify_checkpoint_manifest,
 )
 from pipeline.model.scenarios import generate
 
@@ -80,3 +84,23 @@ def test_scoring_refuses_accepted_nonfinite_input(forecast_bundle):
     scenario.valid[20, 0] = True
     with pytest.raises(ValueError, match="nonfinite"):
         evaluate(forecast_bundle, model, np.ones(16), scenario)
+
+
+@pytest.mark.parametrize(("checkpoint", "manifest"), [
+    ("forecast-model.joblib", "state-model.json"),
+    ("ridge-model.joblib", "state-model-ridge.json"),
+])
+def test_reference_checkpoint_must_match_its_manifest(tmp_path, checkpoint, manifest):
+    models, derived = tmp_path / "models", tmp_path / "derived"
+    models.mkdir()
+    derived.mkdir()
+    payload = b"pinned checkpoint bytes"
+    (models / checkpoint).write_bytes(payload)
+    (derived / "benchmark.json").write_text("{}", encoding="utf-8")
+    record = {"checkpoint": checkpoint, "checkpoint_sha256": hashlib.sha256(payload).hexdigest()}
+    (derived / manifest).write_text(json.dumps(record), encoding="utf-8")
+    assert verify_checkpoint_manifest(models, derived / "benchmark.json", checkpoint) == record["checkpoint_sha256"]
+    record["checkpoint_sha256"] = "0" * 64
+    (derived / manifest).write_text(json.dumps(record), encoding="utf-8")
+    with pytest.raises(ValueError, match="does not match"):
+        verify_checkpoint_manifest(models, derived / "benchmark.json", checkpoint)
