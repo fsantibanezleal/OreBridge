@@ -5,6 +5,7 @@ import pytest
 
 from pipeline.stages.gcrc_experiment import (
     factor_graph,
+    fit_graph_model,
     raw_score,
     signed_innovations,
     evaluate,
@@ -28,6 +29,15 @@ def test_factor_graph_is_symmetric_nonreflexive_and_has_process_edges():
     assert np.array_equal(graph, graph.T)
     assert not np.diag(graph).any()
     assert graph[0, 1] and graph[5, 6] and graph[14, 15]
+
+
+def test_fit_graph_model_batches_default_normal_innovations(forecast_bundle):
+    forecast_bundle["train_seeds"] = [100]
+    forecast_bundle["calibration_seeds"] = [200]
+    model = fit_graph_model(forecast_bundle, factor_graph("identity"))
+    assert model["graph"].shape == (16, 16)
+    assert len(model["neighbors"]) == 16
+    assert np.array_equal(model["residual_scale"], np.ones(16))
 
 
 def test_randomized_falsification_graph_preserves_degree():
