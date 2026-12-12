@@ -17,6 +17,7 @@ import math
 from pathlib import Path
 import platform
 import socket
+import subprocess
 import sys
 import time
 
@@ -138,6 +139,7 @@ async def run_rate(client, reader, nodes, ua, rate_hz: float, duration_s: float)
         "polls": calls,
         "polls_per_second": calls / elapsed if elapsed else None,
         "source_tag_writes": source_writes,
+        "source_updates_per_second": source_writes / len(nodes) / elapsed if elapsed else None,
         "accepted_records": accepted_records,
         "refused_or_partial_polls": refused_polls,
         "missed_poll_deadlines": missed_deadlines,
@@ -215,6 +217,9 @@ async def measure(rates: list[float], duration_s: float) -> dict:
     import fastapi
     import httpx as httpx_module
     import uvicorn as uvicorn_module
+    build = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, check=True, capture_output=True, text=True
+    ).stdout.strip()
 
     return {
         "schema": "orebridge.gateway-capacity-screen/v1",
@@ -227,7 +232,7 @@ async def measure(rates: list[float], duration_s: float) -> dict:
             "logical_cpus": __import__("os").cpu_count(), "asyncua": asyncua.__version__,
             "fastapi": fastapi.__version__, "httpx": httpx_module.__version__,
             "uvicorn": uvicorn_module.__version__, "transport": "loopback OPC UA TCP + loopback HTTP TCP",
-            "gateway_build": "working tree at execution; commit recorded by caller",
+            "gateway_build": build,
         },
         "protocol": {
             "read_only_client": True, "browser_or_gateway_write_route": False,
