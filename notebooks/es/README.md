@@ -21,3 +21,4 @@ La [entrada bilingüe](../README.md) explica preparación y ejecución. Las defi
 `docs/design/SDD.md` y `docs/problem-types/02_state-coherence-experiment.md`.
 
 | 01 Estado de planta | 4 · Métodos propuestos | [Refutación de residuos de precisión densa](01-plant-state/07-dense-shrinkage-precision-refutation.ipynb) | Reproduce las variantes de covarianza y conserva el fallo por falsas alarmas. |
+| 01 Estado de planta | 4 · Métodos propuestos | [Límites residuales condicionados por modo](01-plant-state/08-mode-conditioned-residual-envelope.ipynb) | Reajusta regímenes causales y límites sanos, y reproduce la comparación negativa reservada completa. |

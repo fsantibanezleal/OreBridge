@@ -35,7 +35,7 @@ The brief frames current energy and water pressures for plant operations, engine
 
 | Additional trained linear causal family | Native multioutput Ridge with L2 coefficients and an unpenalized intercept; actual scaled fit and separate original-unit residual calibration | https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Ridge.html |
 | Sequential alarm evidence | CUSUM is established process monitoring; threshold persistence and event-oriented evaluation are existing choices, so BS-3 does not claim either as novel | https://doi.org/10.3182/20100705-3-BE-2011.00019 ; https://doi.org/10.1109/CNIOT69547.2026.11582255 |
-| Operating-state-conditioned limits | Multimode process monitoring, trajectory-calibrated learned charts, and risk-budgeted conformal monitoring are established prior art; a new combination is not presumed novel | https://doi.org/10.3390/pr10020335 ; https://doi.org/10.3390/eng7110625 ; https://doi.org/10.1080/09540091.2026.2707826 |
+| Operating-state-conditioned limits | Multimode process monitoring, trajectory-calibrated learned charts, and risk-budgeted conformal monitoring are established prior art; a new combination is not presumed novel | https://doi.org/10.3390/pr10020335 ; https://doi.org/10.3390/eng7110625 ; https://doi.org/10.1080/09540091.2026.2707826 ; https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html |
 
 UNVERIFIED: field performance, site geometry/credentials and global priority/superiority of the proposed method. Published vendor features establish prior art, not independent performance. No site-specific predictive claim is made.
 

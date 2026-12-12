@@ -21,3 +21,4 @@ For setup and execution, start at [the bilingual entry](../README.md). Source de
 `docs/design/SDD.md` and `docs/problem-types/02_state-coherence-experiment.md`.
 
 | 01 Plant state | 4 · Proposed methods | [Dense precision residual refutation](01-plant-state/07-dense-shrinkage-precision-refutation.ipynb) | Reproduce all covariance arms and preserve the false-alarm gate failure. |
+| 01 Plant state | 4 · Proposed methods | [Mode-conditioned residual limits](01-plant-state/08-mode-conditioned-residual-envelope.ipynb) | Refit causal regimes and healthy limits, then reproduce the full negative held-out comparison. |
