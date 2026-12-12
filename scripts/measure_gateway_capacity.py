@@ -118,8 +118,9 @@ async def run_rate(client, reader, nodes, ua, rate_hz: float, duration_s: float)
                 accepted_records += accepted
                 if accepted != len(nodes):
                     refused_polls += 1
-            for key, value in reader.last_timings_ms.items():
-                components[f"opc_{key}_ms"].append(float(value))
+                else:
+                    for key, value in reader.last_timings_ms.items():
+                        components[f"opc_{key}_ms"].append(float(value))
             components["gateway_http_ms"].append(http_ms)
             due += period
             now = loop.time()
