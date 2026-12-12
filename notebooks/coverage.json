@@ -16,10 +16,13 @@
       "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
     ],
     "BS-1": [
-      "01-plant-state/04-tasc-evidence-and-refusal.ipynb"
+      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
     ],
     "BS-5": [
-      "01-plant-state/08-mode-conditioned-residual-envelope.ipynb"
+      "01-plant-state/09-mode-conditioned-residual-envelope.ipynb"
+    ],
+    "M-7": [
+      "01-plant-state/04-adaptive-conformal-scoring.ipynb"
     ]
   },
   "contracts": {
@@ -39,28 +42,28 @@
       "01-plant-state/01-reconcile-a-flotation-parcel.ipynb"
     ],
     "engine-evidence": [
-      "01-plant-state/04-tasc-evidence-and-refusal.ipynb"
+      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
     ],
     "state-model": [
       "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
     ],
     "observation": [
-      "01-plant-state/04-tasc-evidence-and-refusal.ipynb"
+      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
     ],
     "readiness": [
-      "01-plant-state/04-tasc-evidence-and-refusal.ipynb"
+      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
     ],
     "api": [
-      "01-plant-state/04-tasc-evidence-and-refusal.ipynb"
+      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
     ],
     "benchmark": [
-      "01-plant-state/04-tasc-evidence-and-refusal.ipynb"
+      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
     ],
     "downstream": [
       "01-plant-state/02-time-storage-and-robustness.ipynb"
     ],
     "benchmark-analysis": [
-      "01-plant-state/04-tasc-evidence-and-refusal.ipynb"
+      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
     ],
     "learned-comparison": [
       "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
@@ -89,16 +92,16 @@
       "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
     ],
     "plant_evaluate": [
-      "01-plant-state/04-tasc-evidence-and-refusal.ipynb"
+      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
     ],
     "analysis": [
-      "01-plant-state/04-tasc-evidence-and-refusal.ipynb"
+      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
     ],
     "learned_compare": [
       "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
     ],
     "export": [
-      "01-plant-state/04-tasc-evidence-and-refusal.ipynb"
+      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
     ]
   },
   "packages": {}
