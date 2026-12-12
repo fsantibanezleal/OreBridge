@@ -36,3 +36,17 @@ The current environment's CPU scikit-learn implementation is the selected backen
 ## Decision
 
 This experiment is authorized by the existing open issue #35 gate. It must be evaluated before deciding whether any performance claim is warranted. Even a pass only establishes performance on this authored synthetic benchmark. Site data, unseen-fault evaluation, operator acceptance, and independent external replication remain absent.
+
+## Frozen result and decision
+
+The preregistered full matrix ran under Python 3.12.15, NumPy 2.2.6, SciPy 1.18.1, scikit-learn 1.9.1, and joblib 1.6.0. The HGB checkpoint SHA-256 matched the committed manifest. A separate first attempt with the system scikit-learn 1.5.2 was stopped and discarded before use; it is not the result below. The pinned run evaluates 12 families × four severities × 16 held-out seeds and includes a same-seed HGB replay and a label-permutation negative control.
+
+| Arm | Point recall | Point FPR | Event F1 | TP | FP | FN | TN | Score p95/scenario |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| FACD supervised synthetic labels | 0.94222 | 0.01385 | 0.57123 | 30,151 | 24,181 | 1,849 | 1,721,867 | 16.984 ms |
+| Frozen HGB forecast on same new seeds | 0.62331 | 0.00721 | 0.74128 | 19,946 | 12,583 | 12,054 | 1,733,465 | comparator |
+| FACD with within-channel permuted fit labels | 0.04625 | 0.01788 | 0.21871 | 1,480 | 31,215 | 30,520 | 1,714,833 | 12.347 ms |
+
+FACD's recall difference from the same-block HGB was +0.31891 (paired 16-seed bootstrap 95% CI [+0.30553, +0.33156]); its point recall and FPR also clear the numerical acceptance limits. The label-permutation control collapses, which is consistent with the score depending on label alignment. However, FACD event F1 is materially lower than HGB's, and the candidate exceeds its preregistered 10 ms/scenario p95 limit (16.984 ms). The total run took 34.61 s and peak working set was 354,578,432 bytes, inside their respective ceilings. **The candidate fails the joint acceptance because the resource limit is binding; it is not accepted or eligible for app integration.** No threshold or test-seed configuration was changed after the run.
+
+Independent verification reconstructed all 768 candidate, HGB and label-permutation case cells; all confusion totals, event totals, coverage and paired intervals; and the healthy-only threshold by a deterministic fit/calibration replay. The same-SHA code commit and checkpoint manifest were verified. The retained artifact is [`results/orebridge-facd-20261212.json`](results/orebridge-facd-20261212.json). The result is limited to the authored synthetic plant and the current injected fault families.

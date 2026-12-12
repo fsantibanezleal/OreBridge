@@ -30,6 +30,9 @@ CHANNELS = 16
 WARMUP = 14
 THRESHOLD_FPR = FPR_LIMIT
 BALANCE_CAP = 6000
+MAX_WORKING_SET_BYTES = 2 * 1024**3
+MAX_RUNTIME_SECONDS = 300.0
+MAX_SCENARIO_P95_MS = 10.0
 MODEL_PARAMETERS = {
     "max_iter": 75, "max_leaf_nodes": 15, "learning_rate": 0.1,
     "l2_regularization": 1.0, "max_bins": 64, "min_samples_leaf": 20,
@@ -286,6 +289,26 @@ def run_to_path(models_root, reference_path, output_path):
         result["environment"] = {"python": platform.python_version(), **{
             name: importlib.metadata.version(name) for name in ("numpy", "scipy", "scikit-learn", "joblib")}}
         result["peak_working_set_bytes"] = _peak_working_set_bytes()
+        resource_feasible = bool(
+            result["run_elapsed_seconds"] <= MAX_RUNTIME_SECONDS
+            and result["peak_working_set_bytes"] is not None
+            and result["peak_working_set_bytes"] <= MAX_WORKING_SET_BYTES
+            and result["aggregate"]["inference_p95_ms_per_scenario"] <= MAX_SCENARIO_P95_MS
+        )
+        result["resource_gate"] = {
+            "max_runtime_seconds": MAX_RUNTIME_SECONDS,
+            "max_working_set_bytes": MAX_WORKING_SET_BYTES,
+            "max_scenario_p95_ms": MAX_SCENARIO_P95_MS,
+            "feasible": resource_feasible,
+        }
+        result["predeclared_acceptance"]["statistical_criteria_passed"] = bool(
+            result["aggregate"]["recall"] > RECALL_REFERENCE
+            and result["aggregate"]["false_positive_rate"] <= FPR_LIMIT
+            and result["paired_recall_vs_forecast"]["ci95"][0] > 0
+        )
+        result["predeclared_acceptance"]["accepted"] = bool(
+            result["predeclared_acceptance"]["statistical_criteria_passed"] and resource_feasible
+        )
         Path(output_path).parent.mkdir(parents=True, exist_ok=True)
         Path(output_path).write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
         print(json.dumps({"accepted": result["predeclared_acceptance"]["accepted"],
