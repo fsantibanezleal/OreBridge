@@ -8,6 +8,7 @@ import json
 import math
 import os
 import sys
+import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -101,19 +102,29 @@ class OPCReader:
         self.config = config
         self.sequence = 0
         self.previous = {}
+        self.last_timings_ms = {"connect": 0.0, "read": 0.0, "validate": 0.0, "total": 0.0}
 
     async def read(self):
+        records, _ = await self.read_profiled()
+        return records
+
+    async def read_profiled(self):
+        """Read the configured batch and return stage timings for local qualification."""
         from asyncua import Client
 
+        total_started = time.perf_counter()
         client = Client(url=self.config.endpoint, timeout=5)
         if self.config.security_string:
             await client.set_security_string(self.config.security_string)
         self.sequence += 1
         records = []
+        connect_started = time.perf_counter()
         async with client:
+            connected = time.perf_counter()
             # One read transaction preserves individual status codes and source times.
             nodes = [client.get_node(binding["node_id"]) for binding in self.config.bindings]
             values = await client.read_attributes(nodes)
+            read_finished = time.perf_counter()
             for binding, dv in zip(self.config.bindings, values, strict=True):
                 now = datetime.now(UTC).isoformat()
                 source = dv.SourceTimestamp
@@ -142,7 +153,16 @@ class OPCReader:
                 else:
                     record = {**record, "value": None, "unit": binding["unit"], "quality": "bad"}
                 records.append(record)
-        return records
+            mapped = time.perf_counter()
+        finished = time.perf_counter()
+        timings = {
+            "connect": (connected - connect_started) * 1000.0,
+            "read": (read_finished - connected) * 1000.0,
+            "validate": (mapped - read_finished) * 1000.0,
+            "total": (finished - total_started) * 1000.0,
+        }
+        self.last_timings_ms = timings
+        return records, timings
 
 
 def token_matches(provided: str | None, expected: str | None):
