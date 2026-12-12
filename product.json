@@ -55,7 +55,12 @@
     "pipeline.stages.mcre_experiment.assign_regimes",
     "pipeline.stages.mcre_experiment.calibrate_limits",
     "pipeline.stages.mcre_experiment.evaluate",
-    "pipeline.stages.mcre_experiment.run"
+    "pipeline.stages.mcre_experiment.run",
+    "pipeline.stages.facd_experiment.fit_facd",
+    "pipeline.stages.facd_experiment.features",
+    "pipeline.stages.facd_experiment.score",
+    "pipeline.stages.facd_experiment._calibrate",
+    "pipeline.stages.facd_experiment._evaluate"
   ],
   "manuscripts": [
     {

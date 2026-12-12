@@ -24,3 +24,5 @@ La [entrada bilingüe](../README.md) explica preparación y ejecución. Las defi
 | 01 Estado de planta | 4 · Métodos propuestos | [Límites residuales condicionados por modo](01-plant-state/09-mode-conditioned-residual-envelope.ipynb) | Reajusta regímenes causales y límites sanos, y reproduce la comparación negativa reservada completa. |
 
 | 01 Estado de planta | 3 · Comparación con métodos publicados | [Puntuación conformal adaptativa](01-plant-state/04-adaptive-conformal-scoring.ipynb) | Ejecuta W1-ACAS por canal con residuos sintéticos calibrados en estado sano e inspecciona su comparación pareada completa frente a HGB congelado. |
+
+| 01 Estado de planta | 4 · Métodos propuestos | [Diagnóstico supervisado por canal](01-plant-state/10-fault-assisted-channel-diagnosis.ipynb) | Revisa el clasificador supervisado, el comparador pareado, las etiquetas permutadas y la falla del límite de latencia. |

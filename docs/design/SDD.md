@@ -37,6 +37,7 @@ The brief frames current energy and water pressures for plant operations, engine
 | Additional trained linear causal family | Native multioutput Ridge with L2 coefficients and an unpenalized intercept; actual scaled fit and separate original-unit residual calibration | https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Ridge.html |
 | Sequential alarm evidence | CUSUM is established process monitoring; threshold persistence and event-oriented evaluation are existing choices, so BS-3 does not claim either as novel | https://doi.org/10.3182/20100705-3-BE-2011.00019 ; https://doi.org/10.1109/CNIOT69547.2026.11582255 |
 | Operating-state-conditioned limits | Multimode process monitoring, trajectory-calibrated learned charts, and risk-budgeted conformal monitoring are established prior art; a new combination is not presumed novel | https://doi.org/10.3390/pr10020335 ; https://doi.org/10.3390/eng7110625 ; https://doi.org/10.1080/09540091.2026.2707826 ; https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html |
+| Supervised process fault diagnosis and evaluation integrity | Fault-labeled diagnosis is established practice; strict group separation, threshold discipline and reliable metrics are required before claiming performance | https://github.com/AIRI-Institute/fddbenchmark ; https://papers.neurips.cc/paper_files/paper/2024/hash/c3f3c690b7a99fba16d0efd35cb83b2c-Abstract-Datasets_and_Benchmarks_Track.html ; https://link.springer.com/article/10.1007/s10994-026-07183-y ; https://doi.org/10.7910/DVN/6C3JR1 |
 
 UNVERIFIED: field performance, site geometry/credentials and global priority/superiority of the proposed method. Published vendor features establish prior art, not independent performance. No site-specific predictive claim is made.
 
@@ -171,6 +172,8 @@ BS-4 Dense Shrinkage-Precision Residual (DSPR) is refuted on the synthetic matri
 
 BS-5 Mode-Conditioned Residual Envelope (MCRE) was preregistered and refuted on a new held-out synthetic test block. The candidate achieved recall 0.82644 and FPR 0.01703; its same-block frozen HGB baseline achieved recall 0.82181 and FPR 0.01679. The paired recall difference was +0.00463 (95% seed-block CI [+0.00266, +0.00653]), but both the absolute recall and false-alarm gates failed. Its event F1 (0.65630) was marginally below HGB (0.65677), and it gained only 148 true-positive channel points while adding 427 false positives. The exact checkpoint-matched case-level result and resource measurements are in `docs/research/06_mode_conditioned_residual_envelope.md` and `docs/research/results/orebridge-mcre-20261212.json`. Do not retune on seeds 2000–2015 or present MCRE as an accepted detector, a novel method, or field evidence.
 
+BS-6 Fault-Assisted Channel Diagnosis (FACD) evaluates a distinct supervised synthetic-data paradigm, not a novel classifier. Nine channel classifiers were fit with fault labels; five channels with no authored positive fault label explicitly emit no alarm. On the disjoint 73000–73015 block, its recall was 0.94222 and FPR 0.01385; paired gain over same-block frozen HGB was +0.31891 (95% CI [+0.30553, +0.33156]), passing the statistical limits. The label-permutation control fell to recall 0.04625, but the FACD event F1 (0.57123) was below HGB (0.74128). Its inference p95 was 16.984 ms/scenario, exceeding the preregistered 10 ms limit. Therefore statistical criteria pass but resource feasibility fails: BS-6 is **not accepted** and is not integrated into the app. All 768 case rows per arm and independent verification are stored in `docs/research/08_fault_assisted_channel_diagnosis.md` and `docs/research/results/orebridge-facd-20261212.json`. The result uses only authored synthetic fault labels and does not establish live-site validity.
+
 ## Deploy driver
 
 Public GitHub Pages at orebridge.fasl-work.com is the candidate for static Three.js code and compact replay artifacts. A local gateway is a site deployment tool, not a second public hosted copy. Measure compressed JS, total scene/artifact payload, triangle count, workstation memory, frame times and p95 observation projection latency. If static delivery cannot meet them, choose a supported service target based on measurement before release. Domain and deployment remain unclaimed until verified.
@@ -222,6 +225,11 @@ The didactic notebooks invoke these canonical implementations directly. They do 
 - `pipeline.stages.plant_evaluate.raw_scores`
 - `pipeline.stages.plant_evaluate.confusion`
 - `pipeline.stages.analysis.analyze`
+- `pipeline.stages.facd_experiment.fit_facd`
+- `pipeline.stages.facd_experiment.features`
+- `pipeline.stages.facd_experiment.score`
+- `pipeline.stages.facd_experiment._calibrate`
+- `pipeline.stages.facd_experiment._evaluate`
 
 ## Corrected independent review
 
