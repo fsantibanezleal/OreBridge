@@ -1,7 +1,7 @@
 # OreBridge scientific notebooks / Notebooks científicos
 
 These worked lessons investigate connected plant state inference with the implemented OreBridge methods and authored
-synthetic data. Follow [English](en/README.md) or [Español](es/README.md) in order. Each tree contains four progressive
+synthetic data. Follow [English](en/README.md) or [Español](es/README.md) in order. Each tree contains seven progressive
 lessons: material reconciliation, transport and storage, fitted causal prediction, then TASC evidence and refusal.
 
 Estas lecciones investigan inferencia del estado de una planta conectada con métodos implementados de OreBridge y datos

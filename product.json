@@ -44,7 +44,12 @@
     "pipeline.stages.sref_experiment.cusum_state",
     "pipeline.stages.sref_experiment.calibration_quantiles",
     "pipeline.stages.sref_experiment.calibrate",
-    "pipeline.stages.sref_experiment.run"
+    "pipeline.stages.sref_experiment.run",
+    "pipeline.stages.dspr_experiment.fit_model",
+    "pipeline.stages.dspr_experiment.score_innovations",
+    "pipeline.stages.dspr_experiment.calibrate_threshold",
+    "pipeline.stages.dspr_experiment.evaluate",
+    "pipeline.stages.dspr_experiment.run"
   ],
   "manuscripts": [
     {
