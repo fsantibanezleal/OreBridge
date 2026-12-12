@@ -78,7 +78,7 @@ def _training_scenarios():
                 yield generate(family=family, seed=seed, severity=severity), True
 
 
-def fit_facd():
+def fit_facd(*, permute_labels=False):
     if set(FIT_SEEDS) & (set(CALIBRATION_SEEDS) | set(TEST_SEEDS)) or set(CALIBRATION_SEEDS) & set(TEST_SEEDS):
         raise ValueError("FACD seed groups overlap")
     normal_rows = []
@@ -101,14 +101,27 @@ def fit_facd():
     y = np.concatenate(y_rows)
     valid = np.concatenate(v_rows)
     rng = np.random.default_rng(414)
+    if permute_labels:
+        y = y.copy()
+        for channel in range(CHANNELS):
+            indices = np.flatnonzero(valid[:, channel])
+            y[indices, channel] = y[rng.permutation(indices), channel]
     estimators = []
     training_counts = []
     for channel in range(CHANNELS):
         admitted = valid[:, channel]
         positive = np.flatnonzero(admitted & y[:, channel])
         negative = np.flatnonzero(admitted & ~y[:, channel])
-        if not len(positive) or not len(negative):
-            raise ValueError(f"FACD channel {channel} has a one-class fit set")
+        if not len(positive):
+            # The authored simulator injects no positive labels for this channel.
+            # A constant zero score is explicit abstention from unsupported
+            # fault claims, not a fitted one-class classifier.
+            estimators.append(None)
+            training_counts.append({"positive": 0, "negative": int(len(negative)),
+                                    "status": "no injected positive family; fixed no-alarm"})
+            continue
+        if not len(negative):
+            raise ValueError(f"FACD channel {channel} has no valid negative fit rows")
         n = min(len(positive), len(negative), BALANCE_CAP)
         p = rng.choice(positive, n, replace=False)
         q = rng.choice(negative, n, replace=False)
@@ -119,9 +132,10 @@ def fit_facd():
         if list(model.classes_) != [0, 1]:
             raise ValueError(f"FACD channel {channel} did not fit both classes")
         estimators.append(model)
-        training_counts.append({"positive": int(len(p)), "negative": int(len(q))})
+        training_counts.append({"positive": int(len(p)), "negative": int(len(q)), "status": "fitted"})
     return {"center": center, "scale": scale, "estimators": estimators,
             "training_counts": training_counts, "fit_seeds": list(FIT_SEEDS),
+            "label_permutation": bool(permute_labels),
             "model_parameters": MODEL_PARAMETERS.copy(), "balance_cap": BALANCE_CAP}
 
 
@@ -131,7 +145,7 @@ def score(bundle, scenario):
     out = np.full((len(values), CHANNELS), np.nan, dtype=float)
     started = time.perf_counter()
     for channel, model in enumerate(bundle["estimators"]):
-        out[:, channel] = model.predict_proba(x)[:, 1]
+        out[:, channel] = 0.0 if model is None else model.predict_proba(x)[:, 1]
     return out, (time.perf_counter() - started) * 1000.0
 
 
@@ -194,6 +208,7 @@ def run(bundle):
                                        "paired_recall_ci95_lower_above": 0, "accepted": bool(accepted)},
             "aggregate": aggregate,
             "training_counts": bundle["training_counts"],
+            "label_permutation": bundle["label_permutation"],
             "rows": [{"family": row["family"], "seed": row["seed"], "severity": row["severity"],
                       "numeric": row["numeric"], "event": row["event"],
                       "detection_delay_s": row["detection_delay_s"],
@@ -216,7 +231,6 @@ def run_to_path(models_root, reference_path, output_path):
         bundle = fit_facd()
         result = run(bundle)
         reference = json.loads(Path(reference_path).read_text(encoding="utf-8"))
-        baseline_rows = [row for row in reference["rows"] if row["method"] == "forecast"]
         # The committed reference matrix predates this disjoint seed block. Generate
         # the exact same registered HGB checkpoint's comparator rows for these seeds.
         baseline_case_rows = []
@@ -227,7 +241,6 @@ def run_to_path(models_root, reference_path, output_path):
             for seed in TEST_SEEDS:
                 for severity in SEVERITIES:
                     scenario = generate(family=family, seed=seed, severity=severity)
-                    values = finite_history(np.where(scenario.valid, scenario.observed, np.nan))
                     innovations = _batch_innovations(baseline, [scenario])[0]
                     scores = innovations[WARMUP:]
                     valid = scenario.valid[WARMUP:] & np.isfinite(scores)
@@ -242,8 +255,31 @@ def run_to_path(models_root, reference_path, output_path):
                                                "scored_points": int(valid.sum()),
                                                "unscorable_points": int((~valid).sum())})
         result["paired_recall_vs_forecast"] = _paired_recall(result["rows"], baseline_case_rows)
+        result["predeclared_acceptance"]["accepted"] = bool(
+            result["predeclared_acceptance"]["accepted"]
+            and result["paired_recall_vs_forecast"]["ci95"][0] > 0
+        )
         result["forecast_comparator"] = _aggregate(baseline_case_rows)
         result["forecast_comparator_rows"] = baseline_case_rows
+        # Label permutation is a preregistered negative control. It gets its own
+        # healthy-only threshold, but uses exactly the same held-out scenarios.
+        perm_bundle = fit_facd(permute_labels=True)
+        perm_threshold, perm_cal_points = _calibrate(perm_bundle)
+        perm_rows = []
+        for family, *_ in FAMILIES:
+            for seed in TEST_SEEDS:
+                for severity in SEVERITIES:
+                    perm_rows.append(_evaluate(perm_bundle, perm_threshold,
+                                               generate(family=family, seed=seed, severity=severity)))
+        result["label_permutation_control"] = {
+            "threshold": perm_threshold, "calibration_points": perm_cal_points,
+            "aggregate": _aggregate(perm_rows),
+            "paired_recall_vs_forecast": _paired_recall(perm_rows, baseline_case_rows),
+            "rows": [{"family": row["family"], "seed": row["seed"], "severity": row["severity"],
+                      "numeric": row["numeric"], "event": row["event"],
+                      "scored_points": row["scored_points"], "unscorable_points": row["unscorable_points"]}
+                     for row in perm_rows],
+        }
         result["checkpoint_sha256"] = checkpoint_sha
         result["calibration_checkpoint_sha256"] = _sha(Path(models_root) / "forecast-model.joblib")
         result["run_elapsed_seconds"] = time.perf_counter() - started
@@ -254,6 +290,7 @@ def run_to_path(models_root, reference_path, output_path):
         Path(output_path).write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
         print(json.dumps({"accepted": result["predeclared_acceptance"]["accepted"],
                           "facd": result["aggregate"], "forecast": result["forecast_comparator"],
+                          "label_permutation": result["label_permutation_control"]["aggregate"],
                           "paired": result["paired_recall_vs_forecast"]}, indent=2))
 
 
