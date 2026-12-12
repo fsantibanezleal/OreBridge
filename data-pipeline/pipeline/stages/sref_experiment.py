@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import importlib.metadata
 import json
 from pathlib import Path
@@ -25,6 +24,7 @@ from .gcrc_experiment import (
     _batch_innovations,
     _paired_recall,
     _peak_working_set_bytes,
+    verify_checkpoint_manifest,
 )
 from .plant_evaluate import confusion
 
@@ -200,13 +200,15 @@ def run_to_path(models_root, reference_path, output_path):
     with threadpool_limits(limits=2):
         root = Path(models_root)
         hgb_path, ridge_path = root / "forecast-model.joblib", root / "ridge-model.joblib"
+        hgb_sha256 = verify_checkpoint_manifest(root, reference_path, hgb_path.name)
+        ridge_sha256 = verify_checkpoint_manifest(root, reference_path, ridge_path.name)
         hgb, ridge = joblib.load(hgb_path), joblib.load(ridge_path)
         reference = json.loads(Path(reference_path).read_text(encoding="utf-8"))
         started = time.perf_counter()
         result = run(hgb, ridge, reference)
         result["checkpoint_sha256"] = {
-            "hgb": hashlib.sha256(hgb_path.read_bytes()).hexdigest(),
-            "ridge": hashlib.sha256(ridge_path.read_bytes()).hexdigest(),
+            "hgb": hgb_sha256,
+            "ridge": ridge_sha256,
         }
         result["environment"] = {"python": platform.python_version(),
                                   **{name: importlib.metadata.version(name) for name in

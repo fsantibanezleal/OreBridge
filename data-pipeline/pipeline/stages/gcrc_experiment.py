@@ -325,11 +325,12 @@ def run_to_path(models_root, reference_path, output_path):
     from threadpoolctl import threadpool_limits
 
     with threadpool_limits(limits=2):
+        checkpoint_sha256 = verify_checkpoint_manifest(models_root, reference_path, "forecast-model.joblib")
         bundle = joblib.load(Path(models_root) / "forecast-model.joblib")
         reference = json.loads(Path(reference_path).read_text(encoding="utf-8"))
         started = time.perf_counter()
         result = run(bundle, reference)
-        result["checkpoint_sha256"] = hashlib.sha256((Path(models_root) / "forecast-model.joblib").read_bytes()).hexdigest()
+        result["checkpoint_sha256"] = checkpoint_sha256
         result["run_elapsed_seconds"] = time.perf_counter() - started
         result["environment"] = {"python": platform.python_version(),
                                   **{name: importlib.metadata.version(name) for name in
@@ -376,6 +377,24 @@ def _peak_working_set_bytes():
     if not psapi.GetProcessMemoryInfo(kernel32.GetCurrentProcess(), ctypes.byref(counters), counters.cb):
         raise OSError(ctypes.get_last_error(), "GetProcessMemoryInfo failed")
     return int(counters.PeakWorkingSetSize)
+
+
+def verify_checkpoint_manifest(models_root, reference_path, checkpoint_name):
+    """Require the loaded experiment checkpoint to be the one that produced the reference matrix."""
+    models_root, reference_path = Path(models_root), Path(reference_path)
+    manifests = {"forecast-model.joblib": "state-model.json", "ridge-model.joblib": "state-model-ridge.json"}
+    if checkpoint_name not in manifests:
+        raise ValueError("unsupported experiment checkpoint")
+    manifest_name = manifests[checkpoint_name]
+    manifest_path = reference_path.parent / manifest_name
+    checkpoint_path = models_root / checkpoint_name
+    if not manifest_path.is_file() or not checkpoint_path.is_file():
+        raise ValueError("reference model manifest and checkpoint must both exist")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    actual = hashlib.sha256(checkpoint_path.read_bytes()).hexdigest()
+    if manifest.get("checkpoint") != checkpoint_name or manifest.get("checkpoint_sha256") != actual:
+        raise ValueError(f"{checkpoint_name} does not match the committed reference model manifest")
+    return actual
 
 
 if __name__ == "__main__":
