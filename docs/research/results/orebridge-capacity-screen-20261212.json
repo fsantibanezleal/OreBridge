@@ -1,0 +1,210 @@
+{
+  "schema": "orebridge.capacity-screen/v1",
+  "source": "authored synthetic graph expanded by deterministic cloning",
+  "app_url": "http://127.0.0.1:4178",
+  "buildCommit": "0ee220b67557e788038c2d8f6703a2a116f89cd8",
+  "sourceGraphSha256": "22e19a8d03c279d489f58412f6a3c6083e43f6dc63473a7c3189eb6a6a6a64e0",
+  "startedAtUtc": "2026-12-12T23:17:41.750Z",
+  "platform": "win32-x64",
+  "browser": "159.0.8154.59",
+  "browserChannel": "chrome",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "update_rate": "paused reference replay; no site connector or network telemetry",
+  "scales": [
+    {
+      "assets": 36,
+      "streams": 47,
+      "coldLoadMs": 2175.09,
+      "selectionAfterTwoFramesMs": [
+        62.16,
+        73.74,
+        77.58,
+        81.4,
+        75.41,
+        46.43,
+        33.95,
+        36.64,
+        37.38,
+        33.52,
+        31.7,
+        29.97
+      ],
+      "selectionP95Ms": 81.4,
+      "animationSamples": 179,
+      "animationIntervalP50Ms": 8.3,
+      "animationIntervalP95Ms": 16.7,
+      "animationIntervalsOver50ms": 0,
+      "rendererCaption": "58,086 triangles · 637 ms/render\n\nDrag to orbit · scroll to zoom · click equipment",
+      "memory": {
+        "jsHeapBytes": 51208425,
+        "hardwareConcurrency": 32,
+        "deviceMemoryGiB": 32,
+        "webgl": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A788) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "errors": []
+    },
+    {
+      "assets": 100,
+      "streams": 111,
+      "coldLoadMs": 2384.57,
+      "selectionAfterTwoFramesMs": [
+        99.07,
+        96.3,
+        94.96,
+        106.56,
+        80.66,
+        39.86,
+        44.79,
+        36.28,
+        53.46,
+        35.14,
+        39.5,
+        53.67
+      ],
+      "selectionP95Ms": 106.56,
+      "animationSamples": 87,
+      "animationIntervalP50Ms": 20.8,
+      "animationIntervalP95Ms": 33.4,
+      "animationIntervalsOver50ms": 0,
+      "rendererCaption": "162,582 triangles · 952.7 ms/render\n\nDrag to orbit · scroll to zoom · click equipment",
+      "memory": {
+        "jsHeapBytes": 77822130,
+        "hardwareConcurrency": 32,
+        "deviceMemoryGiB": 32,
+        "webgl": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A788) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "errors": []
+    },
+    {
+      "assets": 250,
+      "streams": 261,
+      "coldLoadMs": 3947.26,
+      "selectionAfterTwoFramesMs": [
+        145.15,
+        148.06,
+        162.29,
+        118.45,
+        83.08,
+        71.07,
+        96.06,
+        125.41,
+        166.34,
+        159.49,
+        100.57,
+        60.97
+      ],
+      "selectionP95Ms": 166.34,
+      "animationSamples": 40,
+      "animationIntervalP50Ms": 49.9,
+      "animationIntervalP95Ms": 70.8,
+      "animationIntervalsOver50ms": 16,
+      "rendererCaption": "392,130 triangles · 2,328.9 ms/render\n\nDrag to orbit · scroll to zoom · click equipment",
+      "memory": {
+        "jsHeapBytes": 115176717,
+        "hardwareConcurrency": 32,
+        "deviceMemoryGiB": 32,
+        "webgl": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A788) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "errors": []
+    },
+    {
+      "assets": 500,
+      "streams": 511,
+      "coldLoadMs": 7543.76,
+      "selectionAfterTwoFramesMs": [
+        201.79,
+        250.33,
+        193.24,
+        204.3,
+        254.64,
+        185.32,
+        111.65,
+        104.94,
+        133.69,
+        123.99,
+        224.29,
+        271.4
+      ],
+      "selectionP95Ms": 271.4,
+      "animationSamples": 23,
+      "animationIntervalP50Ms": 104.6,
+      "animationIntervalP95Ms": 141.6,
+      "animationIntervalsOver50ms": 23,
+      "rendererCaption": "774,802 triangles · 5,373.3 ms/render\n\nDrag to orbit · scroll to zoom · click equipment",
+      "memory": {
+        "jsHeapBytes": 157824632,
+        "hardwareConcurrency": 32,
+        "deviceMemoryGiB": 32,
+        "webgl": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A788) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "errors": []
+    },
+    {
+      "assets": 1000,
+      "streams": 1011,
+      "coldLoadMs": 14801.82,
+      "selectionAfterTwoFramesMs": [
+        394.69,
+        426.58,
+        180.07,
+        200.44,
+        365.18,
+        420.97,
+        322.79,
+        441.24,
+        422.74,
+        223.06,
+        323.51,
+        341.02
+      ],
+      "selectionP95Ms": 441.24,
+      "animationSamples": 17,
+      "animationIntervalP50Ms": 212.5,
+      "animationIntervalP95Ms": 262.4,
+      "animationIntervalsOver50ms": 17,
+      "rendererCaption": "1,506,150 triangles · 11,399.3 ms/render\n\nDrag to orbit · scroll to zoom · click equipment",
+      "memory": {
+        "jsHeapBytes": 254564107,
+        "hardwareConcurrency": 32,
+        "deviceMemoryGiB": 32,
+        "webgl": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A788) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "errors": []
+    },
+    {
+      "assets": 2000,
+      "streams": 2011,
+      "coldLoadMs": 35856.86,
+      "selectionAfterTwoFramesMs": [
+        692.94,
+        667.22,
+        127.59,
+        531.13,
+        609.94,
+        547.93,
+        590.29,
+        548.24,
+        228.46,
+        471.09,
+        509.63,
+        227.05
+      ],
+      "selectionP95Ms": 692.94,
+      "animationSamples": 13,
+      "animationIntervalP50Ms": 391.6,
+      "animationIntervalP95Ms": 525,
+      "animationIntervalsOver50ms": 13,
+      "rendererCaption": "2,541,386 triangles · 25,323.1 ms/render\n\nDrag to orbit · scroll to zoom · click equipment",
+      "memory": {
+        "jsHeapBytes": 455171885,
+        "hardwareConcurrency": 32,
+        "deviceMemoryGiB": 32,
+        "webgl": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A788) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "errors": []
+    }
+  ]
+}
