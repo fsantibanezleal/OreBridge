@@ -37,6 +37,7 @@ The brief frames current energy and water pressures for plant operations, engine
 | Additional trained linear causal family | Native multioutput Ridge with L2 coefficients and an unpenalized intercept; actual scaled fit and separate original-unit residual calibration | https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Ridge.html |
 | Sequential alarm evidence | CUSUM is established process monitoring; threshold persistence and event-oriented evaluation are existing choices, so BS-3 does not claim either as novel | https://doi.org/10.3182/20100705-3-BE-2011.00019 ; https://doi.org/10.1109/CNIOT69547.2026.11582255 |
 | Operating-state-conditioned limits | Multimode process monitoring, trajectory-calibrated learned charts, and risk-budgeted conformal monitoring are established prior art; a new combination is not presumed novel | https://doi.org/10.3390/pr10020335 ; https://doi.org/10.3390/eng7110625 ; https://doi.org/10.1080/09540091.2026.2707826 ; https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html |
+| Supervised process fault diagnosis and evaluation integrity | Fault-labeled diagnosis is established practice; strict group separation, threshold discipline and reliable metrics are required before claiming performance | https://github.com/AIRI-Institute/fddbenchmark ; https://papers.neurips.cc/paper_files/paper/2024/hash/c3f3c690b7a99fba16d0efd35cb83b2c-Abstract-Datasets_and_Benchmarks_Track.html ; https://link.springer.com/article/10.1007/s10994-026-07183-y ; https://doi.org/10.7910/DVN/6C3JR1 |
 
 UNVERIFIED: field performance, site geometry/credentials and global priority/superiority of the proposed method. Published vendor features establish prior art, not independent performance. No site-specific predictive claim is made.
 
@@ -224,6 +225,11 @@ The didactic notebooks invoke these canonical implementations directly. They do 
 - `pipeline.stages.plant_evaluate.raw_scores`
 - `pipeline.stages.plant_evaluate.confusion`
 - `pipeline.stages.analysis.analyze`
+- `pipeline.stages.facd_experiment.fit_facd`
+- `pipeline.stages.facd_experiment.features`
+- `pipeline.stages.facd_experiment.score`
+- `pipeline.stages.facd_experiment._calibrate`
+- `pipeline.stages.facd_experiment._evaluate`
 
 ## Corrected independent review
 
