@@ -27,6 +27,7 @@ def main():
             "extend",
             "evaluate",
             "gcrc-experiment",
+            "sref-experiment",
             "export",
             "validate",
             "readiness",
@@ -71,6 +72,12 @@ def main():
         from .stages.gcrc_experiment import run_to_path
 
         run_to_path(a.models_root, a.output / "benchmark.json", a.output / "gcrc-comparison.json")
+    elif a.stage == "sref-experiment":
+        if not a.models_root:
+            p.error("sref-experiment requires --models-root outside the repository")
+        from .stages.sref_experiment import run_to_path
+
+        run_to_path(a.models_root, a.output / "benchmark.json", a.output / "sref-comparison.json")
     elif a.stage == "export":
         bake_plant.finalize_existing(a.output)
     elif a.stage == "train-ridge":
