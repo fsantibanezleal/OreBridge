@@ -19,3 +19,5 @@ casos seleccionados nuevos y recalcula el análisis de todos sus conteos. Ningú
 
 La [entrada bilingüe](../README.md) explica preparación y ejecución. Las definiciones y alcance están en
 `docs/design/SDD.md` y `docs/problem-types/02_state-coherence-experiment.md`.
+
+| 01 Estado de planta | 4 · Métodos propuestos | [Refutación de residuos de precisión densa](01-plant-state/07-dense-shrinkage-precision-refutation.ipynb) | Reproduce las variantes de covarianza y conserva el fallo por falsas alarmas. |

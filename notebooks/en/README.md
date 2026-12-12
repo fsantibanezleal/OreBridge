@@ -19,3 +19,5 @@ fresh selected scenarios and recomputes analysis from all of its counts. No less
 
 For setup and execution, start at [the bilingual entry](../README.md). Source definitions and scope live in
 `docs/design/SDD.md` and `docs/problem-types/02_state-coherence-experiment.md`.
+
+| 01 Plant state | 4 · Proposed methods | [Dense precision residual refutation](01-plant-state/07-dense-shrinkage-precision-refutation.ipynb) | Reproduce all covariance arms and preserve the false-alarm gate failure. |
