@@ -29,6 +29,7 @@ def main():
             "gcrc-experiment",
             "sref-experiment",
             "dspr-experiment",
+            "mcre-experiment",
             "export",
             "validate",
             "readiness",
@@ -85,6 +86,12 @@ def main():
         from .stages.dspr_experiment import run_to_path
 
         run_to_path(a.models_root, a.output / "benchmark.json", a.output / "dspr-comparison.json")
+    elif a.stage == "mcre-experiment":
+        if not a.models_root:
+            p.error("mcre-experiment requires --models-root outside the repository")
+        from .stages.mcre_experiment import run_to_path
+
+        run_to_path(a.models_root, a.output / "benchmark.json", a.output / "mcre-comparison.json")
     elif a.stage == "export":
         bake_plant.finalize_existing(a.output)
     elif a.stage == "train-ridge":

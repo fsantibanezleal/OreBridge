@@ -17,6 +17,9 @@
     ],
     "BS-1": [
       "01-plant-state/04-tasc-evidence-and-refusal.ipynb"
+    ],
+    "BS-5": [
+      "01-plant-state/08-mode-conditioned-residual-envelope.ipynb"
     ]
   },
   "contracts": {
