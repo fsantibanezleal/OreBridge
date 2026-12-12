@@ -125,7 +125,20 @@ def _batch_innovations(bundle, scenarios):
 def fit_graph_model(bundle, graph, seeds=FIT_SEEDS, innovations=None):
     if not seeds or set(seeds) & (set(bundle["train_seeds"]) | set(bundle["calibration_seeds"])):
         raise ValueError("empty or leaked graph-fit seed group")
-    values = np.concatenate([r[14:] for r in innovations]) if innovations is not None else _normal_innovations(bundle, seeds)
+    samples = _normal_innovations(bundle, seeds) if innovations is None else innovations
+    if not samples:
+        raise ValueError("empty graph-fit innovation batch")
+    rows = []
+    channels = graph.shape[0]
+    for sample in samples:
+        sample = np.asarray(sample, dtype=float)
+        if sample.ndim != 2 or sample.shape[1] != channels or sample.shape[0] <= 14:
+            raise ValueError("graph-fit innovations have an invalid shape")
+        values = sample[14:]
+        if not np.isfinite(values).all():
+            raise ValueError("graph-fit innovations must be finite after warm-up")
+        rows.append(values)
+    values = np.concatenate(rows, axis=0)
     neighbors, models, residual_scale = [], [], []
     for channel in range(values.shape[1]):
         idx = np.flatnonzero(graph[channel])
