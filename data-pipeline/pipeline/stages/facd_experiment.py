@@ -8,7 +8,6 @@ import importlib.metadata
 import json
 from pathlib import Path
 import platform
-import sys
 import time
 
 import joblib
@@ -17,7 +16,7 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 
 from ..model.scenarios import FAMILIES, conservation_matrix, generate
 from .gcrc_experiment import (
-    FPR_LIMIT, RECALL_REFERENCE, _aggregate, _paired_recall,
+    FPR_LIMIT, RECALL_REFERENCE, _aggregate,
     _peak_working_set_bytes, verify_checkpoint_manifest,
 )
 from .plant_evaluate import confusion, finite_history
@@ -233,12 +232,10 @@ def run_to_path(models_root, reference_path, output_path):
         started = time.perf_counter()
         bundle = fit_facd()
         result = run(bundle)
-        reference = json.loads(Path(reference_path).read_text(encoding="utf-8"))
         # The committed reference matrix predates this disjoint seed block. Generate
         # the exact same registered HGB checkpoint's comparator rows for these seeds.
         baseline_case_rows = []
         from .gcrc_experiment import _batch_innovations
-        from .plant_evaluate import finite_history
         from ..model.scenarios import generate
         for family, *_ in FAMILIES:
             for seed in TEST_SEEDS:
