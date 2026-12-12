@@ -70,6 +70,7 @@ The verified runtime is Python 3.12.10 and Node v24.14.1. The product adopts tem
 | Python | ruff | 0.15.18 | Offline scientific model or explicit validation tool | Separate industrial runtime, rejected for public replay |
 | Python | scikit-learn | 1.9.1 | Offline scientific model or explicit validation tool | Separate industrial runtime, rejected for public replay |
 | Python | scipy | 1.18.1 | Offline scientific model or explicit validation tool | Separate industrial runtime, rejected for public replay |
+| Python | torch | 2.15.0 | Optional CPU-only TranAD research notebook and reproducibility run | NumPy/scikit-learn predictors for the public replay; GPU execution excluded from this benchmark |
 | Python | uvicorn | 0.54.0 | Offline scientific model or explicit validation tool | Separate industrial runtime, rejected for public replay |
 | shell | @fasl-work/caos-app-shell | 0.26.4 | Shared workbench, Focus disclosure, visualization frame and build gates | Custom framework, rejected to preserve shared shell |
 | Browser | katex | 0.19.1 | Visual client or build validation | Custom framework, rejected to preserve shared shell |
