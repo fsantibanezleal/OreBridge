@@ -115,3 +115,9 @@ Acceptance precedes performance claims: run all six modes in the global scope an
 
 The current deployment and previous release are not evidence that this redesign passes. The stage-level checks in `plant-workbench-tdd.md` are the acceptance contract; after implementation, measured viewport/latency/resource values must be appended separately from estimates and reference literature.
 
+### Guided-story mobile callout clearance: 2026-12-13
+
+The public 0.02.009 build (`46927a117f061a34e5061f0df3b3f5306427314f`) was rendered at 390×844 in dark Spanish mode. On `/story/context`, the `stream-count` callout ended at y=366.6 while the process flowsheet began at y=304.7, an approximately 61.9 px overlap. The callouts stayed inside the story stage, so stage containment alone did not detect this obstruction. Issue #77 tracks the release regression.
+
+The current develop source (`d254880412b810023b0658bff97df1dc2b427e25`) reserves the measured callout band before laying out the drawing. Its rebuilt local preview passed `node scripts/check_story_mode.mjs http://127.0.0.1:4173`: desktop checks and phone/dark/Spanish geometry checks passed for context, separation and grinding. Each phone route had three callouts within the stage, no card/card or card/drawing collisions, at least one leader per callout and no horizontal page overflow. This proves the local candidate path only; the fix is not yet released and owner visual acceptance remains open.
+
