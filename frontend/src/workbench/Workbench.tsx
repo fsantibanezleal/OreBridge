@@ -124,7 +124,7 @@ export function Workbench() {
   const rail: RailSection[] = [
     {
       id: 'area-assets',
-      label: { en: 'Area and equipment', es: 'Área y equipo' },
+      label: { en: 'Areas', es: 'Áreas' },
       content: <div className="ob-case-rail-section">
         <section className="ob-side-section"><span className="ob-eyebrow">{t('CURRENT AREA','ÁREA ACTUAL')}</span><h2>{scopeName}</h2><p>{selectedScope?.purpose[lang] ?? t('Open an area to inspect its dedicated process diagrams, assets, boundaries and connected evidence.','Abra un área para inspeccionar sus diagramas, equipos, límites y evidencia asociada.')}</p></section>
         <div className="ob-rail-layout-modes">{plantModeSelector('rail')}</div>
@@ -138,7 +138,7 @@ export function Workbench() {
     },
     {
       id: 'replay-methods',
-      label: { en: 'Replay and methods', es: 'Reproducción y métodos' },
+      label: { en: 'Controls', es: 'Control' },
       content: <div className="ob-case-rail-section">
         <label className="ob-control">{t('Replay time','Tiempo de reproducción')} · {step} s<input type="range" aria-label={t('Replay time','Tiempo de reproducción')} min="0" max="159" step="1" value={step} disabled={live!==null} onChange={event=>{setStep(+event.target.value);setPlaying(false);}}/></label>
         <div className="ob-toolbar"><button disabled={live!==null} onClick={()=>setPlaying(!playing)} aria-pressed={playing}>{playing?t('Pause','Pausar'):t('Play replay','Reproducir')}</button><button disabled={live!==null} onClick={()=>{setStep(0);setPlaying(false);}}>{t('Reset','Reiniciar')}</button></div>
@@ -148,7 +148,7 @@ export function Workbench() {
     },
     {
       id: 'plant-source',
-      label: { en: 'Plant data source', es: 'Fuente de datos de planta' },
+      label: { en: 'Source', es: 'Fuente' },
       content: <div className="ob-case-rail-section">
         {liveState}
         <p className="ob-note">{t('Credentials stay in memory. Observations are read through the HTTPS gateway and never run synthetic replay models.','Las credenciales permanecen en memoria. Las observaciones se leen mediante el gateway HTTPS y nunca ejecutan modelos de reproducción sintética.')}</p>
