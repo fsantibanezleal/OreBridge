@@ -1,0 +1,274 @@
+{
+  "schema": "orebridge.facd-score-profile/v1",
+  "classification": "timing-only synthetic profile screen; no fault labels or detection metrics read",
+  "source": {
+    "worktree_snapshot_sha256": {"data-pipeline/pipeline/stages/facd_experiment.py":"f4852e37ff1a1157328eb910f78290f2bb89f2ba44fc91bd365c807b6526199e","scripts/measure_facd_score_profiles.py":"d6b351da87f3ae7000d53faa30acd9139dd2681cf8837bb8a414b25385ea8281","tests/test_facd_score_profile.py":"6bdefb0127ae85d94b4c1656a9ab71d95f5c1c0da057af9296007822399ccc93","docs/research/08_fault_assisted_channel_diagnosis.md":"935e16f909aca3fc3496a0cc134bf97570f2d9da0e6f6bbb76f761703b26b51c"},
+    "git_commit": "2454731e5a6e6eadae25fd39e8c37f73a759ccfa",
+    "checkpoint_sha256": "b5a2f385c766f696bf6717bce94ec4e7927c65f987adf2767fe226d9dfdfc5fa",
+    "source_families": 12,
+    "channels": 16,
+    "features": "frozen FACD features; identical matrix passed read-only to every channel model",
+    "performance_seeds": [
+      74000,
+      74001,
+      74002,
+      74003,
+      74004,
+      74005,
+      74006,
+      74007,
+      74008,
+      74009,
+      74010,
+      74011,
+      74012,
+      74013,
+      74014,
+      74015
+    ],
+    "fit_seeds": [
+      71000,
+      71001,
+      71002,
+      71003,
+      71004,
+      71005,
+      71006,
+      71007,
+      71008,
+      71009,
+      71010,
+      71011,
+      71012,
+      71013,
+      71014,
+      71015
+    ],
+    "calibration_seeds": [
+      72000,
+      72001,
+      72002,
+      72003,
+      72004,
+      72005,
+      72006,
+      72007,
+      72008,
+      72009,
+      72010,
+      72011,
+      72012,
+      72013,
+      72014,
+      72015,
+      72016,
+      72017,
+      72018,
+      72019,
+      72020,
+      72021,
+      72022,
+      72023,
+      72024,
+      72025,
+      72026,
+      72027,
+      72028,
+      72029,
+      72030,
+      72031
+    ],
+    "held_out_seeds_not_used": [
+      73000,
+      73001,
+      73002,
+      73003,
+      73004,
+      73005,
+      73006,
+      73007,
+      73008,
+      73009,
+      73010,
+      73011,
+      73012,
+      73013,
+      73014,
+      73015
+    ],
+    "scenario_count": 768,
+    "repetitions_per_profile": 2,
+    "warmup_scenarios_per_profile_and_run": 8,
+    "profile_order": [
+      [
+        "sequential-2-native",
+        "channels-2",
+        "channels-4",
+        "channels-8"
+      ],
+      [
+        "channels-8",
+        "channels-4",
+        "channels-2",
+        "sequential-2-native"
+      ]
+    ]
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "logical_cpus": 32,
+    "physical_memory_bytes": 51250061312,
+    "host_cpu_load_percent_at_start": 76.0,
+    "power_scheme": "GUID de plan de energ\u00c3\u00ada: e7e4f582-d9b1-4332-98e5-e34c777aa47b  (Performance)",
+    "threadpools_before_profile_runs": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 2,
+        "prefix": "libscipy_openblas",
+        "filepath": "D:\\_Data\\OreFlow\\venvs\\orebridge-candidate-20261213\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-13e2df515630b4a41f92893938845698.dll",
+        "version": "0.3.29",
+        "threading_layer": "pthreads",
+        "architecture": "Haswell"
+      },
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 2,
+        "prefix": "vcomp",
+        "filepath": "D:\\_Data\\OreFlow\\venvs\\orebridge-candidate-20261213\\Lib\\site-packages\\sklearn\\.libs\\vcomp140.dll",
+        "version": null
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 2,
+        "prefix": "libscipy_openblas",
+        "filepath": "D:\\_Data\\OreFlow\\venvs\\orebridge-candidate-20261213\\Lib\\site-packages\\scipy.libs\\libscipy_openblas-197ee2fc9b4d071f7e048078cac74115.dll",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "Haswell"
+      }
+    ],
+    "dependencies": {
+      "numpy": "2.2.6",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "joblib": "1.6.0",
+      "threadpoolctl": "3.8.0"
+    }
+  },
+  "limits": {
+    "max_scenario_p95_ms": 10.0,
+    "max_working_set_bytes": 2147483648,
+    "max_total_runtime_seconds": 300.0,
+    "selection_rule": "lowest compute concurrency with exact scores and both run p95 values at or below 10 ms"
+  },
+  "fit_seconds": 7.664223100000527,
+  "host_cpu_load_percent_at_end": 77.0,
+  "run_elapsed_seconds": 249.21033019998868,
+  "peak_working_set_bytes": 348626944,
+  "profiles": [
+    {
+      "name": "sequential-2-native",
+      "outer_workers": 1,
+      "native_threads_per_worker": 2,
+      "maximum_compute_concurrency": 2,
+      "exact_score_equality_to_sequential": true,
+      "per_run": [
+        {
+          "scenarios": 768,
+          "p50_ms": 27.280049995169975,
+          "p95_ms": 36.43473999982234,
+          "wall_seconds": 27.852040400000988,
+          "score_sha256": "1e8645fedd5eadc46d184ab04b27aa724788fbda3392da100e3d178b0faeb64a"
+        },
+        {
+          "scenarios": 768,
+          "p50_ms": 23.724249993392732,
+          "p95_ms": 35.31864500037045,
+          "wall_seconds": 24.52006129999063,
+          "score_sha256": "1e8645fedd5eadc46d184ab04b27aa724788fbda3392da100e3d178b0faeb64a"
+        }
+      ],
+      "selection_eligible": false
+    },
+    {
+      "name": "channels-2",
+      "outer_workers": 2,
+      "native_threads_per_worker": 1,
+      "maximum_compute_concurrency": 2,
+      "exact_score_equality_to_sequential": true,
+      "per_run": [
+        {
+          "scenarios": 768,
+          "p50_ms": 40.9395000024233,
+          "p95_ms": 54.2708750013844,
+          "wall_seconds": 37.728147599991644,
+          "score_sha256": "1e8645fedd5eadc46d184ab04b27aa724788fbda3392da100e3d178b0faeb64a"
+        },
+        {
+          "scenarios": 768,
+          "p50_ms": 17.204299991135485,
+          "p95_ms": 61.736609993386075,
+          "wall_seconds": 23.541770600000746,
+          "score_sha256": "1e8645fedd5eadc46d184ab04b27aa724788fbda3392da100e3d178b0faeb64a"
+        }
+      ],
+      "selection_eligible": false
+    },
+    {
+      "name": "channels-4",
+      "outer_workers": 4,
+      "native_threads_per_worker": 1,
+      "maximum_compute_concurrency": 4,
+      "exact_score_equality_to_sequential": true,
+      "per_run": [
+        {
+          "scenarios": 768,
+          "p50_ms": 40.2412000039476,
+          "p95_ms": 91.43078999622954,
+          "wall_seconds": 42.12156820000382,
+          "score_sha256": "1e8645fedd5eadc46d184ab04b27aa724788fbda3392da100e3d178b0faeb64a"
+        },
+        {
+          "scenarios": 768,
+          "p50_ms": 17.985400001634844,
+          "p95_ms": 30.869929996697465,
+          "wall_seconds": 18.668517700003576,
+          "score_sha256": "1e8645fedd5eadc46d184ab04b27aa724788fbda3392da100e3d178b0faeb64a"
+        }
+      ],
+      "selection_eligible": false
+    },
+    {
+      "name": "channels-8",
+      "outer_workers": 8,
+      "native_threads_per_worker": 1,
+      "maximum_compute_concurrency": 8,
+      "exact_score_equality_to_sequential": true,
+      "per_run": [
+        {
+          "scenarios": 768,
+          "p50_ms": 34.006600006250665,
+          "p95_ms": 45.77119999812567,
+          "wall_seconds": 32.194235100003425,
+          "score_sha256": "1e8645fedd5eadc46d184ab04b27aa724788fbda3392da100e3d178b0faeb64a"
+        },
+        {
+          "scenarios": 768,
+          "p50_ms": 30.180250003468245,
+          "p95_ms": 39.251210003567394,
+          "wall_seconds": 28.18748819999746,
+          "score_sha256": "1e8645fedd5eadc46d184ab04b27aa724788fbda3392da100e3d178b0faeb64a"
+        }
+      ],
+      "selection_eligible": false
+    }
+  ],
+  "selected_profile": null,
+  "selection_rule_holds": false,
+  "runtime_feasible": true
+}

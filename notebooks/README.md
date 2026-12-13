@@ -1,12 +1,12 @@
 # OreBridge scientific notebooks / Notebooks científicos
 
 These worked lessons investigate connected plant state inference with the implemented OreBridge methods and authored
-synthetic data. Follow [English](en/README.md) or [Español](es/README.md) in order. Each tree contains four progressive
-lessons: material reconciliation, transport and storage, fitted causal prediction, then TASC evidence and refusal.
+synthetic data. Follow [English](en/README.md) or [Español](es/README.md) in order. Each tree contains ten progressive
+lessons: reconciliation, transport and storage, causal prediction, evidence and refusal, and supervised diagnosis.
 
 Estas lecciones investigan inferencia del estado de una planta conectada con métodos implementados de OreBridge y datos
 sintéticos de autoría del proyecto. Sigue [English](en/README.md) o [Español](es/README.md) en orden. Cada árbol contiene
-cuatro lecciones progresivas: conciliación material, transporte e inventario, predicción causal ajustada y evidencia de TASC.
+diez lecciones progresivas: conciliación, transporte e inventario, predicción causal, evidencia y rechazo, y diagnóstico supervisado.
 
 Use the repository's notebook environment and `requirements.txt`. Run CPU computations with numerical thread counts set
 to one. From the repository root, `python scripts/run_notebooks.py` executes the canonical notebooks; the independent

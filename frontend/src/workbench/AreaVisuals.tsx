@@ -221,11 +221,16 @@ function ProcessKpis({ s, model }: { s: ViewState; model: AreaModel }) {
   if (!model.area) return <AreaInformation s={s} model={model}/>;
   const live = liveCount(s, model);
   const tags = s.plant.tags.filter((tag) => model.coreAssets.some((asset) => asset.id === tag.asset_id));
+  const waterTransfers = model.scope === 'water-balance'
+    ? aggregateWaterRoutes(s.plant).filter((route) => route.sourceArea !== route.targetArea).length
+    : null;
   return <section className="ob-process-kpis" aria-label={lang === 'es' ? 'Indicadores y cobertura del área' : 'Area KPIs and data coverage'}>
     <Metric label={lang === 'es' ? 'Equipos del área' : 'Area assets'} value={model.coreAssets.length} note={lang === 'es' ? 'identidad del grafo' : 'graph identities'}/>
     <Metric label={lang === 'es' ? (live ? 'Observaciones recientes' : 'Canales de referencia') : (live ? 'Recent observations' : 'Reference channels')} value={live ? `${live.accepted}/${live.total}` : tags.length} note={live ? (lang === 'es' ? 'válidas / recibidas' : 'accepted / received') : (lang === 'es' ? 'no son telemetría' : 'not plant telemetry')}/>
     <Metric label={lang === 'es' ? 'Vínculos de motores CAOS' : 'CAOS engine links'} value={areaEvidenceCount(s, model)} note={lang === 'es' ? 'evidencia ligada a equipos' : 'evidence bound to assets'}/>
-    <Metric label={lang === 'es' ? 'Límites del área' : 'Area boundaries'} value={model.incoming.length + model.outgoing.length} note={lang === 'es' ? 'corrientes de entrada y salida' : 'incoming and outgoing streams'}/>
+    {waterTransfers === null
+      ? <Metric label={lang === 'es' ? 'Límites del área' : 'Area boundaries'} value={model.incoming.length + model.outgoing.length} note={lang === 'es' ? 'corrientes de entrada y salida' : 'incoming and outgoing streams'}/>
+      : <Metric label={lang === 'es' ? 'Transferencias de agua entre áreas' : 'Inter-area water transfers'} value={waterTransfers} note={lang === 'es' ? 'rutas agregadas; cierre no calculado' : 'aggregated routes; closure not calculated'}/>}
   </section>;
 }
 

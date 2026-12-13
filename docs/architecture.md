@@ -8,6 +8,8 @@
 6. [Model evaluation](architecture/06_model-evaluation.md): identical held-out cases, refusals and paired uncertainty.
 7. [Delivery](architecture/07_deploy.md): static public client and separate site setup.
 8. [Contracts](architecture/08_data-contracts.md): identity, unit, graph revision and source quality.
+9. [Browser capacity screen](architecture/09_browser-capacity.md): measured synthetic 3D workload and its limits.
+10. [Read-only gateway capacity](architecture/10_gateway-capacity.md): repeated local OPC UA and HTTP runs, with strict field limits.
 
 ```mermaid
 flowchart LR

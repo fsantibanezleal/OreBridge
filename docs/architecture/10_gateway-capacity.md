@@ -1,0 +1,35 @@
+# Read-only gateway capacity screen
+
+## Scope and method
+
+This screen qualifies the implemented software path against a local OPC UA server; it is not site telemetry or commissioning evidence. The harness `scripts/measure_gateway_capacity.py` runs the existing `OPCReader`, its allow-list and observation validation, and the authenticated FastAPI `/api/observations` route. A local asyncua server publishes changing values for all 16 authored plant tags. The application client opens a fresh OPC UA session for each poll and performs one batched read. An HTTP client calls the actual FastAPI route over loopback TCP. Two independent 30-second runs were made at each requested source and poll rate: 1, 2 and 10 Hz.
+
+The machine was Windows 11, Intel Core i9-14900HX, 32 logical CPUs; Python 3.12.10, asyncua 2.1.0, FastAPI 0.135.3, httpx 0.28.1 and Uvicorn 0.44.0. The tested source graph is the authored synthetic reference (36 assets, 47 streams, 16 tags). Exact source code is commit `1eb0f426965c2a777ba3da12bdc8c9596a22aca3`. Raw results: [run 1](../research/results/orebridge-gateway-capacity-20261212.json) and [run 2](../research/results/orebridge-gateway-capacity-repeat-20261212.json).
+
+## Results
+
+Each poll returned all 16 allow-listed records with `good` quality; no poll was rejected or partial. Each 10 Hz phase completed at about 10 observed polls/s. No polling deadline was missed in either 10 Hz run. The 1 Hz phase had a large, isolated upper-tail delay in both runs, while its p50 and p95 were much lower.
+
+| Target rate | Polls per run | OPC end-to-end p95 (ms), runs 1 / 2 | HTTP p95 (ms), runs 1 / 2 | HTTP p99 (ms), runs 1 / 2 | Missed deadlines, runs 1 / 2 |
+|---:|---:|---:|---:|---:|---:|
+| 1 Hz | 31 / 31 | 24.91 / 16.20 | 46.69 / 32.04 | 267.25 / 116.20 | 0 / 0 |
+| 2 Hz | 61 / 61 | 10.19 / 9.98 | 20.07 / 17.11 | 27.15 / 20.95 | 0 / 0 |
+| 10 Hz | 301 / 301 | 10.92 / 8.25 | 21.30 / 15.76 | 28.23 / 18.94 | 0 / 0 |
+
+The measurements include OPC session setup, a batched read, mapping/validation, HTTP request handling, JSON encoding/decoding and loopback transport. The stage summaries and p50/p95/p99/max are retained in each JSON record. At 1 Hz, one outlier in each 31-poll run raised HTTP p99 to 267 ms and 116 ms; the cause is unidentified. At 10 Hz, p99 was 28 ms and 19 ms with no missed deadlines in these two runs. These small local samples do not support a general service-level claim; the observed tails must remain visible rather than being hidden by average latency or successful sample counts.
+
+## Limits and acceptance boundary
+
+This is one developer workstation and one local process, with synthetic values and a 16-tag batch. It excludes TLS/certificate validation, OT/WAN transport, a remote or production gateway, historian load, browser parsing/rendering, measured mine data, and a realistic geometry or larger plant graph. The local simulator is writable by its own publisher; the OreBridge gateway client has only its read-only observation path and exposes no write route. This does not prove the 10 Hz contract for an operating plant, nor establish an accepted asset/update-rate envelope for production.
+
+Issue #51 remains open for a named target-device profile, representative geometry and concurrency, combined browser rendering plus live update measurement, and a longer agreed latency budget. Issue #1 remains open until an authorized operating endpoint, certificates, verified tag/unit/asset map, surveyed geometry and operator acceptance exist. Public data remains explicitly synthetic. A site endpoint, credentials or telemetry are not inferred or fabricated by this study.
+
+## Reproduction
+
+From the repository root, install the pinned API requirements and run:
+
+```powershell
+python scripts/measure_gateway_capacity.py --rates 1 2 10 --duration 30 --output docs/research/results/orebridge-gateway-capacity-YYYYMMDD.json
+```
+
+The report records the git SHA at execution. The local simulator requires no account, external network, secrets, or write-capable application route.

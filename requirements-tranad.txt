@@ -1,0 +1,7 @@
+# Optional, offline-only TranAD benchmark environment; never installed by the public app.
+numpy==2.2.6
+scipy==1.18.1
+scikit-learn==1.9.1
+joblib==1.6.0
+torch==2.15.0
+pytest==9.2.0
