@@ -137,7 +137,10 @@ function ShowcaseStoryContent() {
       const callouts = referenceCallouts(plant, loaded.trace, d.id, lang, replayStep);
       const stage = <div className="ob-story-visual" data-story-stage-id={d.id}>
         {d.id === 'context' ? <GlobalProcessMap s={local} linkedSelection={linkedSelection} onLinkedSelect={chooseLinkedArea}/> : d.id === 'separation' ? <AreaSchematicDiagram s={local} model={buildAreaModel(plant, 'flotation')} interactiveBoundaries={false}/> : <ComponentSection s={local} showSource={false} showReading={false}/>}
-        <SceneCallouts items={callouts} placement="header"/>
+        <SceneCallouts items={callouts} placement="header" onLayout={({ bandHeight }) => {
+          const visual = document.querySelector<HTMLElement>(`[data-story-stage-id="${d.id}"]`);
+          visual?.style.setProperty('--ob-story-callout-reserve', `${Math.ceil(bandHeight + 12)}px`);
+        }}/>
       </div>;
       const headline = d.id === 'context'
         ? { en: `${plant.assets.length} authored assets connect through ${plant.streams.length} streams`, es: `${plant.assets.length} activos declarados conectados por ${plant.streams.length} corrientes` }
@@ -152,7 +155,7 @@ function ShowcaseStoryContent() {
   }, [plant, engines, loaded, s, lang, safeReturnPath, replayStep, linkedSelection]);
   if (!plant || !engines || !loaded || !s) return <section className="ob-story-state" data-state="loading" role="status">{lang === 'es' ? 'Cargando modelo de planta, caso y evidencia…' : 'Loading plant model, case and evidence…'}</section>;
   const fallback = `/app?case=${encodeURIComponent(loaded.manifest.case_id)}&asset=${encodeURIComponent(id === 'separation' ? 'FL1' : 'SAG')}&area=${id === 'separation' ? 'flotation' : id === 'grinding' ? 'grinding' : 'global'}&view=${id === 'context' ? 'overview' : id === 'separation' ? 'schematic' : '3d'}&step=80&method=threshold`;
-  return <StoryFrame className="ob-story-mode" steps={steps} activeId={STEPS.includes(step as StoryId) ? step : 'context'} onStepChange={(next) => { const params = new URLSearchParams({ case: loaded.manifest.case_id }); if (safeReturnPath) params.set('from', safeReturnPath); navigate(`/story/${next}?${params.toString()}`); }} onExit={() => navigate(safeReturnPath ?? fallback)}/>;
+  return <StoryFrame className="ob-story-mode" mobileStageMinHeight={480} steps={steps} activeId={STEPS.includes(step as StoryId) ? step : 'context'} onStepChange={(next) => { const params = new URLSearchParams({ case: loaded.manifest.case_id }); if (safeReturnPath) params.set('from', safeReturnPath); navigate(`/story/${next}?${params.toString()}`); }} onExit={() => navigate(safeReturnPath ?? fallback)}/>;
 }
 
 export function ShowcaseStory() {
