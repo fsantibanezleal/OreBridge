@@ -113,6 +113,7 @@ def _score_profile(bundle, matrix, *, native_threads, executor=None):
 
 def _run_profile(bundle, matrices, *, workers, native_threads):
     executor_context = ThreadPoolExecutor(max_workers=workers) if workers > 1 else None
+    host_load_before = _host_load_percent()
     started = time.perf_counter()
     score_rows, latency_ms = [], []
     try:
@@ -129,10 +130,13 @@ def _run_profile(bundle, matrices, *, workers, native_threads):
     finally:
         if executor_context is not None:
             executor_context.shutdown(wait=True)
+    wall_seconds = time.perf_counter() - started
     return {
         "scores": score_rows,
         "latency_ms": latency_ms,
-        "wall_seconds": time.perf_counter() - started,
+        "wall_seconds": wall_seconds,
+        "host_load_before_percent": host_load_before,
+        "host_load_after_percent": _host_load_percent(),
     }
 
 
@@ -156,6 +160,8 @@ def _profile_summary(profile_runs):
                 "p95_ms": float(np.quantile(latencies, 0.95)),
                 "wall_seconds": run["wall_seconds"],
                 "score_sha256": _score_digest(run["scores"]),
+                "host_load_before_percent": run["host_load_before_percent"],
+                "host_load_after_percent": run["host_load_after_percent"],
             })
         exact_equal = all(
             np.array_equal(candidate, baseline)
@@ -177,6 +183,13 @@ def _profile_summary(profile_runs):
             "selection_eligible": bool(
                 exact_equal and len(p95s) == REPETITIONS
                 and all(value <= MAX_SCENARIO_P95_MS for value in p95s)
+                and all(
+                    run["host_load_before_percent"] is not None
+                    and run["host_load_after_percent"] is not None
+                    and run["host_load_before_percent"] <= 20
+                    and run["host_load_after_percent"] <= 20
+                    for run in repetitions
+                )
             ),
         })
     eligible = [row for row in summaries if row["selection_eligible"]]
@@ -185,6 +198,12 @@ def _profile_summary(profile_runs):
 
 
 def run(models_root, reference, output):
+    status = subprocess.run(
+        ["git", "status", "--porcelain"], cwd=ROOT, check=True,
+        capture_output=True, text=True,
+    ).stdout
+    if status.strip():
+        raise RuntimeError("profile runs require a clean committed source tree")
     wall_started = time.perf_counter()
     load_at_start = _host_load_percent()
     power_scheme = _power_scheme()
