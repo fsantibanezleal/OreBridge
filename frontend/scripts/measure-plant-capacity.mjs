@@ -6,6 +6,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 import { dirname } from 'node:path';
+import { cpus, totalmem, version as osVersion } from 'node:os';
+import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
 
 const baseUrl = process.env.OREBRIDGE_PREVIEW_URL;
@@ -18,6 +20,27 @@ const scales = (process.env.OREBRIDGE_CAPACITY_SCALES ?? '36,100,250,500,1000,20
   .split(',').map(Number).filter((value) => Number.isInteger(value) && value >= reference.assets.length);
 assert.ok(scales.length, 'At least one scale must be >= the reference asset count');
 const browserChannel = process.env.OREBRIDGE_BROWSER ?? 'chromium';
+const maxHostCpuPercent = 20;
+const hostCpuSampleMs = 1000;
+
+function cpuTimes() {
+  const cores = cpus();
+  return cores.reduce((sum, core) => ({
+    idle: sum.idle + core.times.idle,
+    total: sum.total + Object.values(core.times).reduce((total, value) => total + value, 0),
+  }), { idle: 0, total: 0 });
+}
+
+function cpuLoadPercentBetween(before, after) {
+  const elapsed = after.total - before.total;
+  return elapsed > 0 ? Math.max(0, Math.min(100, ((elapsed - (after.idle - before.idle)) / elapsed) * 100)) : null;
+}
+
+async function sampleHostCpuPercent() {
+  const before = cpuTimes();
+  await delay(hostCpuSampleMs);
+  return cpuLoadPercentBetween(before, cpuTimes());
+}
 
 function workload(count) {
   const plant = structuredClone(reference);
@@ -43,27 +66,62 @@ function workload(count) {
   return plant;
 }
 
-const browser = await chromium.launch(browserChannel === 'chrome'
-  ? { channel: 'chrome', headless: true, args: ['--enable-gpu', '--enable-precise-memory-info'] }
-  : { headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-precise-memory-info'] });
 const report = {
-  schema: 'orebridge.capacity-screen/v1',
+  schema: 'orebridge.capacity-screen/v2',
   source: 'authored synthetic graph expanded by deterministic cloning',
   app_url: baseUrl,
   buildCommit: process.env.OREBRIDGE_BUILD_SHA ?? null,
   sourceGraphSha256: createHash('sha256').update(referenceBytes).digest('hex'),
   startedAtUtc: new Date().toISOString(),
   platform: `${process.platform}-${process.arch}`,
-  browser: browser.version(),
+  host: {
+    osVersion: osVersion(),
+    cpuModel: cpus()[0]?.model ?? null,
+    logicalCpus: cpus().length,
+    physicalMemoryBytes: totalmem(),
+  },
+  browser: null,
   browserChannel,
   viewport: { width: 1280, height: 800 },
   update_rate: 'paused reference replay; no site connector or network telemetry',
+  runStatus: 'preflight',
+  hostCpuLoad: {
+    maxPercent: maxHostCpuPercent,
+    sampleWindowMs: hostCpuSampleMs,
+    preflightPercent: null,
+    samplesPercent: [],
+    maximumObservedPercent: null,
+    passed: false,
+  },
   scales: [],
 };
 await mkdir(dirname(outputPath), { recursive: true });
 
+const preflightCpuPercent = await sampleHostCpuPercent();
+report.hostCpuLoad.preflightPercent = preflightCpuPercent === null
+  ? null : Math.round(preflightCpuPercent * 100) / 100;
+report.hostCpuLoad.maximumObservedPercent = report.hostCpuLoad.preflightPercent;
+if (report.hostCpuLoad.preflightPercent === null || report.hostCpuLoad.preflightPercent > maxHostCpuPercent) {
+  report.runStatus = 'refused-host-load';
+  await writeFile(outputPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+  throw new Error(`Capacity screen refused: host CPU load ${report.hostCpuLoad.preflightPercent}% exceeds ${maxHostCpuPercent}%`);
+}
+
+const browser = await chromium.launch(browserChannel === 'chrome'
+  ? { channel: 'chrome', headless: true, args: ['--enable-gpu', '--enable-precise-memory-info'] }
+  : { headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-precise-memory-info'] });
+report.browser = browser.version();
+let previousCpuTimes = cpuTimes();
+const cpuMonitor = setInterval(() => {
+  const current = cpuTimes();
+  const percent = cpuLoadPercentBetween(previousCpuTimes, current);
+  if (percent !== null) report.hostCpuLoad.samplesPercent.push(Math.round(percent * 100) / 100);
+  previousCpuTimes = current;
+}, hostCpuSampleMs);
+
 try {
   for (const assetCount of scales) {
+    const sampleStart = report.hostCpuLoad.samplesPercent.length;
     const plant = workload(assetCount);
     const page = await browser.newPage({ viewport: report.viewport });
     const errors = [];
@@ -121,15 +179,33 @@ try {
       animationIntervalP95Ms: percentile(frameIntervals, 0.95) === null ? null : Math.round(percentile(frameIntervals, 0.95) * 100) / 100,
       animationIntervalsOver50ms: frameIntervals.filter((value) => value > 50).length,
       rendererCaption: caption,
+      hostCpuLoadPercent: report.hostCpuLoad.samplesPercent.slice(sampleStart),
       memory,
       errors,
     };
     report.scales.push(result);
+    report.hostCpuLoad.maximumObservedPercent = Math.max(
+      report.hostCpuLoad.preflightPercent,
+      ...report.hostCpuLoad.samplesPercent,
+    );
+    report.hostCpuLoad.passed = report.hostCpuLoad.maximumObservedPercent <= maxHostCpuPercent;
+    result.capacityEvidenceValid = report.hostCpuLoad.passed;
+    report.runStatus = report.hostCpuLoad.passed ? 'running' : 'invalid-host-load';
     await writeFile(outputPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
     await page.close();
-    if (errors.length) throw new Error(`${assetCount} assets generated browser errors: ${errors.join('; ')}`);
+    if (errors.length) {
+      report.runStatus = 'browser-errors';
+      await writeFile(outputPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+      throw new Error(`${assetCount} assets generated browser errors: ${errors.join('; ')}`);
+    }
     console.log(JSON.stringify(result));
+    if (!report.hostCpuLoad.passed) {
+      throw new Error(`Capacity screen invalidated: sampled host CPU load exceeded ${maxHostCpuPercent}%`);
+    }
   }
+  report.runStatus = 'complete';
+  await writeFile(outputPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
 } finally {
+  clearInterval(cpuMonitor);
   await browser.close();
 }
