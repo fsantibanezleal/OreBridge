@@ -84,7 +84,10 @@ def test_adversarial_real_opc_stale():
         )
         async with server:
             reader = OPCReader(cfg)
-            records = await reader.read()
+            records, timings = await reader.read_profiled()
+            assert set(timings) == {"connect", "read", "validate", "total"}
+            assert all(value >= 0 for value in timings.values())
+            assert timings["total"] >= timings["connect"] + timings["read"]
             good = records[0]
             assert (
                 records[1]["value"] is None
