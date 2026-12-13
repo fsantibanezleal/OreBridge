@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import Executor
 import hashlib
 import importlib.metadata
 import json
@@ -36,6 +37,25 @@ MODEL_PARAMETERS = {
     "max_iter": 75, "max_leaf_nodes": 15, "learning_rate": 0.1,
     "l2_regularization": 1.0, "max_bins": 64, "min_samples_leaf": 20,
 }
+
+
+def predict_channels(x, estimators, *, executor: Executor | None = None):
+    """Return exact per-channel probabilities, optionally scheduling independent models concurrently."""
+    values = np.asarray(x, dtype=float)
+    if values.ndim != 2 or not np.isfinite(values).all() or len(estimators) != CHANNELS:
+        raise ValueError("FACD scoring requires a finite 2D feature matrix and 16 channel estimators")
+    out = np.zeros((len(values), CHANNELS), dtype=float)
+    modeled = [(channel, model) for channel, model in enumerate(estimators) if model is not None]
+    if executor is None:
+        for channel, model in modeled:
+            out[:, channel] = model.predict_proba(values)[:, 1]
+    else:
+        predictions = executor.map(lambda pair: pair[1].predict_proba(values)[:, 1], modeled)
+        for (channel, _), probability in zip(modeled, predictions, strict=True):
+            out[:, channel] = probability
+    if not np.isfinite(out).all():
+        raise ValueError("FACD estimator returned a nonfinite probability")
+    return out
 
 
 def features(values, valid, center, scale):
@@ -141,13 +161,11 @@ def fit_facd(*, permute_labels=False):
             "model_parameters": MODEL_PARAMETERS.copy(), "balance_cap": BALANCE_CAP}
 
 
-def score(bundle, scenario):
+def score(bundle, scenario, *, executor: Executor | None = None):
     values = finite_history(np.where(scenario.valid, scenario.observed, np.nan))
     x = features(values, scenario.valid, bundle["center"], bundle["scale"])
-    out = np.full((len(values), CHANNELS), np.nan, dtype=float)
     started = time.perf_counter()
-    for channel, model in enumerate(bundle["estimators"]):
-        out[:, channel] = 0.0 if model is None else model.predict_proba(x)[:, 1]
+    out = predict_channels(x, bundle["estimators"], executor=executor)
     return out, (time.perf_counter() - started) * 1000.0
 
 
