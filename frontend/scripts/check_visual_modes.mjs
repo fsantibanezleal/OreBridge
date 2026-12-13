@@ -90,4 +90,21 @@ await page.getByRole('button',{name:/SAG section|Corte SAG/}).click();
 const cutaway=await page.evaluate(()=>({present:!!document.querySelector('[data-component-section="SAG"]'),labels:[...document.querySelectorAll('.ob-sag-label text')].map(node=>node.textContent),source:document.querySelector('.ob-component-boundaries a')?.getAttribute('href'),reading:!!document.querySelector('.ob-component-reading')}));
 if(!cutaway.present||cutaway.labels.length<5||!cutaway.source?.includes('metso.com')||!cutaway.reading)errors.push(`grinding/SAG component section: ${JSON.stringify(cutaway)}`);
 console.log(`grinding/SAG component section: ${cutaway.present&&cutaway.labels.length>=5&&cutaway.source?.includes('metso.com')&&cutaway.reading?'reference-backed section and linked reading present':'FAILED'}`);
+for(const {width,height} of [{width:1280,height:720},{width:1280,height:800},{width:390,height:844}])for(const lang of ['en','es']){
+ await page.setViewportSize({width,height});
+ await page.goto(`${base}/app?area=global&view=overview&focus=1`,{waitUntil:'networkidle'});
+ const languageButton=page.getByRole('banner').getByRole('button',{name:/language|idioma/i});
+ const summaryBefore=await page.locator('.ob-focus-inspector').innerText();
+ if((lang==='es')!==/Áreas de proceso/.test(summaryBefore))await languageButton.evaluate(button=>button.click());
+ const metricLayout=await page.evaluate(()=>{
+  const inspector=document.querySelector('.ob-focus-inspector'),summary=inspector?.querySelector('.ob-overview-summary');
+  const cards=[...(summary?.children??[])],columns=getComputedStyle(summary??document.body).gridTemplateColumns.match(/\d+(?:\.\d+)?px/g)?.length??0;
+  const boxes=cards.map(card=>card.getBoundingClientRect().toJSON()),overlap=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+  const text=[...(summary?.querySelectorAll('span,strong')??[])].map(node=>({text:node.textContent?.trim(),width:node.clientWidth,scroll:node.scrollWidth,height:node.clientHeight}));
+  return{count:cards.length,columns,boxes,overlaps:boxes.flatMap((a,i)=>boxes.slice(i+1).filter(b=>overlap(a,b))),inside:boxes.every(box=>box.left>=inspector.getBoundingClientRect().left-1&&box.right<=inspector.getBoundingClientRect().right+1),text};
+ });
+ const ok=metricLayout.count===4&&metricLayout.columns===2&&!metricLayout.overlaps.length&&metricLayout.inside&&metricLayout.text.every(item=>item.width>0&&item.scroll<=item.width+1);
+ if(!ok)errors.push(`overview/focus/context-metrics/${width}x${height}/${lang}: ${JSON.stringify(metricLayout)}`);
+ console.log(`overview/focus/context-metrics/${width}x${height}/${lang}: ${ok?'two readable columns, no overlap or clipping':'FAILED'}`);
+}
 await browser.close();if(errors.length){console.error(`Failures ${errors.length}:\n- ${errors.join('\n- ')}`);process.exitCode=1}else console.log('Six visualization modes across nine areas and all 12 desktop/mobile Focus routes plus SAG key-component section passed.');

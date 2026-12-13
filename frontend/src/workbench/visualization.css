@@ -234,6 +234,14 @@
 .ob-view-layout.ob-focus-layout{height:100%;min-height:0}
 .ob-view-layout:not(.ob-focus-layout) .ob-atlas-view[data-scope="global"]:has(.ob-overview-flowsheet){max-height:calc(100dvh - 250px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 .ob-focus-rail{display:grid;align-content:start;gap:.3rem;min-width:0;padding:.35rem}
+[data-focus-shell] .ob-focus-inspector :is(.ob-overview-summary,.ob-area-summary){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;min-width:0;margin:0;border:0;background:transparent}
+[data-focus-shell] .ob-focus-inspector .ob-overview-summary>div{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:.2rem;min-width:0;padding:.45rem;border:1px solid var(--color-border);border-radius:6px;background:var(--color-surface-2)}
+[data-focus-shell] .ob-focus-inspector .ob-overview-summary>div:last-child{border-right:1px solid var(--color-border)}
+[data-focus-shell] .ob-focus-inspector .ob-overview-summary span,[data-focus-shell] .ob-focus-inspector .ob-area-metric>span{font-size:.64rem;line-height:1.25;overflow-wrap:anywhere}
+[data-focus-shell] .ob-focus-inspector .ob-overview-summary strong{font-size:.8rem;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+[data-focus-shell] .ob-focus-inspector .ob-area-metric{min-width:0;padding:.45rem}
+[data-focus-shell] .ob-focus-inspector .ob-area-metric strong{font-size:.92rem;line-height:1.2;overflow-wrap:anywhere}
+[data-focus-shell] .ob-focus-inspector .ob-area-metric em{font-size:.59rem;line-height:1.3;overflow-wrap:anywhere}
 [data-focus-shell] [data-explorer-controls]{display:none}
 [data-focus-shell] .ob-scene-hovercard{display:none}
 .ob-focus-selection{display:grid;gap:.15rem;padding:.35rem 0;border-bottom:1px solid var(--color-border);font-size:.72rem}
