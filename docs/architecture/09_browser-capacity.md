@@ -4,7 +4,7 @@
 
 This is a first scale screen for the current global 3D workbench, not an industrial capacity certification. It uses the exact authored 36-asset, 47-stream graph and deterministic extra assets and chain streams cloned from that graph. The generated graph tests renderer and selection work as counts rise; it does not represent a surveyed plant, realistic spatial density, or realistic equipment diversity.
 
-The screen runs the local static client in headless Chrome 159.0.8154.59 at 1280 by 800 on the reported Intel UHD Graphics D3D11 renderer. It records load-to-first-render, the first measured render callback, twelve equipment selections after two animation frames, JavaScript heap at the end of each screen, and requestAnimationFrame intervals while replay is running. The frame interval is a browser pacing measure, not a hardware-independent FPS guarantee. The first render callback includes shader warm-up and is not steady-state render time. All values and the machine-readable report are in [the result record](../research/results/orebridge-capacity-screen-20261212.json); the reproducible harness is `frontend/scripts/measure-plant-capacity.mjs`.
+Both screens run the local static client in headless Chrome 159.0.8154.59 at 1280 by 800, with WebGL reporting Intel UHD Graphics on D3D11. The repeat report identifies Windows x64, 32 logical processors, 32 GiB browser device-memory estimate and the same renderer; a post-run host inventory identified an Intel Core i9-14900HX, 48 GiB physical RAM and Windows 11 Pro. The harness records load-to-first-render, the first measured render callback, twelve equipment selections after two animation frames, JavaScript heap, requestAnimationFrame intervals and browser errors. The frame interval is browser pacing, not a hardware-independent FPS guarantee. First render includes shader warm-up and is not steady-state render time. Both raw reports are retained: [first run](../research/results/orebridge-capacity-screen-20261212.json) and [repeat](../research/results/orebridge-capacity-screen-repeat-20261213.json). Reproduce with `frontend/scripts/measure-plant-capacity.mjs`.
 
 ## Result
 
@@ -19,6 +19,21 @@ The screen runs the local static client in headless Chrome 159.0.8154.59 at 1280
 
 No JavaScript or browser errors occurred. The 36-asset reference remained near a 60 Hz frame interval in this single run. The 100-asset generated scene fell below that pacing, and the 250-asset scene had long frame gaps. The high first-render cost and selection latency also need to be considered separately from the animation interval.
 
+## Repeatability check
+
+The same six graph sizes were measured again on `develop` `453dc832488c89f78ca6190a089040569ed295b7` on 2026-12-13. Both reports use the same authored source graph SHA-256 (`22e19a8d03c279d489f58412f6a3c6083e43f6dc63473a7c3189eb6a6a6a64e0`), generated-asset algorithm, viewport and Chrome channel. They are separate single-run observations, not randomized repeated trials; the measurements do not capture host utilization or power state.
+
+| Assets | Load first run / repeat | First render first run / repeat | Selection p95 first run / repeat | Frame p50/p95 first run | Frame p50/p95 repeat | Heap first run / repeat |
+|---:|---:|---:|---:|---:|---:|---:|
+| 36 | 2.18 / 5.77 s | 0.64 / 1.17 s | 81 / 588 ms | 8.3 / 16.7 ms | 225 / 333 ms | 49 / 22 MB |
+| 100 | 2.38 / 4.56 s | 0.95 / 1.67 s | 107 / 989 ms | 20.8 / 33.4 ms | 162 / 229 ms | 74 / 41 MB |
+| 250 | 3.95 / 11.03 s | 2.33 / 7.25 s | 166 / 685 ms | 49.9 / 70.8 ms | 217 / 767 ms | 110 / 68 MB |
+| 500 | 7.54 / 14.17 s | 5.37 / 11.02 s | 271 / 6,845 ms | 104.6 / 141.6 ms | 500 / 725 ms | 151 / 110 MB |
+| 1,000 | 14.80 / 45.02 s | 11.40 / 39.02 s | 441 / 2,320 ms | 212.5 / 262.4 ms | 642 / 1,396 ms | 255 / 178 MB |
+| 2,000 | 35.86 / 77.18 s | 25.32 / 64.95 s | 693 / 2,943 ms | 391.6 / 525 ms | 1,162 / 2,562 ms | 455 / 342 MB |
+
+Every scale completed without JavaScript or browser errors, but run-to-run rendering and interaction results differ sharply even at 36 assets. The second run's frame p95 ranges from 333 ms at 36 assets to 2,562 ms at 2,000; selection p95 ranges from 588 to 6,845 ms. The lower heap values do not offset the latency difference. This disagreement falsifies a stable frame-rate or supported-scale claim from the first run. The paired screens show a sensitivity that needs investigation with controlled host-load, power, GPU-selection and warm-up measurements before setting a capacity envelope. No test here measures live update-to-render latency.
+
 ## Supported claims
 
-This result does not establish a production device fleet, site-network update rate, or large-plant performance envelope. It does not measure OPC UA traffic, certificate validation, historian load, gateway latency, or site updates at 1, 2 or 10 Hz. The public build remains the 36-asset synthetic reference. No 100-, 250-, 500-, 1,000- or 2,000-asset capacity claim is made from this cloned-geometry screen. Issue #51 stays open for repeated runs, a representative plant model, an agreed target-device profile, and separate live-gateway update/load measurements.
+These screens do not establish a production device fleet, site-network update rate, or large-plant performance envelope. They do not measure OPC UA traffic, certificate validation, historian load, gateway latency, or site updates at 1, 2 or 10 Hz. The public build remains the 36-asset synthetic reference. The discordant 36-asset measurements also preclude claiming stable 60 Hz performance for the current workstation profile. No 100-, 250-, 500-, 1,000- or 2,000-asset capacity claim is made from cloned geometry. Issue #51 stays open for controlled repeated runs, a representative plant model, an agreed target-device profile, and separate live-gateway update/load measurements.
