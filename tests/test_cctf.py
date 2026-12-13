@@ -13,6 +13,7 @@ from pipeline.stages.cctf_experiment import (
     INPUTS,
     TEST_SEEDS,
     causal_inputs,
+    score,
     validate_seed_blocks,
     _torch_model,
 )
@@ -71,3 +72,32 @@ def test_cctf_rejects_unknown_ablation():
     scenario = generate(family="healthy", seed=1003)
     with pytest.raises(ValueError, match="unknown CCTF ablation"):
         causal_inputs(scenario, np.zeros(16), np.ones(16), ablation="magic")
+
+
+def test_cctf_scoring_zeroes_invalid_and_unsupported_channels():
+    torch, _ = _torch_model()
+    scenario = generate(family="healthy", seed=1004)
+    observed, valid = scenario.observed.copy(), scenario.valid.copy()
+    observed[12, 0] = np.nan
+    valid[12, 0] = False
+    input_scenario = SimpleNamespace(**vars(scenario))
+    input_scenario.observed = observed
+    input_scenario.valid = valid
+
+    class ZeroModel(torch.nn.Module):
+        def forward(self, values):
+            return values.new_zeros((values.shape[0], 16, values.shape[2]))
+
+    supported = np.zeros(16, dtype=bool)
+    supported[0] = True
+    probabilities, elapsed, timing = score(
+        {"model": ZeroModel(), "center": np.zeros(16), "scale": np.ones(16),
+         "supported": supported}, input_scenario
+    )
+    assert probabilities.shape == input_scenario.valid.shape
+    assert elapsed >= 0 and set(timing) == {
+        "feature_prepare_ms", "tensor_copy_ms", "forward_ms", "postprocess_ms"
+    }
+    assert probabilities[12, 0] == 0.0
+    assert np.all(probabilities[:, 1:] == 0.0)
+    assert probabilities[11, 0] == pytest.approx(0.5)

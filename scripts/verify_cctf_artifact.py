@@ -114,6 +114,14 @@ def _expected_cells():
             for seed in TEST_SEEDS for severity in SEVERITIES}
 
 
+def _environment_lock_sha256():
+    digest = hashlib.sha256()
+    for name in ("requirements-cctf.txt", "requirements-tranad.txt"):
+        digest.update(name.encode("utf-8") + b"\0")
+        digest.update((ROOT / name).read_bytes())
+    return digest.hexdigest()
+
+
 def _check_rows(rows, expected, label, *, per_channel=False):
     cells = [(row["family"], row["seed"], row["severity"]) for row in rows]
     if len(cells) != 768 or len(set(cells)) != len(cells) or set(cells) != expected:
@@ -161,7 +169,10 @@ def verify(path):
         raise ValueError("FACD healthy-only calibration threshold does not reproduce")
     if facd_points != artifact["facd_calibration"]["points"]:
         raise ValueError("FACD calibration point count does not reproduce")
-    if hashlib.sha256((ROOT / "requirements-cctf.txt").read_bytes()).hexdigest() != artifact.get("environment_lock_sha256"):
+    if artifact["facd_calibration"]["fit_seeds"] != list(range(71000, 71016)) or \
+            artifact["facd_calibration"]["calibration_seeds"] != list(range(72000, 72032)):
+        raise ValueError("FACD fit/calibration block differs from its frozen protocol")
+    if _environment_lock_sha256() != artifact.get("environment_lock_sha256"):
         raise ValueError("offline CCTF environment lock hash mismatch")
     import torch
     model_state = torch.load(model_path, map_location="cpu", weights_only=True)
@@ -176,6 +187,16 @@ def verify(path):
     if model_state["architecture"] != {"inputs": 75, "hidden": 16, "channels": 16,
                                       "kernel": 3, "dilations": [1, 2], "output_kernel": 1}:
         raise ValueError("serialized CCTF architecture manifest mismatch")
+    if sum(tensor.numel() for tensor in model_state["candidate"].values()) != 4672:
+        raise ValueError("serialized CCTF parameter count differs from the frozen 4,672")
+    for key in ("candidate_normalization", "label_permutation_normalization",
+                "time_order_shuffle_normalization", "no_factor_residuals_normalization"):
+        state = model_state[key]
+        center, scale, supported = state["center"], state["scale"], state["supported"]
+        if center.shape != (16,) or scale.shape != (16,) or supported.shape != (16,):
+            raise ValueError(f"{key} has invalid channel dimensions")
+        if not torch.isfinite(center).all() or not torch.isfinite(scale).all() or torch.any(scale <= 0):
+            raise ValueError(f"{key} has invalid normalization")
     manifest = json.loads((ROOT / "data/derived/state-model.json").read_text(encoding="utf-8"))
     if manifest.get("checkpoint_sha256") != artifact.get("checkpoint_sha256"):
         raise ValueError("HGB checkpoint differs from the committed manifest")
@@ -235,6 +256,15 @@ def verify(path):
         if float(np.partition(scores, rank)[rank]) != control["threshold"]:
             raise ValueError(f"{name} threshold does not recompute from preserved calibration scores")
 
+    label_recall = artifact["label_permutation_control"]["aggregate"]["recall"]
+    negative_control_pass = label_recall <= 0.05
+    if artifact["falsification_gate"] != {
+        "label_permutation_recall_max": 0.05,
+        "label_permutation_recall": label_recall,
+        "label_permutation_passed": negative_control_pass,
+    }:
+        raise ValueError("label-permutation falsification gate does not recompute")
+
     statistical = bool(
         aggregate["recall"] > RECALL_REFERENCE
         and aggregate["false_positive_rate"] <= FPR_LIMIT
@@ -255,12 +285,15 @@ def verify(path):
         raise ValueError("statistical acceptance flag does not recompute")
     if artifact["resource_gate"]["feasible"] != resource:
         raise ValueError("resource acceptance flag does not recompute")
-    if artifact["predeclared_acceptance"]["accepted"] != (statistical and resource):
+    if artifact["predeclared_acceptance"]["negative_control_passed"] != negative_control_pass:
+        raise ValueError("negative-control acceptance flag does not recompute")
+    if artifact["predeclared_acceptance"]["accepted"] != (statistical and resource and negative_control_pass):
         raise ValueError("overall acceptance flag does not recompute")
     print(json.dumps({"sha256": hashlib.sha256(artifact_path.read_bytes()).hexdigest(),
                       "cases": len(rows), "aggregate": aggregate, "paired": paired,
                       "statistical_pass": statistical, "resource_pass": resource,
-                      "accepted": statistical and resource}, indent=2))
+                      "negative_control_pass": negative_control_pass,
+                      "accepted": statistical and resource and negative_control_pass}, indent=2))
 
 
 def main():

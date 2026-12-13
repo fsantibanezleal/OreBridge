@@ -44,6 +44,8 @@ POSITIVE_WEIGHT_CAP = 30.0
 MAX_HOST_LOAD_PERCENT = 20.0
 INPUTS = 75
 FACTOR_SLICE = slice(48, 59)
+ENVIRONMENT_PINS = {"numpy": "2.2.6", "scipy": "1.18.1", "scikit-learn": "1.9.1",
+                    "joblib": "1.6.0", "torch": "2.15.0", "psutil": "7.2.2"}
 
 
 def validate_seed_blocks() -> None:
@@ -341,6 +343,14 @@ def _sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def _environment_lock_sha256(root):
+    digest = hashlib.sha256()
+    for name in ("requirements-cctf.txt", "requirements-tranad.txt"):
+        digest.update(name.encode("utf-8") + b"\0")
+        digest.update((Path(root) / name).read_bytes())
+    return digest.hexdigest()
+
+
 def _per_seed_recall(rows):
     seeds = sorted({row["seed"] for row in rows})
     result = []
@@ -364,6 +374,7 @@ def run_to_path(models_root, reference_path, output_path):
         "data-pipeline/pipeline/stages/cctf_experiment.py",
         "data-pipeline/pipeline/stages/facd_experiment.py",
         "requirements-cctf.txt",
+        "requirements-tranad.txt",
         "tests/test_cctf.py",
         "scripts/verify_cctf_artifact.py",
         "docs/design/SDD.md",
@@ -388,6 +399,9 @@ def run_to_path(models_root, reference_path, output_path):
     import torch
     torch_import_seconds = time.perf_counter() - torch_import_started
     from threadpoolctl import threadpool_limits
+    installed = {name: importlib.metadata.version(name) for name in ENVIRONMENT_PINS}
+    if installed != ENVIRONMENT_PINS:
+        raise RuntimeError(f"CCTF pinned environment mismatch: expected {ENVIRONMENT_PINS}, found {installed}")
 
     validate_seed_blocks()
     with threadpool_limits(limits=1):
@@ -395,6 +409,9 @@ def run_to_path(models_root, reference_path, output_path):
         baseline = joblib.load(Path(models_root) / "forecast-model.joblib")
         started = time.perf_counter()
         candidate_bundle = fit_cctf()
+        warmup_scenario = generate(family="healthy", seed=FIT_SEEDS[0])
+        _, first_inference_ms, _ = score(candidate_bundle, warmup_scenario)
+        _, warmed_inference_ms, _ = score(candidate_bundle, warmup_scenario)
         candidate = run_method(candidate_bundle)
         facd_bundle = fit_facd()
         facd_threshold, facd_calibration_points = calibrate_facd(facd_bundle)
@@ -469,6 +486,7 @@ def run_to_path(models_root, reference_path, output_path):
         and candidate["aggregate"]["recall"] > hgb_aggregate["recall"]
         and paired["ci95"][0] > 0 and paired_facd["ci95"][0] > 0
     )
+    negative_control_pass = label_control["aggregate"]["recall"] <= 0.05
     latency = [row["inference_ms"] for row in candidate["rows"]]
     phase_latency = {key: [row[key] for row in candidate["rows"]]
                      for key in ("feature_prepare_ms", "tensor_copy_ms", "forward_ms", "postprocess_ms")}
@@ -486,7 +504,9 @@ def run_to_path(models_root, reference_path, output_path):
         "implementation_commit": implementation_commit,
         "scoring_code_sha256": hashlib.sha256(source_bytes).hexdigest(),
         "facd_scoring_code_sha256": hashlib.sha256(facd_source_bytes).hexdigest(),
-        "environment_lock_sha256": _sha(root / "requirements-cctf.txt"),
+        "environment_lock_sha256": _environment_lock_sha256(root),
+        "inference_startup_ms": {"first_after_fit": first_inference_ms,
+                                  "warm_after_first": warmed_inference_ms},
         "model_file": model_path.name,
         "model_file_sha256": _sha(model_path),
         "facd_model_file": facd_model_path.name,
@@ -528,6 +548,9 @@ def run_to_path(models_root, reference_path, output_path):
         "label_permutation_control": label_control,
         "time_order_shuffle_ablation": temporal_ablation,
         "no_factor_residuals_ablation": factor_ablation,
+        "falsification_gate": {"label_permutation_recall_max": 0.05,
+                               "label_permutation_recall": label_control["aggregate"]["recall"],
+                               "label_permutation_passed": negative_control_pass},
         "run_elapsed_seconds": elapsed, "peak_working_set_bytes": memory,
         "host_load_before_percent": load_before, "host_load_after_percent": load_after,
         "resource_gate": {"max_runtime_seconds": MAX_RUNTIME_SECONDS,
@@ -545,7 +568,8 @@ def run_to_path(models_root, reference_path, output_path):
                                    "false_positive_rate_at_most": FPR_LIMIT,
                                    "paired_recall_ci95_lower_above": 0,
                                    "statistical_criteria_passed": statistical,
-                                   "accepted": bool(statistical and resource)},
+                                   "negative_control_passed": negative_control_pass,
+                                   "accepted": bool(statistical and resource and negative_control_pass)},
     }
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
     Path(output_path).write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
