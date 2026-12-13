@@ -12,11 +12,20 @@ from pipeline.stages.cctf_experiment import (
     FIT_SEEDS,
     INPUTS,
     TEST_SEEDS,
+    _matches_environment_pin,
     causal_inputs,
     score,
     validate_seed_blocks,
     _torch_model,
 )
+
+
+def test_cctf_environment_accepts_only_the_pinned_torch_cpu_build():
+    assert _matches_environment_pin("torch", "2.15.0", "2.15.0")
+    assert _matches_environment_pin("torch", "2.15.0", "2.15.0+cpu")
+    assert not _matches_environment_pin("torch", "2.15.0", "2.15.1+cpu")
+    assert not _matches_environment_pin("torch", "2.15.0", "2.15.0+cu132")
+    assert not _matches_environment_pin("numpy", "2.2.6", "2.2.6+cpu")
 
 
 def test_cctf_seed_blocks_and_registered_test_matrix_are_frozen():

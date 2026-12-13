@@ -48,6 +48,11 @@ ENVIRONMENT_PINS = {"numpy": "2.2.6", "scipy": "1.18.1", "scikit-learn": "1.9.1"
                     "joblib": "1.6.0", "torch": "2.15.0", "psutil": "7.2.2"}
 
 
+def _matches_environment_pin(name, expected, actual):
+    """Accept the official CPU wheel's PEP 440 local suffix for the pinned Torch release."""
+    return actual == expected or (name == "torch" and actual == f"{expected}+cpu")
+
+
 def validate_seed_blocks() -> None:
     blocks = (set(FIT_SEEDS), set(CALIBRATION_SEEDS), set(TEST_SEEDS))
     if any(blocks[i] & blocks[j] for i in range(3) for j in range(i + 1, 3)):
@@ -400,8 +405,11 @@ def run_to_path(models_root, reference_path, output_path):
     torch_import_seconds = time.perf_counter() - torch_import_started
     from threadpoolctl import threadpool_limits
     installed = {name: importlib.metadata.version(name) for name in ENVIRONMENT_PINS}
-    if installed != ENVIRONMENT_PINS:
-        raise RuntimeError(f"CCTF pinned environment mismatch: expected {ENVIRONMENT_PINS}, found {installed}")
+    mismatches = {name: {"expected": expected, "found": installed[name]}
+                  for name, expected in ENVIRONMENT_PINS.items()
+                  if not _matches_environment_pin(name, expected, installed[name])}
+    if mismatches:
+        raise RuntimeError(f"CCTF pinned environment mismatch: {mismatches}")
 
     validate_seed_blocks()
     with threadpool_limits(limits=1):
