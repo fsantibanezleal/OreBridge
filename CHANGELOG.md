@@ -3,6 +3,19 @@
 All notable changes to this product. Versions are X.XX.XXX (VERSION is the single source); every release is
 tagged.
 
+## [0.02.008] - 2026-12-13
+
+### Changed
+
+- Keep the global and nine area-specific process contexts, spatial plans, schematics, 3D inspection and evidence views aligned with the current workbench contracts.
+- Add repeated, reproducible synthetic browser and gateway capacity evidence, with measured scope and unsupported limits stated explicitly.
+- Record additional executable, pinned research comparators and their held-out results without claiming field validity or uniform superiority.
+
+### Fixed
+
+- Report Water-balance inter-area transfers from the same aggregate route set rendered in its schematic; retain normal boundary counts for other areas and label the reference rates as synthetic.
+- Preserve clear visual-mode and selected-asset behavior across the global overview and area-level details.
+
 ## [0.02.007] - 2026-12-06
 
 ### Changed
