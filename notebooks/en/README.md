@@ -25,4 +25,4 @@ For setup and execution, start at [the bilingual entry](../README.md). Source de
 
 | 01 Plant state | 3 · Comparison with published methods | [Adaptive conformal scoring](01-plant-state/04-adaptive-conformal-scoring.ipynb) | Run per-channel W1-ACAS on healthy-calibrated synthetic residuals and inspect its full paired comparison with frozen HGB. |
 
-| 01 Plant state | 4 · Proposed methods | [Supervised channel diagnosis](01-plant-state/10-fault-assisted-channel-diagnosis.ipynb) | Inspect the preregistered supervised classifier, same-block comparator, label permutation, and failed latency gate. |
+| 01 Plant state | 4 · Proposed methods | [Supervised diagnosis and causal temporal modeling](01-plant-state/10-fault-assisted-channel-diagnosis.ipynb) | Compare measured FACD results with the unmeasured, preregistered CCTF temporal candidate; test causal structure and inspect the refusal boundary. |

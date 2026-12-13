@@ -25,4 +25,4 @@ La [entrada bilingüe](../README.md) explica preparación y ejecución. Las defi
 
 | 01 Estado de planta | 3 · Comparación con métodos publicados | [Puntuación conformal adaptativa](01-plant-state/04-adaptive-conformal-scoring.ipynb) | Ejecuta W1-ACAS por canal con residuos sintéticos calibrados en estado sano e inspecciona su comparación pareada completa frente a HGB congelado. |
 
-| 01 Estado de planta | 4 · Métodos propuestos | [Diagnóstico supervisado por canal](01-plant-state/10-fault-assisted-channel-diagnosis.ipynb) | Revisa el clasificador supervisado, el comparador pareado, las etiquetas permutadas y la falla del límite de latencia. |
+| 01 Estado de planta | 4 · Métodos propuestos | [Diagnóstico supervisado y modelado temporal causal](01-plant-state/10-fault-assisted-channel-diagnosis.ipynb) | Compara FACD medido con el candidato temporal CCTF preregistrado sin medir; inspecciona causalidad estructural y el límite de rechazo. |

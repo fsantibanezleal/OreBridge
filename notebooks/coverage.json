@@ -23,6 +23,24 @@
     ],
     "M-7": [
       "01-plant-state/04-adaptive-conformal-scoring.ipynb"
+    ],
+    "BS-7": [
+      "01-plant-state/10-fault-assisted-channel-diagnosis.ipynb"
+    ],
+    "M-6": [
+      "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
+    ],
+    "BS-2": [
+      "01-plant-state/06-graph-residual-refutation.ipynb"
+    ],
+    "BS-3": [
+      "01-plant-state/07-sequential-residual-refutation.ipynb"
+    ],
+    "BS-4": [
+      "01-plant-state/08-dense-shrinkage-precision-refutation.ipynb"
+    ],
+    "BS-6": [
+      "01-plant-state/10-fault-assisted-channel-diagnosis.ipynb"
     ]
   },
   "contracts": {
@@ -102,6 +120,30 @@
     ],
     "export": [
       "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
+    ],
+    "cctf_experiment": [
+      "01-plant-state/10-fault-assisted-channel-diagnosis.ipynb"
+    ],
+    "dspr_experiment": [
+      "01-plant-state/08-dense-shrinkage-precision-refutation.ipynb"
+    ],
+    "facd_experiment": [
+      "01-plant-state/10-fault-assisted-channel-diagnosis.ipynb"
+    ],
+    "gcrc_experiment": [
+      "01-plant-state/06-graph-residual-refutation.ipynb"
+    ],
+    "mcre_experiment": [
+      "01-plant-state/09-mode-conditioned-residual-envelope.ipynb"
+    ],
+    "sref_experiment": [
+      "01-plant-state/07-sequential-residual-refutation.ipynb"
+    ],
+    "tranad_experiment": [
+      "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
+    ],
+    "w1acas_experiment": [
+      "01-plant-state/04-adaptive-conformal-scoring.ipynb"
     ]
   },
   "packages": {}
