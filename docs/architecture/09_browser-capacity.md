@@ -37,3 +37,7 @@ Every scale completed without JavaScript or browser errors, but run-to-run rende
 ## Supported claims
 
 These screens do not establish a production device fleet, site-network update rate, or large-plant performance envelope. They do not measure OPC UA traffic, certificate validation, historian load, gateway latency, or site updates at 1, 2 or 10 Hz. The public build remains the 36-asset synthetic reference. The discordant 36-asset measurements also preclude claiming stable 60 Hz performance for the current workstation profile. No 100-, 250-, 500-, 1,000- or 2,000-asset capacity claim is made from cloned geometry. Issue #51 stays open for controlled repeated runs, a representative plant model, an agreed target-device profile, and separate live-gateway update/load measurements.
+
+## Host-load validity gate
+
+The harness now records the Windows or Linux host CPU model, logical CPU count, physical memory, and system CPU utilization before and during each scale. It refuses to launch the browser if the one-second preflight sample exceeds 20% utilization and marks the run invalid if any monitored sample exceeds that ceiling. A refusal writes a report with zero measured scales. This keeps overload evidence visible while preventing a busy-host result from being used as a device-capacity claim. The two earlier raw runs predate this gate, do not include host utilization, and remain useful only as evidence that repeatability was not established; they do not become valid capacity measurements retroactively.

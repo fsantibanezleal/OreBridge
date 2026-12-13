@@ -109,13 +109,13 @@ try {
     await selectionPage.locator('button[data-tab="plant-layout"]').waitFor({ state: 'visible', timeout: 15000 });
 
     await selectionPage.locator('button[data-tab="plant-layout"]').click();
-    await selectionPage.getByRole('tabpanel', { name: /Area and equipment|Área y equipo/ }).getByRole('button', { name: /2D site plan|Plano 2D/ }).click();
+    await selectionPage.locator('.caos-wb-rail').getByRole('tabpanel', { name: /^Areas$|^Áreas$/ }).getByRole('button', { name: /2D site plan|Plano 2D/ }).click();
     const waterPlanArea = selectionPage.locator('.ob-site-plan .ob-plan-area[data-area-id="water-balance"]');
     const waterPlanSummary = await waterPlanArea.textContent() ?? '';
     const hasWaterAssets = language === 'ES' ? /22\s+equipos/.test(waterPlanSummary) : /22\s+assets/.test(waterPlanSummary);
     if (!hasWaterAssets) errors.push(`${language}/global-site-plan/water-balance: water-linked asset count is missing or zero`);
     console.log(`${language}/global-site-plan/water-balance: ${hasWaterAssets ? 'water-linked assets are represented' : 'FAILED'}`);
-    await selectionPage.getByRole('tabpanel', { name: /Area and equipment|Área y equipo/ }).getByRole('button', { name: /Global overview|Vista global/ }).click();
+    await selectionPage.locator('.caos-wb-rail').getByRole('tabpanel', { name: /^Areas$|^Áreas$/ }).getByRole('button', { name: /Global overview|Vista global/ }).click();
 
     const overviewArea = selectionPage.locator('.ob-global-process-area[data-area-id="crushing-stockpiling"]');
     await overviewArea.hover();
