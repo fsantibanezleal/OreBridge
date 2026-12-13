@@ -455,8 +455,8 @@
    the last pixels below its header so the actual authored flowsheet clears ADR-0071's 60% floor. */
 @media(min-width:901px){.ob-case-stage .ob-atlas-view[data-scope="global"] .ob-global-flowsheet.overview .ob-global-flowsheet-svg{height:calc(100% + 16px);max-height:none}}
 
-/* In mobile Focus, the whole instrument and selected-data panel share one vertical scroll surface. */
-@media(max-width:900px){[data-focus-shell] .caos-plot.fill>.caos-plot-body{flex:0 0 auto;height:auto;min-height:0;overflow:visible}[data-focus-shell] .ob-fill{flex:0 0 auto;height:auto;min-height:0}[data-focus-shell] .ob-fill .ob-scene-wrap{flex:0 0 auto;height:auto;min-height:0}[data-focus-shell] .ob-fill .ob-scene-frame{height:auto;min-height:0;grid-template-rows:auto minmax(380px,62dvh)}[data-focus-shell] .ob-fill .ob-scene-stage{height:min(62dvh,520px);min-height:380px}[data-focus-shell] .ob-fill .ob-scene-stage>.ob-scene{height:100%;min-height:0}}
+/* Use the shell's data-caos-flow contract to keep the mobile 3D drawing and its controls in one scroll surface. */
+@media(max-width:900px){[data-focus-shell] .ob-fill{flex:0 0 auto;height:auto;min-height:0}}
 
 /* Chart sizing is expressed on the product-owned fill frame. The shell chart retains its published defaults. */
 .ob-fill{flex:1 1 0;min-height:240px;height:100%}
