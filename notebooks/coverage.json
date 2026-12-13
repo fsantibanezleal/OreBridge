@@ -15,14 +15,29 @@
     "M-5": [
       "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
     ],
+    "M-6": [
+      "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
+    ],
+    "M-7": [
+      "01-plant-state/04-adaptive-conformal-scoring.ipynb"
+    ],
     "BS-1": [
       "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
+    ],
+    "BS-2": [
+      "01-plant-state/06-graph-residual-refutation.ipynb"
+    ],
+    "BS-3": [
+      "01-plant-state/07-sequential-residual-refutation.ipynb"
+    ],
+    "BS-4": [
+      "01-plant-state/08-dense-shrinkage-precision-refutation.ipynb"
     ],
     "BS-5": [
       "01-plant-state/09-mode-conditioned-residual-envelope.ipynb"
     ],
-    "M-7": [
-      "01-plant-state/04-adaptive-conformal-scoring.ipynb"
+    "BS-6": [
+      "01-plant-state/10-fault-assisted-channel-diagnosis.ipynb"
     ]
   },
   "contracts": {
@@ -73,35 +88,56 @@
     ]
   },
   "stages": {
+    "analysis": [
+      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
+    ],
     "bake_plant": [
       "01-plant-state/01-reconcile-a-flotation-parcel.ipynb"
     ],
-    "preprocess": [
-      "01-plant-state/02-time-storage-and-robustness.ipynb"
-    ],
-    "train": [
-      "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
-    ],
-    "infer": [
-      "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
+    "dspr_experiment": [
+      "01-plant-state/08-dense-shrinkage-precision-refutation.ipynb"
     ],
     "evaluate": [
       "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
     ],
+    "export": [
+      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
+    ],
+    "facd_experiment": [
+      "01-plant-state/10-fault-assisted-channel-diagnosis.ipynb"
+    ],
     "feature_extraction": [
       "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
     ],
-    "plant_evaluate": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
+    "gcrc_experiment": [
+      "01-plant-state/06-graph-residual-refutation.ipynb"
     ],
-    "analysis": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
+    "infer": [
+      "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
     ],
     "learned_compare": [
       "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
     ],
-    "export": [
+    "mcre_experiment": [
+      "01-plant-state/09-mode-conditioned-residual-envelope.ipynb"
+    ],
+    "plant_evaluate": [
       "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
+    ],
+    "preprocess": [
+      "01-plant-state/02-time-storage-and-robustness.ipynb"
+    ],
+    "sref_experiment": [
+      "01-plant-state/07-sequential-residual-refutation.ipynb"
+    ],
+    "train": [
+      "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
+    ],
+    "tranad_experiment": [
+      "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
+    ],
+    "w1acas_experiment": [
+      "01-plant-state/04-adaptive-conformal-scoring.ipynb"
     ]
   },
   "packages": {}
