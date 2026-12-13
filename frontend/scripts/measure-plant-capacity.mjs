@@ -148,7 +148,7 @@ try {
       await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       interactionMs.push(performance.now() - began);
     }
-    await page.getByRole('tab', { name: 'Replay and methods', exact: true }).click();
+    await page.getByRole('tab', { name: 'Controls', exact: true }).click();
     await page.getByRole('button', { name: 'Play replay', exact: true }).click();
     await page.waitForTimeout(500);
     const frameStart = await page.evaluate(() => window.__orebridgeFrames.length);
