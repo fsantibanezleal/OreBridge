@@ -3,6 +3,12 @@
 All notable changes to this product. Versions are X.XX.XXX (VERSION is the single source); every release is
 tagged.
 
+## [0.02.009] - 2026-12-13
+
+### Fixed
+
+- Keep all three workbench rail sections visible on desktop and mobile, with concise English and Spanish labels.
+
 ## [0.02.008] - 2026-12-13
 
 ### Changed
