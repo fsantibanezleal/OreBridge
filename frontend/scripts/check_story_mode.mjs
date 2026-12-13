@@ -62,9 +62,47 @@ try {
   console.log(`story linked area and replay cursor: ${markerAfter === '120' && await panelArea.getAttribute('data-linked-selected') === 'true' && await sceneArea.getAttribute('data-linked-selected') === 'true' ? 'synchronized' : 'FAILED'}`);
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`${base}/story/separation?case=PL-01`, { waitUntil: 'networkidle' });
-  const phone = await page.evaluate(() => ({ story: !!document.querySelector('[data-story]'), callouts: document.querySelectorAll('[data-caos-callout]').length, scrollWidth: document.documentElement.scrollWidth, viewport: innerWidth }));
-  if (!phone.story || phone.callouts !== 3 || phone.scrollWidth !== phone.viewport) errors.push(`story phone layout: ${JSON.stringify(phone)}`);
+  await page.addInitScript(() => {
+    localStorage.setItem('caos.theme', 'dark');
+    localStorage.setItem('caos.lang', 'es');
+  });
+  for (const [step, visual] of steps) {
+    await page.goto(`${base}/story/${step}?case=PL-01`, { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => {
+      const stage = document.querySelector('[data-stage]');
+      const callouts = stage?.querySelectorAll('[data-caos-callout]');
+      const reserved = stage?.querySelector('.ob-story-visual')?.style.getPropertyValue('--ob-story-callout-reserve');
+      return callouts?.length === 3 && Boolean(reserved);
+    });
+    const phone = await page.evaluate((selector) => {
+      const box = (element) => {
+        if (!element) return null;
+        const rect = element.getBoundingClientRect();
+        return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom };
+      };
+      const stage = document.querySelector('[data-stage]');
+      const stageBox = box(stage);
+      const cards = [...(stage?.querySelectorAll('[data-caos-callout]') ?? [])].map(box);
+      const drawing = box(document.querySelector(selector));
+      const overlap = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      return {
+        step: document.querySelector('[data-story]')?.getAttribute('data-story-step'),
+        language: document.documentElement.lang,
+        story: !!stage,
+        cards,
+        drawing,
+        outsideStage: cards.some((card) => !card || !stageBox || card.left < stageBox.left || card.top < stageBox.top || card.right > stageBox.right || card.bottom > stageBox.bottom),
+        collidingCards: cards.some((card, index) => cards.slice(index + 1).some((other) => overlap(card, other))),
+        cardsCoverDrawing: !!drawing && cards.some((card) => overlap(card, drawing)),
+        leaders: stage?.querySelectorAll('[data-caos-callout-leader]').length ?? 0,
+        scrollWidth: document.documentElement.scrollWidth,
+        viewport: innerWidth,
+      };
+    }, visual);
+    const ok = phone.story && phone.step === step && phone.language.startsWith('es') && phone.cards.length === 3 && !phone.outsideStage && !phone.collidingCards && !phone.cardsCoverDrawing && phone.leaders >= 3 && phone.scrollWidth === phone.viewport;
+    if (!ok) errors.push(`story phone callout clearance/${step}: ${JSON.stringify(phone)}`);
+    console.log(`story/phone/dark/es/${step}: ${ok ? 'three contained callouts clear the drawing with no page overflow' : 'FAILED'}`);
+  }
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${base}/app?case=PL-01&asset=RAF&area=leach-sx-ew&view=trends&step=80&method=threshold`, { waitUntil: 'networkidle' });
@@ -90,4 +128,4 @@ try {
 if (errors.length) {
   console.error(`Failures ${errors.length}:\n- ${errors.join('\n- ')}`);
   process.exitCode = 1;
-} else console.log('Three Story steps, desktop/phone layout, pause-on-interaction, and exact workbench return state passed.');
+} else console.log('Three Story steps, desktop/phone callout clearance, pause-on-interaction, and exact workbench return state passed.');
