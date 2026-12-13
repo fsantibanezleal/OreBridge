@@ -1,6 +1,6 @@
 # BS-6: Fault-Assisted Channel Diagnosis (FACD)
 
-**Status: preregistered; no implementation or held-out result yet.** This is a supervised synthetic-data comparator, not a novelty claim, an accepted detector, or evidence of mine performance.
+**Status: implemented; held-out statistical criteria pass, but the preregistered resource gate fails.** This is a supervised synthetic-data comparator, not a novelty claim, an accepted detector, or evidence of mine performance.
 
 ## Rationale and prior art
 
@@ -50,3 +50,16 @@ The preregistered full matrix ran under Python 3.12.15, NumPy 2.2.6, SciPy 1.18.
 FACD's recall difference from the same-block HGB was +0.31891 (paired 16-seed bootstrap 95% CI [+0.30553, +0.33156]); its point recall and FPR also clear the numerical acceptance limits. The label-permutation control collapses, which is consistent with the score depending on label alignment. However, FACD event F1 is materially lower than HGB's, and the candidate exceeds its preregistered 10 ms/scenario p95 limit (16.984 ms). The total run took 34.61 s and peak working set was 354,578,432 bytes, inside their respective ceilings. **The candidate fails the joint acceptance because the resource limit is binding; it is not accepted or eligible for app integration.** No threshold or test-seed configuration was changed after the run.
 
 Independent verification reconstructed all 768 candidate, HGB and label-permutation case cells; all confusion totals, event totals, coverage and paired intervals; and the healthy-only threshold by a deterministic fit/calibration replay. The same-SHA code commit and checkpoint manifest were verified. The retained artifact is [`results/orebridge-facd-20261212.json`](results/orebridge-facd-20261212.json). The result is limited to the authored synthetic plant and the current injected fault families.
+
+## Post-result implementation-profile experiment (preregistered 2026-12-13)
+
+The statistical result, model, feature definition, fit/calibration/test seed groups, calibrated threshold, and acceptance limits above are frozen. A timing-only implementation study will check whether independent per-channel `predict_proba` calls can be scheduled concurrently without changing any score. This is an implementation feasibility study; it is not a new detection method and cannot establish novelty or superiority.
+
+- **Question:** can channel-level CPU parallelism bring FACD's existing per-scenario inference p95 below the already-fixed 10 ms ceiling while preserving exact scores, coverage, thresholds, and all held-out counts?
+- **Compared profiles:** the current sequential scorer with two native threads; channel-level `ThreadPoolExecutor` with 2, 4, or 8 workers and one native thread per worker. Each channel model, input matrix, model checkpoint and arithmetic are identical. The 4- and 8-worker profiles spend more CPU concurrency; that cost will be recorded, not hidden.
+- **Performance-only selection block:** seeds 74000–74015, all authored families and severities, 768 scenarios. These seeds are disjoint from fit (71000–71015), calibration (72000–72031), and held-out acceptance (73000–73015). Do not read fault labels or compute detection metrics for profile selection. Run every profile twice in a deterministic, interleaved scenario/profile order; report per-profile p50/p95, total wall time, maximum resident set, actual worker/native-thread limits, and failures.
+- **Correctness gate:** every finite probability must be bitwise identical to the sequential profile on the performance-only block. No missing or nonfinite input may be converted to a numeric score. A mismatch rejects the profile.
+- **Selection rule:** choose the lowest-concurrency profile whose two performance-block p95 observations are both at most 10 ms and whose peak working set and total experiment time remain under the existing 2 GiB and 300 s ceilings. If none qualifies, retain the negative resource result and do not relax the limits.
+- **Frozen confirmation:** after selecting one profile, run the unchanged 73000–73015 held-out matrix once, without inspecting its results to change the profile. Independently recompute all 768 rows, score identity, threshold, confusion counts, coverage, paired interval, and resource gate. Acceptance still requires the original statistical criteria plus the unchanged resource gate. Report the original and new measurements; do not replace or erase the first failed run.
+
+This profile experiment cannot make FACD a proposed advance: the classifier family is established prior art. Even if its exact scorer clears the resource gate, issue #35 remains open until the required beyond-state method evidence and all other acceptance conditions are met.
