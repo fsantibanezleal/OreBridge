@@ -97,7 +97,10 @@ const report = {
 };
 await mkdir(dirname(outputPath), { recursive: true });
 
-report.hostCpuLoad.preflightPercent = await sampleHostCpuPercent();
+const preflightCpuPercent = await sampleHostCpuPercent();
+report.hostCpuLoad.preflightPercent = preflightCpuPercent === null
+  ? null : Math.round(preflightCpuPercent * 100) / 100;
+report.hostCpuLoad.maximumObservedPercent = report.hostCpuLoad.preflightPercent;
 if (report.hostCpuLoad.preflightPercent === null || report.hostCpuLoad.preflightPercent > maxHostCpuPercent) {
   report.runStatus = 'refused-host-load';
   await writeFile(outputPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
@@ -190,7 +193,11 @@ try {
     report.runStatus = report.hostCpuLoad.passed ? 'running' : 'invalid-host-load';
     await writeFile(outputPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
     await page.close();
-    if (errors.length) throw new Error(`${assetCount} assets generated browser errors: ${errors.join('; ')}`);
+    if (errors.length) {
+      report.runStatus = 'browser-errors';
+      await writeFile(outputPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+      throw new Error(`${assetCount} assets generated browser errors: ${errors.join('; ')}`);
+    }
     console.log(JSON.stringify(result));
     if (!report.hostCpuLoad.passed) {
       throw new Error(`Capacity screen invalidated: sampled host CPU load exceeded ${maxHostCpuPercent}%`);
