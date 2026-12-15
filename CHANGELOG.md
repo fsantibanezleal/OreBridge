@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.02.013] - 2026-12-15
+
+### Fixed
+
+- Frame area-specific 2D site plans around their authored assets while preserving the global and water-balance maps.
+- Report the source as connected only after an observation snapshot is accepted; distinguish connecting, unavailable, and synthetic-reference states.
+- Compare SVG asset and footprint bounds in the same rendered coordinate system in the bilingual diagram geometry gate.
+
 ## [0.02.012] - 2026-12-15
 
 ### Fixed
