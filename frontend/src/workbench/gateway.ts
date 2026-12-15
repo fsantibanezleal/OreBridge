@@ -2,6 +2,29 @@ import type { Observation } from '../lib/contract.types';
 
 export const GATEWAY_REQUEST_TIMEOUT_MS = 5_000;
 
+export type GatewayConnectionState = 'disconnected' | 'connecting' | 'connected' | 'unavailable';
+export type GatewayConnectionEvent = 'connect' | 'accepted-snapshot' | 'request-failed' | 'disconnect';
+
+export function gatewayConnectionTransition(_current: GatewayConnectionState, event: GatewayConnectionEvent): GatewayConnectionState {
+  const next: Record<GatewayConnectionEvent, GatewayConnectionState> = {
+    connect: 'connecting',
+    'accepted-snapshot': 'connected',
+    'request-failed': 'unavailable',
+    disconnect: 'disconnected',
+  };
+  return next[event];
+}
+
+export function gatewayConnectionLabel(state: GatewayConnectionState, language: 'en' | 'es'): string {
+  const labels: Record<GatewayConnectionState, { en: string; es: string }> = {
+    disconnected: { en: 'Synthetic reference', es: 'Referencia sintética' },
+    connecting: { en: 'Connecting to read-only source', es: 'Conectando a fuente de solo lectura' },
+    connected: { en: 'Read-only plant source', es: 'Fuente de planta de solo lectura' },
+    unavailable: { en: 'Source unavailable', es: 'Fuente no disponible' },
+  };
+  return labels[state][language];
+}
+
 type SnapshotEnvelope = {
   schema: 'orebridge.observations/v1';
   source: 'site-opc-ua';

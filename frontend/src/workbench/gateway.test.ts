@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readGatewayObservations } from './gateway';
+import { gatewayConnectionLabel, gatewayConnectionTransition, readGatewayObservations } from './gateway';
 
 const record = {
   tag_id: 'ROM.feed',
@@ -19,6 +19,24 @@ function response(payload: unknown): Response {
 }
 
 describe('read-only gateway snapshot contract', () => {
+  it('changes source state only through connection, validated snapshot, failure and disconnect events', () => {
+    expect(gatewayConnectionTransition('disconnected', 'connect')).toBe('connecting');
+    expect(gatewayConnectionTransition('connecting', 'accepted-snapshot')).toBe('connected');
+    expect(gatewayConnectionTransition('connecting', 'request-failed')).toBe('unavailable');
+    expect(gatewayConnectionTransition('connected', 'request-failed')).toBe('unavailable');
+    expect(gatewayConnectionTransition('unavailable', 'accepted-snapshot')).toBe('connected');
+    expect(gatewayConnectionTransition('unavailable', 'disconnect')).toBe('disconnected');
+  });
+
+  it('uses distinct localized labels for disconnected, connecting, live and unavailable states', () => {
+    expect(gatewayConnectionLabel('disconnected', 'en')).toBe('Synthetic reference');
+    expect(gatewayConnectionLabel('connecting', 'en')).toBe('Connecting to read-only source');
+    expect(gatewayConnectionLabel('connected', 'en')).toBe('Read-only plant source');
+    expect(gatewayConnectionLabel('unavailable', 'en')).toBe('Source unavailable');
+    expect(gatewayConnectionLabel('connecting', 'es')).toBe('Conectando a fuente de solo lectura');
+    expect(gatewayConnectionLabel('connected', 'es')).toBe('Fuente de planta de solo lectura');
+  });
+
   it('accepts only a site OPC UA snapshot bound to the current graph', async () => {
     let requestUrl: RequestInfo | URL | undefined;
     let requestInit: RequestInit | undefined;
