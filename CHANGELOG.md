@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.02.011] - 2026-12-15
+
+### Added
+
+- Add a pinned BlastFrag clean-holdout reference to mine-extraction evidence with explicit external-data and derived-factor provenance in English and Spanish.
+- Record CrushDEM as a public but deferred engine integration, with its negative laboratory validation and resource limits.
+- Version the engine evidence contract with explicit deferred integration and bilingual disclosure fields.
+
 ## [0.02.010] - 2026-12-13
 
 ### Fixed
