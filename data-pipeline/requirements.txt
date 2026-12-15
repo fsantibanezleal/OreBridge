@@ -6,3 +6,4 @@ minehaulsim==0.12.1
 bedblend==0.7.3
 milldem==0.3.1
 oreblocks==0.6.6
+blastfrag==0.8.0

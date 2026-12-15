@@ -26,7 +26,12 @@ def main():
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(
         json.dumps(
-            {"schema": "orebridge.engine-evidence/v1", "records": rows, "unavailable": lock["unavailable"]},
+            {
+                "schema": "orebridge.engine-evidence/v1",
+                "records": rows,
+                "deferred": lock.get("deferred", []),
+                "unavailable": lock["unavailable"],
+            },
             ensure_ascii=False,
             allow_nan=False,
             separators=(",", ":"),
@@ -34,7 +39,7 @@ def main():
         + "\n",
         encoding="utf-8",
     )
-    print(f"Executed four released package engines; {len(rows)} evidence records -> {a.out}", flush=True)
+    print(f"Executed five released package engines; {len(rows)} evidence records -> {a.out}", flush=True)
 
 
 if __name__ == "__main__":

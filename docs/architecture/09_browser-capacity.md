@@ -41,3 +41,7 @@ These screens do not establish a production device fleet, site-network update ra
 ## Host-load validity gate
 
 The harness now records the Windows or Linux host CPU model, logical CPU count, physical memory, and system CPU utilization before and during each scale. It refuses to launch the browser if the one-second preflight sample exceeds 20% utilization and marks the run invalid if any monitored sample exceeds that ceiling. A refusal writes a report with zero measured scales. This keeps overload evidence visible while preventing a busy-host result from being used as a device-capacity claim. The two earlier raw runs predate this gate, do not include host utilization, and remain useful only as evidence that repeatability was not established; they do not become valid capacity measurements retroactively.
+
+## 2026-12-13 refused attempt
+
+A new production-build screen was attempted against the exact 0.02.010 build (`17301d518281162c624148b0ca90b337ad23d0af`) with the existing 20% host-CPU rule unchanged. The one-second preflight measured 51.06%, so the harness refused before launching Chrome and measured zero scales. The raw refusal record is [orebridge-capacity-refusal-20261213.json](../research/results/orebridge-capacity-refusal-20261213.json). This is evidence of an invalid run condition, not evidence of browser capacity. Issue #51 remains open.
