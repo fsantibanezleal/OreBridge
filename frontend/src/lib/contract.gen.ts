@@ -481,9 +481,11 @@ export interface components {
                 version: string;
                 license: string;
                 provenance: string;
+                provenance_es?: string;
                 metrics: ({
                     path?: string;
                     label: string;
+                    label_es?: string;
                     value: number;
                     unit: string;
                 } & {
@@ -492,6 +494,17 @@ export interface components {
             } & {
                 [key: string]: unknown;
             })[];
+            deferred?: {
+                id: string;
+                asset_id: string;
+                version: string;
+                license: string;
+                source_url: string;
+                wheel_sha256: string;
+                publisher_commit: string;
+                reason: string;
+                reason_es?: string;
+            }[];
             unavailable: {
                 id: string;
                 reason: string;

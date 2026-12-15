@@ -111,6 +111,16 @@ describe('the mineral plant workspace entry', () => {
     expect(fallback).not.toContain('<AreaSchematicDiagram s={s} model={model}/>');
   });
 
+  it('the asset evidence inspector localizes external reference and deferred-engine limits by selected asset', () => {
+    const views = readFileSync(new URL('./workbench/views.tsx', import.meta.url), 'utf8');
+    expect(views).toContain("(s.engines.deferred??[]).filter(r=>r.asset_id===s.selected)");
+    expect(views).toContain('Deferred engine integrations');
+    expect(views).toContain('Integraciones de motor aplazadas');
+    expect(views).toContain("lang==='es'&&m.label_es");
+    expect(views).toContain("lang==='es'&&r.provenance_es");
+    expect(views).toContain("lang==='es'&&r.reason_es");
+  });
+
   it('the App remains the leftmost shell route', () => {
     expect(STANDARD_ROUTES[0].path).toBe(APP_ROUTE);
     expect(STANDARD_ROUTES.map((r) => r.path)).toEqual(['/app', '/introduction', '/methodology', '/implementation', '/experiments', '/benchmark']);

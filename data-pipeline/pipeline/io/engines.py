@@ -15,7 +15,20 @@ from pathlib import Path
 
 import numpy as np
 
-PINNED = {"minehaulsim": "0.12.1", "bedblend": "0.7.3", "milldem": "0.3.1", "oreblocks": "0.6.6"}
+PINNED = {
+    "minehaulsim": "0.12.1",
+    "bedblend": "0.7.3",
+    "milldem": "0.3.1",
+    "oreblocks": "0.6.6",
+    "blastfrag": "0.8.0",
+}
+PINNED_WHEELS = {
+    "blastfrag": {
+        "filename": "blastfrag-0.8.0-py3-none-any.whl",
+        "sha256": "10b40493f506ef7e3012881d0359c6acfc527247c30cf09b2294ff5e228417ac",
+        "upstream_commit": "73b3af450fcf4429f7eedecb0708985f0c9fea79",
+    }
+}
 
 
 def digest(raw: bytes) -> str:
@@ -77,6 +90,76 @@ def _version(name):
     if actual != PINNED[name]:
         raise ValueError(f"{name} version {actual}, expected {PINNED[name]}")
     return actual
+
+
+def execute_blastfrag_reference() -> dict:
+    """Run one pinned clean-holdout example, never the package benchmark suite."""
+    import blastfrag as bf
+
+    start = time.perf_counter()
+    clean_holdout = bf.load_holdout(protocol="clean")
+    blast = next((item for item in clean_holdout if item.blast_id == "En13"), None)
+    if blast is None:
+        raise ValueError("BlastFrag clean holdout no longer contains the pinned En13 reference case")
+    training_ids = {item.blast_id for item in bf.load_training_corpus()}
+    if blast.blast_id in training_ids:
+        raise ValueError("BlastFrag reference case leaked into the training corpus")
+    prediction = bf.Kuznetsov().predict_one(blast)
+    if prediction.x50_m is None:
+        raise ValueError(f"BlastFrag abstained on the selected reference case: {prediction.abstain_reason}")
+    wheel = PINNED_WHEELS["blastfrag"]
+    row = {
+        "id": "blastfrag",
+        "asset_id": "PIT",
+        "version": _version("blastfrag"),
+        "lane": "executed_model",
+        "provenance": (
+            "One external clean-holdout bench blast (En13, Enusa); the measured value and estimate "
+            "are historical published-corpus references, not OreBridge mine observations or site validation. "
+            "The per-site rock factor is derived by BlastFrag from published predictions."
+        ),
+        "provenance_es": (
+            "Un único caso externo de tronadura en banco (En13, Enusa) del conjunto de prueba limpio; "
+            "la medición y la estimación son referencias históricas publicadas, no observaciones de la mina "
+            "OreBridge ni validación del modelo para este sitio. El factor de roca por sitio fue derivado "
+            "por BlastFrag a partir de predicciones publicadas."
+        ),
+        "license": "MIT",
+        "source_url": "https://pypi.org/project/blastfrag/0.8.0/",
+        "source_commit": wheel["upstream_commit"],
+        "wheel_filename": wheel["filename"],
+        "wheel_sha256": wheel["sha256"],
+        "config": {
+            "protocol": "clean",
+            "blast_id": blast.blast_id,
+            "source_site": blast.site,
+            "method": "Kuznetsov",
+            "role": "single external reference example; not a benchmark",
+            "rock_factor": prediction.detail["rock_factor"],
+            "rock_factor_origin": prediction.detail["rock_factor_origin"],
+            "rock_volume_m3": prediction.detail["rock_volume_m3"],
+            "charge_mass_kg": prediction.detail["charge_mass_kg"],
+        },
+        "metrics": [
+            {
+                "label": "External measured mean fragment size",
+                "label_es": "Tamaño medio de fragmento medido externo",
+                "value": float(blast.x50_m * 1000),
+                "unit": "mm",
+            },
+            {
+                "label": "Kuznetsov estimate for external reference case",
+                "label_es": "Estimación Kuznetsov del caso externo de referencia",
+                "value": float(prediction.x50_m * 1000),
+                "unit": "mm",
+            },
+        ],
+        "elapsed_ms": (time.perf_counter() - start) * 1000,
+    }
+    row["result_sha256"] = digest(
+        json.dumps({k: v for k, v in row.items() if k != "elapsed_ms"}, sort_keys=True, allow_nan=False).encode()
+    )
+    return row
 
 
 def execute_packages(seed=7) -> list[dict]:
@@ -174,4 +257,5 @@ def execute_packages(seed=7) -> list[dict]:
             ("Extracted blocks", twin.upit.n_in_pit, "count"),
         ],
     )
+    output.append(execute_blastfrag_reference())
     return output
