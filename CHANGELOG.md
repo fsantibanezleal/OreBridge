@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.02.012] - 2026-12-15
+
+### Fixed
+
+- Give detailed area Focus schematics the available drawing space while keeping area metrics, process guidance and selected-equipment evidence in the docked inspector.
+- Improve water-balance route-label readability and keep all route labels inside the Focus drawing.
+
 ## [0.02.011] - 2026-12-15
 
 ### Added
