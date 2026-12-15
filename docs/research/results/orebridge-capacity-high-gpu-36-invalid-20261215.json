@@ -1,0 +1,80 @@
+{
+  "schema": "orebridge.capacity-screen/v2",
+  "source": "authored synthetic graph expanded by deterministic cloning",
+  "app_url": "https://orebridge.fasl-work.com",
+  "buildCommit": "c7b8fb1ec91a93f4e01a6c06f261df383ca35c37",
+  "sourceGraphSha256": "22e19a8d03c279d489f58412f6a3c6083e43f6dc63473a7c3189eb6a6a6a64e0",
+  "startedAtUtc": "2026-12-15T17:46:53.118Z",
+  "platform": "win32-x64",
+  "host": {
+    "osVersion": "Windows 11 Pro",
+    "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+    "logicalCpus": 32,
+    "physicalMemoryBytes": 51250061312
+  },
+  "browser": "159.0.8154.59",
+  "browserChannel": "chrome",
+  "forceHighPerformanceGpu": true,
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "update_rate": "paused reference replay; no site connector or network telemetry",
+  "runStatus": "invalid-host-load",
+  "hostCpuLoad": {
+    "maxPercent": 20,
+    "sampleWindowMs": 1000,
+    "preflightPercent": 10.27,
+    "samplesPercent": [
+      32.41,
+      28.8,
+      25.51,
+      18.71,
+      19.62
+    ],
+    "maximumObservedPercent": 32.41,
+    "passed": false
+  },
+  "scales": [
+    {
+      "assets": 36,
+      "streams": 47,
+      "coldLoadMs": 1983.74,
+      "selectionAfterTwoFramesMs": [
+        32.37,
+        24.9,
+        24.88,
+        20.8,
+        24.94,
+        24.94,
+        20.86,
+        21.21,
+        21.95,
+        23.54,
+        25.14,
+        24.94
+      ],
+      "selectionP95Ms": 32.37,
+      "animationSamples": 358,
+      "animationIntervalP50Ms": 4.2,
+      "animationIntervalP95Ms": 4.8,
+      "animationIntervalsOver50ms": 0,
+      "rendererCaption": "58,250 triangles · 348.5 ms/render\n\nDrag to orbit · scroll to zoom · click equipment",
+      "hostCpuLoadPercent": [
+        32.41,
+        28.8,
+        25.51,
+        18.71,
+        19.62
+      ],
+      "memory": {
+        "jsHeapBytes": 27447588,
+        "hardwareConcurrency": 32,
+        "deviceMemoryGiB": 32,
+        "webgl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Laptop GPU (0x00002860) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "errors": [],
+      "capacityEvidenceValid": false
+    }
+  ]
+}

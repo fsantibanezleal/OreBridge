@@ -20,6 +20,7 @@ const scales = (process.env.OREBRIDGE_CAPACITY_SCALES ?? '36,100,250,500,1000,20
   .split(',').map(Number).filter((value) => Number.isInteger(value) && value >= reference.assets.length);
 assert.ok(scales.length, 'At least one scale must be >= the reference asset count');
 const browserChannel = process.env.OREBRIDGE_BROWSER ?? 'chromium';
+const forceHighPerformanceGpu = process.env.OREBRIDGE_FORCE_HIGH_PERFORMANCE_GPU === 'true';
 const maxHostCpuPercent = 20;
 const hostCpuSampleMs = 1000;
 
@@ -82,6 +83,7 @@ const report = {
   },
   browser: null,
   browserChannel,
+  forceHighPerformanceGpu,
   viewport: { width: 1280, height: 800 },
   update_rate: 'paused reference replay; no site connector or network telemetry',
   runStatus: 'preflight',
@@ -108,7 +110,15 @@ if (report.hostCpuLoad.preflightPercent === null || report.hostCpuLoad.preflight
 }
 
 const browser = await chromium.launch(browserChannel === 'chrome'
-  ? { channel: 'chrome', headless: true, args: ['--enable-gpu', '--enable-precise-memory-info'] }
+  ? {
+      channel: 'chrome',
+      headless: true,
+      args: [
+        '--enable-gpu',
+        '--enable-precise-memory-info',
+        ...(forceHighPerformanceGpu ? ['--force_high_performance_gpu'] : []),
+      ],
+    }
   : { headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-precise-memory-info'] });
 report.browser = browser.version();
 let previousCpuTimes = cpuTimes();
