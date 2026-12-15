@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.02.010] - 2026-12-13
+
+### Fixed
+
+- Fit area-level 3D views to the selected plant region and viewport.
+- Keep selected-asset context metrics readable in Focus without covering the visualization.
+- Reserve mobile space for process-story callouts so they do not overlap the drawing.
+
 All notable changes to this product. Versions are X.XX.XXX (VERSION is the single source); every release is
 tagged.
 
