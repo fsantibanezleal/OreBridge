@@ -9,6 +9,7 @@ import { dirname } from 'node:path';
 import { cpus, totalmem, version as osVersion } from 'node:os';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
+import { attributeBackgroundPercent, cpuPercentFromSeconds } from './cpu-accounting.mjs';
 
 const baseUrl = process.env.OREBRIDGE_PREVIEW_URL;
 const outputPath = process.env.OREBRIDGE_CAPACITY_OUTPUT;
@@ -24,6 +25,7 @@ const forceHighPerformanceGpu = browserChannel === 'chrome'
   && process.env.OREBRIDGE_FORCE_HIGH_PERFORMANCE_GPU === 'true';
 const maxHostCpuPercent = 20;
 const hostCpuSampleMs = 1000;
+const roundPercent = (value) => value === null ? null : Math.round(value * 100) / 100;
 
 function cpuTimes() {
   const cores = cpus();
@@ -38,10 +40,22 @@ function cpuLoadPercentBetween(before, after) {
   return elapsed > 0 ? Math.max(0, Math.min(100, ((elapsed - (after.idle - before.idle)) / elapsed) * 100)) : null;
 }
 
-async function sampleHostCpuPercent() {
+async function sampleHostCpu() {
   const before = cpuTimes();
+  const harnessBefore = process.cpuUsage();
+  const started = performance.now();
   await delay(hostCpuSampleMs);
-  return cpuLoadPercentBetween(before, cpuTimes());
+  const after = cpuTimes();
+  const harnessDelta = process.cpuUsage(harnessBefore);
+  const elapsedMs = performance.now() - started;
+  const totalHostPercent = cpuLoadPercentBetween(before, after);
+  const harnessPercent = cpuPercentFromSeconds(
+    (harnessDelta.user + harnessDelta.system) / 1_000_000,
+    elapsedMs,
+    cpus().length,
+  );
+  const backgroundPercent = attributeBackgroundPercent(totalHostPercent, 0, harnessPercent);
+  return { totalHostPercent, harnessPercent, backgroundPercent };
 }
 
 function workload(count) {
@@ -69,7 +83,7 @@ function workload(count) {
 }
 
 const report = {
-  schema: 'orebridge.capacity-screen/v2',
+  schema: 'orebridge.capacity-screen/v3',
   source: 'authored synthetic graph expanded by deterministic cloning',
   app_url: baseUrl,
   buildCommit: process.env.OREBRIDGE_BUILD_SHA ?? null,
@@ -89,25 +103,35 @@ const report = {
   update_rate: 'paused reference replay; no site connector or network telemetry',
   runStatus: 'preflight',
   hostCpuLoad: {
+    accounting: 'estimated external/background CPU = total host CPU minus Chrome process-family CPU and Node harness CPU',
     maxPercent: maxHostCpuPercent,
     sampleWindowMs: hostCpuSampleMs,
     preflightPercent: null,
+    preflightTotalHostPercent: null,
+    preflightHarnessProcessPercent: null,
     samplesPercent: [],
+    samples: [],
     maximumObservedPercent: null,
+    maximumTotalHostPercent: null,
+    maximumBrowserProcessPercent: null,
+    maximumHarnessProcessPercent: null,
+    measurementError: null,
     passed: false,
   },
   scales: [],
 };
 await mkdir(dirname(outputPath), { recursive: true });
 
-const preflightCpuPercent = await sampleHostCpuPercent();
-report.hostCpuLoad.preflightPercent = preflightCpuPercent === null
-  ? null : Math.round(preflightCpuPercent * 100) / 100;
+const preflight = await sampleHostCpu();
+report.hostCpuLoad.preflightPercent = roundPercent(preflight.backgroundPercent);
+report.hostCpuLoad.preflightTotalHostPercent = roundPercent(preflight.totalHostPercent);
+report.hostCpuLoad.preflightHarnessProcessPercent = roundPercent(preflight.harnessPercent);
 report.hostCpuLoad.maximumObservedPercent = report.hostCpuLoad.preflightPercent;
+report.hostCpuLoad.maximumTotalHostPercent = report.hostCpuLoad.preflightTotalHostPercent;
 if (report.hostCpuLoad.preflightPercent === null || report.hostCpuLoad.preflightPercent > maxHostCpuPercent) {
   report.runStatus = 'refused-host-load';
   await writeFile(outputPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
-  throw new Error(`Capacity screen refused: host CPU load ${report.hostCpuLoad.preflightPercent}% exceeds ${maxHostCpuPercent}%`);
+  throw new Error(`Capacity screen refused: estimated external/background CPU ${report.hostCpuLoad.preflightPercent}% exceeds ${maxHostCpuPercent}%`);
 }
 
 const browser = await chromium.launch(browserChannel === 'chrome'
@@ -122,13 +146,77 @@ const browser = await chromium.launch(browserChannel === 'chrome'
     }
   : { headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-precise-memory-info'] });
 report.browser = browser.version();
-let previousCpuTimes = cpuTimes();
-const cpuMonitor = setInterval(() => {
-  const current = cpuTimes();
-  const percent = cpuLoadPercentBetween(previousCpuTimes, current);
-  if (percent !== null) report.hostCpuLoad.samplesPercent.push(Math.round(percent * 100) / 100);
-  previousCpuTimes = current;
-}, hostCpuSampleMs);
+const browserCpuSession = await browser.newBrowserCDPSession();
+const browserCpuSeconds = async () => {
+  const { processInfo } = await browserCpuSession.send('SystemInfo.getProcessInfo');
+  return processInfo.reduce((total, processInfoRow) => total + processInfoRow.cpuTime, 0);
+};
+const readCpuSample = async () => {
+  const hostBefore = cpuTimes();
+  const harnessBefore = process.cpuUsage();
+  const browserBefore = await browserCpuSeconds();
+  const started = performance.now();
+  await delay(hostCpuSampleMs);
+  const hostAfter = cpuTimes();
+  const browserAfter = await browserCpuSeconds();
+  const harnessDelta = process.cpuUsage(harnessBefore);
+  const elapsedMs = performance.now() - started;
+  const totalHostPercent = cpuLoadPercentBetween(hostBefore, hostAfter);
+  const browserProcessPercent = cpuPercentFromSeconds(browserAfter - browserBefore, elapsedMs, cpus().length);
+  const harnessProcessPercent = cpuPercentFromSeconds(
+    (harnessDelta.user + harnessDelta.system) / 1_000_000,
+    elapsedMs,
+    cpus().length,
+  );
+  const backgroundPercent = attributeBackgroundPercent(
+    totalHostPercent,
+    browserProcessPercent,
+    harnessProcessPercent,
+  );
+  const sample = {
+    sampledAtUtc: new Date().toISOString(),
+    totalHostPercent: roundPercent(totalHostPercent),
+    browserProcessPercent: roundPercent(browserProcessPercent),
+    harnessProcessPercent: roundPercent(harnessProcessPercent),
+    backgroundPercent: roundPercent(backgroundPercent),
+  };
+  if ([sample.totalHostPercent, sample.browserProcessPercent, sample.harnessProcessPercent, sample.backgroundPercent].some((value) => value === null)) {
+    throw new Error('CPU attribution returned a missing measurement');
+  }
+  report.hostCpuLoad.samples.push(sample);
+  report.hostCpuLoad.samplesPercent.push(sample.backgroundPercent);
+  report.hostCpuLoad.maximumObservedPercent = Math.max(
+    report.hostCpuLoad.maximumObservedPercent ?? 0,
+    sample.backgroundPercent,
+  );
+  report.hostCpuLoad.maximumTotalHostPercent = Math.max(
+    report.hostCpuLoad.maximumTotalHostPercent ?? 0,
+    sample.totalHostPercent,
+  );
+  report.hostCpuLoad.maximumBrowserProcessPercent = Math.max(
+    report.hostCpuLoad.maximumBrowserProcessPercent ?? 0,
+    sample.browserProcessPercent,
+  );
+  report.hostCpuLoad.maximumHarnessProcessPercent = Math.max(
+    report.hostCpuLoad.maximumHarnessProcessPercent ?? 0,
+    sample.harnessProcessPercent,
+  );
+  report.hostCpuLoad.passed = report.hostCpuLoad.maximumObservedPercent <= maxHostCpuPercent;
+};
+let monitorCpu = true;
+const cpuMonitor = (async () => {
+  while (monitorCpu) {
+    try {
+      await readCpuSample();
+    } catch (error) {
+      report.hostCpuLoad.measurementError = String(error);
+      report.hostCpuLoad.passed = false;
+      monitorCpu = false;
+      await writeFile(outputPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+      break;
+    }
+  }
+})();
 
 try {
   for (const assetCount of scales) {
@@ -191,15 +279,13 @@ try {
       animationIntervalsOver50ms: frameIntervals.filter((value) => value > 50).length,
       rendererCaption: caption,
       hostCpuLoadPercent: report.hostCpuLoad.samplesPercent.slice(sampleStart),
+      totalHostCpuPercent: report.hostCpuLoad.samples.slice(sampleStart).map((sample) => sample.totalHostPercent),
+      browserProcessCpuPercent: report.hostCpuLoad.samples.slice(sampleStart).map((sample) => sample.browserProcessPercent),
+      harnessProcessCpuPercent: report.hostCpuLoad.samples.slice(sampleStart).map((sample) => sample.harnessProcessPercent),
       memory,
       errors,
     };
     report.scales.push(result);
-    report.hostCpuLoad.maximumObservedPercent = Math.max(
-      report.hostCpuLoad.preflightPercent,
-      ...report.hostCpuLoad.samplesPercent,
-    );
-    report.hostCpuLoad.passed = report.hostCpuLoad.maximumObservedPercent <= maxHostCpuPercent;
     result.capacityEvidenceValid = report.hostCpuLoad.passed;
     report.runStatus = report.hostCpuLoad.passed ? 'running' : 'invalid-host-load';
     await writeFile(outputPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
@@ -217,6 +303,8 @@ try {
   report.runStatus = 'complete';
   await writeFile(outputPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
 } finally {
-  clearInterval(cpuMonitor);
+  monitorCpu = false;
+  await cpuMonitor;
+  await browserCpuSession.detach();
   await browser.close();
 }
