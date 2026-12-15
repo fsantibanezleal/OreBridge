@@ -9,6 +9,7 @@ import { AssetInspector } from './AssetInspector';
 import { AreaFocusMetrics, AreaInformation, AreaPreview, AreaProcessGuide, PlantOverviewView, ProcessSchematicView, SitePlanView, WaterBalanceFocusSummary } from './AreaVisuals';
 import type { AreaId, PlantScope } from './areas';
 import { buildAreaModel, PLANT_AREAS } from './areas';
+import { gatewayConnectionLabel, gatewayConnectionTransition, readGatewayObservations, type GatewayConnectionState } from './gateway';
 import { ProcessRail, type ProcessControls } from './ProcessView';
 import './plant.css';
 import './visualization.css';
@@ -45,16 +46,16 @@ export function Workbench() {
  const [analysisMode,setAnalysisMode]=useState<'engines'|'models'>('engines');
  const [overlay,setOverlay]=useState<'observations'|'engines'>('observations');
  const [processControls,setProcessControls]=useState<ProcessControls>({tau:6,current:400,acid:700});
- const [url,setUrl]=useState(''),[token,setToken]=useState(''),[live,setLive]=useState<Observation[]|null>(null),[history,setHistory]=useState<SiteSample[]>([]),[connected,setConnected]=useState(false),[sourceError,setSourceError]=useState(''),[now,setNow]=useState(Date.now());
+ const [url,setUrl]=useState(''),[token,setToken]=useState(''),[live,setLive]=useState<Observation[]|null>(null),[history,setHistory]=useState<SiteSample[]>([]),[connected,setConnected]=useState(false),[sourceState,setSourceState]=useState<GatewayConnectionState>('disconnected'),[sourceError,setSourceError]=useState(''),[now,setNow]=useState(Date.now());
  useEffect(()=>{if(!connected)return;const id=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(id);},[connected]);
  useEffect(()=>{if(!playing)return;const id=setInterval(()=>setStepState(s=>{if(s>=159){setPlaying(false);return 159;}return s+1;}),250);return()=>clearInterval(id);},[playing]);
  useEffect(()=>{
-   if(!connected||graph.state!=='ready')return;const abort=new AbortController();let busy=false;const previous=new Map<string,Observation>();
-   async function poll(){if(busy)return;busy=true;try{const u=new URL(url);if(u.protocol!=='https:'&&!(u.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(u.hostname)))throw Error('HTTPS gateway or local test endpoint required');
-     const r=await fetch(`${url.replace(/\/$/,'')}/api/observations`,{headers:{Authorization:`Bearer ${token}`},signal:abort.signal,cache:'no-store'});if(!r.ok)throw Error(`Gateway HTTP ${r.status}`);const data=await r.json();if(data.schema!=='orebridge.observations/v1'||(graph.state==='ready'&&data.graph_revision!==graph.data.revision)||!Array.isArray(data.records))throw Error('Observation contract mismatch');
-     const records=acceptSnapshot(graph.state==='ready'?graph.data: (()=>{throw Error('Graph unavailable');})(),data.records,previous,Date.now());
-     if(!abort.signal.aborted){setLive(records);setNow(Date.now());setHistory(h=>[...h,{receivedAt:Date.now(),records}].slice(-180));setSourceError('');}
-   }catch(e){if(!abort.signal.aborted){setSourceError(String(e));setLive([]);setHistory(h=>[...h,{receivedAt:Date.now(),records:[]}].slice(-180));}}finally{busy=false;}}
+   if(!connected||graph.state!=='ready')return;const abort=new AbortController();let busy=false;const previous=new Map<string,Observation>();const plant=graph.data;
+   async function poll(){if(busy)return;busy=true;try{
+     const incoming=await readGatewayObservations({url,token,graphRevision:plant.revision,signal:abort.signal});
+     const records=acceptSnapshot(plant,incoming,previous,Date.now());
+     if(!abort.signal.aborted){setLive(records);setSourceState(current=>gatewayConnectionTransition(current,'accepted-snapshot'));setNow(Date.now());setHistory(h=>[...h,{receivedAt:Date.now(),records}].slice(-180));setSourceError('');}
+   }catch(e){if(!abort.signal.aborted){setSourceState(current=>gatewayConnectionTransition(current,'request-failed'));setSourceError(String(e));setLive([]);setHistory(h=>[...h,{receivedAt:Date.now(),records:[]}].slice(-180));}}finally{busy=false;}}
    void poll();const timer=setInterval(()=>void poll(),2000);return()=>{abort.abort();clearInterval(timer);};
  },[connected,url,token,graph.state]);
  const data=loaded.state==='ready'&&loaded.data.manifest.case_id===selectedCase?loaded.data:null;
@@ -105,7 +106,7 @@ export function Workbench() {
    if(active==='trends')return <TrendsView s={s}/>;
    return <div className="ob-analysis-view"><div className="ob-area-nav" role="tablist" aria-label={t('Engine views','Vistas de motores')}><button type="button" role="tab" aria-selected={analysisMode==='engines'} className={`ob-area-chip ${analysisMode==='engines'?'active':''}`} onClick={()=>setAnalysisMode('engines')}>{t('CAOS engine evidence','Evidencia de motores CAOS')}</button><button type="button" role="tab" aria-selected={analysisMode==='models'} className={`ob-area-chip ${analysisMode==='models'?'active':''}`} onClick={()=>setAnalysisMode('models')}>{t('Method comparison','Comparar métodos')}</button></div>{analysisMode==='engines'?<EvidenceView s={s}/>:<ModelView s={s}/>}</div>;
  };
- const liveState=<span className={`ob-live-state ${live===null?'synthetic':sourceError?'unavailable':'live'}`}><i/>{live===null?t('Synthetic reference','Referencia sintética'):sourceError?t('Source unavailable','Fuente no disponible'):t('Read-only plant source','Fuente de planta de solo lectura')}</span>;
+ const liveState=<span className={`ob-live-state ${sourceState==='connected'?'live':sourceState}`} data-source-state={sourceState} role="status" aria-live="polite"><i/>{gatewayConnectionLabel(sourceState,lang)}</span>;
  const areaControl=<label className="ob-area-control"><span>{t('Area','Área')}</span><select aria-label={t('Plant area','Área de planta')} value={scope} onChange={event=>chooseScope(event.target.value as PlantScope)}><option value="global">{t('Whole plant','Planta completa')}</option>{PLANT_AREAS.map(area=><option key={area.id} value={area.id}>{area.name[lang]}</option>)}</select></label>;
  const replayCaseControl=index.state==='ready'?<label className="ob-control">{t('Reference replay case','Caso de reproducción')}<select data-control="case" aria-label={t('Replay case','Caso de reproducción')} value={selectedCase} onChange={event=>chooseCase(event.target.value)}>{index.data.cases.map(item=><option key={item.case_id} value={item.case_id}>{item.case_id} · {item.title[lang]}</option>)}</select></label>:null;
  const plantModeSelector = (className = '') => <div className={`ob-plant-mode-selector ${className}`} role="group" aria-label={t('Plant layout mode','Modo de plano de planta')}>
@@ -154,8 +155,8 @@ export function Workbench() {
         <p className="ob-note">{t('Credentials stay in memory. Observations are read through the HTTPS gateway and never run synthetic replay models.','Las credenciales permanecen en memoria. Las observaciones se leen mediante el gateway HTTPS y nunca ejecutan modelos de reproducción sintética.')}</p>
         <label className="ob-control">{t('Gateway URL','URL del gateway')}<input type="url" value={url} disabled={connected} onChange={event=>setUrl(event.target.value)} placeholder="https://gateway.example"/></label>
         <label className="ob-control">{t('Access token','Token de acceso')}<input type="password" autoComplete="off" value={token} disabled={connected} onChange={event=>setToken(event.target.value)}/></label>
-        <button type="button" disabled={!connected&&(!url||!token)} onClick={()=>{if(connected){setConnected(false);setLive(null);setHistory([]);setToken('');setSourceError('');}else{setPlaying(false);setLive([]);setHistory([]);setConnected(true);}}}>{connected?t('Disconnect','Desconectar'):t('Connect read-only','Conectar solo lectura')}</button>
-        {sourceError&&<p role="alert">{sourceError}</p>}
+        <button type="button" disabled={!connected&&(!url||!token)} onClick={()=>{if(connected){setConnected(false);setSourceState(current=>gatewayConnectionTransition(current,'disconnect'));setLive(null);setHistory([]);setToken('');setSourceError('');}else{setPlaying(false);setLive([]);setHistory([]);setSourceError('');setSourceState(current=>gatewayConnectionTransition(current,'connect'));setConnected(true);}}}>{connected?t('Disconnect','Desconectar'):t('Connect read-only','Conectar solo lectura')}</button>
+        {sourceError&&sourceState==='unavailable'&&<p role="alert">{sourceError}</p>}
       </div>,
     },
   ];

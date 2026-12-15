@@ -1,0 +1,23 @@
+{
+  "schema": "orebridge.visual-capture/v1",
+  "product": "OreBridge",
+  "release": "0.02.012",
+  "main_sha": "668eaa10c8deeb0e95ed46a77740538e3d707ee7",
+  "url": "https://orebridge.fasl-work.com/app?asset=SAG&view=schematic&area=water-balance&focus=1",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "screenshot": "water-balance-focus-0.02.012.png",
+  "screenshot_sha256": "f79ffc1ed50f881d1827e8b725eb15004c19477a43e7e0706534adb90e774ec1",
+  "automated_checks": {
+    "drawing_scroll_overflow": false,
+    "area_nodes": 6,
+    "docked_process_guide": true,
+    "production_visual_matrix": "passed",
+    "docked_metrics": true,
+    "selected_asset_inspector": true,
+    "text_clipped": false,
+    "inter_area_transfers": 7
+  }
+}

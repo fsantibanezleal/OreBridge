@@ -79,21 +79,10 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           base="$BEFORE"
-          run_plants=false
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] || [ -z "${base//0/}" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
-            run_plants=true
-          else
-            changed="$(git diff --name-only "$base" HEAD)"
-            while IFS= read -r path; do
-              case "$path" in
-                scripts/*|tests/adversarial/*|.template-version|.github/workflows/*|frontend/scripts/*)
-                  run_plants=true
-                  break
-                  ;;
-              esac
-            done <<< "$changed"
+            base=invalid-before-sha  # the helper fails closed when it cannot resolve history
           fi
-          echo "run=$run_plants" >> "$GITHUB_OUTPUT"
+          python scripts/guard_plant_paths.py --base "$base" --head "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
       - name: Every guard rejects a planted defect (spec area, cheap, standard library and pytest only)
         if: (github.ref == 'refs/heads/develop' || github.event_name == 'workflow_dispatch') && steps.guard-plants.outputs.run == 'true'
         run: pip install pytest==9.1.1 && python -m pytest tests/adversarial -q

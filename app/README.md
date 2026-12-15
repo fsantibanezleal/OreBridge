@@ -1,12 +1,32 @@
-# app/, DORMANT FastAPI backend
+# Optional site-local read-only OPC UA gateway
 
-**This solution does not require a request-time backend at the moment.** The product is static
-deterministic-replay (ADR-0054): the frontend loads the committed artifacts in `data/derived/` directly.
+OreBridge's public app is static GitHub Pages with authored synthetic reference replay. It does not connect to an operating plant by default. The FastAPI service in this directory is an optional gateway to be run inside an authorized site environment; it is not hosted by the public Pages deployment.
 
-Activate this lane ONLY on an ADR-0002 trigger (server-side processing of uploaded data, auth-gated private data,
-paid heavy compute). To activate: pin `requirements-api.txt`, install it, run `uvicorn app.main:app`. The
-endpoints serve the SAME committed documents read-only and unchanged, a thin layer over `data/`, never a
-re-implementation of the engine: `GET /api/cases` (the index), `GET /api/cases/{case_id}/manifest`,
-`GET /api/artifacts/{path}` (any artifact a manifest names, by its path under `data/derived`), `GET /health`. They
-read either form of contract 2 (one `artifact` or a list of `artifacts`) and nothing outside `data/derived`
-(`tests/test_dormant_api.py`).
+## What the service exposes
+
+| Route | Access | Result |
+|---|---|---|
+| `GET /health`, `GET /healthz` | Public | Service health and whether a source is configured. This does not prove that a plant source is reachable. |
+| `GET /api/index`, `GET /api/plant`, `GET /api/engines` | Public | The committed compact replay index, reference plant and engine evidence. |
+| `GET /api/cases` | Public | The immutable replay case index. |
+| `GET /api/cases/{case_id}/manifest` | Public | The manifest for a known replay case. |
+| `GET /api/artifacts/{path}` | Public | Only an artifact named by an indexed case manifest under `data/derived`; traversal and unknown paths are refused. |
+| `GET /api/readiness` | Public | The committed product readiness record. |
+| `GET /api/observations` | Bearer token required | One snapshot from configured allow-listed OPC UA nodes, with asset identity, units, quality and source/server/receipt times. |
+
+All routes are read-only. There are no write, method, setpoint, dispatch or control endpoints. `/api/observations` returns unavailable when no valid site source is configured; it never substitutes replay values for live observations.
+
+## Local setup
+
+From the repository root, install the separately pinned API requirements and start the service on loopback:
+
+```powershell
+python -m pip install -r requirements-api.txt
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Set `OREBRIDGE_OPC_ENDPOINT`, `OREBRIDGE_GATEWAY_TOKEN`, `OREBRIDGE_TAG_MAP` and `OREBRIDGE_ORIGINS` in the site environment. For a remote OPC UA source, also configure `OREBRIDGE_OPC_SECURITY` with a supported signing-and-encryption policy, trusted server certificate and client certificate/private key. The tag map must bind only canonical tags from the committed plant graph. Never commit endpoint credentials, private certificates or site tag maps.
+
+Keep the service on loopback unless the site operator has configured an authenticated HTTPS reverse proxy, certificate trust and an explicit browser origin policy. Do not expose OPC UA credentials to the browser. The workbench keeps its gateway bearer token in memory and sends it only to the configured HTTPS gateway.
+
+For the binding schema, timestamp and quality rules, CORS requirements, and connection steps, follow [Configure the read-only source gateway](../docs/guides/04_run-the-api.md). The public app remains synthetic until a real source has been separately commissioned; local simulator tests do not establish a connection to an operating mine.

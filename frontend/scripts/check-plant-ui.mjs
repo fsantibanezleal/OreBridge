@@ -91,23 +91,30 @@ try{
   assert.match(caption,/ms\/render/);
   assert.equal(await page.locator('.ob-scene-wrap').getAttribute('data-scope'),'flotation');
  });
- await checked('gateway accepts fresh confirmation and refuses ordering, identity, units and stale values',async()=>{
+ await checked('gateway accepts proven observations, refuses bad records and recovers after timeout',async()=>{
   // The HTTP boundary is controlled here; real asyncua server/client transport is tested in Python.
   const endpoint=base+'/qa-gateway';let mode='good',sequence=100,requests=0;
   const source=new Date(Date.now()-180000).toISOString();
   await page.route('**/qa-gateway/api/observations',async route=>{
    assert.equal(route.request().headers().authorization,'Bearer browser-test-token-123456789');
+   requests++;
+   if(mode==='hang'){
+    await new Promise(resolve=>setTimeout(resolve,7000));
+    try{await route.fulfill({status:200,contentType:'application/json',body:'{}'});}catch{}
+    return;
+   }
    const now=Date.now();const row={tag_id:'ROM.feed',asset_id:'ROM',unit:'t/h',value:720,quality:'good',sequence:mode==='older'?sequence-1:++sequence,source_time:source,server_time:new Date(now-(mode==='stale'?20000:0)).toISOString(),receipt_time:new Date(now).toISOString(),freshness_basis:'server'};
    if(mode==='unit')row.unit='MW';if(mode==='asset')row.asset_id='SAG';
-   await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({schema:'orebridge.observations/v1',graph_revision:graph.revision,records:[row]})});requests++;
+   await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({schema:'orebridge.observations/v1',source:mode==='source'?'synthetic-replay':'site-opc-ua',graph_revision:graph.revision,records:[row]})});
   });
   await tab('Areas').click();await page.getByLabel('Plant area',{exact:true}).selectOption('crushing-stockpiling');await page.getByLabel('Equipment',{exact:true}).selectOption('ROM');
   await tab('Source').click();
   await page.getByLabel('Gateway URL',{exact:true}).fill(endpoint);await page.getByLabel('Access token',{exact:true}).fill('browser-test-token-123456789');
-  await page.getByRole('button',{name:'Connect read-only',exact:true}).click();
+  mode='hang';await page.getByRole('button',{name:'Connect read-only',exact:true}).click();
+  await page.getByRole('alert').filter({hasText:'TimeoutError'}).waitFor();mode='good';
   await tab('Areas').click();await tab('Process circuit').click();await page.waitForFunction(()=>document.querySelector('[data-asset-inspector=\"ROM\"]')?.textContent.includes('Valid observation'));
   const romInspector=page.locator('[data-asset-inspector=\"ROM\"]');assert.match(await romInspector.textContent(),/720/);
-  for(const next of ['older','unit','asset','stale']){
+  for(const next of ['older','unit','asset','stale','source']){
    mode=next;const before=requests;await page.waitForFunction(()=>document.querySelector('[data-asset-inspector=\"ROM\"]')?.textContent.includes('No valid observation'));
    while(requests<=before)await page.waitForTimeout(100);
    assert.doesNotMatch(await romInspector.locator('.ob-inspector-signals').textContent(),/720/);

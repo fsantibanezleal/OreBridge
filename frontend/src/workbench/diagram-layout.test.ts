@@ -1,5 +1,38 @@
 import { describe, expect, it } from 'vitest';
-import { labelRect, placeDiagramLabel, type DiagramRect } from './diagram-layout';
+import { fitAreaSitePlan, labelRect, placeDiagramLabel, type DiagramRect } from './diagram-layout';
+
+describe('area site-plan framing', () => {
+  it('zooms the area composition to its equipment without cropping labels or changing the global sheet ratio', () => {
+    const sheet = { width: 1480, height: 760 };
+    const equipment = [
+      { x: 220, y: 320, width: 150, height: 130 },
+      { x: 570, y: 320, width: 170, height: 130 },
+      { x: 930, y: 320, width: 180, height: 130 },
+    ];
+    const viewport = fitAreaSitePlan(equipment, sheet);
+    expect(viewport.width).toBeLessThan(sheet.width);
+    expect(viewport.width / viewport.height).toBeCloseTo(sheet.width / sheet.height, 8);
+    for (const item of equipment) {
+      expect(item.x).toBeGreaterThanOrEqual(viewport.x);
+      expect(item.x + item.width).toBeLessThanOrEqual(viewport.x + viewport.width);
+      expect(item.y).toBeGreaterThanOrEqual(viewport.y);
+      expect(item.y + item.height).toBeLessThanOrEqual(viewport.y + viewport.height);
+    }
+  });
+
+  it('keeps a dense area within the full sheet when its authored equipment cannot be cropped tighter', () => {
+    const sheet = { width: 1480, height: 760 };
+    const viewport = fitAreaSitePlan([
+      { x: 40, y: 80, width: 220, height: 180 },
+      { x: 1220, y: 530, width: 220, height: 180 },
+    ], sheet);
+    expect(viewport).toEqual({ x: 0, y: 0, ...sheet });
+  });
+
+  it('uses the whole sheet for an empty spatial scope', () => {
+    expect(fitAreaSitePlan([], { width: 1480, height: 760 })).toEqual({ x: 0, y: 0, width: 1480, height: 760 });
+  });
+});
 
 describe('schematic label placement', () => {
   it('moves stream annotations clear of equipment cards and keeps them inside the schematic sheet', () => {

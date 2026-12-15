@@ -1,6 +1,27 @@
 export interface DiagramPoint { x: number; y: number }
 export interface DiagramRect { x: number; y: number; width: number; height: number }
 
+/** Crop a detailed spatial plan around authored equipment while preserving the SVG's aspect ratio. */
+export function fitAreaSitePlan(
+  equipment: readonly DiagramRect[],
+  sheet: { width: number; height: number },
+  padding = { x: 120, y: 110 },
+): DiagramRect {
+  if (equipment.length === 0) return { x: 0, y: 0, ...sheet };
+  const left = Math.min(...equipment.map((item) => item.x));
+  const top = Math.min(...equipment.map((item) => item.y));
+  const right = Math.max(...equipment.map((item) => item.x + item.width));
+  const bottom = Math.max(...equipment.map((item) => item.y + item.height));
+  const aspect = sheet.width / sheet.height;
+  const height = Math.min(sheet.height, Math.max(420, bottom - top + padding.y * 2, (right - left + padding.x * 2) / aspect));
+  const width = height * aspect;
+  const centerX = (left + right) / 2;
+  const centerY = (top + bottom) / 2;
+  const x = Math.max(0, Math.min(sheet.width - width, centerX - width / 2));
+  const y = Math.max(0, Math.min(sheet.height - height, centerY - height / 2));
+  return { x, y, width, height };
+}
+
 function overlaps(a: DiagramRect, b: DiagramRect, padding = 7) {
   return a.x < b.x + b.width + padding && a.x + a.width + padding > b.x
     && a.y < b.y + b.height + padding && a.y + a.height + padding > b.y;

@@ -1,7 +1,7 @@
 {
   "name": "orebridge-frontend",
   "private": true,
-  "version": "0.2.12",
+  "version": "0.2.13",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -12,7 +12,7 @@
     "contracts:check": "node scripts/gen-contract-types.mjs --check",
     "build": "node scripts/gen-contract-types.mjs --check && tsc --noEmit && vite build && node scripts/materialize-routes.mjs",
     "preview": "node scripts/serve.mjs",
-    "test": "vitest run",
+    "test": "vitest run && node --test scripts/cpu-accounting.test.mjs",
     "check:diagram-geometry": "node scripts/check_diagram_geometry.mjs",
     "gate": "node scripts/gate.mjs",
     "check:visual-modes": "node scripts/check_visual_modes.mjs",

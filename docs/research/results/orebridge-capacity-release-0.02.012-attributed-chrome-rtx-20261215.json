@@ -1,0 +1,145 @@
+{
+  "schema": "orebridge.capacity-screen/v3",
+  "source": "authored synthetic graph expanded by deterministic cloning",
+  "app_url": "https://orebridge.fasl-work.com",
+  "buildCommit": "668eaa10c8deeb0e95ed46a77740538e3d707ee7",
+  "sourceGraphSha256": "22e19a8d03c279d489f58412f6a3c6083e43f6dc63473a7c3189eb6a6a6a64e0",
+  "startedAtUtc": "2026-12-15T20:16:01.165Z",
+  "platform": "win32-x64",
+  "host": {
+    "osVersion": "Windows 11 Pro",
+    "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+    "logicalCpus": 32,
+    "physicalMemoryBytes": 51250061312
+  },
+  "browser": "159.0.8154.59",
+  "browserChannel": "chrome",
+  "forceHighPerformanceGpu": true,
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "update_rate": "paused reference replay; no site connector or network telemetry",
+  "runStatus": "invalid-host-load",
+  "hostCpuLoad": {
+    "accounting": "estimated external/background CPU = total host CPU minus Chrome process-family CPU and Node harness CPU",
+    "maxPercent": 20,
+    "sampleWindowMs": 1000,
+    "preflightPercent": 13.61,
+    "preflightTotalHostPercent": 13.66,
+    "preflightHarnessProcessPercent": 0.05,
+    "samplesPercent": [
+      20.41,
+      29.19,
+      25.22,
+      21.59,
+      20.63
+    ],
+    "samples": [
+      {
+        "sampledAtUtc": "2026-12-15T20:16:03.589Z",
+        "totalHostPercent": 25.28,
+        "browserProcessPercent": 4.82,
+        "harnessProcessPercent": 0.05,
+        "backgroundPercent": 20.41
+      },
+      {
+        "sampledAtUtc": "2026-12-15T20:16:04.605Z",
+        "totalHostPercent": 31.06,
+        "browserProcessPercent": 1.82,
+        "harnessProcessPercent": 0.05,
+        "backgroundPercent": 29.19
+      },
+      {
+        "sampledAtUtc": "2026-12-15T20:16:05.621Z",
+        "totalHostPercent": 29.39,
+        "browserProcessPercent": 4.17,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 25.22
+      },
+      {
+        "sampledAtUtc": "2026-12-15T20:16:06.632Z",
+        "totalHostPercent": 28.51,
+        "browserProcessPercent": 6.92,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 21.59
+      },
+      {
+        "sampledAtUtc": "2026-12-15T20:16:07.644Z",
+        "totalHostPercent": 28.07,
+        "browserProcessPercent": 7.44,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 20.63
+      }
+    ],
+    "maximumObservedPercent": 29.19,
+    "maximumTotalHostPercent": 31.06,
+    "maximumBrowserProcessPercent": 7.44,
+    "maximumHarnessProcessPercent": 0.05,
+    "measurementError": "Error: CPU attribution returned a missing measurement",
+    "passed": false
+  },
+  "scales": [
+    {
+      "assets": 36,
+      "streams": 47,
+      "coldLoadMs": 3074.75,
+      "selectionAfterTwoFramesMs": [
+        28.89,
+        24.85,
+        24.7,
+        20.68,
+        17.89,
+        19.97,
+        20.59,
+        20.79,
+        21.17,
+        20.7,
+        21.36,
+        20.58
+      ],
+      "selectionP95Ms": 28.89,
+      "animationSamples": 346,
+      "animationIntervalP50Ms": 4.2,
+      "animationIntervalP95Ms": 8.3,
+      "animationIntervalsOver50ms": 0,
+      "rendererCaption": "58,250 triangles · 194.1 ms/render\n\nDrag to orbit · scroll to zoom · click equipment",
+      "hostCpuLoadPercent": [
+        20.41,
+        29.19,
+        25.22,
+        21.59,
+        20.63
+      ],
+      "totalHostCpuPercent": [
+        25.28,
+        31.06,
+        29.39,
+        28.51,
+        28.07
+      ],
+      "browserProcessCpuPercent": [
+        4.82,
+        1.82,
+        4.17,
+        6.92,
+        7.44
+      ],
+      "harnessProcessCpuPercent": [
+        0.05,
+        0.05,
+        0,
+        0,
+        0
+      ],
+      "memory": {
+        "jsHeapBytes": 24645680,
+        "hardwareConcurrency": 32,
+        "deviceMemoryGiB": 32,
+        "webgl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Laptop GPU (0x00002860) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "errors": [],
+      "capacityEvidenceValid": false
+    }
+  ]
+}
