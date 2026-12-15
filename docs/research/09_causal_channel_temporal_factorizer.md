@@ -1,6 +1,6 @@
 # BS-7 Causal Channel Temporal Factorizer
 
-**State:** preregistered candidate, no results generated  
+**State:** preregistered candidate evaluated; rejected by its frozen statistical gates
 **Registered:** 2026-12-13  
 **Issue:** [OreBridge #35](https://github.com/fsantibanezleal/OreBridge/issues/35)  
 **Purpose:** test a falsifiable synthetic candidate against the unchanged HGB reference; not a field detector or a novelty claim. Install the exact offline experiment stack from `requirements-cctf.txt`; none of these dependencies enter the public app bundle.
@@ -88,6 +88,22 @@ Preserve failed results with their manifests and case rows. If the 20-epoch cand
 
 This alternative matrix is an engineering hypothesis, not a speed result. Only recorded benchmark evidence can confirm the choice.
 
-## 6. Requirements and outputs
+## 6. Frozen evaluation outcome (2026-12-15)
+
+The preregistered run was executed once against all frozen seed blocks without changing the method or thresholds after seeing held-out values. The raw case-level output is `results/orebridge-cctf-20261215.json`; the model and FACD comparator artifacts are the sibling `.pt` and `-facd.joblib` files. The independent verifier `scripts/verify_cctf_artifact.py` recomputed the persisted artifact and passed schema/provenance validation. The JSON SHA-256 is `baec7e457c1d145e69894486e83eded7f14836e0061435f732c5238469f4606b`; model SHA-256 is `bd000a4ab0ec3dffd3e463ee183a9dad56a8afbb53289f6a10a04ec392018065`; FACD comparator SHA-256 is `ba9b49ac7df27a05399205bda7763aa738e5c42c1a8857983baba7e4ae0022fc`.
+
+| Measure | CCTF | Frozen threshold / comparator | Result |
+|---|---:|---:|---|
+| Point recall | 0.971250 | > 0.8399375 | Pass |
+| False-positive rate | 0.0213622 | ≤ 0.0159102 | **Fail** |
+| Paired 16-seed recall gain vs HGB | +0.344500 | lower 95% bound > 0 | Pass; HGB recall 0.626750 |
+| Paired 16-seed recall gain vs FACD | +0.014875 (95% CI 0.005375 to 0.025438) | lower 95% bound > 0 | Pass; FACD recall 0.956375 |
+| Label-permutation recall | 0.0538125 | ≤ 0.05 | **Fail** |
+| Inference p95 / peak working set / run time | 1.450 ms/scenario / 610,754,560 bytes / 69.287 s | ≤ 10 ms / ≤ 2 GiB / ≤ 300 s | Pass |
+| CPU load before / after | 10.6% / 13.1% | each ≤ 20% | Pass |
+
+The candidate is **not accepted**: both the false-positive-rate gate and label-permutation negative control fail. Its code is excluded from the public app and no field, superiority, or novelty claim follows. These failures stand as the result for this preregistration; do not tune against these test seeds. Any further candidate requires a materially different, preregistered design and fresh held-out seeds.
+
+## 7. Requirements and outputs
 
 Implementation follows `tests/test_cctf.py` and `scripts/verify_cctf_artifact.py`. The frozen run writes a raw JSON result and sibling PyTorch state bundle to the requested output path; both files must be persisted with exact inputs, seed blocks, masks, thresholds, comparator, acceptance results and SHA-256 provenance. A result must be independently schema-validated and bind code SHA, model SHA, split, data provenance and resource environment. The app must not consume the candidate or show it as accepted unless all gates pass and it is promoted by a separately validated PR. Public observations remain synthetic; no live plant claim follows from this experiment.
