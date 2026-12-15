@@ -1,26 +1,29 @@
-# Production visual review: 0.02.012
+# Production visual review: 0.02.013
 
 ## Scope and provenance
 
 - Product: OreBridge, production at `https://orebridge.fasl-work.com`.
-- Captured release: `0.02.012`, build SHA `00f6ef4c6e0dc1921c55e4acadb06caa65cb4dc9`.
+- Captured release: `0.02.013`, build SHA `7122ad1646d6c7e908822ad59e7b93e89e8ca0e1`.
 - Capture: Chromium `153.0.8010.12`, 1440 × 900, English, light theme.
-- Matrix: 10 scopes (whole plant and nine process areas) × six modes (overview, site plan, schematic, 3D, trends, CAOS engines), 60 screenshots.
-- The source is the public synthetic/reference replay. These images do not demonstrate a commissioned plant connection or live telemetry.
-- `manifest.json` records each route, screenshot size and SHA-256. The screenshot files are retained beside this review.
+- Supported-route capture: 56 screenshots. The whole-plant scope has overview and site plan; each of nine process areas has overview, site plan, schematic, 3D, trends, and CAOS engines. Unsupported whole-plant process/trend/engine routes are not counted as valid modes.
+- The previous 0.02.012 review is retained as `visual-review-0.02.012.md`; this review supersedes its release-specific observations.
+- Source is public synthetic/reference replay. Captures do not demonstrate a commissioned plant feed, live telemetry, or surveyed geometry.
+- `build-0.02.013/manifest.json` records each route, screenshot size and SHA-256. `frontend/scripts/capture_production_visual_matrix.mjs` reproduces the capture against an expected build SHA.
 
 ## Review findings
 
-| Mode | Observed behavior | Remaining quality or acceptance gap |
+| Mode | Observed behavior in 0.02.013 | Remaining quality or acceptance gap |
 |---|---|---|
-| Overview | Global overview covers all nine areas. Area routes show area-scoped asset, boundary, and engine summaries. | Some dense global stream labels and crossings are small at the default desktop viewport. Owner design acceptance remains open. |
-| 2D site plan | Global plan shows plant zones, orientation, and authored reference layout. Each area selects its own assets and shows selected-asset context in the inspector. | Most area plans place a small number of generic asset symbols inside a large empty footprint. Mine extraction is especially sparse. This is not yet a rich, area-specific spatial drawing and must not be represented as accepted visual quality. Geometry is explicitly reference-only, not surveyed. |
-| Process schematic | The global circuit and area-specific process circuits are distinct. Nodes retain stable asset identities and show connections; water balance has a dedicated route diagram and boundary metrics. | The water-balance schematic follows a tall metrics/heading section and extends below the initial 900 px viewport. Users must scroll the stage/page to inspect the lower route content. Smaller viewport behavior needs continued review. |
-| 3D scene | Whole-plant and area scenes render process-specific equipment; selecting an asset provides a value/source context. | Scenes use authored reference geometry, not a site survey. Some area scenes have substantial empty ground around a few assets. Visual design acceptance is still the owner's decision. |
-| Trends | Areas with bound replay series show distinct traces. Areas without a bound series explicitly state that no trend is available and show reference context rather than fabricating telemetry. | Replay is synthetic. No actual plant time series or commissioned sensor bindings were available in this capture. |
-| CAOS engines | Evidence is scoped to linked assets/areas; global view aggregates evidence. Missing engine evidence is represented as unavailable/empty rather than invented. | This is versioned reference evidence, not proof of a connected plant runtime or live engine service. |
+| Whole-plant overview | Distinct global flowsheet presents nine process areas, 36 assets, 47 directed streams, material classes, boundary values, and area navigation. Selecting an area opens its own view. | Dense stream labels remain small at 1440 × 900. The data is authored reference replay, not a plant balance or measured telemetry. Owner visual acceptance remains open. |
+| Whole-plant 2D site plan | Shows all areas as a spatial overview with roads, north arrow, asset symbols, selected-asset state, and a dedicated 22-asset water-bearing-asset layout. | It is reference geometry, not surveyed plant placement. The area-level plans below provide equipment layouts but have open spatial whitespace and do not establish real site footprints. |
+| Area 2D site plans | All nine routes are distinct and area-scoped; equipment identity and selection connect to the inspector. Mine extraction, crushing, grinding, flotation, leach/SX/EW, thickening, water balance, tailings, and utilities have different asset inventories and arrangements. | Most plans are illustrative equipment arrangements in a large reference boundary, with little area-specific civil/site context. Without a survey or approved layout, spatial accuracy cannot be claimed. This is still an open visual-quality item. |
+| Area process schematics | Nine area routes render separately. Flotation shows feed, water, concentrate, tailings, in-area assets and inter-area boundaries; water balance has a dedicated multi-area transfer diagram and numeric summaries. | Water-balance detail extends below the initial 900 px viewport and requires scrolling. Some dense flowsheet labels need larger-view and smaller-screen review. Rates remain authored reference values, not a reconciled live balance. |
+| Area 3D | Nine area scenes render distinct equipment geometry; grinding and flotation were manually inspected in the saved captures. Each shows scope, selected asset, reference value, and synthetic-source status. | Geometry is authored reference geometry. It is not a site survey or field equipment model. Visual acceptance and additional scene review remain open. |
+| Trends | Bound synthetic channels show observation, known-truth and TASC estimate traces; areas without bound channels state that no trend series is available instead of inventing a curve. | Public channels are synthetic. Leach/SX/EW currently has zero bound trend channels, so the page gives a truthful unavailable state and process-boundary context rather than a trend. No live plant historian is configured. |
+| CAOS engines | Asset evidence cards preserve linked engine identity and values; flotation shows OreFlow and FrothSeg evidence attached to FL1. | This is versioned reference evidence, not a live remote engine service or commissioning proof. Global scope is shown by area selection, while engine evidence is area/asset-specific. |
 
-## Result
+## Result and limits
 
-The matrix verifies that the deployed release renders all 60 requested scope/mode routes without captured page errors. It is a route and visual-regression baseline, not a claim that the visual design is accepted, every screen fits without scrolling, plant telemetry is live, or the product has passed its remaining scientific and operational gates. Keep issue [#52](https://github.com/fsantibanezleal/OreBridge/issues/52) open for the area-plan quality finding, additional viewport/language review, and owner acceptance.
+The exact deployed build returned the expected version and SHA. The capture completed all 56 supported routes with zero Playwright page errors. The current deployed visual-mode and area-geometry browser suites also passed on this SHA, including global and nine-area navigation, selection, Focus desktop/mobile routes, bilingual area diagrams, and water-balance geometry.
 
+This is reproducible route and visual evidence, not owner approval of visual design, surveyed engineering geometry, live plant commissioning, a validated mass/water balance, or completion of the scientific and capacity gates. Issue [#52](https://github.com/fsantibanezleal/OreBridge/issues/52) remains open for the area-plan spatial-quality item, current-release media coverage, and owner acceptance.
