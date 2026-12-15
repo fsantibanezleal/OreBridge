@@ -23,4 +23,3 @@
 ## Result
 
 The matrix verifies that the deployed release renders all 60 requested scope/mode routes without captured page errors. It is a route and visual-regression baseline, not a claim that the visual design is accepted, every screen fits without scrolling, plant telemetry is live, or the product has passed its remaining scientific and operational gates. Keep issue [#52](https://github.com/fsantibanezleal/OreBridge/issues/52) open for the area-plan quality finding, additional viewport/language review, and owner acceptance.
-
