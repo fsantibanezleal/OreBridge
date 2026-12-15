@@ -38,6 +38,9 @@
     ],
     "BS-6": [
       "01-plant-state/10-fault-assisted-channel-diagnosis.ipynb"
+    ],
+    "BS-7": [
+      "01-plant-state/10-fault-assisted-channel-diagnosis.ipynb"
     ]
   },
   "contracts": {
@@ -138,6 +141,9 @@
     ],
     "w1acas_experiment": [
       "01-plant-state/04-adaptive-conformal-scoring.ipynb"
+    ],
+    "cctf_experiment": [
+      "01-plant-state/10-fault-assisted-channel-diagnosis.ipynb"
     ]
   },
   "packages": {}
