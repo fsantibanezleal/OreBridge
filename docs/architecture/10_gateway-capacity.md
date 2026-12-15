@@ -2,7 +2,7 @@
 
 ## Scope and method
 
-This screen qualifies the implemented software path against a local OPC UA server; it is not site telemetry or commissioning evidence. The harness `scripts/measure_gateway_capacity.py` runs the existing `OPCReader`, its allow-list and observation validation, and the authenticated FastAPI `/api/observations` route. A local asyncua server publishes changing values for all 16 authored plant tags. The application client opens a fresh OPC UA session for each poll and performs one batched read. An HTTP client calls the actual FastAPI route over loopback TCP. Two independent 30-second runs were made at each requested source and poll rate: 1, 2 and 10 Hz.
+This screen qualifies the implemented software path against a local OPC UA server; it is not site telemetry or commissioning evidence. The harness `scripts/measure_gateway_capacity.py` runs the existing `OPCReader`, its allow-list and observation validation, and the authenticated FastAPI `/api/observations` route. A local asyncua server publishes changing values for all 16 authored plant tags. The application client opens a fresh OPC UA session for each poll and performs one batched read. An HTTP client calls the actual FastAPI route over loopback TCP. Two independent 30-second runs were made on 2026-12-12 at 1, 2 and 10 Hz; a third 30-second-per-rate repeat was made against current develop on 2026-12-15.
 
 The machine was Windows 11, Intel Core i9-14900HX, 32 logical CPUs; Python 3.12.10, asyncua 2.1.0, FastAPI 0.135.3, httpx 0.28.1 and Uvicorn 0.44.0. The tested source graph is the authored synthetic reference (36 assets, 47 streams, 16 tags). Exact source code is commit `1eb0f426965c2a777ba3da12bdc8c9596a22aca3`. Raw results: [run 1](../research/results/orebridge-gateway-capacity-20261212.json) and [run 2](../research/results/orebridge-gateway-capacity-repeat-20261212.json).
 
@@ -17,6 +17,18 @@ Each poll returned all 16 allow-listed records with `good` quality; no poll was 
 | 10 Hz | 301 / 301 | 10.92 / 8.25 | 21.30 / 15.76 | 28.23 / 18.94 | 0 / 0 |
 
 The measurements include OPC session setup, a batched read, mapping/validation, HTTP request handling, JSON encoding/decoding and loopback transport. The stage summaries and p50/p95/p99/max are retained in each JSON record. At 1 Hz, one outlier in each 31-poll run raised HTTP p99 to 267 ms and 116 ms; the cause is unidentified. At 10 Hz, p99 was 28 ms and 19 ms with no missed deadlines in these two runs. These small local samples do not support a general service-level claim; the observed tails must remain visible rather than being hidden by average latency or successful sample counts.
+
+## 2026-12-15 repeat on develop
+
+The third run used develop commit `b913c6fbab60fd48f8979d09a7d9808caec45347`, Python 3.12.15, Windows 11, asyncua 2.1.0, FastAPI 0.162.0, httpx 0.28.1 and Uvicorn 0.54.0. It used the same 36-asset, 47-stream, 16-tag authored graph, 30 seconds at each rate, and loopback OPC UA plus HTTP. All samples returned 16 good records; no polls were partial or refused and no deadline was missed. The raw report is [orebridge-gateway-capacity-20261215-repeat.json](../research/results/orebridge-gateway-capacity-20261215-repeat.json), SHA-256 `7a825676e04d9a3b4c432d7207996abf80812dc4507ee112b178ec8321b9e40d`.
+
+| Target rate | Polls | OPC total p50 / p95 / p99 / max (ms) | Authenticated HTTP p50 / p95 / p99 / max (ms) | Refused or missed |
+|---:|---:|---:|---:|---:|
+| 1 Hz | 32 | 3.657 / 7.267 / 10.007 / 10.439 | 10.297 / 16.229 / 40.290 / 50.571 | 0 / 0 |
+| 2 Hz | 61 | 3.418 / 5.422 / 7.426 / 7.661 | 9.240 / 15.181 / 16.305 / 16.788 | 0 / 0 |
+| 10 Hz | 301 | 3.544 / 5.553 / 7.492 / 14.485 | 9.538 / 13.497 / 15.897 / 22.426 | 0 / 0 |
+
+This is one local simulator repeat, with 16 tags and no recorded system CPU utilization. It excludes TLS/certificate validation, OT/WAN transport, historian load, larger plant models, and browser rendering. The run supports only the observed loopback software timings for this machine and build; it does not close issue #51 or establish a site update-rate contract.
 
 ## Limits and acceptance boundary
 
