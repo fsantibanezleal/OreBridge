@@ -1,0 +1,145 @@
+{
+  "schema": "orebridge.capacity-screen/v3",
+  "source": "authored synthetic graph expanded by deterministic cloning",
+  "app_url": "https://orebridge.fasl-work.com",
+  "buildCommit": "668eaa10c8deeb0e95ed46a77740538e3d707ee7",
+  "sourceGraphSha256": "22e19a8d03c279d489f58412f6a3c6083e43f6dc63473a7c3189eb6a6a6a64e0",
+  "startedAtUtc": "2026-12-15T19:57:11.332Z",
+  "platform": "win32-x64",
+  "host": {
+    "osVersion": "Windows 11 Pro",
+    "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+    "logicalCpus": 32,
+    "physicalMemoryBytes": 51250061312
+  },
+  "browser": "153.0.8010.12",
+  "browserChannel": "chromium",
+  "forceHighPerformanceGpu": false,
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "update_rate": "paused reference replay; no site connector or network telemetry",
+  "runStatus": "invalid-host-load",
+  "hostCpuLoad": {
+    "accounting": "estimated external/background CPU = total host CPU minus Chrome process-family CPU and Node harness CPU",
+    "maxPercent": 20,
+    "sampleWindowMs": 1000,
+    "preflightPercent": 17.4,
+    "preflightTotalHostPercent": 17.4,
+    "preflightHarnessProcessPercent": 0,
+    "samplesPercent": [
+      20.62,
+      18.27,
+      20.46,
+      21.43,
+      17.97
+    ],
+    "samples": [
+      {
+        "sampledAtUtc": "2026-12-15T19:57:13.672Z",
+        "totalHostPercent": 22.31,
+        "browserProcessPercent": 1.54,
+        "harnessProcessPercent": 0.14,
+        "backgroundPercent": 20.62
+      },
+      {
+        "sampledAtUtc": "2026-12-15T19:57:14.690Z",
+        "totalHostPercent": 18.65,
+        "browserProcessPercent": 0.32,
+        "harnessProcessPercent": 0.05,
+        "backgroundPercent": 18.27
+      },
+      {
+        "sampledAtUtc": "2026-12-15T19:57:15.695Z",
+        "totalHostPercent": 32.38,
+        "browserProcessPercent": 11.83,
+        "harnessProcessPercent": 0.1,
+        "backgroundPercent": 20.46
+      },
+      {
+        "sampledAtUtc": "2026-12-15T19:57:16.705Z",
+        "totalHostPercent": 66.55,
+        "browserProcessPercent": 45.12,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 21.43
+      },
+      {
+        "sampledAtUtc": "2026-12-15T19:57:17.720Z",
+        "totalHostPercent": 65.06,
+        "browserProcessPercent": 47.09,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 17.97
+      }
+    ],
+    "maximumObservedPercent": 21.43,
+    "maximumTotalHostPercent": 66.55,
+    "maximumBrowserProcessPercent": 47.09,
+    "maximumHarnessProcessPercent": 0.14,
+    "measurementError": null,
+    "passed": false
+  },
+  "scales": [
+    {
+      "assets": 36,
+      "streams": 47,
+      "coldLoadMs": 2627.73,
+      "selectionAfterTwoFramesMs": [
+        25.04,
+        34.99,
+        31.66,
+        35.12,
+        31.96,
+        33.78,
+        32.83,
+        34.08,
+        33.51,
+        33.31,
+        32.55,
+        33.55
+      ],
+      "selectionP95Ms": 35.12,
+      "animationSamples": 56,
+      "animationIntervalP50Ms": 33.3,
+      "animationIntervalP95Ms": 50.1,
+      "animationIntervalsOver50ms": 3,
+      "rendererCaption": "58,250 triangles · 104.1 ms/render\n\nDrag to orbit · scroll to zoom · click equipment",
+      "hostCpuLoadPercent": [
+        20.62,
+        18.27,
+        20.46,
+        21.43,
+        17.97
+      ],
+      "totalHostCpuPercent": [
+        22.31,
+        18.65,
+        32.38,
+        66.55,
+        65.06
+      ],
+      "browserProcessCpuPercent": [
+        1.54,
+        0.32,
+        11.83,
+        45.12,
+        47.09
+      ],
+      "harnessProcessCpuPercent": [
+        0.14,
+        0.05,
+        0.1,
+        0,
+        0
+      ],
+      "memory": {
+        "jsHeapBytes": 23245493,
+        "hardwareConcurrency": 32,
+        "deviceMemoryGiB": 32,
+        "webgl": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "errors": [],
+      "capacityEvidenceValid": false
+    }
+  ]
+}
