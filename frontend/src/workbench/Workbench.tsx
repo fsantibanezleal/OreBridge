@@ -6,7 +6,7 @@ import type { Plant, EngineEvidence, Observation, SiteSample } from '../lib/cont
 import { acceptSnapshot, assetState, linked, METHODS, safeStep } from './model';
 import { EvidenceView, ModelView, SceneView, TrendsView, type ViewState } from './views';
 import { AssetInspector } from './AssetInspector';
-import { AreaInformation, AreaPreview, PlantOverviewView, ProcessSchematicView, SitePlanView } from './AreaVisuals';
+import { AreaFocusMetrics, AreaInformation, AreaPreview, AreaProcessGuide, PlantOverviewView, ProcessSchematicView, SitePlanView, WaterBalanceFocusSummary } from './AreaVisuals';
 import type { AreaId, PlantScope } from './areas';
 import { buildAreaModel, PLANT_AREAS } from './areas';
 import { ProcessRail, type ProcessControls } from './ProcessView';
@@ -163,6 +163,9 @@ export function Workbench() {
     <header><span className="ob-eyebrow">{t('SELECTION','SELECCIÓN')}</span><h2>{focusAsset?.id??selected} · {focusStatusText}</h2><p>{focusAsset?.name[lang]??t('Select an asset in the drawing','Seleccione un equipo en el diagrama')}</p></header>
     {s&&scope==='global'&&view==='overview'&&<><AreaInformation s={s} model={buildAreaModel(s.plant,'global')}/><div className="ob-plant-route-legend"><span><i className="ob-plan-swatch"/>{t('Ore and solids','Mineral y sólidos')}</span><span><i className="ob-plan-swatch water"/>{t('Water and solutions','Agua y soluciones')}</span><small>{t('Authored reference rates · no balance closure claimed','Tasas de referencia · sin cierre de balance declarado')}</small></div></>}
     {s&&<AssetInspector s={s} assetId={hoveredAsset??selected} focus/>}
+    {s&&scope!=='global'&&view==='schematic'&&<AreaFocusMetrics s={s} model={buildAreaModel(s.plant,scope)}/>}
+    {s&&scope==='water-balance'&&view==='schematic'&&<WaterBalanceFocusSummary s={s} model={buildAreaModel(s.plant,'water-balance')}/>}
+    {s&&view==='schematic'&&scope!=='global'&&<AreaProcessGuide areaId={scope as AreaId}/>}
     <p className="ob-note">{live===null?`${t('Synthetic replay','Reproducción sintética')} · ${step} s`:t('Read-only plant observations','Observaciones de planta de solo lectura')}</p>
   </aside>;
   const focusStage = <section className="ob-focus-workspace" aria-label={t('Focused plant visualization and selected data','Visualización enfocada y datos seleccionados')}>

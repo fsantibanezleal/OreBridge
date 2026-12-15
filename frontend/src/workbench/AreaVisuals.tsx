@@ -216,7 +216,7 @@ export function AreaInformation({ s, model }: { s: ViewState; model: AreaModel }
   </>;
 }
 
-function ProcessKpis({ s, model }: { s: ViewState; model: AreaModel }) {
+export function AreaFocusMetrics({ s, model }: { s: ViewState; model: AreaModel }) {
   const lang = useShellLang();
   if (!model.area) return <AreaInformation s={s} model={model}/>;
   const live = liveCount(s, model);
@@ -234,7 +234,29 @@ function ProcessKpis({ s, model }: { s: ViewState; model: AreaModel }) {
   </section>;
 }
 
-function AreaProcessGuide({ areaId }: { areaId: NonNullable<AreaModel['area']>['id'] }) {
+function waterReferenceRates(plant: Plant) {
+  const makeUp = plant.streams.filter((stream) => stream.source === 'MWT' && (stream.water_m3_h ?? 0) > 0).reduce((sum, stream) => sum + (stream.water_m3_h ?? 0), 0);
+  const recovered = plant.streams.filter((stream) => stream.target === 'PWT' && stream.source !== 'MWT' && (stream.water_m3_h ?? 0) > 0).reduce((sum, stream) => sum + (stream.water_m3_h ?? 0), 0);
+  return { makeUp, recovered };
+}
+
+export function WaterBalanceFocusSummary({ s, model }: { s: ViewState; model: AreaModel }) {
+  const lang = useShellLang();
+  const { makeUp, recovered } = waterReferenceRates(s.plant);
+  const items = [
+    { label: lang === 'es' ? 'Reposición fresca de referencia' : 'Reference fresh make-up', value: `${formatValue(makeUp, lang, 1)} m³/h`, detail: `MWT → PWT · ${lang === 'es' ? 'referencia sintética' : 'synthetic reference'}` },
+    { label: lang === 'es' ? 'Retorno recuperado de referencia' : 'Reference reclaimed return', value: `${formatValue(recovered, lang, 1)} m³/h`, detail: `PU2 → PWT · ${lang === 'es' ? 'referencia sintética' : 'synthetic reference'}` },
+    { label: lang === 'es' ? 'Corrientes con aporte de agua' : 'Water-bearing streams', value: String(model.streams.length), detail: lang === 'es' ? 'incluye pulpa y solución' : 'includes slurry and solution' },
+  ];
+  return <section className="ob-focus-water-summary" aria-label={lang === 'es' ? 'Referencias del balance de agua' : 'Water balance reference values'}>
+    <h3>{lang === 'es' ? 'Referencias del área' : 'Area reference values'}</h3>
+    {items.map((item) => <div className="ob-focus-water-value" key={item.label}>
+      <span>{item.label}</span><strong>{item.value}</strong><small>{item.detail}</small>
+    </div>)}
+  </section>;
+}
+
+export function AreaProcessGuide({ areaId }: { areaId: NonNullable<AreaModel['area']>['id'] }) {
   const lang = useShellLang();
   const guide = AREA_GUIDE[areaId];
   return <section className="ob-process-guide" aria-label={lang === 'es' ? 'Guía de lectura del proceso' : 'Process reading guide'}>
@@ -586,8 +608,7 @@ function WaterBalanceDiagram({ s, model }: { s: ViewState; model: AreaModel }) {
   const waterLabelSize = { width: 180, height: 50 };
   const blockedWaterLabels: DiagramRect[] = visibleAreas.map((area) => { const p = xy[area.id]!; return { x: p.x - 108, y: p.y - 76, width: 216, height: 152 }; });
   const occupiedWaterLabels: DiagramRect[] = [];
-  const makeUp = s.plant.streams.filter((stream) => stream.source === 'MWT' && (stream.water_m3_h ?? 0) > 0).reduce((sum, stream) => sum + (stream.water_m3_h ?? 0), 0);
-  const recovered = s.plant.streams.filter((stream) => stream.target === 'PWT' && stream.source !== 'MWT' && (stream.water_m3_h ?? 0) > 0).reduce((sum, stream) => sum + (stream.water_m3_h ?? 0), 0);
+  const { makeUp, recovered } = waterReferenceRates(s.plant);
   const routeStats = (areaId: AreaId) => ({
     incoming: routes.filter((route) => route.targetArea === areaId).reduce((sum, route) => sum + route.water_m3_h, 0),
     outgoing: routes.filter((route) => route.sourceArea === areaId).reduce((sum, route) => sum + route.water_m3_h, 0),
@@ -617,7 +638,7 @@ function WaterBalanceDiagram({ s, model }: { s: ViewState; model: AreaModel }) {
         if (routeKey === 'utilities->flotation') { path = 'M160 236 V292 H700 V226'; labelAnchor = { x: 430, y: 324 }; }
         if (routeKey === 'flotation->tailings') { path = 'M808 160 V252 H1162 V365'; labelAnchor = { x: 985, y: 324 }; }
         if (routeKey === 'thickening-filtration->utilities') { path = 'M990 74 V54 H160 V84'; labelAnchor = { x: 575, y: 74 }; }
-        if (routeKey === 'tailings->utilities') { path = 'M1270 441 V620 H70 V236 H160'; labelAnchor = { x: 750, y: 620 }; }
+        if (routeKey === 'tailings->utilities') { path = 'M1270 441 V620 H70 V236 H160'; labelAnchor = { x: 1015, y: 586 }; }
         const labelPoint = placeDiagramLabel(labelAnchor, blockedWaterLabels, occupiedWaterLabels, waterLabelSize, { left: 90, top: 65, right: 1390, bottom: 630 });
         occupiedWaterLabels.push(labelRect(labelPoint, waterLabelSize));
         const areaCode: Record<AreaId,string> = { 'mine-extraction':'MINE', 'crushing-stockpiling':'CRUSH', grinding:'GRIND', flotation:'FLOT', 'leach-sx-ew':'LEACH', 'thickening-filtration':'THICK', 'water-balance':'WATER', tailings:'TAIL', utilities:'UTIL' };
@@ -746,7 +767,7 @@ export function GlobalProcessMap({ s, overview = false, onPreview, linkedSelecti
 export function ProcessSchematicView({ s }: { s: ViewState }) {
   const model = useMemo(() => buildAreaModel(s.plant, s.scope), [s.plant, s.scope]);
   return <AtlasFrame s={s} title={{ en: 'Process schematic', es: 'Esquema de proceso' }}>
-    <div className="ob-atlas-view" data-scope={s.scope}>{s.scope !== 'global' && <ProcessKpis s={s} model={model}/>}
+    <div className="ob-atlas-view" data-scope={s.scope} data-view="schematic">{s.scope !== 'global' && <AreaFocusMetrics s={s} model={model}/>}
       {s.scope === 'global' ? <GlobalProcessMap s={s}/> : <><AreaSchematicDiagram s={s} model={model}/><AreaProcessGuide areaId={model.area!.id}/></>}
     </div>
   </AtlasFrame>;

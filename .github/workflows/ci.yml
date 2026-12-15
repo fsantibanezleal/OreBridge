@@ -72,7 +72,30 @@ jobs:
             base=origin/main  # a new branch or a manual run has no before SHA
           fi
           python scripts/check_contract_versions.py --base "$base"
+      - name: Decide whether guard plants are relevant (ADR-0074)
+        id: guard-plants
+        if: github.ref == 'refs/heads/develop' || github.event_name == 'workflow_dispatch'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base="$BEFORE"
+          run_plants=false
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] || [ -z "${base//0/}" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            run_plants=true
+          else
+            changed="$(git diff --name-only "$base" HEAD)"
+            while IFS= read -r path; do
+              case "$path" in
+                scripts/*|tests/adversarial/*|.template-version|.github/workflows/*|frontend/scripts/*)
+                  run_plants=true
+                  break
+                  ;;
+              esac
+            done <<< "$changed"
+          fi
+          echo "run=$run_plants" >> "$GITHUB_OUTPUT"
       - name: Every guard rejects a planted defect (spec area, cheap, standard library and pytest only)
+        if: (github.ref == 'refs/heads/develop' || github.event_name == 'workflow_dispatch') && steps.guard-plants.outputs.run == 'true'
         run: pip install pytest==9.1.1 && python -m pytest tests/adversarial -q
       - name: The contract catalog, every row complete and every path it names present (ADR-0080)
         run: python scripts/check_contracts.py docs/contracts/catalog.md --repo-root .

@@ -21,6 +21,7 @@ All boundaries name typed data, two-sided verification and explicit unavailable 
 | benchmark-analysis | 1.0.0 | data-pipeline/pipeline/stages/ | docs/contracts/schemas/benchmark-analysis.schema.json | data/derived/benchmark-analysis.json | data/derived/benchmark-analysis.json | tests/contracts/test_plant_documents.py | frontend/src/lib/contract.test.ts | missing: related numerical evidence is unavailable | fixture:docs/contracts/fixtures/data/derived/benchmark-analysis.json | - | tests/contracts/test_plant_documents.py | real |
 | learned-comparison | 1.0.1 | data-pipeline/pipeline/stages/learned_compare.py | docs/contracts/schemas/learned-comparison.schema.json | data/derived/learned-comparison.json | data/derived/learned-comparison.json | tests/test_ridge.py | frontend/src/lib/contract.test.ts | missing: second learned comparison is unavailable; never reuse another model's result | fixture:docs/contracts/fixtures/data/derived/learned-comparison.json | - | tests/test_ridge.py | real |
 | model-registry | 1.0.0 | models/registry.json | docs/contracts/schemas/model-registry.schema.json | models/registry.json | models/registry.json | tests/test_ridge.py | tests/test_ridge.py | missing: trained model coverage is unknown and validation refuses the release | fixture:models/registry.json | - | tests/test_ridge.py | real |
+| cctf-research-result | 1.0.0 | data-pipeline/pipeline/stages/cctf_experiment.py | docs/contracts/schemas/cctf-research-result.schema.json | docs/research/results/orebridge-cctf-20261215.json | docs/research/results/orebridge-cctf-20261215* | tests/test_cctf.py | scripts/verify_cctf_artifact.py | missing: candidate is unavailable and remains excluded from product inference | fixture:docs/research/results/orebridge-cctf-20261215.json | - | scripts/verify_cctf_artifact.py | real |
 
 ## Missing-data states
 
@@ -59,5 +60,6 @@ Use the base vocabulary available, partial, stale, provider, training and missin
 | learned-comparison | 1.0.0 | 2026-11-01 | paired Ridge extension with explicit reused test-seed design | initial |
 | api | 3.1.0 | 2026-11-01 | add typed paired learned comparison component | minor |
 | model-registry | 1.0.0 | 2026-11-01 | explicit two-family checkpoint and evaluation completeness | initial |
+| cctf-research-result | 1.0.0 | 2026-12-15 | preserve the frozen candidate's result and model artifacts as rejected research evidence | initial |
 | api | 3.2.0 | 2026-11-01 | add typed model registry component | minor |
 | learned-comparison | 1.0.1 | 2026-11-01 | correct pair aggregate cardinality to exactly two families | patch |

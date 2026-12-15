@@ -20,9 +20,9 @@ Extraction, crushing and stockpiling, grinding/classification, flotation, leachi
 | API | [app/](app/) | active | Optional authenticated read-only OPC UA gateway and local artifact API; the static public site hosts no gateway. |
 | Core pipelines | [data-pipeline/](data-pipeline/) | active | Source execution, causal scenarios, fitted predictor, comparison and typed replay exports. |
 | Packages | [minehaulsim](https://pypi.org/project/minehaulsim/), [bedblend](https://pypi.org/project/bedblend/), [milldem](https://pypi.org/project/milldem/), [oreblocks](https://pypi.org/project/oreblocks/) | active | Consumes [minehaulsim 0.12.1](https://pypi.org/project/minehaulsim/0.12.1/), [bedblend 0.7.3](https://pypi.org/project/bedblend/0.7.3/), [milldem 0.3.1](https://pypi.org/project/milldem/0.3.1/) and [oreblocks 0.6.6](https://pypi.org/project/oreblocks/0.6.6/). No OreBridge PyPI package is claimed. |
-| Notebooks | [notebooks/](notebooks/) | active | Four executed bilingual lesson pairs, eight EN/ES files and four progressive levels, importing the actual implementations. |
+| Notebooks | [notebooks/](notebooks/) | active | Ten executed bilingual lesson pairs, 20 EN/ES files across four progressive levels, importing the actual implementations. |
 | Data | [data/](data/) | active | Compact authored synthetic replay, measured comparisons and exact upstream evidence with license classes. |
-| Contracts | [docs/contracts/](docs/contracts/) | active | Fifteen versioned boundaries, JSON schemas, OpenAPI, examples and an independent fixture provider. |
+| Contracts | [docs/contracts/](docs/contracts/) | active | Fifteen product data boundaries plus a separately catalogued research-result artifact; JSON schemas, OpenAPI, examples and an independent fixture provider. |
 | Documentation | [docs/](docs/) | active | Design, primary research, methods, assumptions, case matrix and applied guides. |
 | Tests and gates | [tests/](tests/), [scripts/](scripts/) | active | Numerical oracles, source/contract checks, adversarial interactions, full browser matrix and notebook execution. |
 | Deploy | [deploy/](deploy/) | active | Single public Pages target and served-commit verification; site commissioning is separate. |

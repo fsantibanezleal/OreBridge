@@ -1,0 +1,81 @@
+{
+  "schema": "orebridge.capacity-screen/v2",
+  "source": "authored synthetic graph expanded by deterministic cloning",
+  "app_url": "https://orebridge.fasl-work.com",
+  "buildCommit": "c7b8fb1ec91a93f4e01a6c06f261df383ca35c37",
+  "sourceGraphSha256": "22e19a8d03c279d489f58412f6a3c6083e43f6dc63473a7c3189eb6a6a6a64e0",
+  "startedAtUtc": "2026-12-15T17:45:34.949Z",
+  "platform": "win32-x64",
+  "host": {
+    "osVersion": "Windows 11 Pro",
+    "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+    "logicalCpus": 32,
+    "physicalMemoryBytes": 51250061312
+  },
+  "browser": "159.0.8154.59",
+  "browserChannel": "chrome",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "update_rate": "paused reference replay; no site connector or network telemetry",
+  "runStatus": "invalid-host-load",
+  "hostCpuLoad": {
+    "maxPercent": 20,
+    "sampleWindowMs": 1000,
+    "preflightPercent": 11.9,
+    "samplesPercent": [
+      22.79,
+      19.79,
+      13.4,
+      20.39,
+      21,
+      21.84
+    ],
+    "maximumObservedPercent": 22.79,
+    "passed": false
+  },
+  "scales": [
+    {
+      "assets": 36,
+      "streams": 47,
+      "coldLoadMs": 3246.65,
+      "selectionAfterTwoFramesMs": [
+        35.45,
+        28.83,
+        25.19,
+        25.36,
+        23.92,
+        25.52,
+        25.25,
+        24.6,
+        25.12,
+        24.71,
+        25.57,
+        24.75
+      ],
+      "selectionP95Ms": 35.45,
+      "animationSamples": 161,
+      "animationIntervalP50Ms": 8.4,
+      "animationIntervalP95Ms": 12.6,
+      "animationIntervalsOver50ms": 0,
+      "rendererCaption": "58,250 triangles · 459.1 ms/render\n\nDrag to orbit · scroll to zoom · click equipment",
+      "hostCpuLoadPercent": [
+        22.79,
+        19.79,
+        13.4,
+        20.39,
+        21,
+        21.84
+      ],
+      "memory": {
+        "jsHeapBytes": 23816431,
+        "hardwareConcurrency": 32,
+        "deviceMemoryGiB": 32,
+        "webgl": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A788) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "errors": [],
+      "capacityEvidenceValid": false
+    }
+  ]
+}
