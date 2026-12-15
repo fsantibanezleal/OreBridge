@@ -96,7 +96,7 @@
 .ob-process-stream rect { fill: var(--color-surface); stroke: var(--color-border); stroke-width: 1; }
 .ob-stream-name { font-size: 12px; font-weight: 700; fill: var(--color-fg); }
 .ob-stream-value { font-size: 11px; fill: var(--color-fg-subtle); }
-.ob-water-route .ob-water-route-name { font: 700 9px var(--font-mono, monospace); fill: var(--color-fg-subtle); }
+.ob-water-route .ob-water-route-name { font: 700 11px var(--font-mono, monospace); fill: var(--color-fg-subtle); }
 .ob-explorer-stage { overscroll-behavior: contain; }
 .ob-plot-layout { flex: 0 0 auto; min-height: 100%; }
 .ob-fill { min-height: 100%; height: auto; }
@@ -481,3 +481,48 @@
 .ob-analysis-view>.ob-area-nav{padding-bottom:.12rem}
 .ob-view-layout.ob-focus-layout .ob-global-flowsheet.schematic .ob-global-flowsheet-svg{min-width:0;aspect-ratio:1500/1020}
 @media(max-width:900px){.ob-case-stage .ob-global-flowsheet.schematic>.ob-diagram-scroll{align-items:flex-start;overflow:auto}.ob-case-stage .ob-global-flowsheet.schematic .ob-global-flowsheet-svg{width:1100px;min-width:1100px;height:auto;aspect-ratio:1500/1020}}
+
+/* Focus gives detailed area circuits the stage height and keeps area guidance in the docked panel. */
+.ob-focus-water-summary{display:grid;gap:.4rem;padding-top:.55rem;border-top:1px solid var(--color-border)}
+.ob-focus-water-summary h3{margin:0;font-size:.74rem;line-height:1.3}
+.ob-focus-water-value{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.12rem .35rem;align-items:baseline;padding:.35rem .4rem;background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:6px}
+.ob-focus-water-value span{min-width:0;color:var(--color-fg-subtle);font-size:.64rem;line-height:1.25}
+.ob-focus-water-value strong{font:700 .76rem var(--font-mono,monospace);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ob-focus-water-value small{grid-column:1/-1;color:var(--color-fg-subtle);font-size:.58rem;line-height:1.25}
+[data-focus-shell] .ob-focus-drawing .ob-process-guide{display:none}
+[data-focus-shell] .ob-focus-inspector .ob-process-guide{display:grid;gap:.35rem;margin:.15rem 0;padding:.65rem;background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:7px;color:var(--color-fg)}
+[data-focus-shell] .ob-focus-inspector .ob-process-guide>header h3{margin:.2rem 0;font-size:.78rem}
+[data-focus-shell] .ob-focus-inspector .ob-process-guide>header p{margin:.2rem 0 .4rem;color:var(--color-fg);font-size:.68rem;line-height:1.4}
+[data-focus-shell] .ob-focus-inspector .ob-process-guide-grid{grid-template-columns:minmax(0,1fr);gap:.3rem;background:transparent;border:0;overflow:visible}
+[data-focus-shell] .ob-focus-inspector .ob-process-guide-grid article{padding:.4rem .45rem;background:var(--color-surface);border:1px solid var(--color-border);border-radius:5px}
+[data-focus-shell] .ob-focus-inspector .ob-process-guide-grid article>span{font-size:.56rem}
+[data-focus-shell] .ob-focus-inspector .ob-process-guide-grid article p,[data-focus-shell] .ob-focus-inspector .ob-process-guide-grid article ul{margin:.25rem 0 0;color:var(--color-fg);font-size:.66rem;line-height:1.35}
+[data-focus-shell] .ob-focus-inspector .ob-process-guide>footer{margin-top:.1rem;font-size:.6rem;line-height:1.35}
+[data-focus-shell] .ob-focus-inspector .ob-process-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem;margin:.25rem 0;border:0;background:transparent}
+[data-focus-shell] .ob-focus-inspector .ob-process-kpis .ob-area-metric{min-height:0;padding:.4rem;background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:6px}
+[data-focus-shell] .ob-focus-inspector .ob-process-kpis .ob-area-metric>span{font-size:.6rem;line-height:1.25}
+[data-focus-shell] .ob-focus-inspector .ob-process-kpis .ob-area-metric strong{font-size:.78rem;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+[data-focus-shell] .ob-focus-inspector .ob-process-kpis .ob-area-metric em{font-size:.56rem;line-height:1.3}
+[data-focus-shell] .ob-focus-inspector>.ob-asset-inspector{flex:0 0 auto;min-height:max-content;max-height:none;overflow:visible}
+@media(min-width:901px){
+  [data-focus-shell] .ob-focus-drawing>.ob-view-surface{display:flex;flex:1 1 auto;flex-direction:column;height:100%;min-height:0;overflow:hidden}
+  [data-focus-shell] .ob-focus-drawing>.ob-view-surface>.ob-view-content{display:flex;flex:1 1 auto;flex-direction:column;height:100%;min-height:0;overflow:hidden}
+  [data-focus-shell] .ob-atlas-view[data-view="schematic"]:not([data-scope="global"]){display:flex;flex:1 1 auto;flex-direction:column;width:100%;height:100%;min-height:0;overflow:hidden}
+  [data-focus-shell] .ob-atlas-view[data-view="schematic"]:not([data-scope="global"])>.ob-process-kpis{display:none}
+  [data-focus-shell] .ob-atlas-view[data-view="schematic"]:not([data-scope="global"])>.ob-area-inline-schematic{display:flex;flex:1 1 auto;flex-direction:column;width:100%;height:auto;min-height:0;overflow:hidden}
+  [data-focus-shell] .ob-atlas-view[data-view="schematic"]:not([data-scope="global"])>.ob-area-inline-schematic>.ob-section-title,[data-focus-shell] .ob-atlas-view[data-view="schematic"]:not([data-scope="global"])>.ob-area-inline-schematic>.ob-process-legend{flex:0 0 auto}
+  [data-focus-shell] .ob-atlas-view[data-view="schematic"]:not([data-scope="global"])>.ob-area-inline-schematic>.ob-diagram-scroll-hint{display:none}
+  [data-focus-shell] .ob-atlas-view[data-view="schematic"]:not([data-scope="global"])>.ob-area-inline-schematic>.ob-diagram-scroll{display:flex;flex:1 1 auto;align-items:center;justify-content:center;width:100%;height:auto;max-height:none;min-height:0;overflow:auto}
+  [data-focus-shell] .ob-atlas-view[data-view="schematic"]:not([data-scope="global"])>.ob-area-inline-schematic>.ob-diagram-scroll>.ob-process-schematic{display:block;width:auto;height:100%;min-width:0;max-width:100%;max-height:100%;min-height:0;aspect-ratio:1480/640}
+  [data-focus-shell] .ob-atlas-view[data-view="schematic"]:not([data-scope="global"])>.ob-water-balance{display:flex;flex:1 1 auto;flex-direction:column;width:100%;height:auto;min-height:0;overflow:hidden}
+  [data-focus-shell] .ob-water-balance>.ob-water-metrics{display:none}
+  [data-focus-shell] .ob-water-balance>.ob-diagram-scroll{display:flex;flex:1 1 auto;align-items:center;justify-content:center;width:100%;height:auto;max-height:none;min-height:0;overflow:hidden}
+  [data-focus-shell] .ob-water-balance>.ob-diagram-scroll>.ob-water-schematic{display:block;width:100%;height:auto;min-height:0;max-width:100%;max-height:100%;aspect-ratio:1480/660}
+  [data-focus-shell] .ob-water-balance>.ob-water-note{flex:0 0 auto}
+  [data-focus-shell] .ob-water-route>text:first-of-type{font-size:21px}
+  [data-focus-shell] .ob-water-route>.ob-water-route-count{font-size:15px}
+  [data-focus-shell] .ob-water-route>.ob-water-route-name{font-size:15px}
+  [data-focus-shell] .ob-water-area-kicker{font-size:12px}
+  [data-focus-shell] .ob-water-area-name{font-size:22px}
+  [data-focus-shell] .ob-water-area-value{font-size:16px}
+}
