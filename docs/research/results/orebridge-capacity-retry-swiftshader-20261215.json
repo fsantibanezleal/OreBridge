@@ -1,0 +1,81 @@
+{
+  "schema": "orebridge.capacity-screen/v2",
+  "source": "authored synthetic graph expanded by deterministic cloning",
+  "app_url": "https://orebridge.fasl-work.com",
+  "buildCommit": "c7b8fb1ec91a93f4e01a6c06f261df383ca35c37",
+  "sourceGraphSha256": "22e19a8d03c279d489f58412f6a3c6083e43f6dc63473a7c3189eb6a6a6a64e0",
+  "startedAtUtc": "2026-12-15T16:40:23.871Z",
+  "platform": "win32-x64",
+  "host": {
+    "osVersion": "Windows 11 Pro",
+    "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+    "logicalCpus": 32,
+    "physicalMemoryBytes": 51250061312
+  },
+  "browser": "153.0.8010.12",
+  "browserChannel": "chromium",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "update_rate": "paused reference replay; no site connector or network telemetry",
+  "runStatus": "invalid-host-load",
+  "hostCpuLoad": {
+    "maxPercent": 20,
+    "sampleWindowMs": 1000,
+    "preflightPercent": 10.17,
+    "samplesPercent": [
+      17.26,
+      13.63,
+      17.43,
+      39.39,
+      51.05,
+      53.71
+    ],
+    "maximumObservedPercent": 53.71,
+    "passed": false
+  },
+  "scales": [
+    {
+      "assets": 36,
+      "streams": 47,
+      "coldLoadMs": 2767.13,
+      "selectionAfterTwoFramesMs": [
+        53.58,
+        33.89,
+        33.6,
+        33.08,
+        33.52,
+        33.45,
+        32.63,
+        36.62,
+        63.68,
+        82.61,
+        35.48,
+        101.47
+      ],
+      "selectionP95Ms": 101.47,
+      "animationSamples": 48,
+      "animationIntervalP50Ms": 33.4,
+      "animationIntervalP95Ms": 66.7,
+      "animationIntervalsOver50ms": 7,
+      "rendererCaption": "58,250 triangles · 145.9 ms/render\n\nDrag to orbit · scroll to zoom · click equipment",
+      "hostCpuLoadPercent": [
+        17.26,
+        13.63,
+        17.43,
+        39.39,
+        51.05,
+        53.71
+      ],
+      "memory": {
+        "jsHeapBytes": 21242971,
+        "hardwareConcurrency": 32,
+        "deviceMemoryGiB": 32,
+        "webgl": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "errors": [],
+      "capacityEvidenceValid": false
+    }
+  ]
+}

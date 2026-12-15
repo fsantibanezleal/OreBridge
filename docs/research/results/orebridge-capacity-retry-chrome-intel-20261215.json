@@ -1,0 +1,77 @@
+{
+  "schema": "orebridge.capacity-screen/v2",
+  "source": "authored synthetic graph expanded by deterministic cloning",
+  "app_url": "https://orebridge.fasl-work.com",
+  "buildCommit": "c7b8fb1ec91a93f4e01a6c06f261df383ca35c37",
+  "sourceGraphSha256": "22e19a8d03c279d489f58412f6a3c6083e43f6dc63473a7c3189eb6a6a6a64e0",
+  "startedAtUtc": "2026-12-15T16:41:15.732Z",
+  "platform": "win32-x64",
+  "host": {
+    "osVersion": "Windows 11 Pro",
+    "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+    "logicalCpus": 32,
+    "physicalMemoryBytes": 51250061312
+  },
+  "browser": "159.0.8154.59",
+  "browserChannel": "chrome",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "update_rate": "paused reference replay; no site connector or network telemetry",
+  "runStatus": "invalid-host-load",
+  "hostCpuLoad": {
+    "maxPercent": 20,
+    "sampleWindowMs": 1000,
+    "preflightPercent": 7.77,
+    "samplesPercent": [
+      22.3,
+      19.21,
+      42.35,
+      22.05
+    ],
+    "maximumObservedPercent": 42.35,
+    "passed": false
+  },
+  "scales": [
+    {
+      "assets": 36,
+      "streams": 47,
+      "coldLoadMs": 1714.26,
+      "selectionAfterTwoFramesMs": [
+        21.75,
+        15.46,
+        16.63,
+        12.59,
+        16.69,
+        16.87,
+        16.89,
+        16.22,
+        16.63,
+        16.75,
+        18.46,
+        14.92
+      ],
+      "selectionP95Ms": 21.75,
+      "animationSamples": 286,
+      "animationIntervalP50Ms": 4.2,
+      "animationIntervalP95Ms": 8.4,
+      "animationIntervalsOver50ms": 0,
+      "rendererCaption": "58,250 triangles · 383.8 ms/render\n\nDrag to orbit · scroll to zoom · click equipment",
+      "hostCpuLoadPercent": [
+        22.3,
+        19.21,
+        42.35,
+        22.05
+      ],
+      "memory": {
+        "jsHeapBytes": 27927947,
+        "hardwareConcurrency": 32,
+        "deviceMemoryGiB": 32,
+        "webgl": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A788) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "errors": [],
+      "capacityEvidenceValid": false
+    }
+  ]
+}
