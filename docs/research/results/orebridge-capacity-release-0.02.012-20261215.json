@@ -1,0 +1,82 @@
+{
+  "schema": "orebridge.capacity-screen/v2",
+  "source": "authored synthetic graph expanded by deterministic cloning",
+  "app_url": "https://orebridge.fasl-work.com",
+  "buildCommit": "668eaa10c8deeb0e95ed46a77740538e3d707ee7",
+  "sourceGraphSha256": "22e19a8d03c279d489f58412f6a3c6083e43f6dc63473a7c3189eb6a6a6a64e0",
+  "startedAtUtc": "2026-12-15T19:35:41.134Z",
+  "platform": "win32-x64",
+  "host": {
+    "osVersion": "Windows 11 Pro",
+    "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+    "logicalCpus": 32,
+    "physicalMemoryBytes": 51250061312
+  },
+  "browser": "159.0.8154.59",
+  "browserChannel": "chrome",
+  "forceHighPerformanceGpu": false,
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "update_rate": "paused reference replay; no site connector or network telemetry",
+  "runStatus": "invalid-host-load",
+  "hostCpuLoad": {
+    "maxPercent": 20,
+    "sampleWindowMs": 1000,
+    "preflightPercent": 19.81,
+    "samplesPercent": [
+      32.41,
+      18.28,
+      19.94,
+      25.05,
+      28.13,
+      28.28
+    ],
+    "maximumObservedPercent": 32.41,
+    "passed": false
+  },
+  "scales": [
+    {
+      "assets": 36,
+      "streams": 47,
+      "coldLoadMs": 3399.33,
+      "selectionAfterTwoFramesMs": [
+        24.75,
+        20.77,
+        20.63,
+        22.2,
+        19.56,
+        20.63,
+        21.27,
+        20.33,
+        21.53,
+        20.31,
+        20.85,
+        21.2
+      ],
+      "selectionP95Ms": 24.75,
+      "animationSamples": 320,
+      "animationIntervalP50Ms": 4.2,
+      "animationIntervalP95Ms": 8.4,
+      "animationIntervalsOver50ms": 0,
+      "rendererCaption": "58,250 triangles · 276.8 ms/render\n\nDrag to orbit · scroll to zoom · click equipment",
+      "hostCpuLoadPercent": [
+        32.41,
+        18.28,
+        19.94,
+        25.05,
+        28.13,
+        28.28
+      ],
+      "memory": {
+        "jsHeapBytes": 26667112,
+        "hardwareConcurrency": 32,
+        "deviceMemoryGiB": 32,
+        "webgl": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A788) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "errors": [],
+      "capacityEvidenceValid": false
+    }
+  ]
+}
