@@ -67,11 +67,11 @@ try {
       await plan.waitFor({ state: 'visible', timeout: 15000 });
       const planResult = await plan.evaluate((root) => {
         const items = [...root.querySelectorAll('.ob-plan-asset-dot')].map((element) => {
-          const box = element.getBBox(), matrix = element.getCTM();
+          const box = element.getBoundingClientRect();
           return {
             element,
             id: element.querySelector('.ob-site-asset-id,.ob-water-plan-asset-id')?.textContent ?? 'unknown',
-            box: { x: box.x * matrix.a + matrix.e, y: box.y * matrix.d + matrix.f, width: box.width * matrix.a, height: box.height * matrix.d },
+            box: { x: box.x, y: box.y, width: box.width, height: box.height },
           };
         });
         const overlap = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
@@ -81,7 +81,7 @@ try {
         }
         const scope = root.closest('.ob-atlas-view')?.getAttribute('data-scope');
         const waterMap = scope === 'water-balance' ? root.querySelector('.ob-water-site-map[data-water-spatial-network="true"]') : null;
-        const footprint = (waterMap ? root.querySelector('.ob-site-boundary') : root.querySelector('.ob-site-building'))?.getBBox();
+        const footprint = (waterMap ? root.querySelector('.ob-site-boundary') : root.querySelector('.ob-site-building'))?.getBoundingClientRect();
         const outsideFootprint = footprint ? items.filter(({ box }) => box.x < footprint.x || box.y < footprint.y || box.x + box.width > footprint.x + footprint.width || box.y + box.height > footprint.y + footprint.height).map(({ id }) => `${id} is outside the ${waterMap ? 'plant' : 'area'} footprint`) : ['spatial footprint is missing'];
         if (waterMap) {
           const zones = [...waterMap.querySelectorAll('.ob-water-plan-zone[data-area-id]')];
@@ -90,7 +90,8 @@ try {
           if (waterMap.querySelectorAll('.ob-water-plan-asset[role="button"]').length !== 22) outsideFootprint.push('water layer does not expose all 22 participating assets');
           if (items.some(({ element }) => !element.closest('.ob-water-plan-zone[data-area-id]'))) outsideFootprint.push('water-bearing asset is not placed in its physical area zone');
         }
-        const clipped = items.filter(({ box }) => box.x < 0 || box.y < 0 || box.x + box.width > 1480 || box.y + box.height > 760).map(({ id }) => `${id} is outside the plan boundary`);
+        const sheet = root.getBoundingClientRect();
+        const clipped = items.filter(({ box }) => box.x < sheet.x || box.y < sheet.y || box.x + box.width > sheet.right || box.y + box.height > sheet.bottom).map(({ id }) => `${id} is outside the plan boundary`);
         return { count: items.length, issues: [...collisions, ...outsideFootprint, ...clipped] };
       });
       if (planResult.issues.length) errors.push(`${language}/${area}/site-plan: ${planResult.issues.join('; ')}`);

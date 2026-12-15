@@ -5,7 +5,7 @@ import { aggregateWaterRoutes, AreaId, AreaModel, PLANT_AREAS, PlantScope, build
 import { EquipmentGlyph } from './EquipmentGlyph';
 import type { ViewState } from './views';
 import { assetState, formatValue, liveValue } from './model';
-import { labelRect, placeDiagramLabel, type DiagramRect } from './diagram-layout';
+import { fitAreaSitePlan, labelRect, placeDiagramLabel, type DiagramRect } from './diagram-layout';
 import { streamMaterialLabel } from './stream-material';
 import { AREA_GUIDE } from './area-content';
 
@@ -359,7 +359,6 @@ export function SitePlanView({ s }: { s: ViewState }) {
   const model = buildAreaModel(s.plant, s.scope);
   const selectedArea = s.scope === 'global' ? null : model.area;
   const visibleAreas = selectedArea ? [selectedArea] : PLANT_AREAS;
-  const siteFootprint = { x: 40, y: 70, width: 1400, height: 670 };
   const positions = useMemo(() => {
     const raw = layoutFor(model);
     if (s.scope === 'global') return raw;
@@ -367,9 +366,20 @@ export function SitePlanView({ s }: { s: ViewState }) {
     const center = { x: 740, y: 380 }, scale = s.scope === 'water-balance' ? 1 : 1.3;
     return new Map([...raw].map(([id, point]) => [id, core.has(id) ? { x: center.x + (point.x - center.x) * scale, y: center.y + (point.y - center.y) * scale } : point]));
   }, [model, s.scope]);
+  const sitePlanFrame = useMemo(() => {
+    if (s.scope === 'global' || s.scope === 'water-balance') return { x: 0, y: 0, width: W, height: H };
+    const equipment = model.coreAssets.map((asset) => {
+      const point = positions.get(asset.id) ?? sortedFallback(model, asset, 0);
+      const width = Math.max(132, Math.min(230, asset.size[0] * 2.15));
+      const height = Math.max(92, Math.min(166, asset.size[2] * 2.05));
+      return { x: point.x - width / 2, y: point.y - height / 2, width, height: height + 52 };
+    });
+    return fitAreaSitePlan(equipment, { width: W, height: H });
+  }, [model, positions, s.scope]);
+  const siteFootprint = { x: sitePlanFrame.x + 24, y: sitePlanFrame.y + 24, width: sitePlanFrame.width - 48, height: sitePlanFrame.height - 48 };
   return <AtlasFrame s={s} title={{ en: '2D site plan', es: 'Plano 2D de planta' }}>
     <div className="ob-atlas-view" data-scope={s.scope}><div className="ob-view-caption"><div><span className="ob-eyebrow">{lang === 'es' ? 'DISTRIBUCIÓN ESPACIAL' : 'SPATIAL LAYOUT'}</span><h2>{areaName(s.scope, lang)}</h2></div><span>{s.scope === 'global' ? (lang === 'es' ? 'Vista superior de toda la instalación' : 'Top-down site overview') : (lang === 'es' ? 'Área enfocada · seleccione un activo para abrir su detalle' : 'Focused area · select an asset to open its detail')}</span></div>
-      <span className="ob-diagram-scroll-hint">{lang === 'es' ? 'Deslice para recorrer el plano completo' : 'Scroll horizontally to inspect the full plan'}</span><div className="ob-diagram-scroll" role="region" tabIndex={0} aria-label={lang === 'es' ? 'Plano espacial desplazable' : 'Scrollable spatial plan'}><svg className="ob-site-plan" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={lang === 'es' ? `Plano espacial ${areaName(s.scope, lang)}` : `${areaName(s.scope, lang)} spatial plan`}>
+      <span className="ob-diagram-scroll-hint">{lang === 'es' ? 'Deslice para recorrer el plano completo' : 'Scroll horizontally to inspect the full plan'}</span><div className="ob-diagram-scroll" role="region" tabIndex={0} aria-label={lang === 'es' ? 'Plano espacial desplazable' : 'Scrollable spatial plan'}><svg className="ob-site-plan" viewBox={`${sitePlanFrame.x} ${sitePlanFrame.y} ${sitePlanFrame.width} ${sitePlanFrame.height}`} role="img" aria-label={lang === 'es' ? `Plano espacial ${areaName(s.scope, lang)}` : `${areaName(s.scope, lang)} spatial plan`}>
         <defs>
           <pattern id="ob-site-grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="var(--ob-grid)" strokeWidth="1"/></pattern>
           <marker id="ob-site-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 9 4.5 0 9Z" fill="context-stroke"/></marker>
@@ -378,7 +388,7 @@ export function SitePlanView({ s }: { s: ViewState }) {
         <rect className="ob-site-boundary" x="40" y="70" width="1400" height="670" rx="10"/>
         {s.scope !== 'global' && s.scope !== 'water-balance' && <g aria-label={lang === 'es' ? 'Huella de referencia del área' : 'Reference area footprint'}>
           <rect className="ob-site-building" x={siteFootprint.x} y={siteFootprint.y} width={siteFootprint.width} height={siteFootprint.height} rx="4"/>
-          <text className="ob-site-building-label" x="110" y="120">{areaName(s.scope, lang).toLocaleUpperCase(lang)} · {lang === 'es' ? 'DISTRIBUCIÓN DE REFERENCIA · NO ES LEVANTAMIENTO' : 'REFERENCE LAYOUT · NOT SURVEYED'}</text>
+          <text className="ob-site-building-label" x={siteFootprint.x + 32} y={siteFootprint.y + 42}>{areaName(s.scope, lang).toLocaleUpperCase(lang)} · {lang === 'es' ? 'DISTRIBUCIÓN DE REFERENCIA · NO ES LEVANTAMIENTO' : 'REFERENCE LAYOUT · NOT SURVEYED'}</text>
         </g>}
         {s.scope === 'global' && <>
           <path className="ob-site-road" d="M70 300H1410M120 610H1390M320 90V690M760 90V690M1200 90V690"/>
