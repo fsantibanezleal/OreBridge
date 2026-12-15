@@ -41,3 +41,16 @@ These screens do not establish a production device fleet, site-network update ra
 ## Host-load validity gate
 
 The harness now records the Windows or Linux host CPU model, logical CPU count, physical memory, and system CPU utilization before and during each scale. It refuses to launch the browser if the one-second preflight sample exceeds 20% utilization and marks the run invalid if any monitored sample exceeds that ceiling. A refusal writes a report with zero measured scales. This keeps overload evidence visible while preventing a busy-host result from being used as a device-capacity claim. The two earlier raw runs predate this gate, do not include host utilization, and remain useful only as evidence that repeatability was not established; they do not become valid capacity measurements retroactively.
+
+## 2026-12-13 refused attempt
+
+A new production-build screen was attempted against the exact 0.02.010 build (`17301d518281162c624148b0ca90b337ad23d0af`) with the existing 20% host-CPU rule unchanged. The one-second preflight measured 51.06%, so the harness refused before launching Chrome and measured zero scales. The raw refusal record is [orebridge-capacity-refusal-20261213.json](../research/results/orebridge-capacity-refusal-20261213.json). This is evidence of an invalid run condition, not evidence of browser capacity. Issue #51 remains open.
+
+## 2026-12-15 refused attempt
+
+The capacity harness was run against deployed 0.02.011 at `c7b8fb1ec91a93f4e01a6c06f261df383ca35c37`, Chromium, and the declared 1280 by 800 viewport. Its one-second host preflight measured 20.03%, just above the unchanged 20% ceiling. It refused before launching Chromium; zero scales were measured. The raw refusal report is [orebridge-capacity-screen-20261215.json](../research/results/orebridge-capacity-screen-20261215.json). This is not a capacity result and does not alter the supported-scale boundary. Issue #51 remains open.
+
+
+## 2026-12-15 in-run invalidated retries
+
+Two retries targeted deployed 0.02.011 / `c7b8fb1ec91a93f4e01a6c06f261df383ca35c37` with the 20% CPU gate unchanged. The bundled Chromium software-WebGL run passed its 10.17% preflight but exceeded the limit during its first 36-asset scale, reaching 53.71%; the one recorded scale is invalid. A Google Chrome run passed its 7.77% preflight, used Intel UHD Direct3D 11, then reached 42.35% during the first 36-asset scale; that single scale is also invalid. Raw reports are [SwiftShader retry](../research/results/orebridge-capacity-retry-swiftshader-20261215.json) and [Chrome Intel retry](../research/results/orebridge-capacity-retry-chrome-intel-20261215.json). Neither report establishes a valid capacity result; no larger scale or live-update result is claimed. The invalid runs do not change the frozen 20% gate or supported-scale boundary. Issue #51 remains open.

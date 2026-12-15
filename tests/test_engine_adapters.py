@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 import pytest
-from pipeline.io.engines import consume_artifact, select
+from pipeline.io.engines import PINNED_WHEELS, consume_artifact, execute_blastfrag_reference, select
 
 
 def test_immutable_artifact_adapter_and_metric_path():
@@ -37,3 +37,43 @@ def test_source_lock_is_public_immutable_and_asset_bound():
         assert len(source["sha256"]) == 64 and len(source["commit"]) == 40
         assert source["url"].startswith("https://raw.githubusercontent.com/fsantibanezleal/")
         assert source["asset_id"] and source["metrics"]
+    deferred = {row["id"]: row for row in lock["deferred"]}
+    assert "CAOS_CrushDEM" in deferred
+    assert "CAOS_CrushDEM" not in {row["id"] for row in lock["unavailable"]}
+    assert len(deferred["CAOS_CrushDEM"]["wheel_sha256"]) == 64
+
+
+def test_blastfrag_runs_one_clean_external_reference_and_preserves_provenance():
+    row = execute_blastfrag_reference()
+    assert row["id"] == "blastfrag"
+    assert row["asset_id"] == "PIT"
+    assert row["version"] == "0.8.0"
+    assert row["lane"] == "executed_model"
+    assert row["config"]["protocol"] == "clean"
+    assert row["config"]["blast_id"] == "En13"
+    assert row["config"]["role"] == "single external reference example; not a benchmark"
+    assert row["metrics"][0]["value"] == pytest.approx(470.0)
+    assert row["metrics"][1]["value"] == pytest.approx(439.8715817)
+    assert "not OreBridge mine observations" in row["provenance"]
+    assert row["metrics"][0]["label_es"] == "Tamaño medio de fragmento medido externo"
+    assert "no observaciones de la mina OreBridge" in row["provenance_es"]
+    assert row["wheel_sha256"] == PINNED_WHEELS["blastfrag"]["sha256"]
+    expected = hashlib.sha256(
+        json.dumps(
+            {k: v for k, v in row.items() if k not in {"elapsed_ms", "result_sha256"}},
+            sort_keys=True,
+            allow_nan=False,
+        ).encode()
+    ).hexdigest()
+    assert row["result_sha256"] == expected
+
+
+def test_blastfrag_abstains_when_published_bench_geometry_is_unavailable():
+    import blastfrag as bf
+
+    from blastfrag.models import Kuznetsov
+
+    miami = next(row for row in bf.load_training_corpus() if row.site == "Miami")
+    result = Kuznetsov().predict_one(miami)
+    assert result.x50_m is None
+    assert "hole diameter" in result.abstain_reason

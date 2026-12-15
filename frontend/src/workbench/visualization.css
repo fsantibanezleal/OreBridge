@@ -234,6 +234,14 @@
 .ob-view-layout.ob-focus-layout{height:100%;min-height:0}
 .ob-view-layout:not(.ob-focus-layout) .ob-atlas-view[data-scope="global"]:has(.ob-overview-flowsheet){max-height:calc(100dvh - 250px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 .ob-focus-rail{display:grid;align-content:start;gap:.3rem;min-width:0;padding:.35rem}
+[data-focus-shell] .ob-focus-inspector :is(.ob-overview-summary,.ob-area-summary){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;min-width:0;margin:0;border:0;background:transparent}
+[data-focus-shell] .ob-focus-inspector .ob-overview-summary>div{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:.2rem;min-width:0;padding:.45rem;border:1px solid var(--color-border);border-radius:6px;background:var(--color-surface-2)}
+[data-focus-shell] .ob-focus-inspector .ob-overview-summary>div:last-child{border-right:1px solid var(--color-border)}
+[data-focus-shell] .ob-focus-inspector .ob-overview-summary span,[data-focus-shell] .ob-focus-inspector .ob-area-metric>span{font-size:.64rem;line-height:1.25;overflow-wrap:anywhere}
+[data-focus-shell] .ob-focus-inspector .ob-overview-summary strong{font-size:.8rem;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+[data-focus-shell] .ob-focus-inspector .ob-area-metric{min-width:0;padding:.45rem}
+[data-focus-shell] .ob-focus-inspector .ob-area-metric strong{font-size:.92rem;line-height:1.2;overflow-wrap:anywhere}
+[data-focus-shell] .ob-focus-inspector .ob-area-metric em{font-size:.59rem;line-height:1.3;overflow-wrap:anywhere}
 [data-focus-shell] [data-explorer-controls]{display:none}
 [data-focus-shell] .ob-scene-hovercard{display:none}
 .ob-focus-selection{display:grid;gap:.15rem;padding:.35rem 0;border-bottom:1px solid var(--color-border);font-size:.72rem}
@@ -321,11 +329,11 @@
 .ob-story-mode > nav a { min-height: 42px; padding-block: .2rem; }
 .ob-story-mode > div { flex: 1 1 auto; min-height: 0; }
 .ob-story-mode > div > section { min-height: 0; }
-.ob-story-visual { position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; }
+.ob-story-visual { --ob-story-callout-reserve: 84px; position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; }
 .ob-story-visual > .ob-global-flowsheet,
 .ob-story-visual > .ob-area-inline-schematic,
-.ob-story-visual > [data-component-section] { display: flex; flex-direction: column; width: 100%; height: 100%; min-width: 0; min-height: 0; padding-top: 84px; box-sizing: border-box; }
-.ob-story-visual > .ob-global-flowsheet { display: flex; flex-direction: column; width: 100%; height: 100%; min-width: 0; min-height: 0; padding-top: 84px; box-sizing: border-box; }
+.ob-story-visual > [data-component-section] { display: flex; flex-direction: column; width: 100%; height: 100%; min-width: 0; min-height: 0; padding-top: var(--ob-story-callout-reserve, 84px); box-sizing: border-box; }
+.ob-story-visual > .ob-global-flowsheet { display: flex; flex-direction: column; width: 100%; height: 100%; min-width: 0; min-height: 0; padding-top: var(--ob-story-callout-reserve, 84px); box-sizing: border-box; }
 .ob-story-visual .ob-global-flowsheet > .ob-section-title,
 .ob-story-visual .ob-global-flowsheet > .ob-diagram-scroll-hint,
 .ob-story-visual .ob-global-flowsheet > .ob-plan-legend,
@@ -369,11 +377,11 @@
   .ob-story-mode[data-story] { min-height: 100%; padding: .5rem !important; }
   .ob-story-mode > div > section { min-height: 46dvh; }
   .ob-story-mode > div > aside { max-height: 30dvh; }
-  .ob-story-visual { padding-inline: 4px; box-sizing: border-box; }
+  .ob-story-visual { --ob-story-callout-reserve: 220px; padding-inline: 4px; box-sizing: border-box; }
   .ob-story-visual .ob-diagram-scroll { scroll-padding-inline: 64px; padding-inline: 64px; box-sizing: border-box; }
   .ob-story-visual > .ob-global-flowsheet,
   .ob-story-visual > .ob-area-inline-schematic,
-  .ob-story-visual > [data-component-section] { padding-top: 128px; }
+  .ob-story-visual > [data-component-section] { padding-top: var(--ob-story-callout-reserve, 220px); }
 }
 
 /* Shared renderer-agnostic shell frame; the application still owns its Three.js plant scene. */
@@ -442,14 +450,15 @@
 .ob-selected-asset-disclosure>summary{font-size:.7rem;font-weight:650;cursor:pointer}
 .ob-selected-asset-disclosure>.ob-asset-inspector{margin-top:.45rem}
 @media(min-width:901px){.ob-view-layout:not(.ob-focus-layout) .ob-atlas-view[data-scope="global"] .ob-global-flowsheet.overview .ob-global-flowsheet-svg{height:calc(100% + 14px);max-height:none}}
-.ob-story-visual>.ob-global-flowsheet,.ob-story-visual>.ob-area-inline-schematic{padding-top:91px}
+.ob-story-visual>.ob-global-flowsheet,.ob-story-visual>.ob-area-inline-schematic{padding-top:var(--ob-story-callout-reserve, 91px)}
 .ob-story-visual .ob-global-flowsheet>.ob-section-title,.ob-story-visual .ob-global-flowsheet>.ob-diagram-scroll-hint,.ob-story-visual .ob-global-flowsheet>.ob-plan-legend{display:none}
 .ob-story-visual .ob-global-flowsheet>.ob-diagram-scroll{flex:1 1 auto;min-height:0;overflow:auto}
 .ob-story-visual .ob-global-flowsheet-svg{width:100%;min-width:0;max-width:100%;height:100%;max-height:100%;aspect-ratio:1500/1020}
 .ob-story-mode>header{gap:.25rem;padding-block:.2rem}
 .ob-story-mode>header button{min-height:28px;padding:.2rem .4rem}
 .ob-story-mode>nav{gap:.3rem;margin-top:.15rem}
-@media(max-width:760px){.ob-story-visual>.ob-global-flowsheet,.ob-story-visual>.ob-area-inline-schematic{padding-top:132px}}
+@media(max-width:760px){.ob-story-visual>.ob-global-flowsheet,.ob-story-visual>.ob-area-inline-schematic{padding-top:var(--ob-story-callout-reserve, 220px)}}
+@media(max-width:760px){.ob-story-visual .ob-diagram-scroll{padding-inline:8px;scroll-padding-inline:8px}}
 
 /* The case shell mounts the normal App tab in .ob-case-stage.  The overview drawing must use
    the last pixels below its header so the actual authored flowsheet clears ADR-0071's 60% floor. */

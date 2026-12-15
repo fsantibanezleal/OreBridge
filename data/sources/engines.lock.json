@@ -1,6 +1,6 @@
 {
   "schema": "orebridge.engine-lock/v1",
-  "as_of": "2026-10-31",
+  "as_of": "2026-12-15",
   "sources": [
     {
       "id": "CAOS_ChancaDEM",
@@ -260,12 +260,21 @@
   ],
   "unavailable": [
     {
-      "id": "CAOS_CrushDEM",
-      "reason": "No released distributable package or public artifact contract at audit."
-    },
-    {
       "id": "CAOS_GeoTypes",
       "reason": "Private/unreleased distribution; not a public dependency."
+    }
+  ],
+  "deferred": [
+    {
+      "id": "CAOS_CrushDEM",
+      "asset_id": "CR1",
+      "version": "0.7.0",
+      "license": "MIT",
+      "source_url": "https://pypi.org/project/crushdem/0.7.0/",
+      "wheel_sha256": "e42836514d3e71c4c54ac3202714e88cd372e3578e6663a2f46a6bf1d9231191",
+      "publisher_commit": "9a7861226f97747ce32ebe06f4ecdb9e00ef076c",
+      "reason": "Public package verified; deliberately deferred from runtime plant evidence. Its published Barrios laboratory-jaw study misses throughput, energy-per-kilogram, and product-size criteria; full case runs take tens of minutes to hours. No OreBridge-site inputs or accepted plant-relevant result are available.",
+      "reason_es": "Paquete público verificado; se aplaza deliberadamente su uso como evidencia de planta. El estudio publicado de la trituradora de laboratorio Barrios no alcanza los criterios de tonelaje, energía por kilogramo ni tamaño de producto; la ejecución completa tarda de decenas de minutos a horas. No hay datos de la mina OreBridge ni un resultado aplicable aceptado."
     }
   ]
 }
