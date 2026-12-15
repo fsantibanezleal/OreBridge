@@ -1,0 +1,32 @@
+{
+  "schema": "orebridge.capacity-screen/v2",
+  "source": "authored synthetic graph expanded by deterministic cloning",
+  "app_url": "https://orebridge.fasl-work.com",
+  "buildCommit": "c7b8fb1ec91a93f4e01a6c06f261df383ca35c37",
+  "sourceGraphSha256": "22e19a8d03c279d489f58412f6a3c6083e43f6dc63473a7c3189eb6a6a6a64e0",
+  "startedAtUtc": "2026-12-15T15:49:57.304Z",
+  "platform": "win32-x64",
+  "host": {
+    "osVersion": "Windows 11 Pro",
+    "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+    "logicalCpus": 32,
+    "physicalMemoryBytes": 51250061312
+  },
+  "browser": null,
+  "browserChannel": "chromium",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "update_rate": "paused reference replay; no site connector or network telemetry",
+  "runStatus": "refused-host-load",
+  "hostCpuLoad": {
+    "maxPercent": 20,
+    "sampleWindowMs": 1000,
+    "preflightPercent": 20.03,
+    "samplesPercent": [],
+    "maximumObservedPercent": 20.03,
+    "passed": false
+  },
+  "scales": []
+}
