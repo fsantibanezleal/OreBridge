@@ -88,6 +88,9 @@
     ],
     "model-registry": [
       "01-plant-state/03-causal-prediction-and-robust-estimation.ipynb"
+    ],
+    "cctf-research-result": [
+      "01-plant-state/10-fault-assisted-channel-diagnosis.ipynb"
     ]
   },
   "stages": {

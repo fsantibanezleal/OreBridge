@@ -73,5 +73,10 @@
     "version": "1.0.0",
     "schema": "docs/contracts/schemas/model-registry.schema.json",
     "sha256": "e66c064ca06cb004452ad4c92fded291554781f6ec5c873d98a5d36ba6b4bc0c"
+  },
+  "cctf-research-result": {
+    "version": "1.0.0",
+    "schema": "docs/contracts/schemas/cctf-research-result.schema.json",
+    "sha256": "c3932f84528b1255b263d5d1499ffcdfe1a3bffe515745c362bd86852a0e53d1"
   }
 }
