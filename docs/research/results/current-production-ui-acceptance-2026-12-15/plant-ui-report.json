@@ -1,0 +1,35 @@
+{
+  "ok": true,
+  "base": "https://orebridge.fasl-work.com",
+  "build": {
+    "version": "0.02.011",
+    "sha": "c7b8fb1ec91a93f4e01a6c06f261df383ca35c37",
+    "built": "2026-12-15T15:32:39.775Z"
+  },
+  "checkedAt": "2026-12-15T16:27:14.882Z",
+  "checks": [
+    "global overview drills into a dedicated schematic in each of the nine plant areas",
+    "shared identity and keyboard process selection",
+    "timeline, case quality and method state",
+    "connected downstream controls propagate to cathode output",
+    "GLB export round trip and hostile external resource refusal",
+    "engine overlay preserves external case provenance",
+    "3D scene draws scoped reference geometry with measured render metadata",
+    "gateway accepts fresh confirmation and refuses ordering, identity, units and stale values",
+    "predictor curves render after warm-up gaps with finite axes and keyboard values",
+    "phone Focus returns to the same equipment and language"
+  ],
+  "errors": [],
+  "livePlantSource": "not connected; gateway transport was intercepted with synthetic controlled records",
+  "screenshots": [
+    "global-overview.png",
+    "plant-desktop.png",
+    "flotation-site-plan.png",
+    "flotation-schematic.png",
+    "water-balance-schematic-bottom.png",
+    "plant-focus-mobile-en.png",
+    "plant-phone-es.png",
+    "predictor-curves.png"
+  ],
+  "renderer": "Chromium with software WebGL; emulated phone viewport"
+}
