@@ -9,6 +9,7 @@ import { AssetInspector } from './AssetInspector';
 import { AreaFocusMetrics, AreaInformation, AreaPreview, AreaProcessGuide, PlantOverviewView, ProcessSchematicView, SitePlanView, WaterBalanceFocusSummary } from './AreaVisuals';
 import type { AreaId, PlantScope } from './areas';
 import { buildAreaModel, PLANT_AREAS } from './areas';
+import { readGatewayObservations } from './gateway';
 import { ProcessRail, type ProcessControls } from './ProcessView';
 import './plant.css';
 import './visualization.css';
@@ -49,10 +50,10 @@ export function Workbench() {
  useEffect(()=>{if(!connected)return;const id=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(id);},[connected]);
  useEffect(()=>{if(!playing)return;const id=setInterval(()=>setStepState(s=>{if(s>=159){setPlaying(false);return 159;}return s+1;}),250);return()=>clearInterval(id);},[playing]);
  useEffect(()=>{
-   if(!connected||graph.state!=='ready')return;const abort=new AbortController();let busy=false;const previous=new Map<string,Observation>();
-   async function poll(){if(busy)return;busy=true;try{const u=new URL(url);if(u.protocol!=='https:'&&!(u.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(u.hostname)))throw Error('HTTPS gateway or local test endpoint required');
-     const r=await fetch(`${url.replace(/\/$/,'')}/api/observations`,{headers:{Authorization:`Bearer ${token}`},signal:abort.signal,cache:'no-store'});if(!r.ok)throw Error(`Gateway HTTP ${r.status}`);const data=await r.json();if(data.schema!=='orebridge.observations/v1'||(graph.state==='ready'&&data.graph_revision!==graph.data.revision)||!Array.isArray(data.records))throw Error('Observation contract mismatch');
-     const records=acceptSnapshot(graph.state==='ready'?graph.data: (()=>{throw Error('Graph unavailable');})(),data.records,previous,Date.now());
+   if(!connected||graph.state!=='ready')return;const abort=new AbortController();let busy=false;const previous=new Map<string,Observation>();const plant=graph.data;
+   async function poll(){if(busy)return;busy=true;try{
+     const incoming=await readGatewayObservations({url,token,graphRevision:plant.revision,signal:abort.signal});
+     const records=acceptSnapshot(plant,incoming,previous,Date.now());
      if(!abort.signal.aborted){setLive(records);setNow(Date.now());setHistory(h=>[...h,{receivedAt:Date.now(),records}].slice(-180));setSourceError('');}
    }catch(e){if(!abort.signal.aborted){setSourceError(String(e));setLive([]);setHistory(h=>[...h,{receivedAt:Date.now(),records:[]}].slice(-180));}}finally{busy=false;}}
    void poll();const timer=setInterval(()=>void poll(),2000);return()=>{abort.abort();clearInterval(timer);};
