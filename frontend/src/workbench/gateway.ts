@@ -1,0 +1,70 @@
+import type { Observation } from '../lib/contract.types';
+
+export const GATEWAY_REQUEST_TIMEOUT_MS = 5_000;
+
+type SnapshotEnvelope = {
+  schema: 'orebridge.observations/v1';
+  source: 'site-opc-ua';
+  graph_revision: string;
+  records: Observation[];
+};
+
+function isEnvelope(value: unknown): value is SnapshotEnvelope {
+  if (value === null || typeof value !== 'object') return false;
+  const snapshot = value as Record<string, unknown>;
+  return snapshot.schema === 'orebridge.observations/v1'
+    && snapshot.source === 'site-opc-ua'
+    && typeof snapshot.graph_revision === 'string'
+    && Array.isArray(snapshot.records);
+}
+
+export async function readGatewayObservations({
+  url,
+  token,
+  graphRevision,
+  signal,
+  timeoutMs = GATEWAY_REQUEST_TIMEOUT_MS,
+  fetcher = fetch,
+}: {
+  url: string;
+  token: string;
+  graphRevision: string;
+  signal?: AbortSignal;
+  timeoutMs?: number;
+  fetcher?: typeof fetch;
+}): Promise<Observation[]> {
+  const endpoint = new URL(url);
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(endpoint.hostname);
+  if (endpoint.protocol !== 'https:' && !(endpoint.protocol === 'http:' && local)) {
+    throw new Error('HTTPS gateway or local test endpoint required');
+  }
+  if (endpoint.username || endpoint.password || endpoint.search || endpoint.hash) {
+    throw new Error('Gateway URL must not contain credentials, query parameters or a fragment');
+  }
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error('Invalid gateway request timeout');
+
+  const request = new AbortController();
+  const forwardAbort = () => request.abort(signal?.reason);
+  if (signal?.aborted) forwardAbort();
+  else signal?.addEventListener('abort', forwardAbort, { once: true });
+  const timeout = setTimeout(() => {
+    request.abort(new DOMException('Gateway request timed out', 'TimeoutError'));
+  }, timeoutMs);
+
+  try {
+    const response = await fetcher(`${url.replace(/\/$/, '')}/api/observations`, {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: request.signal,
+      cache: 'no-store',
+    });
+    if (!response.ok) throw new Error(`Gateway HTTP ${response.status}`);
+    const payload: unknown = await response.json();
+    if (!isEnvelope(payload) || payload.graph_revision !== graphRevision) {
+      throw new Error('Observation contract mismatch');
+    }
+    return payload.records;
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener('abort', forwardAbort);
+  }
+}

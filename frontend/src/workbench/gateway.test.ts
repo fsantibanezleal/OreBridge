@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import { readGatewayObservations } from './gateway';
+
+const record = {
+  tag_id: 'ROM.feed',
+  asset_id: 'ROM',
+  unit: 't/h',
+  value: 720,
+  quality: 'good',
+  sequence: 1,
+  source_time: '2026-12-15T00:00:00Z',
+  server_time: '2026-12-15T00:00:01Z',
+  receipt_time: '2026-12-15T00:00:01Z',
+  freshness_basis: 'server',
+};
+
+function response(payload: unknown): Response {
+  return new Response(JSON.stringify(payload), { status: 200, headers: { 'content-type': 'application/json' } });
+}
+
+describe('read-only gateway snapshot contract', () => {
+  it('accepts only a site OPC UA snapshot bound to the current graph', async () => {
+    let requestUrl: RequestInfo | URL | undefined;
+    let requestInit: RequestInit | undefined;
+    const fetcher: typeof fetch = async (input, init) => {
+      requestUrl = input;
+      requestInit = init;
+      return response({
+        schema: 'orebridge.observations/v1', source: 'site-opc-ua', graph_revision: 'rev-1', records: [record],
+      });
+    };
+    await expect(readGatewayObservations({
+      url: 'https://gateway.example', token: 'test-token', graphRevision: 'rev-1', fetcher,
+    })).resolves.toEqual([record]);
+    expect(requestUrl).toBe('https://gateway.example/api/observations');
+    expect(new Headers(requestInit?.headers).get('Authorization')).toBe('Bearer test-token');
+  });
+
+  it.each([
+    ['synthetic source', { schema: 'orebridge.observations/v1', source: 'synthetic-replay', graph_revision: 'rev-1', records: [record] }],
+    ['missing source', { schema: 'orebridge.observations/v1', graph_revision: 'rev-1', records: [record] }],
+    ['wrong graph revision', { schema: 'orebridge.observations/v1', source: 'site-opc-ua', graph_revision: 'old', records: [record] }],
+  ])('rejects %s before exposing records', async (_label, payload) => {
+    await expect(readGatewayObservations({
+      url: 'https://gateway.example', token: 'test-token', graphRevision: 'rev-1', fetcher: async () => response(payload),
+    })).rejects.toThrow('Observation contract mismatch');
+  });
+
+  it('aborts a stalled request at the configured timeout', async () => {
+    const fetcher: typeof fetch = (_input, init) => new Promise((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => reject(init.signal?.reason), { once: true });
+    });
+    await expect(readGatewayObservations({
+      url: 'https://gateway.example', token: 'test-token', graphRevision: 'rev-1', timeoutMs: 10, fetcher,
+    })).rejects.toMatchObject({ name: 'TimeoutError' });
+  });
+
+  it.each(['http://gateway.example', 'https://user:secret@gateway.example', 'https://gateway.example/?token=x'])('rejects unsafe gateway URL %s', async (url) => {
+    await expect(readGatewayObservations({
+      url, token: 'test-token', graphRevision: 'rev-1', fetcher: async () => response({}),
+    })).rejects.toThrow();
+  });
+});
