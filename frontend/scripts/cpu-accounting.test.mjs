@@ -20,4 +20,11 @@ describe('capacity CPU attribution', () => {
     assert.equal(cpuPercentFromSeconds(Number.NaN, 1000, 8), null);
     assert.equal(attributeBackgroundPercent(20, Number.NaN, 0), null);
   });
+
+  it('refuses impossible process or host percentages instead of clamping bad input', () => {
+    assert.equal(attributeBackgroundPercent(-0.1, 0, 0), null);
+    assert.equal(attributeBackgroundPercent(100.1, 0, 0), null);
+    assert.equal(attributeBackgroundPercent(50, 100.1, 0), null);
+    assert.equal(attributeBackgroundPercent(50, 0, -0.1), null);
+  });
 });

@@ -8,6 +8,7 @@ export function cpuPercentFromSeconds(cpuSeconds, elapsedMs, logicalCpus) {
 }
 
 export function attributeBackgroundPercent(totalHostPercent, browserPercent, harnessPercent) {
-  if (![totalHostPercent, browserPercent, harnessPercent].every(Number.isFinite)) return null;
+  const measurements = [totalHostPercent, browserPercent, harnessPercent];
+  if (!measurements.every((value) => Number.isFinite(value) && value >= 0 && value <= 100)) return null;
   return Math.max(0, Math.min(100, totalHostPercent - browserPercent - harnessPercent));
 }
