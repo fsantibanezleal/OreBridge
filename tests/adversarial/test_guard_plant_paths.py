@@ -7,7 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
-from guard_plant_paths import guard_plants_relevant  # noqa: E402
+from guard_plant_paths import changed_paths, guard_plants_relevant  # noqa: E402
 
 
 @pytest.mark.parametrize(
@@ -48,3 +48,7 @@ def test_workflow_delegates_path_selection_to_tested_helper() -> None:
     assert "python scripts/guard_plant_paths.py" in workflow
     assert "scripts/*|" not in workflow
     assert "frontend/scripts/*" not in workflow
+
+
+def test_unresolvable_base_fails_closed() -> None:
+    assert changed_paths("missing-base-commit-for-guard-path-test", "HEAD") is None
