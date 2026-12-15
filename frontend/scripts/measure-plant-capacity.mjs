@@ -20,7 +20,8 @@ const scales = (process.env.OREBRIDGE_CAPACITY_SCALES ?? '36,100,250,500,1000,20
   .split(',').map(Number).filter((value) => Number.isInteger(value) && value >= reference.assets.length);
 assert.ok(scales.length, 'At least one scale must be >= the reference asset count');
 const browserChannel = process.env.OREBRIDGE_BROWSER ?? 'chromium';
-const forceHighPerformanceGpu = process.env.OREBRIDGE_FORCE_HIGH_PERFORMANCE_GPU === 'true';
+const forceHighPerformanceGpu = browserChannel === 'chrome'
+  && process.env.OREBRIDGE_FORCE_HIGH_PERFORMANCE_GPU === 'true';
 const maxHostCpuPercent = 20;
 const hostCpuSampleMs = 1000;
 
