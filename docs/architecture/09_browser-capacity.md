@@ -45,3 +45,7 @@ The harness now records the Windows or Linux host CPU model, logical CPU count, 
 ## 2026-12-13 refused attempt
 
 A new production-build screen was attempted against the exact 0.02.010 build (`17301d518281162c624148b0ca90b337ad23d0af`) with the existing 20% host-CPU rule unchanged. The one-second preflight measured 51.06%, so the harness refused before launching Chrome and measured zero scales. The raw refusal record is [orebridge-capacity-refusal-20261213.json](../research/results/orebridge-capacity-refusal-20261213.json). This is evidence of an invalid run condition, not evidence of browser capacity. Issue #51 remains open.
+
+## 2026-12-15 refused attempt
+
+The capacity harness was run against deployed 0.02.011 at `c7b8fb1ec91a93f4e01a6c06f261df383ca35c37`, Chromium, and the declared 1280 by 800 viewport. Its one-second host preflight measured 20.03%, just above the unchanged 20% ceiling. It refused before launching Chromium; zero scales were measured. The raw refusal report is [orebridge-capacity-screen-20261215.json](../research/results/orebridge-capacity-screen-20261215.json). This is not a capacity result and does not alter the supported-scale boundary. Issue #51 remains open.
