@@ -197,21 +197,40 @@ def main():
                         "version": S,
                         "license": S,
                         "provenance": S,
+                        "provenance_es": S,
                         "metrics": arr(
                             obj(
-                                {"path": S, "label": S, "value": N, "unit": S},
+                                {"path": S, "label": S, "label_es": S, "value": N, "unit": S},
                                 required=["label", "value", "unit"],
                                 extra=True,
                             ),
                             1,
                         ),
                     },
+                    required=["id", "asset_id", "lane", "source_url", "version", "license", "provenance", "metrics"],
                     extra=True,
                 ),
                 14,
             ),
+            "deferred": arr(
+                obj(
+                    {
+                        "id": S,
+                        "asset_id": S,
+                        "version": S,
+                        "license": S,
+                        "source_url": S,
+                        "wheel_sha256": S,
+                        "publisher_commit": S,
+                        "reason": S,
+                        "reason_es": S,
+                    },
+                    required=["id", "asset_id", "version", "license", "source_url", "wheel_sha256", "publisher_commit", "reason"],
+                )
+            ),
             "unavailable": arr(obj({"id": S, "reason": S})),
-        }
+        },
+        required=["schema", "records", "unavailable"],
     )
     model = obj(
         {

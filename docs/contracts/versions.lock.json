@@ -25,9 +25,9 @@
     "sha256": "bb3b339b7a27e3ae9b34ded38e1f9843d2b3f66868fc28c39b2be30a080b2cb8"
   },
   "engine-evidence": {
-    "version": "1.0.0",
+    "version": "1.2.0",
     "schema": "docs/contracts/schemas/engine-evidence.schema.json",
-    "sha256": "fdc9fbfb1c502ee38f86beee3e763aeb24d6a8cfd939a8625d2135cb6c98e4fe"
+    "sha256": "3ac1625a2c46f79a5aeb86a045b6c1ca6d681640bff0de85a34f800cf410e105"
   },
   "state-model": {
     "version": "1.0.0",

@@ -44,7 +44,12 @@ def clean(value):
 def sources(output: Path, cache: Path):
     lock = json.loads((ROOT / "data/sources/engines.lock.json").read_text(encoding="utf-8"))
     rows = fetch_artifacts(lock, cache) + execute_packages()
-    obj = {"schema": "orebridge.engine-evidence/v1", "records": rows, "unavailable": lock["unavailable"]}
+    obj = {
+        "schema": "orebridge.engine-evidence/v1",
+        "records": rows,
+        "deferred": lock.get("deferred", []),
+        "unavailable": lock["unavailable"],
+    }
     write_json(output / "engine-evidence.json", clean(obj))
     return obj
 
