@@ -122,3 +122,7 @@ Batch compatible opaque direct meshes within each authored asset, preserving its
 ## Read-only gateway session lifecycle
 
 The site gateway retains one authenticated OPC UA client and serializes allow-listed batch reads. Connection or read failure discards the session; the next poll reconnects. Application shutdown closes the session. Source timestamps and quality remain independently validated on each read. The public static app does not host this gateway. See TDD-28 and the session reuse screen.
+
+### Spatial plan rendering and evidence
+
+Project the authored local X/Z equipment positions with a common scale per view. Enlarge small footprints for legibility and move labels and footprints deterministically to avoid collisions. Show reference area envelopes at plant and water scope, keyed to the area controls. These envelopes are display aids, not surveyed boundaries. Draw equipment-kind top views and keep process routing optional, explicitly illustrative, and separate from the spatial drawing. The full directed stream ledger remains available with rates, units and evidence. Water scope lists water contributions in m³/h. No road or geographic north is inferred from the graph.
