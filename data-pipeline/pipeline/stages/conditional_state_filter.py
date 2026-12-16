@@ -47,7 +47,7 @@ class Counts:
                 'conditional': normalize(self.conditional + 10 * emissions[:, :, None, :])}
 
 
-def score(model, probabilities, valid, *, independent=False):
+def score_serial(model, probabilities, valid, *, independent=False):
     bins, valid = _prepare(probabilities, valid)
     n, channels = valid.shape
     if channels != len(model['prior']):
@@ -73,3 +73,35 @@ def score(model, probabilities, valid, *, independent=False):
         out[t] = np.where(current, posterior[:, 1], np.nan)
         previous_valid = current
     return out
+
+
+def score(model, probabilities, valid, *, independent=False):
+    """Evaluate the same forward recursion with normalized matrix prefix products."""
+    bins, valid = _prepare(probabilities, valid)
+    n, channels = valid.shape
+    if channels != len(model['prior']):
+        raise ValueError('model channel count mismatch')
+    if not n:
+        return np.empty((0, channels))
+    c = np.arange(channels)[None, :, None]
+    z = np.arange(2)[None, None, :]
+    emission = model['emissions'][c, z, bins[:, :, None]]
+    adjacent = np.zeros_like(valid)
+    adjacent[1:] = valid[1:] & valid[:-1]
+    if not independent and n > 1:
+        conditional = model['conditional'][c, z, bins[:-1, :, None], bins[1:, :, None]]
+        emission[1:] = np.where(adjacent[1:, :, None], conditional, emission[1:])
+    # Matrix rows are previous states and columns are current states. A gap
+    # resets both rows to the initial distribution, eliminating earlier history.
+    matrices = model['transitions'][None, :, :, :] * emission[:, :, None, :]
+    reset = model['prior'][None, :, None, :] * emission[:, :, None, :]
+    matrices = np.where(adjacent[:, :, None, None], matrices, reset)
+    matrices = np.broadcast_to(matrices, (n, channels, 2, 2)).copy()
+    offset = 1
+    while offset < n:
+        joined = matrices[:-offset] @ matrices[offset:]
+        joined /= joined.sum(axis=(-2, -1), keepdims=True)
+        matrices[offset:] = joined
+        offset *= 2
+    posterior = matrices[:, :, 0, 1] / matrices[:, :, 0, :].sum(axis=-1)
+    return np.where(valid, posterior, np.nan)
