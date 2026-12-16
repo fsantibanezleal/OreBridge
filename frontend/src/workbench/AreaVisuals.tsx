@@ -480,20 +480,27 @@ function AreaPlanFlowLedger({ s, model }: { s: ViewState; model: AreaModel }) {
       <div><span className="ob-eyebrow">{lang === 'es' ? 'CONTEXTO DE PROCESO' : 'PROCESS CONTEXT'}</span><h3>{title}</h3></div>
       <span>{model.internalStreams.length} {lang === 'es' ? 'internas' : 'in-area'} · {model.incoming.length} {lang === 'es' ? 'entradas' : 'in'} · {model.outgoing.length} {lang === 'es' ? 'salidas' : 'out'}</span>
     </div>
-    <div className="ob-site-flow-grid">
-      {flows.map(({ stream, direction }) => <article className={`ob-site-flow-card ${direction}`} key={stream.id} data-stream-id={stream.id}>
-        <div className="ob-site-flow-card-head">
-          <span className={`ob-flow-dir ${direction === 'area' ? 'in' : direction}`}>{direction === 'area' ? (lang === 'es' ? 'ÁREA' : 'IN-AREA') : direction === 'in' ? 'IN' : 'OUT'}</span>
-          <span>{streamMaterialLabel(stream.material, lang)}</span>
-          <strong>{formatValue(stream.nominal, lang, 1)} <small>{stream.unit}</small></strong>
-        </div>
-        <div className="ob-site-flow-endpoints">
-          <button type="button" aria-label={`${lang === 'es' ? 'Seleccionar equipo' : 'Select equipment'} ${label(stream.source)}`} aria-pressed={s.selected === stream.source} onClick={() => s.onSelect(stream.source)}>{label(stream.source)}</button>
-          <span aria-hidden="true">→</span>
-          <button type="button" aria-label={`${lang === 'es' ? 'Seleccionar equipo' : 'Select equipment'} ${label(stream.target)}`} aria-pressed={s.selected === stream.target} onClick={() => s.onSelect(stream.target)}>{label(stream.target)}</button>
-        </div>
-        <small className="ob-site-flow-source">{stream.id} · {lang === 'es' ? 'tasa nominal de referencia; no es telemetría' : 'authored nominal rate; not plant telemetry'}</small>
-      </article>)}
+    <div className="ob-site-flow-table-scroll" role="region" aria-label={lang === 'es' ? 'Tabla desplazable de corrientes' : 'Scrollable process stream table'} tabIndex={0}>
+      <table className="ob-site-flow-table">
+        <thead><tr>
+          <th scope="col">{lang === 'es' ? 'Dirección' : 'Direction'}</th>
+          <th scope="col">{lang === 'es' ? 'Material' : 'Material'}</th>
+          <th scope="col">{lang === 'es' ? 'Tasa de referencia' : 'Reference rate'}</th>
+          <th scope="col">{lang === 'es' ? 'Origen' : 'From'}</th>
+          <th scope="col" aria-label={lang === 'es' ? 'Dirección del flujo' : 'Flow direction'}></th>
+          <th scope="col">{lang === 'es' ? 'Destino' : 'To'}</th>
+          <th scope="col">{lang === 'es' ? 'Evidencia' : 'Evidence'}</th>
+        </tr></thead>
+        <tbody>{flows.map(({ stream, direction }) => <tr key={stream.id} data-stream-id={stream.id}>
+          <th scope="row"><span className={`ob-site-flow-direction ${direction}`}>{direction === 'area' ? (lang === 'es' ? 'INTERNA' : 'IN-AREA') : direction === 'in' ? (lang === 'es' ? 'ENTRADA' : 'IN') : (lang === 'es' ? 'SALIDA' : 'OUT')}</span></th>
+          <td>{streamMaterialLabel(stream.material, lang)}</td>
+          <td className="ob-site-flow-rate">{formatValue(stream.nominal, lang, 1)} <small>{stream.unit}</small></td>
+          <td><button className="ob-site-flow-asset" data-asset-id={stream.source} type="button" aria-label={`${lang === 'es' ? 'Seleccionar equipo' : 'Select equipment'} ${label(stream.source)}`} aria-pressed={s.selected === stream.source} onClick={() => s.onSelect(stream.source)}>{label(stream.source)}</button></td>
+          <td className="ob-site-flow-arrow" aria-hidden="true">→</td>
+          <td><button className="ob-site-flow-asset" data-asset-id={stream.target} type="button" aria-label={`${lang === 'es' ? 'Seleccionar equipo' : 'Select equipment'} ${label(stream.target)}`} aria-pressed={s.selected === stream.target} onClick={() => s.onSelect(stream.target)}>{label(stream.target)}</button></td>
+          <td className="ob-site-flow-evidence"><code>{stream.id}</code><small>{lang === 'es' ? 'tasa nominal; no es telemetría' : 'authored rate; not plant telemetry'}</small></td>
+        </tr>)}</tbody>
+      </table>
     </div>
   </section>;
 }
