@@ -1,4 +1,4 @@
-import type { LiveReconciliation, Observation } from '../lib/contract.types';
+import type { LiveHuber, LiveReconciliation, Observation } from '../lib/contract.types';
 
 export const GATEWAY_REQUEST_TIMEOUT_MS = 5_000;
 
@@ -37,6 +37,7 @@ type SnapshotEnvelope = {
   graph_revision: string;
   records: Observation[];
   analysis?: LiveReconciliation;
+  huber?: LiveHuber;
 };
 
 function isEnvelope(value: unknown): value is SnapshotEnvelope {
@@ -50,7 +51,7 @@ function isEnvelope(value: unknown): value is SnapshotEnvelope {
 
 type GatewayRequest = {
   url: string; token: string; graphRevision: string; signal?: AbortSignal;
-  timeoutMs?: number; fetcher?: typeof fetch; includeAnalysis?: boolean;
+  timeoutMs?: number; fetcher?: typeof fetch; includeAnalysis?: boolean; huberSigma?: readonly number[];
 };
 
 export async function readGatewaySnapshot({
@@ -61,6 +62,7 @@ export async function readGatewaySnapshot({
   timeoutMs = GATEWAY_REQUEST_TIMEOUT_MS,
   fetcher = fetch,
   includeAnalysis = true,
+  huberSigma,
 }: GatewayRequest): Promise<SnapshotEnvelope> {
   const endpoint = new URL(url);
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(endpoint.hostname);
@@ -81,7 +83,15 @@ export async function readGatewaySnapshot({
   }, timeoutMs);
 
   try {
-    const response = await fetcher(`${url.replace(/\/$/, '')}/api/observations${includeAnalysis ? '?analysis=flotation' : ''}`, {
+    if (huberSigma && (huberSigma.length !== 3 || huberSigma.some(v => !Number.isFinite(v) || v < 1e-6 || v > 1e6))) {
+      throw new Error('Invalid Huber uncertainty');
+    }
+    const query = new URLSearchParams();
+    if (includeAnalysis) {
+      query.set('analysis', 'flotation');
+      if (huberSigma) query.set('sigma', huberSigma.join(','));
+    }
+    const response = await fetcher(`${url.replace(/\/$/, '')}/api/observations${query.size ? `?${query}` : ''}`, {
       headers: { Authorization: `Bearer ${token}` },
       signal: request.signal,
       cache: 'no-store',

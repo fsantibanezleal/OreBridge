@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "live-huber.schema.json",
+  "title": "LiveHuber",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "engine",
+    "state",
+    "reason",
+    "unit",
+    "tag_ids",
+    "sigma",
+    "delta",
+    "sequence",
+    "times",
+    "measured",
+    "estimates",
+    "scores",
+    "iterations",
+    "converged"
+  ],
+  "properties": {
+    "schema": {
+      "const": "orebridge.live-huber/v1"
+    },
+    "engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "source_sha256"
+      ],
+      "properties": {
+        "id": {
+          "const": "orebridge.reference.robust_reconcile"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "state": {
+      "enum": [
+        "available",
+        "unavailable"
+      ]
+    },
+    "reason": {
+      "enum": [
+        null,
+        "missing",
+        "invalid",
+        "skew",
+        "outside-domain",
+        "solver-unavailable"
+      ]
+    },
+    "unit": {
+      "const": "t/h"
+    },
+    "tag_ids": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "sigma": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number",
+        "minimum": 1e-06,
+        "maximum": 1000000
+      }
+    },
+    "delta": {
+      "const": 1.5
+    },
+    "sequence": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "times": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "measured": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "number"
+      }
+    },
+    "estimates": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "scores": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "iterations": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 30
+    },
+    "converged": {
+      "type": "boolean"
+    }
+  }
+}

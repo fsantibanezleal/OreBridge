@@ -187,6 +187,7 @@ export interface paths {
             parameters: {
                 query?: {
                     analysis?: "flotation";
+                    sigma?: string;
                 };
                 header?: never;
                 path?: never;
@@ -208,6 +209,7 @@ export interface paths {
                             graph_revision: string;
                             records: components["schemas"]["Observation"][];
                             analysis?: components["schemas"]["LiveReconciliation"];
+                            huber?: components["schemas"]["LiveHuber"];
                         };
                     };
                 };
@@ -703,6 +705,34 @@ export interface components {
             times: string[];
             measured: number[];
             estimates: number[];
+        };
+        /** LiveHuber */
+        LiveHuber: {
+            /** @constant */
+            schema: "orebridge.live-huber/v1";
+            engine: {
+                /** @constant */
+                id: "orebridge.reference.robust_reconcile";
+                version: string;
+                source_sha256: string;
+            };
+            /** @enum {unknown} */
+            state: "available" | "unavailable";
+            /** @enum {unknown} */
+            reason: null | "missing" | "invalid" | "skew" | "outside-domain" | "solver-unavailable";
+            /** @constant */
+            unit: "t/h";
+            tag_ids: string[];
+            sigma: number[];
+            /** @constant */
+            delta: 1.5;
+            sequence: number | null;
+            times: string[];
+            measured: number[];
+            estimates: number[];
+            scores: number[];
+            iterations: number;
+            converged: boolean;
         };
         /**
          * Readiness

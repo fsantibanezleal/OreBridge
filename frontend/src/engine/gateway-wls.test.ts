@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import graph from '../../../data/derived/plant.json';
-import type { LiveReconciliation, Observation, Plant } from '../lib/contract.types';
-import { admitGatewayWls } from './gateway-wls';
+import type { LiveHuber, LiveReconciliation, Observation, Plant } from '../lib/contract.types';
+import { admitGatewayHuber, admitGatewayWls } from './gateway-wls';
+import { flotationHuber } from './live-balance';
 
 const plant = graph as Plant;
 const now = Date.parse('2026-12-16T12:00:00Z');
@@ -32,5 +33,25 @@ describe('gateway WLS evidence', () => {
     expect(admitGatewayWls(unavailable, [], plant, now)).toEqual(unavailable);
     expect(admitGatewayWls({ ...unavailable, estimates: [1] }, [], plant, now)).toBeNull();
     expect(admitGatewayWls(null, [], plant, now)).toBeNull();
+  });
+});
+
+describe('gateway Huber evidence', () => {
+  it('binds numerical results to the snapshot and uncertainty settings', () => {
+    const sigma = [10, 2, 10];
+    const local = flotationHuber(rows, plant, now, sigma);
+    if (local.state !== 'available') throw new Error('Expected usable reference');
+    const huber: LiveHuber = { schema: 'orebridge.live-huber/v1', engine: {
+      id: 'orebridge.reference.robust_reconcile', version: 'test', source_sha256: 'a'.repeat(64) },
+      state: 'available', reason: null, unit: 't/h', tag_ids: ids, sequence: 42,
+      times: [time, time, time], sigma, delta: 1.5, measured: local.measured,
+      estimates: local.estimates, scores: local.scores, iterations: local.iterations, converged: local.converged };
+    expect(admitGatewayHuber(huber, sigma, rows, plant, now)).toEqual(huber);
+    for (const change of [{ sequence: 41 }, { sigma: [2, 2, 10] }, { scores: [0, 0, 0] },
+      { estimates: [723, 20, 700] }, { times: [time, time, 'bad'] }, { delta: 2 }]) {
+      expect(admitGatewayHuber({ ...huber, ...change }, sigma, rows, plant, now)).toBeNull();
+    }
+    expect(admitGatewayHuber(huber, sigma, rows, plant, now + 16000)).toBeNull();
+    expect(admitGatewayHuber(huber, [0, 2, 10], rows, plant, now)).toBeNull();
   });
 });
