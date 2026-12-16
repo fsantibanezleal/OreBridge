@@ -321,6 +321,9 @@ try {
     }
   }
   const spatial = await browser.newPage({ viewport: { width: 1600, height: 1100 } });
+  const sceneRuntimeErrors = [];
+  spatial.on('console', (message) => { if (message.type() === 'error') sceneRuntimeErrors.push(message.text()); });
+  spatial.on('pageerror', (error) => sceneRuntimeErrors.push(error.message));
   for (const area of areas) {
     await spatial.goto(`${baseUrl}/app?view=3d&area=${area}`, { waitUntil: 'domcontentloaded' });
     const scene = spatial.locator('.ob-scene-wrap');
@@ -345,6 +348,7 @@ try {
   const hoverCard = spatial.locator('.ob-scene-hovercard');
   await hoverCard.waitFor({ state: 'visible', timeout: 5000 }).catch(() => errors.push('crushing-stockpiling/3D: hovering a rendered asset does not show its data card'));
   if (await hoverCard.count() && !(await hoverCard.innerText()).includes('Run-of-mine stockpile')) errors.push('crushing-stockpiling/3D: hover card does not identify the hovered asset');
+  if (sceneRuntimeErrors.length) errors.push(`3D hover produced runtime errors: ${sceneRuntimeErrors.join('; ')}`);
   await spatial.close();
 } finally {
   await browser.close();
