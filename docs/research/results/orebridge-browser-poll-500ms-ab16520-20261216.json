@@ -1,0 +1,122 @@
+{
+  "schema": "orebridge.gateway-browser-screen/v1",
+  "harness_sha": "ab16520edb936eab432c1979caf5d0a8a1052b5e",
+  "build": "ab16520edb936eab432c1979caf5d0a8a1052b5e",
+  "preview_build": {
+    "version": "0.02.056",
+    "sha": "ab16520edb936eab432c1979caf5d0a8a1052b5e",
+    "built": "2026-12-16T16:12:42.744Z"
+  },
+  "harness_sha256": {
+    "scripts/measure_live_browser.py": "3a2c51e42d4a5a93e038fba96c09143e14c9ba41349432679422c5342e4d79e2",
+    "frontend/scripts/measure-live-browser.mjs": "e41606f5cedb5c321b86231a861ad79723e50abc71d9ced63af8ec85cac9c276"
+  },
+  "classification": "local synthetic diagnostic only",
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "logical_cpus": 32,
+    "host_cpu_percent": {
+      "p50": 14.0,
+      "p95": 17.77,
+      "p99": 18.914,
+      "max": 19.2
+    }
+  },
+  "protocol": {
+    "source_hz": 2.0,
+    "source_ticks": 23,
+    "tags": 16,
+    "assets": 36,
+    "streams": 47,
+    "transport": "loopback OPC UA and authenticated HTTP",
+    "source_data": "synthetic",
+    "site_capacity_qualified": false
+  },
+  "browser": {
+    "schema": "orebridge.live-browser-screen/v1",
+    "classification": "local simulator diagnostic, not field capacity acceptance",
+    "browser": "153.0.8010.12",
+    "node": "v24.14.1",
+    "os": "Windows 11 Pro",
+    "logicalCpus": 32,
+    "memoryBytes": 51250061312,
+    "viewport": [
+      1440,
+      900
+    ],
+    "jsHeapBytes": 10600000,
+    "durationSeconds": 5,
+    "appPollSeconds": 0.5,
+    "responses": 10,
+    "rendered": 10,
+    "repeated": 0,
+    "skipped": 0,
+    "unrendered": 0,
+    "errors": [],
+    "samples": [
+      {
+        "sequence": 1797437794559819,
+        "sourceToVisibleMs": 499,
+        "responseToVisibleMs": 38.54290000000037
+      },
+      {
+        "sequence": 1797437795067773,
+        "sourceToVisibleMs": 456,
+        "responseToVisibleMs": 8.080999999999221
+      },
+      {
+        "sequence": 1797437795569001,
+        "sourceToVisibleMs": 460,
+        "responseToVisibleMs": 6.701500000000124
+      },
+      {
+        "sequence": 1797437796058528,
+        "sourceToVisibleMs": 469,
+        "responseToVisibleMs": 8.729699999999866
+      },
+      {
+        "sequence": 1797437796568017,
+        "sourceToVisibleMs": 476,
+        "responseToVisibleMs": 9.71429999999964
+      },
+      {
+        "sequence": 1797437797068341,
+        "sourceToVisibleMs": 464,
+        "responseToVisibleMs": 9.221599999999853
+      },
+      {
+        "sequence": 1797437797568717,
+        "sourceToVisibleMs": 461,
+        "responseToVisibleMs": 9.171700000000783
+      },
+      {
+        "sequence": 1797437798068177,
+        "sourceToVisibleMs": 458,
+        "responseToVisibleMs": 6.652299999999741
+      },
+      {
+        "sequence": 1797437798565012,
+        "sourceToVisibleMs": 452,
+        "responseToVisibleMs": 5.8923999999988155
+      },
+      {
+        "sequence": 1797437799076318,
+        "sourceToVisibleMs": 482,
+        "responseToVisibleMs": 7.107700000000477
+      }
+    ],
+    "sourceToVisibleMs": {
+      "p50": 461,
+      "p95": 499,
+      "p99": 499,
+      "max": 499
+    },
+    "responseToVisibleMs": {
+      "p50": 8.080999999999221,
+      "p95": 38.54290000000037,
+      "p99": 38.54290000000037,
+      "max": 38.54290000000037
+    }
+  }
+}
