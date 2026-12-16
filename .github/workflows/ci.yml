@@ -119,3 +119,13 @@ jobs:
         run: python scripts/check_content_standards.py
       - name: CI budget, no training, trunk-only triggers (ADR-0074)
         run: python scripts/check_ci_budget.py
+
+      - name: Retain the validated main site for Pages
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: orebridge-site-${{ github.sha }}
+          path: frontend/dist
+          include-hidden-files: true
+          retention-days: 2
+          if-no-files-found: error
