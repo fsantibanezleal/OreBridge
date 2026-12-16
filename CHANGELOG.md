@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.077] - 2026-12-16
+
+- Reject historian responses whose freshness basis differs from the selected live tag.
+
 ## [0.02.076] - 2026-12-16
 
 - Expand capacity instrumentation and preserve process topology in generated workloads.
