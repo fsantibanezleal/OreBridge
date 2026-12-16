@@ -21,3 +21,17 @@ The gateway reuses one OPC UA session across serialized polls. A failed read dis
 ## Local end-to-end journey
 
 Build the frontend, install the API and browser dependencies, then run `python scripts/check_live_browser_journey.py`. The check starts a loopback-only OPC UA simulator, the read-only gateway and a Vite preview. It verifies source connection, the observed trend history, Focus status and disconnect. The simulator uses synthetic values and does not establish an operating-site connection. This local browser check is intentionally outside CI.
+
+## Site-local commissioning evidence
+
+After configuring the authorized gateway environment, run
+`python scripts/commission_readonly_gateway.py --output <new-file-in-device-data-root> --samples 3 --interval 1`.
+The command reads only the configured nodes, records the graph hash, tag coverage,
+timestamps, quality, bounded refusal reasons and timings, and closes the session.
+It omits raw values, node IDs, endpoint addresses and credentials. Store the
+report locally under the site's data handling rules. Existing files are never
+overwritten. Exit 0 means every configured tag passed every sample, 1 means
+rejected observations or an unavailable source, and 2 means invalid configuration.
+Use a trusted encrypted remote connection for site commissioning. A passing
+sample does not establish physical sensor health, semantic mapping correctness,
+surveyed geometry or operator acceptance.

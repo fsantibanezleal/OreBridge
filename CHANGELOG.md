@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.038] - 2026-12-16
+
+- Add bounded local read-only gateway commissioning evidence.
+
 ## [0.02.037] - 2026-12-16
 
 - Explain per-tag live observation refusals in English and Spanish.
