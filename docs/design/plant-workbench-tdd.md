@@ -70,3 +70,4 @@ These are product acceptance tests, not only code checks. A test fails if a diff
 | TDD-23 | Release asset hashes and source tag match the exact deployed commit. The Zenodo GitHub integration produces exactly one software concept record for the current release. |
 
 | TDD-25 | At desktop widths verify all area schematic boundaries fit the scroll region, detail mode enlarges the SVG and allows keyboard scrolling, and fit restores the full drawing. Check EN/ES, focus and narrow-screen access. |
+| TDD-26 | Verify shared material isolation, nested asset ownership and zero writes for unchanged emphasis. Measure legacy traversal and cached updates on the authored 36-asset and generated 100-asset scenes; report CPU-only limits. |

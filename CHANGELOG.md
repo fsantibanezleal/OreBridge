@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.024] - 2026-12-16
+
+- Cache 3D equipment materials and update emphasis only when selection changes.
+
 ## [0.02.023] - 2026-12-16
 
 - Fit area schematics to the desktop viewport and retain an explicit full-scale detail view.
