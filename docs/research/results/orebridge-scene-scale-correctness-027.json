@@ -1,0 +1,101 @@
+{
+  "schema": "orebridge.scene-scale-correctness/v1",
+  "build": "b20f81fa673d130b6af94b994fa39375316f3737",
+  "version": "0.02.027",
+  "sourceGraphSha256": "22e19a8d03c279d489f58412f6a3c6083e43f6dc63473a7c3189eb6a6a6a64e0",
+  "scope": "Generated graph functional check only; no capacity or site claim",
+  "startedAt": "2026-12-16T08:04:39.009Z",
+  "scales": [
+    {
+      "assets": 36,
+      "streams": 47,
+      "selected": [
+        "PIT",
+        "MOT",
+        "MOT",
+        "CON"
+      ],
+      "errors": [],
+      "passed": true,
+      "canvasSample": {
+        "quantizedColors": 79
+      }
+    },
+    {
+      "assets": 100,
+      "streams": 111,
+      "selected": [
+        "PIT",
+        "MOT",
+        "CAP-00064",
+        "CAP-00015"
+      ],
+      "errors": [],
+      "passed": true,
+      "canvasSample": {
+        "quantizedColors": 90
+      }
+    },
+    {
+      "assets": 250,
+      "streams": 261,
+      "selected": [
+        "PIT",
+        "MOT",
+        "CAP-00214",
+        "CAP-00090"
+      ],
+      "errors": [],
+      "passed": true,
+      "canvasSample": {
+        "quantizedColors": 95
+      }
+    },
+    {
+      "assets": 500,
+      "streams": 511,
+      "selected": [
+        "PIT",
+        "MOT",
+        "CAP-00464",
+        "CAP-00215"
+      ],
+      "errors": [],
+      "passed": true,
+      "canvasSample": {
+        "quantizedColors": 106
+      }
+    },
+    {
+      "assets": 1000,
+      "streams": 1011,
+      "selected": [
+        "PIT",
+        "MOT",
+        "CAP-00964",
+        "CAP-00465"
+      ],
+      "errors": [],
+      "passed": true,
+      "canvasSample": {
+        "quantizedColors": 110
+      }
+    },
+    {
+      "assets": 2000,
+      "streams": 2011,
+      "selected": [
+        "PIT",
+        "MOT",
+        "CAP-01964",
+        "CAP-00965"
+      ],
+      "errors": [],
+      "passed": true,
+      "canvasSample": {
+        "quantizedColors": 132
+      }
+    }
+  ],
+  "browser": "153.0.8010.12"
+}
