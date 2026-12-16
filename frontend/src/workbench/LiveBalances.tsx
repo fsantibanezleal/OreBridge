@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useShellLang } from '@fasl-work/caos-app-shell';
-import { BALANCE_MAX_SKEW_MS, LIVE_BALANCES, flotationHuber, flotationMassPull, flotationReconciliation, liveBalance } from '../engine/live-balance';
+import { BALANCE_MAX_SKEW_MS, LIVE_BALANCES, flotationHuber, flotationMassPull, flotationReconciliation, liveBalance, waterBoundaryVolume } from '../engine/live-balance';
 import { formatValue } from './model';
 import type { ViewState } from './views';
 
@@ -58,9 +58,26 @@ export function LiveBalances({ s, assets }: { s: ViewState; assets?: string[] })
             : reasons[reconciliation.reason][lang]}</p>}
         </section>}
         {d.asset === 'FL1' && <LiveHuber s={s} />}
+        {d.asset === 'PWT' && <LiveWaterWindow s={s} />}
         <small>{lang === 'es' ? 'Ventana máxima' : 'Maximum time spread'} · {BALANCE_MAX_SKEW_MS / 1000} s</small>
       </article>;
     })}
+  </section>;
+}
+
+function LiveWaterWindow({ s }: { s: ViewState }) {
+  const lang = useShellLang();
+  const result = waterBoundaryVolume(s.history, s.plant, s.now);
+  return <section aria-label={lang === 'es' ? 'Volumen neto observado' : 'Observed net volume'}>
+    <h5>{lang === 'es' ? 'Volumen neto en límites medidos' : 'Net measured boundary volume'}</h5>
+    {result.state === 'available' ? <>
+      <strong>{formatValue(result.volume, lang, 3)} m³</strong>
+      <p className="ob-note">{new Date(result.start).toISOString()} → {new Date(result.end).toISOString()}
+        {' · '}{result.samples} {lang === 'es' ? 'muestras' : 'samples'}</p>
+    </> : <p>{lang === 'es' ? 'Se requieren dos muestras recientes y continuas.' : 'Two recent, continuous samples are required.'}</p>}
+    <p className="ob-note">{lang === 'es'
+      ? 'Integral trapezoidal de entrada menos salida. Excluye límites no medidos. El cambio de inventario requiere confirmar todos los flujos.'
+      : 'Trapezoidal integral of inflow minus outflow. Unmeasured boundaries are excluded. Inventory change requires confirmation of all flows.'}</p>
   </section>;
 }
 
