@@ -1,6 +1,8 @@
+import lock from '../../../data/sources/engines.lock.json';
 import type { EngineEvidence, Observation, Plant } from '../lib/contract.types';
 import { liveValue } from '../workbench/model';
 
+const VERSION = lock.sources.find(s => s.id === 'CAOS_ChancaDEM')!.version;
 const COMMIT = 'f767a1434cbfcf1599374787faf5ef986a802d5b';
 const SHA256 = '63418c158cdfc7d8ebd32ffcb751d3fb8e5d12c1a4d5629f4a31e3ec021cebc2';
 const SOURCE = `https://github.com/fsantibanezleal/CAOS_ChancaDEM/blob/${COMMIT}/data/derived/G01/trace.json`;
@@ -10,7 +12,7 @@ export function chancademPower(evidence: EngineEvidence, records: Observation[],
   if (!confirmed) return { state: 'unavailable', reason: 'basis' } as const;
   const refs = evidence.records.filter(r => r.id === 'CAOS_ChancaDEM' && r.asset_id === 'CR1');
   const ref = refs[0];
-  if (refs.length !== 1 || ref.lane !== 'upstream_replay' || ref.version !== '0.11.000' ||
+  if (refs.length !== 1 || ref.lane !== 'upstream_replay' || ref.version !== VERSION ||
       ref.commit !== COMMIT || ref.source_sha256 !== SHA256 || ref.source_url !== SOURCE) {
     return { state: 'unavailable', reason: 'reference' } as const;
   }
