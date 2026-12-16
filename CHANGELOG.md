@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.039] - 2026-12-16
+
+- Preserve the independently replayed, rejected causal peer reconstruction experiment.
+
 ## [0.02.038] - 2026-12-16
 
 - Add bounded local read-only gateway commissioning evidence.
