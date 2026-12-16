@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.029] - 2026-12-16
+
+- Record the rejected causal channel mixture experiment and its independent count audit.
+
 ## [0.02.028] - 2026-12-16
 
 - Share the generated plant workload and add a functional scene scale screen.
