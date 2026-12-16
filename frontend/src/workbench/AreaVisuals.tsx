@@ -455,9 +455,47 @@ export function SitePlanView({ s }: { s: ViewState }) {
         })}
       </svg></div>
       <div className="ob-plan-legend"><span><i className="ob-plan-swatch mine"/>{lang === 'es' ? 'Minería' : 'Mining'}</span><span><i className="ob-plan-swatch process"/>{lang === 'es' ? 'Proceso' : 'Process'}</span><span><i className="ob-plan-swatch water"/>{lang === 'es' ? 'Agua/solución' : 'Water/solution'}</span>{s.scope === 'water-balance' && <span>{model.coreAssets.length} {lang === 'es' ? 'activos participantes en 8 áreas de planta' : 'participating assets across 8 plant areas'}</span>}<span>{lang === 'es' ? 'Los valores de referencia no son telemetría de sitio.' : 'Authored reference values are not site telemetry.'}</span></div>
+      {selectedArea && s.scope !== 'water-balance' && <AreaPlanFlowLedger s={s} model={model}/>}
       {s.scope === 'global' && <AreaPreview s={s} areaId={previewArea}/>}
     </div>
   </AtlasFrame>;
+}
+
+function AreaPlanFlowLedger({ s, model }: { s: ViewState; model: AreaModel }) {
+  const lang = useShellLang();
+  const flows = [
+    ...model.incoming.map((stream) => ({ stream, direction: 'in' as const })),
+    ...model.internalStreams.map((stream) => ({ stream, direction: 'area' as const })),
+    ...model.outgoing.map((stream) => ({ stream, direction: 'out' as const })),
+  ];
+  const assets = new Map(model.assets.map((asset) => [asset.id, asset]));
+  const label = (id: string) => `${id} · ${assets.get(id)?.name[lang] ?? id}`;
+  const title = lang === 'es' ? 'Corrientes de proceso del área' : 'Area process streams';
+  if (!flows.length) return <section className="ob-site-flow-ledger" aria-label={title} data-area-flow-ledger={model.scope}>
+    <div><span className="ob-eyebrow">{lang === 'es' ? 'CONTEXTO DE PROCESO' : 'PROCESS CONTEXT'}</span><h3>{title}</h3></div>
+    <p className="ob-area-empty">{lang === 'es' ? 'El contrato no define corrientes para esta área.' : 'The contract defines no streams for this area.'}</p>
+  </section>;
+  return <section className="ob-site-flow-ledger" aria-label={title} data-area-flow-ledger={model.scope}>
+    <div className="ob-site-flow-heading">
+      <div><span className="ob-eyebrow">{lang === 'es' ? 'CONTEXTO DE PROCESO' : 'PROCESS CONTEXT'}</span><h3>{title}</h3></div>
+      <span>{model.internalStreams.length} {lang === 'es' ? 'internas' : 'in-area'} · {model.incoming.length} {lang === 'es' ? 'entradas' : 'in'} · {model.outgoing.length} {lang === 'es' ? 'salidas' : 'out'}</span>
+    </div>
+    <div className="ob-site-flow-grid">
+      {flows.map(({ stream, direction }) => <article className={`ob-site-flow-card ${direction}`} key={stream.id} data-stream-id={stream.id}>
+        <div className="ob-site-flow-card-head">
+          <span className={`ob-flow-dir ${direction === 'area' ? 'in' : direction}`}>{direction === 'area' ? (lang === 'es' ? 'ÁREA' : 'IN-AREA') : direction === 'in' ? 'IN' : 'OUT'}</span>
+          <span>{streamMaterialLabel(stream.material, lang)}</span>
+          <strong>{formatValue(stream.nominal, lang, 1)} <small>{stream.unit}</small></strong>
+        </div>
+        <div className="ob-site-flow-endpoints">
+          <button type="button" aria-label={`${lang === 'es' ? 'Seleccionar equipo' : 'Select equipment'} ${label(stream.source)}`} aria-pressed={s.selected === stream.source} onClick={() => s.onSelect(stream.source)}>{label(stream.source)}</button>
+          <span aria-hidden="true">→</span>
+          <button type="button" aria-label={`${lang === 'es' ? 'Seleccionar equipo' : 'Select equipment'} ${label(stream.target)}`} aria-pressed={s.selected === stream.target} onClick={() => s.onSelect(stream.target)}>{label(stream.target)}</button>
+        </div>
+        <small className="ob-site-flow-source">{stream.id} · {lang === 'es' ? 'tasa nominal de referencia; no es telemetría' : 'authored nominal rate; not plant telemetry'}</small>
+      </article>)}
+    </div>
+  </section>;
 }
 
 function EquipmentNode({ s, model, asset, position }: { s: ViewState; model: AreaModel; asset: Asset; position: XY }) {

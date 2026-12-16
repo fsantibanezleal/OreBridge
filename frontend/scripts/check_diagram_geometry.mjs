@@ -1,4 +1,5 @@
 import { chromium } from 'playwright';
+import { readFile } from 'node:fs/promises';
 
 const baseUrl = process.argv[2] ?? 'http://127.0.0.1:4199';
 const areas = [
@@ -17,6 +18,17 @@ const expectedNodes = {
   utilities: 5,
 };
 const expectedPlanAssets = { ...expectedNodes, 'water-balance': 22 };
+const areaAssetIds = {
+  'mine-extraction': ['PIT', 'SHV', 'TRK'],
+  'crushing-stockpiling': ['ROM', 'CV1', 'CR1', 'SC1', 'CR2'],
+  grinding: ['BIN', 'SAG', 'BAL', 'PU1', 'CY1', 'MOT'],
+  flotation: ['FL1', 'FL2', 'RGM'],
+  'leach-sx-ew': ['HEP', 'LCH', 'PLS', 'SX1', 'SX2', 'EW1', 'CAT', 'RAF'],
+  'thickening-filtration': ['CTH', 'FIL', 'CON'],
+  tailings: ['TTH', 'TSF', 'MON'],
+  utilities: ['PU2', 'PWT', 'MWT', 'ACD', 'SUB'],
+};
+const referencePlant = JSON.parse(await readFile(new URL('../../data/derived/plant.json', import.meta.url), 'utf8'));
 let browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1600, height: 1200 }, deviceScaleFactor: 1 });
 const errors = [];
@@ -96,6 +108,42 @@ try {
       });
       if (planResult.issues.length) errors.push(`${language}/${area}/site-plan: ${planResult.issues.join('; ')}`);
       console.log(`${language}/${area}/site-plan: ${planResult.count} assets, ${planResult.issues.length ? planResult.issues.join('; ') : 'no overlap or clipping'}`);
+      if (area !== 'water-balance') {
+        const expectedStreams = referencePlant.streams.filter((stream) => areaAssetIds[area].includes(stream.source) || areaAssetIds[area].includes(stream.target));
+        const ledger = page.locator(`[data-area-flow-ledger="${area}"]`);
+        await ledger.waitFor({ state: 'visible', timeout: 10000 }).catch(() => errors.push(`${language}/${area}/site-plan: area flow ledger is missing`));
+        const ledgerResult = await ledger.evaluate((root) => {
+          const plan = document.querySelector('.ob-site-plan');
+          const region = plan?.closest('.ob-diagram-scroll');
+          const cards = [...root.querySelectorAll('[data-stream-id]')];
+          return {
+            count: cards.length,
+            ids: cards.map((card) => card.getAttribute('data-stream-id')),
+            provenance: cards.every((card) => /not plant telemetry|no es telemetría/i.test(card.querySelector('.ob-site-flow-source')?.textContent ?? '')),
+            endpoints: cards.every((card) => card.querySelectorAll('.ob-site-flow-endpoints button').length === 2),
+            belowPlan: !!plan && !!region && root.getBoundingClientRect().top >= region.getBoundingClientRect().bottom - 1,
+            width: root.getBoundingClientRect().width,
+            scrollWidth: root.scrollWidth,
+          };
+        });
+        const expectedIds = new Set(expectedStreams.map(({ id }) => id));
+        if (ledgerResult.count !== expectedIds.size || ledgerResult.ids.some((id) => !expectedIds.has(id)) || !ledgerResult.provenance || !ledgerResult.endpoints || !ledgerResult.belowPlan || ledgerResult.scrollWidth > ledgerResult.width + 1) {
+          errors.push(`${language}/${area}/site-plan: stream detail does not match the canonical graph or is obscured (${JSON.stringify(ledgerResult)})`);
+        }
+        const endpoints = await ledger.locator('.ob-site-flow-endpoints button').all();
+        let endpoint;
+        for (const candidate of endpoints) {
+          const id = (await candidate.innerText()).split(' · ')[0];
+          if (areaAssetIds[area].includes(id)) { endpoint = candidate; break; }
+        }
+        if (!endpoint) throw new Error(`${language}/${area}: no selectable in-area stream endpoint`);
+        const selectedId = (await endpoint.innerText()).split(' · ')[0];
+        await endpoint.click();
+        const selected = await page.locator('.ob-site-plan .ob-plan-asset-dot[aria-pressed="true"]').count();
+        const inspectorId = await page.locator('.ob-asset-inspector').first().getAttribute('data-asset-inspector').catch(() => null);
+        if (!selected || inspectorId !== selectedId) errors.push(`${language}/${area}/site-plan: stream endpoint selection did not update its equipment inspector (${selectedId}, ${inspectorId})`);
+        console.log(`${language}/${area}/site-plan: ${ledgerResult.count} graph-matched streams with selectable endpoints and provenance`);
+      }
     }
   }
   await page.close();
@@ -231,6 +279,46 @@ try {
     await mobile.close();
     await browser.close();
     browser = await chromium.launch({ headless: true });
+  }
+  for (const focus of [false, true]) {
+    for (const width of [1440, 390]) {
+      const height = width === 390 ? 844 : 900;
+      const flowPage = await browser.newPage({ viewport: { width, height } });
+      await flowPage.goto(`${baseUrl}/app?area=leach-sx-ew&asset=HEP&view=site-plan${focus ? '&focus=1' : ''}`, { waitUntil: 'networkidle' });
+      const ledger = flowPage.locator('[data-area-flow-ledger="leach-sx-ew"]');
+      await ledger.waitFor({ state: 'visible', timeout: 15000 });
+      const result = await ledger.evaluate(async (element, { width, focus }) => {
+        const root = width <= 900
+          ? focus ? element.closest('.ob-focus-workspace') : document.scrollingElement
+          : element.closest('.ob-view-surface');
+        if (!root) return { missingRoot: true };
+        const rootBounds = () => width <= 900 && !focus
+          ? { top: 0, bottom: innerHeight }
+          : root.getBoundingClientRect();
+        const checkCard = async (card) => {
+          card.scrollIntoView({ block: 'nearest' });
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          const r = rootBounds(), c = card.getBoundingClientRect();
+          return c.top >= r.top - 1 && c.bottom <= r.bottom + 1;
+        };
+        const cards = [...element.querySelectorAll('[data-stream-id]')];
+        const firstReachable = await checkCard(cards[0]);
+        const lastReachable = await checkCard(cards.at(-1));
+        return {
+          missingRoot: false,
+          scrollTop: root.scrollTop,
+          firstReachable,
+          lastReachable,
+          pageWidth: document.documentElement.scrollWidth,
+          viewportWidth: innerWidth,
+        };
+      }, { width, focus });
+      const reachable = !result.missingRoot && result.firstReachable && result.lastReachable
+        && result.scrollTop > 0 && result.pageWidth === result.viewportWidth;
+      if (!reachable) errors.push(`${focus ? 'focus/' : ''}${width}px/site-plan-flow: ledger is not reachable in its scroll surface (${JSON.stringify(result)})`);
+      console.log(`${focus ? 'focus/' : ''}${width}px/site-plan-flow: ${reachable ? 'full area stream ledger reachable without page-width overflow' : `FAILED ${JSON.stringify(result)}`}`);
+      await flowPage.close();
+    }
   }
   const spatial = await browser.newPage({ viewport: { width: 1600, height: 1100 } });
   for (const area of areas) {
