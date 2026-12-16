@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "site-layout.schema.json",
+  "title": "Operator supplied site geometry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "graph_id", "graph_revision", "site_label", "provenance", "assets"],
+  "properties": {
+    "schema": {"const": "orebridge.site-layout/v1"},
+    "graph_id": {"type": "string", "minLength": 1},
+    "graph_revision": {"type": "string", "minLength": 1},
+    "site_label": {"type": "string", "minLength": 1, "maxLength": 120},
+    "provenance": {"const": "operator_supplied_unverified"},
+    "assets": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "position", "size"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "position": {"$ref": "#/$defs/vector"},
+          "size": {"type": "array", "minItems": 3, "maxItems": 3,
+            "items": {"type": "number", "exclusiveMinimum": 0, "maximum": 1000000}}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "vector": {"type": "array", "minItems": 3, "maxItems": 3,
+      "items": {"type": "number", "minimum": -1000000, "maximum": 1000000}}
+  }
+}

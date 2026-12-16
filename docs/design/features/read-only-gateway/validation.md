@@ -10,4 +10,5 @@
 | GW-106 | Read a real loopback historian and exercise truncation. Additional API and browser refusal checks cover unknown tags, credentials, limits, windows and mismatched samples. | `tests/test_gateway_history.py::test_adversarial_real_opc_historian_values_and_truncation` |
 | GW-107 | Deliver active and inactive conditions through a real loopback OPC UA subscription. Reject unbound, regressing and malformed events and unauthorized requests. | `tests/test_gateway_alarms.py::test_adversarial_real_opc_alarm_subscription` |
 | GW-108 | Start a second real OPC UA client after a condition becomes active. Verify refresh recovers its retained state and completes only after both markers. | `tests/test_gateway_alarms.py::test_adversarial_real_opc_alarm_subscription` |
+| GW-109 | Reject mismatched revisions, missing or duplicate assets, invalid geometry and unauthorized access. Browser checks also cover reference stream preservation and gateway errors. | `tests/test_site_layout.py::test_adversarial_invalid_layout_fails_closed` |
 

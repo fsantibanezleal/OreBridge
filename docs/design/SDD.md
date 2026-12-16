@@ -1,5 +1,10 @@
 # Software design document: OreBridge
 
+The optional site-layout overlay binds operator-supplied metric geometry to
+every canonical asset at a specific graph revision. Gateway and browser
+validate the entire document before use. The overlay leaves reference
+topology, rates and replay unchanged and carries unverified provenance.
+
 Status: revised product design, 2026-12-05. The global-plus-area visual architecture and acceptance criteria are specified in [plant-workbench-sdd.md](plant-workbench-sdd.md) and [plant-workbench-tdd.md](plant-workbench-tdd.md). The previous single-global-diagram behavior does not satisfy this design. The visual and reference review is recorded in [visual-reference-review.md](visual-reference-review.md).
 
 ## Problem and non-goals

@@ -49,6 +49,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/engines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Validated read-only document */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EngineEvidence"];
+                    };
+                };
+                /** @description Explicit unavailable state */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnavailableBody"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/history/{tag_id}": {
         parameters: {
             query?: never;
@@ -185,6 +229,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/observations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    analysis?: "flotation";
+                    sigma?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authenticated read-only observation snapshot */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @constant */
+                            schema: "orebridge.observations/v1";
+                            /** @constant */
+                            source: "site-opc-ua";
+                            graph_revision: string;
+                            records: components["schemas"]["Observation"][];
+                            analysis?: components["schemas"]["LiveReconciliation"];
+                            huber?: components["schemas"]["LiveHuber"];
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/plant": {
         parameters: {
             query?: never;
@@ -208,50 +306,6 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["PlantGraph"];
-                    };
-                };
-                /** @description Explicit unavailable state */
-                503: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["UnavailableBody"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/engines": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Validated read-only document */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["EngineEvidence"];
                     };
                 };
                 /** @description Explicit unavailable state */
@@ -317,7 +371,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/observations": {
+    "/api/site-layout": {
         parameters: {
             query?: never;
             header?: never;
@@ -326,36 +380,38 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: {
-                    analysis?: "flotation";
-                    sigma?: string;
-                };
+                query?: never;
                 header?: never;
                 path?: never;
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                /** @description Authenticated read-only observation snapshot */
+                /** @description Validated operator-supplied geometry */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": {
-                            /** @constant */
-                            schema: "orebridge.observations/v1";
-                            /** @constant */
-                            source: "site-opc-ua";
-                            graph_revision: string;
-                            records: components["schemas"]["Observation"][];
-                            analysis?: components["schemas"]["LiveReconciliation"];
-                            huber?: components["schemas"]["LiveHuber"];
-                        };
+                        "application/json": components["schemas"]["SiteLayout"];
                     };
                 };
                 /** @description Authentication required */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Layout not configured */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid site configuration */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -1034,6 +1090,20 @@ export interface components {
                 /** @enum {unknown} */
                 quality: "good" | "bad" | "unknown";
                 message: string;
+            }[];
+        };
+        SiteLayout: {
+            /** @constant */
+            schema: "orebridge.site-layout/v1";
+            graph_id: string;
+            graph_revision: string;
+            site_label: string;
+            /** @constant */
+            provenance: "operator_supplied_unverified";
+            assets: {
+                id: string;
+                position: number[];
+                size: number[];
             }[];
         };
         entry: {
