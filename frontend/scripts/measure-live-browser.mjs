@@ -1,0 +1,70 @@
+// Local integration measurement. The Python harness supplies the simulator URL.
+import { chromium } from 'playwright';
+import { performance } from 'node:perf_hooks';
+import { cpus, totalmem, version } from 'node:os';
+import { setTimeout as delay } from 'node:timers/promises';
+
+const { OREBRIDGE_PREVIEW_URL: base, OREBRIDGE_LOCAL_GATEWAY: gateway,
+  OREBRIDGE_LOCAL_TOKEN: token } = process.env;
+const seconds = Number(process.env.OREBRIDGE_MEASURE_SECONDS ?? 20);
+if (!base || !gateway || !token || !Number.isFinite(seconds) || seconds < 5) {
+  throw new Error('Local preview, gateway, token and duration of at least five seconds are required');
+}
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const errors = [], samples = [], pending = new Set();
+let measuring = false, responses = 0, unrendered = 0, repeated = 0, lastSourceTime = null;
+page.on('pageerror', e => errors.push(String(e)));
+page.on('response', response => {
+  if (!measuring || response.url() !== gateway + '/api/observations') return;
+  const task = (async () => {
+    const received = performance.now();
+    responses++;
+    try {
+      if (!response.ok()) throw Error('gateway response failed');
+      const record = (await response.json()).records.find(r => r.tag_id === 'FL1.feed');
+      if (!record || record.quality !== 'good' || !Number.isFinite(record.value)) throw Error('missing feed');
+      if (record.source_time === lastSourceTime) { repeated++; return; }
+      lastSourceTime = record.source_time;
+      const expected = record.value.toLocaleString('en', { maximumFractionDigits: 2 });
+      await page.waitForFunction(value => [...document.querySelectorAll('.ob-asset-card')]
+        .some(card => card.textContent?.includes('FL1 ·') && card.querySelector('b')?.textContent?.trim().split(/\s+/)[0] === value),
+      expected, { timeout: 1500 });
+      samples.push({ sequence: record.sequence, sourceToVisibleMs: Date.now() - Date.parse(record.source_time),
+        responseToVisibleMs: performance.now() - received });
+    } catch (e) { unrendered++; errors.push(String(e)); }
+  })();
+  pending.add(task);
+  void task.finally(() => pending.delete(task));
+});
+const summary = values => {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const q = p => sorted[Math.min(sorted.length - 1, Math.ceil(p * sorted.length) - 1)];
+  return { p50: q(.5), p95: q(.95), p99: q(.99), max: sorted.at(-1) };
+};
+try {
+  await page.goto(base + '/app?area=flotation&view=overview&asset=FL1');
+  await page.getByRole('tab', { name: 'Source', exact: true }).click();
+  await page.getByLabel('Gateway URL', { exact: true }).fill(gateway);
+  await page.getByLabel('Access token', { exact: true }).fill(token);
+  await page.getByRole('button', { name: 'Connect read-only', exact: true }).click();
+  await page.getByText('Read-only plant source', { exact: true }).waitFor();
+  await page.getByRole('tab', { name: 'Plant layout', exact: true }).click();
+  await page.locator('.ob-asset-card').filter({ hasText: /^FL1\b/ }).locator('b').waitFor();
+  measuring = true;
+  await delay(seconds * 1000);
+  measuring = false;
+  await Promise.all([...pending]);
+  const memory = await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null);
+  if (!samples.length) throw Error('No measured gateway responses rendered');
+  process.stdout.write(JSON.stringify({ schema: 'orebridge.live-browser-screen/v1',
+    classification: 'local simulator diagnostic, not field capacity acceptance',
+    browser: browser.version(), node: process.version, os: version(), logicalCpus: cpus().length,
+    memoryBytes: totalmem(), viewport: [1440, 900], jsHeapBytes: memory, durationSeconds: seconds,
+    appPollSeconds: 2, responses, rendered: samples.length, repeated, unrendered, errors, samples,
+    sourceToVisibleMs: summary(samples.map(s => s.sourceToVisibleMs)),
+    responseToVisibleMs: summary(samples.map(s => s.responseToVisibleMs)) }));
+} finally {
+  await browser.close();
+}

@@ -36,6 +36,20 @@ This is one developer workstation and one local process, with synthetic values a
 
 Issue #51 remains open for a named target-device profile, representative geometry and concurrency, combined browser rendering plus live update measurement, and a longer agreed latency budget. Issue #1 remains open until an authorized operating endpoint, certificates, verified tag/unit/asset map, surveyed geometry and operator acceptance exist. Public data remains explicitly synthetic. A site endpoint, credentials or telemetry are not inferred or fabricated by this study.
 
+## Combined browser screen
+
+Run the production preview from `frontend` on loopback with `npm run preview -- --host 127.0.0.1 --port 4174`.
+From the repository root run `python scripts/measure_live_browser.py --rate 2 --seconds 20 --output <path>`.
+The harness starts a local OPC UA simulator and authenticated read-only gateway,
+then drives the actual browser source controls. It measures the age of each
+newly rendered FL1 feed value from its source timestamp and the time from HTTP
+response to visible value. It records repeated source timestamps, unrendered
+responses, browser errors, host CPU, browser heap, preview build and harness
+hashes. The app polls every two seconds, so intermediate source updates are
+expected to be skipped. This screen does not measure every source update,
+large geometry, concurrent users or operating-site transport. Host load is
+recorded for interpretation and the result remains diagnostic.
+
 ## Reproduction
 
 From the repository root, install the pinned API requirements and run:
