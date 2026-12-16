@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.070] - 2026-12-16
+
+- Preserve the independently audited negative causal convolution result.
+
 ## [0.02.069] - 2026-12-16
 
 - Observe configured OPC UA alarm conditions with explicit incomplete coverage.
