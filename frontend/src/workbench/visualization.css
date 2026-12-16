@@ -549,5 +549,5 @@
 .ob-spatial-area-nav button { border-inline-start:3px solid var(--area-color); }
 .ob-spatial-area-nav small { opacity:.75; }
 .ob-spatial-envelopes { pointer-events:none; }
-.ob-spatial-envelopes polygon { fill:var(--area-color); fill-opacity:.055; stroke:var(--area-color); stroke-opacity:.65; stroke-width:2; stroke-dasharray:8 6; stroke-linejoin:round; }
+.ob-spatial-envelopes polygon { fill:var(--area-color); fill-opacity:.025; stroke:var(--area-color); stroke-opacity:0; stroke-width:2; stroke-dasharray:8 6; stroke-linejoin:round; }
 .ob-spatial-envelopes polygon.active { fill-opacity:.17; stroke-opacity:1; stroke-width:3; }
