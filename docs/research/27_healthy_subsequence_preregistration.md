@@ -37,3 +37,19 @@ validation. Compiled SciPy distance kernels avoid a new runtime dependency
 within the existing scientific environment. GPU transfer and browser ports
 are outside this experiment. The frozen FACD comparison cannot isolate all
 training effects, and missing healthy regimes or slow faults may defeat it.
+
+## Held-out result
+
+Rejected. On 768 cases the candidate reached recall 0.942594 and FPR
+0.015542. FACD reached recall 0.962313 and FPR 0.017004 on the same
+997,440 supported points. The paired recall difference was -0.019719 with
+95% interval [-0.024501, -0.014531]. HGB recall was 0.849344. The candidate
+improved event F1 relative to FACD, but failed the specified pointwise recall
+gate. Scenario p95 was 20.59 ms against the 10 ms limit. Peak working set
+was 188,997,632 bytes and evaluation took 34.95 s on this host.
+
+The [raw report](results/healthy-subsequence-20261216.json) retains all case
+counts and source and checkpoint hashes. `scripts/verify_healthy_subsequence.py`
+independently recomputes the aggregate counts, paired intervals and gates.
+The checkpoint remains in training storage. The exposed test block cannot be
+used for tuning. The candidate is excluded from product inference.
