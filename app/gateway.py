@@ -30,10 +30,12 @@ class GatewayConfig:
     security_string: str | None = None
     allow_local_test: bool = False
     max_age_s: float = 15
+    alarm_sources: tuple[dict, ...] = ()
 
     @classmethod
     def from_env(cls):
         binding_file = os.environ.get("OREBRIDGE_TAG_MAP")
+        alarm_file = os.environ.get("OREBRIDGE_ALARM_MAP")
         bindings = tuple(json.loads(Path(binding_file).read_text(encoding="utf-8"))) if binding_file else ()
         return cls(
             endpoint=os.environ.get("OREBRIDGE_OPC_ENDPOINT"),
@@ -46,6 +48,7 @@ class GatewayConfig:
             ),
             security_string=os.environ.get("OREBRIDGE_OPC_SECURITY"),
             allow_local_test=os.environ.get("OREBRIDGE_ALLOW_LOCAL_TEST") == "1",
+            alarm_sources=tuple(json.loads(Path(alarm_file).read_text(encoding="utf-8"))) if alarm_file else (),
         )
 
     def validate(self):
@@ -91,6 +94,12 @@ class GatewayConfig:
             raise ValueError("plant_graph_not_available")
         graph = json.loads((ROOT / "data/derived/plant.json").read_text(encoding="utf-8"))
         tags = {t["tag_id"]: t for t in graph["tags"]}
+        assets = {a["id"] for a in graph["assets"]}
+        alarm_nodes = [a.get("node_id") for a in self.alarm_sources]
+        if (len(alarm_nodes) > 2000 or len(set(alarm_nodes)) != len(alarm_nodes)
+                or any(not isinstance(n, str) or not n.strip() or n != n.strip() for n in alarm_nodes)
+                or any(a.get("asset_id") not in assets for a in self.alarm_sources)):
+            raise ValueError("invalid_alarm_source_binding")
         validated = []
         for r in self.bindings:
             if not r.get("node_id") or not r.get("unit") or not r.get("asset_id"):
@@ -120,6 +129,7 @@ class OPCReader:
         self.sequence = 0
         self.previous = {}
         self._client = None
+        self._alarm_monitor = None
         self._session_lock = asyncio.Lock()
         self.last_timings_ms = {"connect": 0.0, "read": 0.0, "validate": 0.0, "total": 0.0}
 
@@ -139,6 +149,7 @@ class OPCReader:
         return Client(url=self.config.endpoint, timeout=5)
 
     async def _disconnect(self):
+        self._alarm_monitor = None
         client, self._client = self._client, None
         if client is not None:
             try:
@@ -221,6 +232,17 @@ class OPCReader:
         return {'schema': 'orebridge.history/v1', 'source': 'site-opc-ua', 'tag_id': tag_id,
                 'asset_id': binding['asset_id'], 'unit': binding['unit'], 'freshness_basis': binding['freshness_basis'],
                 'start': start.isoformat(), 'end': end.isoformat(), 'truncated': truncated, 'samples': samples}
+
+    async def read_alarms(self):
+        from .alarms import AlarmMonitor
+
+        async with self._session_lock:
+            if not self.config.alarm_sources:
+                return AlarmMonitor.unconfigured()
+            client = await self._connected_client()
+            if self._alarm_monitor is None:
+                self._alarm_monitor = await AlarmMonitor.start(client, self.config.alarm_sources)
+            return self._alarm_monitor.snapshot()
 
     async def read_profiled(self):
         """Read one allow-listed batch over a serialized, reusable session."""

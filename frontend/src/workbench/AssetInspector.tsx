@@ -3,6 +3,7 @@ import { areaForAsset, PLANT_AREAS } from './areas';
 import type { ViewState } from './views';
 import { assetState, evidenceStep, formatValue, liveValue, refusalLabel, snapshotValue } from './model';
 import { streamMaterialLabel } from './stream-material';
+import { AlarmPanel } from './AlarmPanel';
 
 const SIGNAL_SLOTS: Record<string, { en: string[]; es: string[] }> = {
   PIT: { en: ['Ore production / loading rate', 'Ore grade and hardness'], es: ['Producción / tasa de carguío', 'Ley y dureza del mineral'] },
@@ -88,6 +89,7 @@ export function AssetInspector({ s, assetId = s.selected, focus = false }: { s: 
       <span className={`ob-inspector-state ${status}`}><i className={`ob-dot ${status}`}/>{status === 'normal' ? (s.live === null ? (lang === 'es' ? 'Dentro del umbral del replay' : 'Within replay threshold') : (lang === 'es' ? 'Observación válida' : 'Valid observation')) : status === 'alarm' ? (lang === 'es' ? 'Discrepancia del replay' : 'Replay discrepancy') : status === 'context' ? (lang === 'es' ? 'Contexto de referencia' : 'Reference context') : (lang === 'es' ? 'Sin observación válida' : 'No valid observation')}</span>
     </header>
     <p className="ob-inspector-description">{asset.description[lang]}</p>
+    <AlarmPanel s={s} assetId={asset.id}/>
     <div className="ob-inspector-context"><span>{lang === 'es' ? 'Área' : 'Area'} <strong>{assetArea?.name[lang] ?? (lang === 'es' ? 'Compartido / contexto' : 'Shared / context')}</strong></span><span>{lang === 'es' ? 'Tipo' : 'Type'} <strong>{asset.kind.replaceAll('_', ' ')}</strong></span><span>{lang === 'es' ? 'Fuente mostrada' : 'Displayed source'} <strong>{s.live === null ? (lang === 'es' ? 'Replay sintético' : 'Synthetic replay') : (lang === 'es' ? 'Gateway de solo lectura' : 'Read-only gateway')}</strong></span></div>
 
     <section className="ob-inspector-section"><h3>{lang === 'es' ? 'Variables vinculadas' : 'Bound variables'} <small>{tags.length} {lang === 'es' ? 'canales' : 'channels'}</small></h3>

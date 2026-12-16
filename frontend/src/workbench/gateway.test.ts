@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gatewayConnectionLabel, gatewayConnectionTransition, readGatewayHistory, readGatewayObservations, readGatewaySnapshot, snapshotConnectionEvent } from './gateway';
+import { gatewayConnectionLabel, gatewayConnectionTransition, readGatewayAlarms, readGatewayHistory, readGatewayObservations, readGatewaySnapshot, snapshotConnectionEvent } from './gateway';
 import type { Observation } from '../lib/contract.types';
 
 const record = {
@@ -18,6 +18,19 @@ const record = {
 function response(payload: unknown): Response {
   return new Response(JSON.stringify(payload), { status: 200, headers: { 'content-type': 'application/json' } });
 }
+
+it('rejects alarm events outside the graph and preserves unknown initial coverage', async () => {
+  const payload = {schema:'orebridge.alarms/v1',source:'site-opc-ua',graph_revision:'rev-1',state:'observing',
+    since:new Date().toISOString(),incomplete:true,events:[{id:'a'.repeat(64),asset_id:'SAG',time:new Date().toISOString(),
+      active:true,severity:800,quality:'good',message:'High load'}]};
+  const request = {url:'https://gateway.example',token:'test-token',graphRevision:'rev-1',assetIds:new Set(['SAG'])};
+  await expect(readGatewayAlarms({...request,fetcher:async()=>response(payload)})).resolves.toEqual(payload);
+  for (const invalid of [{...payload,incomplete:false}, {...payload,graph_revision:'old'},
+    {...payload,events:[{...payload.events[0],asset_id:'unknown'}]},
+    {...payload,events:[{...payload.events[0],severity:1001}]}]) {
+    await expect(readGatewayAlarms({...request,fetcher:async()=>response(invalid)})).rejects.toThrow();
+  }
+});
 
 it('binds historian samples to the requested graph, tag, unit and time window', async () => {
   const start = new Date('2026-12-15T00:00:00Z');

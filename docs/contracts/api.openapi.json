@@ -2,10 +2,32 @@
   "openapi": "3.1.0",
   "info": {
     "title": "OreBridge read-only local gateway",
-    "version": "3.5.0",
+    "version": "3.6.0",
     "description": "Local site adapter and static replay documents; no write or control operations."
   },
   "paths": {
+    "/api/alarms": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Observed read-only alarm conditions since subscription start",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlarmSnapshot"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "503": {
+            "description": "Alarm source unavailable"
+          }
+        }
+      }
+    },
     "/api/history/{tag_id}": {
       "get": {
         "parameters": [
@@ -432,6 +454,103 @@
       },
       "ModelRegistry": {
         "$ref": "schemas/model-registry.schema.json"
+      },
+      "AlarmSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "source",
+          "graph_revision",
+          "state",
+          "since",
+          "incomplete",
+          "events"
+        ],
+        "properties": {
+          "schema": {
+            "const": "orebridge.alarms/v1"
+          },
+          "source": {
+            "const": "site-opc-ua"
+          },
+          "graph_revision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "enum": [
+              "unconfigured",
+              "observing",
+              "degraded"
+            ]
+          },
+          "since": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "incomplete": {
+            "const": true
+          },
+          "events": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "asset_id",
+                "time",
+                "active",
+                "severity",
+                "quality",
+                "message"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "asset_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "time": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "active": {
+                  "type": "boolean"
+                },
+                "severity": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "quality": {
+                  "enum": [
+                    "good",
+                    "bad",
+                    "unknown"
+                  ]
+                },
+                "message": {
+                  "type": "string",
+                  "maxLength": 512
+                }
+              }
+            },
+            "maxItems": 256
+          }
+        }
       }
     }
   }
