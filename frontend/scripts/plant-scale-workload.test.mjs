@@ -13,8 +13,22 @@ test('generated workloads preserve the reference and valid stream identities', (
     assert.equal(ids.size, count);
     assert.equal(new Set(plant.streams.map(stream => stream.id)).size, plant.streams.length);
     assert.ok(plant.streams.every(stream => ids.has(stream.source) && ids.has(stream.target)));
+    assert.equal(new Set(plant.tags.map(tag => tag.tag_id)).size, plant.tags.length);
+    assert.ok(plant.tags.every(tag => ids.has(tag.asset_id)));
+    const byId = new Map(plant.streams.map(stream => [stream.id, stream]));
+    if (count >= reference.assets.length * 2) {
+      for (const original of reference.streams) {
+        const copy = byId.get(`CAP-001-${original.id}`);
+        assert.deepEqual(copy, {...original, id:`CAP-001-${original.id}`,
+          source:`CAP-001-${original.source}`, target:`CAP-001-${original.target}`});
+      }
+    }
     assert.deepEqual(plant.assets.slice(0, reference.assets.length), reference.assets);
     assert.equal(JSON.stringify(reference), before);
     assert.deepEqual(workload(reference, count), plant);
   }
+});
+
+test('rejects invalid asset counts', () => {
+  for (const count of [0, -1, NaN, Infinity, 36.5]) assert.throws(() => workload(reference, count));
 });
