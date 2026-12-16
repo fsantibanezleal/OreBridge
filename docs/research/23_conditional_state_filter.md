@@ -35,3 +35,20 @@ assumptions. Sparse fault states and changes in operating regime can defeat
 the method. Compare the conditional filter with an independent-emission variant
 and the unchanged FACD. A successful synthetic result still requires separate
 review before any production integration.
+
+## Inference implementation experiments
+
+The serial implementation exceeded the end-to-end latency gate. Normalized
+matrix prefix products preserve the same forward recursion and were checked
+against explicit state paths and the serial implementation, including gaps.
+An optional native numeric-tree reader evaluates the pinned FACD trees in C++.
+The adapter refuses categorical trees and nonfinite inputs. It requires a
+locally compiled library and remains research-only until separately validated.
+
+Build `data-pipeline/native/facd_predict.cpp` as a shared library outside the
+checkout. For example, use `c++ -O2 -shared -fPIC facd_predict.cpp -o <external>/facd.so`
+on Linux or `cl /O2 /LD facd_predict.cpp /Fe<external>\facd.dll` from an x64
+Visual Studio developer shell with its working directory outside the checkout.
+On Windows direct compiler intermediates and temporary files to external
+storage as well. Set `OREBRIDGE_FACD_LIBRARY` to run the native parity test.
+The evaluator accepts `--native-library <library>` and records its digest.
