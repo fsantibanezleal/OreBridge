@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.02.018] - 2026-12-16
+
+### Fixed
+
+- Keep the full Water Balance circuit reachable at desktop viewport heights by making its diagram a two-axis scroll region and adding bilingual scroll guidance.
+- Add a browser acceptance check that wheels over the diagram and confirms the lower circuit is reachable.
+
 ## [0.02.017] - 2026-12-16
 
 ### Fixed
