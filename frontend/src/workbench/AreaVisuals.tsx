@@ -11,6 +11,7 @@ import { fitAreaSitePlan, labelRect, placeDiagramLabel, routeOrthogonalPath, typ
 import { streamMaterialLabel } from './stream-material';
 import { AREA_GUIDE } from './area-content';
 import { LiveBalances } from './LiveBalances';
+import { AlarmPanel } from './AlarmPanel';
 
 const W = 1480;
 const H = 760;
@@ -351,6 +352,7 @@ export function PlantOverviewView({ s, onPreviewArea }: { s: ViewState; onPrevie
   const isGlobal = s.scope === 'global';
   return <AtlasFrame s={s} title={{ en: isGlobal ? 'Connected plant overview' : `${model.area!.name.en} · area workspace`, es: isGlobal ? 'Vista general de planta conectada' : `${model.area!.name.es} · área de trabajo` }}>
     <div className="ob-atlas-view" data-scope={s.scope}>
+      <AlarmPanel s={s} assetIds={isGlobal ? undefined : new Set(model.coreAssets.map(asset => asset.id))}/>
       {!isGlobal && <AreaSelector s={s}/>}
       {!isGlobal && <header className="ob-atlas-heading"><div><span className="ob-eyebrow">{isGlobal ? (lang === 'es' ? 'MINA → PLANTA' : 'MINE → PLANT') : (lang === 'es' ? 'ÁREA DE PROCESO' : 'PROCESS AREA')}</span><h2>{isGlobal ? (lang === 'es' ? 'Operación minera y planta de procesos' : 'Mine and mineral processing plant') : model.area!.name[lang]}</h2><p>{isGlobal ? (lang === 'es' ? 'Seleccione un área para abrir su vista de proceso, información y evidencia.' : 'Select an area to open its process views, information and evidence.') : model.area!.purpose[lang]}</p></div><span className={`ob-source-badge ${s.live === null ? 'synthetic' : 'live'}`}><i/>{s.live === null ? (lang === 'es' ? 'REPRODUCCIÓN SINTÉTICA' : 'SYNTHETIC REPLAY') : (lang === 'es' ? 'GATEWAY SOLO LECTURA' : 'READ-ONLY GATEWAY')}</span></header>}
       {isGlobal ? <><div className="ob-overview-body ob-overview-flowsheet"><div className="ob-overview-card"><GlobalProcessMap s={s} overview onPreview={onPreviewArea}/></div></div><LiveBalances s={s}/></> : <>
