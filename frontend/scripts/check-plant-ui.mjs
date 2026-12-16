@@ -84,11 +84,12 @@ try{
   await page.getByText('Upstream reference cases; these are not plant measurements.',{exact:false}).waitFor();
   await page.getByLabel('Information layer',{exact:true}).selectOption('observations');
  });
- await checked('3D scene draws scoped reference geometry with measured render metadata',async()=>{
+ await checked('3D scene identifies reference geometry without false performance metadata or a canvas overlay',async()=>{
   const caption=await page.locator('.ob-scene-caption').innerText();
-  const triangles=Number(caption.match(/[\d,]+(?= triangles)/)?.[0].replaceAll(',',''));
-  assert.ok(triangles>0,`reference geometry should render triangles: ${caption}`);
-  assert.match(caption,/ms\/render/);
+  assert.match(caption,/reference geometry/i);
+  assert.doesNotMatch(caption,/ms\/render|triangles/i);
+  assert.equal(await page.locator('.ob-scene-hovercard').count(),0,'3D detail must not cover the canvas');
+  assert.ok(await page.locator('.ob-scene canvas').count());
   assert.equal(await page.locator('.ob-scene-wrap').getAttribute('data-scope'),'flotation');
  });
  await checked('gateway accepts proven observations, refuses bad records and recovers after timeout',async()=>{

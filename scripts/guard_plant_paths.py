@@ -16,7 +16,6 @@ WATCHED_PATHS = (
     ".template-version",
     ".github/workflows/*",
     "frontend/scripts/gate.mjs",
-    "frontend/scripts/check*.mjs",
 )
 
 

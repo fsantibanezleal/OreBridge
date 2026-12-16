@@ -386,9 +386,11 @@ try {
   const canvas = spatial.locator('.ob-scene canvas');
   const canvasBounds = await canvas.boundingBox();
   if (canvasBounds) await spatial.mouse.move(canvasBounds.x + canvasBounds.width * .42, canvasBounds.y + canvasBounds.height * .42);
-  const hoverCard = spatial.locator('.ob-scene-hovercard');
-  await hoverCard.waitFor({ state: 'visible', timeout: 5000 }).catch(() => errors.push('crushing-stockpiling/3D: hovering a rendered asset does not show its data card'));
-  if (await hoverCard.count() && !(await hoverCard.innerText()).includes('Run-of-mine stockpile')) errors.push('crushing-stockpiling/3D: hover card does not identify the hovered asset');
+  await spatial.waitForFunction(() => document.querySelector('.ob-scene-wrap')?.getAttribute('data-hovered-asset') === 'ROM', null, { timeout: 5000 }).catch(() => errors.push('crushing-stockpiling/3D: hovering a rendered asset does not update the hovered asset'));
+  const inspector = spatial.locator('.ob-asset-inspector');
+  await inspector.waitFor({ state: 'visible', timeout: 5000 }).catch(() => errors.push('crushing-stockpiling/3D: docked asset inspector is not visible'));
+  if (await inspector.count() && !(await inspector.innerText()).includes('Run-of-mine stockpile')) errors.push('crushing-stockpiling/3D: hover does not update the docked inspector');
+  if (await spatial.locator('.ob-scene-hovercard').count()) errors.push('crushing-stockpiling/3D: a floating card overlays the scene canvas');
   if (sceneRuntimeErrors.length) errors.push(`3D hover produced runtime errors: ${sceneRuntimeErrors.join('; ')}`);
   await spatial.close();
 } finally {
