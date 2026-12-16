@@ -84,9 +84,9 @@ export function Workbench() {
    }
    // Only the global overview drills into a schematic. Area overviews stay overviews.
    const nextView:PlantView=next==='global'?'overview':scope==='global'&&view==='overview'?'schematic':view;
-   updateQuery({area:next==='global'?null:next,asset:nextAsset,view:nextView},false);
+   updateQuery({area:next==='global'?null:next,asset:nextAsset,view:nextView,tag:nextAsset===selected?search.get('tag'):null},false);
  };
- const chooseAsset=(id:string)=>{setHoveredAsset(null);updateQuery({asset:id});};
+ const chooseAsset=(id:string)=>{setHoveredAsset(null);updateQuery({asset:id,tag:id===selected?search.get('tag'):null});};
  const setStep=(next:number)=>{const safe=safeStep(next,160);setStepState(safe);updateQuery({step:String(safe)});};
  const setMethod=(next:string)=>{setMethodState(next);updateQuery({method:next});};
  const chooseCase=(id:string)=>{setCaseId(id);setPlaying(false);setStep(80);updateQuery({case:id});};
