@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.048] - 2026-12-16
+
+- Report invalid gateway configuration without claiming source connectivity.
+
 ## [0.02.047] - 2026-12-16
 
 - Keep scientific verification outside the CI guard mutation trigger.
