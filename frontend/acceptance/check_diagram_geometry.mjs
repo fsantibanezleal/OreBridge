@@ -77,6 +77,15 @@ try {
       await page.goto(`${baseUrl}/app?area=${area}&view=site-plan`, { waitUntil: 'networkidle' });
       const plan = page.locator('.ob-site-plan');
       await plan.waitFor({ state: 'visible', timeout: 15000 });
+      const kinds = await plan.locator('.ob-plan-asset-dot').evaluateAll(nodes => nodes.map(node => ({
+        id: node.getAttribute('aria-label')?.split(' ')[0],
+        kind: node.querySelector('.ob-spatial-equipment')?.getAttribute('data-equipment-kind'),
+      })));
+      for (const item of kinds) {
+        if (referencePlant.assets.find(asset => asset.id === item.id)?.kind !== item.kind) {
+          errors.push(`${language}/${area}/site-plan: incorrect physical drawing for ${item.id}`);
+        }
+      }
       const planResult = await plan.evaluate((root) => {
         const items = [...root.querySelectorAll('.ob-plan-asset-dot')].map((element) => {
           const box = element.getBoundingClientRect();
