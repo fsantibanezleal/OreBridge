@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.063] - 2026-12-16
+
+- Reject mixed gateway snapshots in live balance calculations.
+
 ## [0.02.062] - 2026-12-16
 
 - Compare confirmed FL1 dry-solids observations with the pinned OreFlow reference case.
