@@ -54,3 +54,21 @@ export function flotationMassPull(records: Observation[], plant: Plant, now: num
   if (!Number.isFinite(percent) || percent > 100) return { state: 'unavailable', reason: 'outside-range' };
   return { state: 'available', percent, times: aligned.times, values: aligned.values };
 }
+
+/** Equal-weight, single-equation WLS projection used by weighted_reconcile.
+ * This steady-state reference assumes equal absolute uncertainty for the three
+ * dry-solids flows. Reject negative estimates instead of clipping them.
+ */
+export function flotationReconciliation(records: Observation[], plant: Plant, now: number):
+  | { state: 'available'; estimates: number[]; measured: number[]; residual: number; times: number[] }
+  | { state: 'unavailable'; reason: 'missing' | 'invalid' | 'skew' | 'outside-domain' } {
+  const balance = liveBalance(LIVE_BALANCES[0], records, plant, now);
+  if (balance.state !== 'available') return balance;
+  const correction = balance.residual / 3;
+  const [feed, concentrate, tailings] = balance.values;
+  const estimates = [feed - correction, concentrate + correction, tailings + correction];
+  if (estimates.some(value => !Number.isFinite(value) || value < 0)) {
+    return { state: 'unavailable', reason: 'outside-domain' };
+  }
+  return { state: 'available', estimates, measured: balance.values, residual: balance.residual, times: balance.times };
+}
