@@ -58,8 +58,8 @@ describe('the mineral plant workspace entry', () => {
     expect(workbench).toContain('stage: focusStage');
     expect(workbench).toContain('className="ob-focus-workspace"');
     expect(workbench).not.toContain('<SurfacePage');
-    expect(workbench).toContain("useState<PlantView>(()=>asView(search.get('view')))");
-    expect(workbench).toContain('const nextView=requestedView;');
+    expect(workbench).toContain("const view=asView(search.get('view'))");
+    expect(workbench).toContain("const scope=asScope(search.get('area'))");
     expect(workbench).toContain("id: 'plant-layout'");
     expect(workbench).toContain("id: 'process'");
     expect(workbench).toContain('<AssetInspector s={s} assetId={hoveredAsset??selected}/>');
@@ -86,7 +86,8 @@ describe('the mineral plant workspace entry', () => {
 
   it('adversarial: opening an area preserves the selected site, schematic or 3D representation', () => {
     const workbench = readFileSync(new URL('./workbench/Workbench.tsx', import.meta.url), 'utf8');
-    expect(workbench).toContain('const chooseScope=(next:PlantScope)=>');
+    expect(workbench).toContain('const chooseScope=(next:PlantScope,preferredAsset?:string)=>');
+    expect(workbench).toContain("scope==='global'&&view==='overview'?'schematic':view");
     expect(workbench).not.toContain("if(next!=='global'&&view==='site-plan')chooseView('overview')");
     expect(workbench).toContain('const chooseView=(next:PlantView)=>');
   });

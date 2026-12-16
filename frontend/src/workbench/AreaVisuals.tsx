@@ -589,7 +589,7 @@ export function SitePlanView({ s }: { s: ViewState }) {
           const assets = representativeAssets(areaModel, 4);
           return <g key={area.id} data-area-id={area.id} className="ob-plan-area" role="button" tabIndex={0} aria-label={`${area.name[lang]} · open area`} onMouseEnter={() => setPreviewArea(area.id)} onMouseLeave={() => setPreviewArea(null)} onFocus={() => setPreviewArea(area.id)} onBlur={() => setPreviewArea(null)} onClick={() => s.onScopeChange(area.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); s.onScopeChange(area.id); } }} transform={`translate(${p.x - 105},${p.y - 68})`}>
             <rect className="ob-site-area-hit" width="210" height="136" fill="transparent" pointerEvents="all"/><text className="ob-plan-title" x="16" y="25">{area.name[lang]}</text><text className="ob-plan-count" x="16" y="43">{group.length} {lang === 'es' ? 'equipos' : 'assets'} · {lang === 'es' ? 'abrir' : 'open'} ↗</text>
-            {assets.map((asset, index) => <g key={asset.id} transform={`translate(${10 + index * 48},57)`} className="ob-plan-asset" onClick={(e) => { e.stopPropagation(); s.onSelect(asset.id); s.onScopeChange(area.id); }}><EquipmentGlyph asset={asset} compact/><text x="30" y="57" textAnchor="middle">{asset.id}</text></g>)}
+            {assets.map((asset, index) => <g key={asset.id} transform={`translate(${10 + index * 48},57)`} className="ob-plan-asset" onClick={(e) => { e.stopPropagation(); s.onScopeChange(area.id, asset.id); }}><EquipmentGlyph asset={asset} compact/><text x="30" y="57" textAnchor="middle">{asset.id}</text></g>)}
           </g>;
         }) : s.scope === 'water-balance' ? null : model.coreAssets.map((asset) => {
           const point = positions.get(asset.id) ?? sortedFallback(model, asset, 0); const core = model.coreAssets.some((item) => item.id === asset.id); const status = assetState(asset, s.trace, s.step, s.method, s.live, s.now, s.plant);
@@ -729,8 +729,8 @@ function BoundaryPort({ s, stream, incoming, position, interactive = true }: { s
     : streamValue(stream, lang);
   return <g className={`ob-boundary-port ${incoming ? 'incoming' : 'outgoing'}`} transform={`translate(${x} ${position.y - 47})`} role={areaId && interactive ? 'button' : undefined} tabIndex={areaId && interactive ? 0 : undefined}
     aria-label={`${incoming ? (lang === 'es' ? 'Entrada desde' : 'Incoming from') : (lang === 'es' ? 'Salida hacia' : 'Outgoing to')} ${externalId} · ${area?.name[lang] ?? (lang === 'es' ? 'límite del sitio' : 'site boundary')} · ${streamMaterialLabel(stream.material, lang)} · ${flow}`}
-    onClick={areaId && interactive ? () => { s.onSelect(externalId); s.onScopeChange(areaId); } : undefined}
-    onKeyDown={areaId && interactive ? (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); s.onSelect(externalId); s.onScopeChange(areaId); } } : undefined}>
+    onClick={areaId && interactive ? () => { s.onScopeChange(areaId, externalId); } : undefined}
+    onKeyDown={areaId && interactive ? (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); s.onScopeChange(areaId, externalId); } } : undefined}>
     <path className="ob-boundary-terminal" d={incoming ? 'M210 47H220M220 47V57' : 'M0 47H-10M-10 47V57'}/>
     <text className="ob-boundary-kicker" x="14" y="20">{incoming ? (lang === 'es' ? 'ENTRADA DESDE' : 'INCOMING FROM') : (lang === 'es' ? 'SALIDA HACIA' : 'OUTGOING TO')}</text>
     <text className="ob-boundary-area" x="14" y="43">{area?.name[lang] ?? (lang === 'es' ? 'Límite del sitio' : 'Site boundary')}</text>
