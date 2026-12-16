@@ -7,6 +7,7 @@
 import react from '@vitejs/plugin-react';
 import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { defineConfig } from 'vitest/config';
 import { THEME_BOOT_SCRIPT } from '@fasl-work/caos-app-shell/keys';
 
@@ -41,8 +42,9 @@ export default defineConfig({
       apply: 'build',
       // writeBundle, not closeBundle: closeBundle also runs when the build fails, and writing into a dist that was never
       // created replaced the build's own error with an ENOENT on build.json
-      writeBundle() {
-        writeFileSync(new URL('frontend/dist/build.json', root), `${JSON.stringify({ version: VERSION, sha: SHA, built: new Date().toISOString() }, null, 2)}\n`);
+      writeBundle(options) {
+        if (!options.dir) throw new Error('Build identity requires an output directory');
+        writeFileSync(resolve(options.dir, 'build.json'), `${JSON.stringify({ version: VERSION, sha: SHA, built: new Date().toISOString() }, null, 2)}\n`);
       },
     },
   ],
