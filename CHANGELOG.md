@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.073] - 2026-12-16
+
+- Show the audited convolution and healthy-subsequence results in the fault-state evidence view.
+
 ## [0.02.072] - 2026-12-16
 
 - Preserve the independently audited negative healthy-subsequence experiment.

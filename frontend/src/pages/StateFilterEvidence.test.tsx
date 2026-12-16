@@ -6,6 +6,7 @@ import { CITATIONS } from '../content/citations';
 import evidence from '../content/state-filter-evidence.json';
 import confirmation from '../content/conditional-confirmation.json';
 import stacked from '../content/stacked-fault-evidence.json';
+import temporal from '../content/temporal-detector-evidence.json';
 import { StateFilterEvidence } from './StateFilterEvidence';
 
 describe('fault-state evidence', () => {
@@ -24,5 +25,10 @@ describe('fault-state evidence', () => {
     expect(html).toContain(stacked.report);
     expect(html).toContain(stacked.sha256);
     expect(html).toContain('not an accepted production detector');
+    for (const experiment of temporal) {
+      expect(html).toContain(experiment.report);
+      expect(html).toContain(experiment.sha256);
+    }
+    expect(html).toContain('Healthy subsequence experiment');
   });
 });

@@ -4,12 +4,13 @@ import { bi } from '../content/plant-doc';
 import evidence from '../content/state-filter-evidence.json';
 import confirmation from '../content/conditional-confirmation.json';
 import stacked from '../content/stacked-fault-evidence.json';
+import temporal from '../content/temporal-detector-evidence.json';
 
 export function StateFilterEvidence() {
   const t = useT();
   const format = useFormat();
   const labels: Record<string, string> = {
-    conditional: t('Conditional state filter', 'Filtro de estado condicional'),
+    candidate: t('Candidate', 'Candidato'), conditional: t('Conditional state filter', 'Filtro de estado condicional'),
     independent: t('Independent-emission filter', 'Filtro de emisión independiente'),
     facd: 'FACD', hgb: 'HGB', stack: t('Causal stack', 'Ensamble causal'),
   };
@@ -45,5 +46,18 @@ export function StateFilterEvidence() {
         <td>{percent(row.fpr)}</td><td>{format(row.eventF1, { decimals: 3 })}</td></tr>)}</tbody></table>
     <p>p95 · {format(stacked.p95, { decimals: 2 })} ms · {t('Paired recall difference', 'Diferencia pareada de sensibilidad')} · [{stacked.independentCI.map(v => format(v, { decimals: 5 })).join(' / ')}]</p>
     <p><a href={stacked.report}>{t('Stack per-case report', 'Informe del ensamblado por escenario')}</a> · SHA-256 <code>{stacked.sha256}</code></p>
+    {temporal.map(experiment => <section key={experiment.id}>
+      <h3>{experiment.id === 'convolution' ? t('Causal convolution experiment', 'Experimento de convolución causal') :
+        t('Healthy subsequence experiment', 'Experimento de subsecuencias saludables')}</h3>
+      {experiment.id === 'convolution' ? <P en="Trailing random projections failed the recall comparison with FACD and the 10 ms latency gate."
+        es="Las proyecciones aleatorias causales fallaron la comparación de sensibilidad con FACD y el límite de 10 ms." /> :
+        <P en="Healthy-reference distances reduced false alerts and event errors. The candidate failed the pointwise recall comparison with FACD and the 10 ms latency gate."
+          es="Las distancias a referencias saludables redujeron falsas alarmas y errores de evento. El candidato falló la comparación de sensibilidad puntual con FACD y el límite de 10 ms." />}
+      <table className="caos-table"><thead><tr><th>{t('Method', 'Método')}</th><th>{t('Recall', 'Sensibilidad')}</th><th>FPR</th><th>F1 {t('event', 'evento')}</th></tr></thead>
+        <tbody>{experiment.rows.map(row => <tr key={row.id}><td>{labels[row.id]}</td><td>{percent(row.recall)}</td>
+          <td>{percent(row.fpr)}</td><td>{format(row.eventF1, { decimals: 3 })}</td></tr>)}</tbody></table>
+      <p>p95 · {format(experiment.p95, { decimals: 2 })} ms · {t('Paired 95% recall difference vs FACD', 'Diferencia pareada de sensibilidad al 95 % frente a FACD')} · [{experiment.ci.map(v => format(v, { decimals: 5 })).join(' / ')}]</p>
+      <p><a href={experiment.report}>{t('Per-case report', 'Informe por escenario')}</a> · SHA-256 <code>{experiment.sha256}</code></p>
+    </section>)}
   </DocSection>;
 }
