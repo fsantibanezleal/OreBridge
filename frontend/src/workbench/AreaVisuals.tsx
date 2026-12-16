@@ -746,14 +746,16 @@ function BoundaryPort({ s, stream, incoming, position, interactive = true }: { s
 export function AreaSchematicDiagram({ s, model, interactiveBoundaries = true }: { s: ViewState; model: AreaModel; interactiveBoundaries?: boolean }) {
   const lang = useShellLang();
   const diagramScroll = useRef<HTMLDivElement>(null);
+  const [detailScale, setDetailScale] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 720px)').matches);
   useEffect(() => {
+    if (!detailScale) return;
     const region = diagramScroll.current;
     const selected = region?.querySelector<SVGGElement>('.ob-schematic-node.selected');
     if (!region || !selected) return;
     const regionBox = region.getBoundingClientRect(), selectedBox = selected.getBoundingClientRect();
     const delta = selectedBox.left + selectedBox.width / 2 - (regionBox.left + regionBox.width / 2);
     if (Math.abs(delta) > 12) region.scrollBy({ left: delta, behavior: 'smooth' });
-  }, [s.selected, s.scope]);
+  }, [s.selected, s.scope, detailScale]);
   const positions = useMemo(() => new Map([...layoutFor(model)].map(([id, point]) => [id, { x: point.x, y: 40 + point.y * .72 }] as const)), [model]);
   if (model.scope === 'water-balance') return <WaterBalanceDiagram s={s} model={model}/>;
   const coreIds = new Set(model.coreAssets.map((asset) => asset.id));
@@ -776,10 +778,11 @@ export function AreaSchematicDiagram({ s, model, interactiveBoundaries = true }:
     ...boundaries.map((stream) => { const incoming = coreIds.has(stream.target); return { x: incoming ? 10 : 1250, y: (portPositions.get(stream.id) ?? 390) - 56, width: 220, height: 112 }; }),
   ];
   const occupiedLabels: DiagramRect[] = [];
-  return <section className="ob-area-inline-schematic" aria-label={lang === 'es' ? 'Esquema detallado del área' : 'Detailed area schematic'}>
+  return <section className="ob-area-inline-schematic" data-diagram-size={detailScale ? 'detail' : 'fit'} aria-label={lang === 'es' ? 'Esquema detallado del área' : 'Detailed area schematic'}>
     <div className="ob-section-title"><h3>{lang === 'es' ? 'Esquema de proceso del área' : 'Area process schematic'}</h3><span>{model.coreAssets.length} {lang === 'es' ? 'equipos internos' : 'in-area assets'} · {visibleInternalStreams.length} {lang === 'es' ? 'corrientes internas activas' : 'active internal streams'} · {boundaries.length} {lang === 'es' ? 'conectores entre áreas' : 'inter-area connectors'}</span></div>
     <div className="ob-process-legend" aria-label={lang === 'es' ? 'Leyenda del esquema' : 'Schematic legend'}><span><i className="ob-solid"/>{lang === 'es' ? 'Mineral y concentrado' : 'Ore and concentrate'}</span><span><i className="water"/>{lang === 'es' ? 'Agua y solución' : 'Water and solution'}</span><span><i className="tailings"/>{lang === 'es' ? 'Relaves' : 'Tailings'}</span><span>{lang === 'es' ? 'Tasas sintéticas de referencia' : 'Synthetic reference rates'}</span></div>
-    <span className="ob-diagram-scroll-hint">{lang === 'es' ? 'Deslice para recorrer el esquema completo' : 'Scroll horizontally to inspect the full schematic'}</span><div ref={diagramScroll} className="ob-diagram-scroll" role="region" tabIndex={0} aria-label={lang === 'es' ? 'Esquema desplazable' : 'Scrollable process schematic'}><svg className="ob-process-schematic" viewBox="0 0 1480 640" role="img" aria-label={`${areaName(s.scope, lang)} ${lang === 'es' ? 'esquema detallado' : 'detailed process schematic'}`} data-testid={`area-schematic-${s.scope}`}>
+    <div className="ob-diagram-size-control"><button type="button" aria-pressed={detailScale} onClick={() => setDetailScale(value => !value)}>{detailScale ? (lang === 'es' ? 'Ajustar al ancho' : 'Fit to width') : (lang === 'es' ? 'Ampliar detalles' : 'Enlarge details')}</button><span>{detailScale ? (lang === 'es' ? 'Deslice para recorrer el esquema completo' : 'Scroll to inspect the full schematic') : (lang === 'es' ? 'Esquema completo' : 'Complete schematic')}</span></div>
+    <div ref={diagramScroll} className="ob-diagram-scroll" role="region" tabIndex={0} aria-label={lang === 'es' ? 'Esquema desplazable' : 'Scrollable process schematic'}><svg className="ob-process-schematic" viewBox="0 0 1480 640" role="img" aria-label={`${areaName(s.scope, lang)} ${lang === 'es' ? 'esquema detallado' : 'detailed process schematic'}`} data-testid={`area-schematic-${s.scope}`}>
       <defs><marker id="ob-area-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="context-stroke"/></marker></defs>
       <rect className="ob-schematic-sheet" x="8" y="8" width="1464" height="624" rx="18"/>
 

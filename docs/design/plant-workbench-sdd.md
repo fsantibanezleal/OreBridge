@@ -106,3 +106,7 @@ The App route uses the shared `CaseWorkbench`: the replay case is a first-class 
 - No reproduction of PlantCraft's appearance or proprietary content. The reference informs navigation and behavior only.
 - A successful local build or HTTP response is not deployed acceptance. The canonical HTTPS site must present a valid certificate, verified build identity, working app routes, and area-specific behavior over the deployed browser.
 
+
+## Area schematic sizing
+
+The area process circuit fits the available desktop width by default, including both boundary columns. An explicit detail control retains full-scale labels and keyboard-scrollable access. Narrow screens start in detail mode and offer fit-to-width. Focus mode retains the same controls and all process information.
