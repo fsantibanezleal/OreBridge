@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.044] - 2026-12-16
+
+- Scope Pages artifacts to each deployment attempt for reliable retries.
+
 ## [0.02.043] - 2026-12-16
 
 - Display validated observed flotation dry-solids mass pull.
