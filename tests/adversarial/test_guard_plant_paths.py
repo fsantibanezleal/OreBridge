@@ -37,6 +37,7 @@ def test_guard_plants_run_for_watched_gate_paths(path: str) -> None:
         "frontend/scripts/check_visual_modes.mjs",
         "frontend/scripts/check_story_mode.mjs",
         "scripts/measure_facd_score_profiles.py",
+        "scripts/verify_live_wls_parity.py",
         "docs/architecture/09_browser-capacity.md",
     ],
 )
