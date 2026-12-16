@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.028] - 2026-12-16
+
+- Share the generated plant workload and add a functional scene scale screen.
+
 ## [0.02.027] - 2026-12-16
 
 - Speed up the content standards guard with compiled character matching.

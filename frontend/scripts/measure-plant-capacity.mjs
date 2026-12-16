@@ -10,6 +10,7 @@ import { cpus, totalmem, version as osVersion } from 'node:os';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import { attributeBackgroundPercent, cpuPercentFromSeconds } from './cpu-accounting.mjs';
+import { workload } from './plant-scale-workload.mjs';
 
 const baseUrl = process.env.OREBRIDGE_PREVIEW_URL;
 const outputPath = process.env.OREBRIDGE_CAPACITY_OUTPUT;
@@ -58,29 +59,6 @@ async function sampleHostCpu() {
   return { totalHostPercent, harnessPercent, backgroundPercent };
 }
 
-function workload(count) {
-  const plant = structuredClone(reference);
-  const originals = [...plant.assets];
-  const originalAssetCount = originals.length;
-  const additions = count - originalAssetCount;
-  const columns = Math.ceil(Math.sqrt(count));
-  for (let i = 0; i < additions; i += 1) {
-    const source = originals[i % originals.length];
-    const row = structuredClone(source);
-    const index = originalAssetCount + i;
-    row.id = `CAP-${String(i + 1).padStart(5, '0')}`;
-    row.name = { en: `Generated equipment ${i + 1}`, es: `Equipo generado ${i + 1}` };
-    row.position = [((index % columns) - columns / 2) * 10, source.position[1], (Math.floor(index / columns) - columns / 2) * 10];
-    plant.assets.push(row);
-  }
-  const added = plant.assets.slice(originalAssetCount);
-  const sampleStream = plant.streams[0];
-  for (let i = 0; i < added.length; i += 1) {
-    const prior = i === 0 ? originals.at(-1) : added[i - 1];
-    plant.streams.push({ ...structuredClone(sampleStream), id: `CAP-STREAM-${String(i + 1).padStart(5, '0')}`, source: prior.id, target: added[i].id });
-  }
-  return plant;
-}
 
 const report = {
   schema: 'orebridge.capacity-screen/v3',
@@ -221,7 +199,7 @@ const cpuMonitor = (async () => {
 try {
   for (const assetCount of scales) {
     const sampleStart = report.hostCpuLoad.samplesPercent.length;
-    const plant = workload(assetCount);
+    const plant = workload(reference, assetCount);
     const page = await browser.newPage({ viewport: report.viewport });
     const errors = [];
     page.on('pageerror', (error) => errors.push(String(error)));

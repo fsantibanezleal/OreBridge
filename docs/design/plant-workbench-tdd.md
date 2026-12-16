@@ -73,3 +73,4 @@ These are product acceptance tests, not only code checks. A test fails if a diff
 | TDD-26 | Verify shared material isolation, nested asset ownership and zero writes for unchanged emphasis. Measure legacy traversal and cached updates on the authored 36-asset and generated 100-asset scenes; report CPU-only limits. |
 | TDD-27 | Verify transformed bounds, ray hits, material and asset identity after batching. Compare synchronized WebGL draw calls, triangles and image differences on the authored scene. Retain CPU/GPU and startup limits. |
 | TDD-28 | Verify serialized OPC UA session reuse, failed-connect and read recovery, shutdown and timestamp regression refusal. Compare one-shot and reused reads against a real loopback server. |
+| TDD-29 | Screen generated scene scales for sampled selection, WebGL context health, nonuniform canvas output and browser errors. Record functional coverage separately from capacity qualification. |
