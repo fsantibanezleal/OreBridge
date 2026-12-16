@@ -22,6 +22,20 @@ FILES = ("VERSION", "product.json", "CHANGELOG.md", "requirements-precompute.txt
          "CITATION.cff")
 
 
+def sandbox_ignore(directory: str, names: list[str]) -> set[str]:
+    """Omit production screenshot bytes from guard sandboxes.
+
+    The guard plants operate on source and contracts. Production image hashes
+    are verified separately by verify_visual_matrix.py against the real tree.
+    Keep the manifests and review text available to the guards.
+    """
+    ignored = set(SKIP(directory, names))
+    path = Path(directory)
+    if any(part.startswith("production-visual-") for part in path.parts):
+        ignored.update(name for name in names if name.lower().endswith(".png"))
+    return ignored
+
+
 @pytest.fixture(autouse=True)
 def _sandboxed_pipeline() -> None:
     """Overrides tests/conftest.py: these tests import nothing of the pipeline."""
@@ -33,7 +47,7 @@ def base_copy(tmp_path_factory: pytest.TempPathFactory) -> Path:
     base = tmp_path_factory.mktemp("repo-base")
     for name in COPIED:
         if (ROOT / name).exists():
-            shutil.copytree(ROOT / name, base / name, ignore=SKIP)
+            shutil.copytree(ROOT / name, base / name, ignore=sandbox_ignore)
     for name in FILES:
         if (ROOT / name).exists():
             shutil.copy2(ROOT / name, base / name)
