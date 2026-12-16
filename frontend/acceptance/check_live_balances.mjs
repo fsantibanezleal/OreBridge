@@ -7,6 +7,29 @@ const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 page.setDefaultTimeout(10000);
 let missing = false, sequence = 0;
+// Synthetic transport fixture for checking the rendered gateway evidence.
+function huberEvidence(sigma, time) {
+  const measured = [720, 20, 695], signs = [1, -1, -1], residual = 5;
+  const project = variance => measured.map((v, i) =>
+    v - variance[i] * signs[i] * residual / variance.reduce((a, b) => a + b, 0));
+  let estimates = project(sigma.map(s => s * s)), iterations = 0, converged = false;
+  for (; iterations < 30; iterations++) {
+    const variance = sigma.map((s, i) => s * s / Math.min(1,
+      1.5 / Math.max(Math.abs(estimates[i] - measured[i]) / s, 1e-12)));
+    const next = project(variance);
+    const change = Math.max(...next.map((v, i) => Math.abs(v - estimates[i])));
+    estimates = next;
+    if (change < 1e-8) { iterations++; converged = true; break; }
+  }
+  return { schema: 'orebridge.live-huber/v1', engine: {
+    id: 'orebridge.reference.robust_reconcile', version: 'test', source_sha256: 'b'.repeat(64) },
+    state: missing ? 'unavailable' : 'available', reason: missing ? 'missing' : null, unit: 't/h',
+    tag_ids: ['FL1.feed', 'FL1.concentrate', 'FL1.tailings'], sigma, delta: 1.5,
+    sequence: missing ? null : sequence, times: missing ? [] : [time, time, time],
+    measured: missing ? [] : measured, estimates: missing ? [] : estimates,
+    scores: missing ? [] : estimates.map((v, i) => Math.abs(v - measured[i]) / sigma[i]),
+    iterations: missing ? 0 : iterations, converged: !missing && converged };
+}
 try {
   await page.route('**/qa-gateway/api/observations*', async route => {
     const time = new Date().toISOString();
@@ -25,6 +48,7 @@ try {
       estimates: missing ? [] : [720 - 5 / 3, 20 + 5 / 3, 695 + 5 / 3] };
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
       schema: 'orebridge.observations/v1', source: 'site-opc-ua', graph_revision: plant.revision, records, analysis,
+      huber: huberEvidence((new URL(route.request().url()).searchParams.get('sigma') || '10,2,10').split(',').map(Number), time),
     }) });
   });
   await page.goto(base + '/app?area=flotation&view=overview&asset=FL1');
@@ -38,9 +62,15 @@ try {
   await section.getByText('5 t/h', { exact: true }).waitFor();
   await section.getByText('FL1.tailings', { exact: true }).waitFor();
   await section.getByRole('region', { name: 'Gateway WLS' }).getByText(/orebridge.reference.weighted_reconcile/).waitFor();
+  const huber = section.getByRole('region', { name: 'Huber reconciliation' });
+  await huber.getByText(/Gateway-executed Huber/).waitFor();
+  await huber.getByLabel('FL1.feed σ (t/h)').fill('4');
+  await huber.getByText(/Gateway-executed Huber/).waitFor();
+  if (await huber.getByLabel('FL1.feed σ (t/h)').inputValue() !== '4') throw new Error('Uncertainty control lost');
   missing = true;
   await section.getByText('Required observation missing', { exact: true }).waitFor();
   await section.getByRole('region', { name: 'Gateway WLS' }).getByText('Required observations are missing.').waitFor();
+  await huber.getByText(/Observations missing, invalid or misaligned/).waitFor();
   console.log('Live balance values, provenance and missing-input refusal: OK');
 } finally {
   await browser.close();

@@ -61,6 +61,10 @@ def test_huber_uncertainty_and_refusal(monkeypatch):
     assert result['converged'] and 1 <= result['iterations'] <= 30
     assert abs(result['estimates'][0] - sum(result['estimates'][1:])) < 1e-8
     assert result['scores'][0] > 0
+    saturated = [{**row, 'value': value} for row, value in zip(rows, (800, 20, 700), strict=True)]
+    robust = flotation_huber(saturated, (10, 2, 3), now)
+    assert all(abs(a - b) < 1e-7 for a, b in zip(robust['estimates'], (721.95, 20.6, 701.35), strict=True))
+    assert robust['converged'] and robust['iterations'] == 7
     assert flotation_huber(rows[:2], now=now)['reason'] == 'missing'
 
     def fail(*args, **kwargs):

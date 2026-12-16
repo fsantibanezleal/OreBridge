@@ -115,11 +115,11 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
             async with lock:
                 records = await source_reader.read()
                 snapshot = {
-                "schema": "orebridge.observations/v1",
-                "source": "site-opc-ua",
-                "graph_revision": document("plant.json")["revision"],
-                "records": records,
-            }
+                    "schema": "orebridge.observations/v1",
+                    "source": "site-opc-ua",
+                    "graph_revision": document("plant.json")["revision"],
+                    "records": records,
+                }
                 if analysis == "flotation":
                     snapshot["analysis"] = await asyncio.to_thread(flotation_wls, records)
                     snapshot["huber"] = await asyncio.to_thread(flotation_huber, records, uncertainties)
