@@ -24,3 +24,18 @@ and record its binary hash. Preserve failures and report the matched ablation.
 
 Production adoption requires separate reproducibility, integration and
 operating-site validation. Synthetic labels cannot establish field efficacy.
+
+## Confirmation result
+
+The independent filter reached recall 0.974719 and FPR 0.012159. The
+conditional filter reached recall 0.972438 and FPR 0.010329. The independent
+variant failed the preregistered FPR comparison despite improving recall.
+It passed the FACD/HGB and resource gates at 7.60 ms p95. Overall acceptance
+therefore remains false. The report is
+`results/independent-state-confirmation-20261216.json` with SHA-256
+`4d2cecd312ccd2a511e005891f9ddba9c7b2a6f148b41da6a6d0dee095dc8848`.
+
+An exploratory recomputation of the conditional comparator against FACD
+gave a paired recall-gain 95% interval [0.005030, 0.016500]. This comparison
+is secondary evidence and does not change the failed confirmation decision.
+All 768 cases per arm and their aggregate counts were checked independently.
