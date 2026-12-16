@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.02.015] - 2026-12-16
+
+### Fixed
+
+- Derive executable CAOS package integration and pinned companion-artifact counts from the validated evidence manifest on the Benchmark page.
+- Correct the pipeline guide to describe all five version-pinned package adapters and ten pinned public artifacts.
+
 ## [0.02.014] - 2026-12-16
 
 ### Changed
