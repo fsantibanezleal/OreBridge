@@ -536,6 +536,8 @@ export interface components {
             sequence: number;
             /** @enum {unknown} */
             quality: "good" | "uncertain" | "bad";
+            /** @enum {unknown} */
+            rejection_reason?: "timestamp_missing" | "source_quality" | "stale" | "out_of_order" | "engineering_domain" | "invalid_observation";
         };
         /** Benchmark */
         Benchmark: {

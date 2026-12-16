@@ -180,7 +180,7 @@ class OPCReader:
                     "freshness_basis": binding["freshness_basis"],
                     "receipt_time": now,
                     "sequence": self.sequence,
-                    "quality": "good" if dv.StatusCode.is_good() and source else "uncertain",
+                    "quality": "good" if dv.StatusCode is not None and dv.StatusCode.is_good() and source else "uncertain",
                 }
                 verdict = validate_observation(
                     record,
@@ -193,7 +193,18 @@ class OPCReader:
                     record = {**record, "value": verdict.value, "unit": binding["unit"]}
                     self.previous[binding["tag_id"]] = record
                 else:
-                    record = {**record, "value": None, "unit": binding["unit"], "quality": "bad"}
+                    reason = "invalid_observation"
+                    if source is None or (binding["freshness_basis"] == "server" and not dv.ServerTimestamp):
+                        reason = "timestamp_missing"
+                    elif verdict.state == "uncertain":
+                        reason = "source_quality"
+                    elif verdict.state == "stale":
+                        reason = "stale"
+                    elif verdict.state == "out_of_order":
+                        reason = "out_of_order"
+                    elif any(r in ("below_engineering_domain", "above_engineering_domain") for r in verdict.reasons):
+                        reason = "engineering_domain"
+                    record = {**record, "value": None, "unit": binding["unit"], "quality": "bad", "rejection_reason": reason}
                 records.append(record)
 
             mapped = time.perf_counter()

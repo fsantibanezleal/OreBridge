@@ -105,3 +105,5 @@ the correct server certificate and a rejected wrong certificate. Sequence
 regression and browser-safe integer tests cover restart ordering. Run
 `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest tests/test_gateway.py tests/test_gateway_secure.py`
 with the API environment, plus the local browser journey after building.
+
+Per-tag refusal codes are tested against gateway validation and the browser Focus inspector. Mixed snapshots retain valid records while rejected values remain unavailable.

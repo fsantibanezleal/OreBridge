@@ -53,6 +53,38 @@ def test_adversarial_remote_security():
         config(origins=("*",)).validate()
 
 
+@pytest.mark.parametrize("case,reason", [
+    ("missing", "timestamp_missing"), ("quality", "source_quality"),
+    ("stale", "stale"), ("bounds", "engineering_domain"),
+    ("invalid", "invalid_observation"),
+])
+def test_gateway_reports_bounded_refusal_reason(monkeypatch, case, reason):
+    from types import SimpleNamespace
+
+    async def run():
+        now = datetime.now(UTC)
+        dv = SimpleNamespace(
+            SourceTimestamp=None if case == "missing" else now,
+            ServerTimestamp=now - timedelta(minutes=2) if case == "stale" else now,
+            StatusCode=None if case == "quality" else SimpleNamespace(is_good=lambda: True),
+            Value=SimpleNamespace(Value=-1.0 if case == "bounds" else float("nan") if case == "invalid" else 1.0),
+        )
+        class Client:
+            async def connect(self, *, auto_reconnect): pass
+            def get_node(self, node): return node
+            async def read_attributes(self, nodes): return [dv]
+            async def disconnect(self): pass
+
+        reader = OPCReader(config())
+        monkeypatch.setattr(reader, "_new_client", Client)
+        result = (await reader.read())[0]
+        assert result["value"] is None and result["quality"] == "bad"
+        assert result["rejection_reason"] == reason
+        await reader.close()
+
+    asyncio.run(run())
+
+
 def test_adversarial_no_writes_or_traversal():
     client = TestClient(create_app())
     assert client.post("/api/observations", json={"value": 9}).status_code == 405
