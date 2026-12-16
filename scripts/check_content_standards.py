@@ -40,6 +40,7 @@ _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 BANNED_DASHES = {0x2014, 0x2015}  # em dash, horizontal bar
 EMOJI_SELECTOR = 0xFE0F
+BANNED_CHAR = re.compile("[\u2014\u2015\ufe0f\U0001f000-\U0001faff]")
 
 
 def is_emoji(cp: int) -> bool:
@@ -109,7 +110,8 @@ def main() -> int:
         except (OSError, UnicodeDecodeError):
             continue
         for lineno, line in enumerate(lines, 1):
-            for col, ch in enumerate(line, 1):
+            for match in BANNED_CHAR.finditer(line):
+                col, ch = match.start() + 1, match.group()
                 cp = ord(ch)
                 if cp in BANNED_DASHES:
                     hits.append(f"  {rel}:{lineno}:{col}  em-dash (U+{cp:04X})")
