@@ -166,6 +166,7 @@ function LiveHuber({ s }: { s: ViewState }) {
         {!result.converged && (lang === 'es' ? ' · Límite alcanzado sin convergencia' : ' · Limit reached without convergence')}</p>
     </> : <p>{result.reason === 'uncertainty'
       ? (lang === 'es' ? 'Ingrese tres desviaciones positivas válidas.' : 'Enter three valid positive standard deviations.')
+      : result.reason === 'solver-unavailable' ? (lang === 'es' ? 'El solucionador no convergió dentro del límite de iteraciones.' : 'The solver did not converge within the iteration limit.')
       : result.reason === 'outside-domain' ? (lang === 'es' ? 'Estimación fuera del dominio físico.' : 'Estimate outside the physical domain.')
         : (lang === 'es' ? 'Observaciones ausentes, inválidas o desalineadas.' : 'Observations missing, invalid or misaligned.')}</p>}
   </section>;
