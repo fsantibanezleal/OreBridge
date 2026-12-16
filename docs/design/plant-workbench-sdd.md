@@ -110,3 +110,7 @@ The App route uses the shared `CaseWorkbench`: the replay case is a first-class 
 ## Area schematic sizing
 
 The area process circuit fits the available desktop width by default, including both boundary columns. An explicit detail control retains full-scale labels and keyboard-scrollable access. Narrow screens start in detail mode and offer fit-to-width. Focus mode retains the same controls and all process information.
+
+## 3D material updates
+
+Collect emissive materials once per scene or import, isolating materials shared across assets. Apply selection and highlight changes only to assets whose emphasis changes. Animation updates particle positions independently. Scope visibility follows area selection.
