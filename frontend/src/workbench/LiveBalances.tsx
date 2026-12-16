@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useShellLang } from '@fasl-work/caos-app-shell';
 import { BALANCE_MAX_SKEW_MS, LIVE_BALANCES, flotationHuber, flotationMassPull, flotationReconciliation, liveBalance, thickenerFlowRatio, waterBoundaryVolume } from '../engine/live-balance';
 import { formatValue } from './model';
+import { admitGatewayWls } from '../engine/gateway-wls';
 import type { ViewState } from './views';
 
 export function LiveBalances({ s, assets }: { s: ViewState; assets?: string[] }) {
@@ -42,8 +43,9 @@ export function LiveBalances({ s, assets }: { s: ViewState; assets?: string[] })
             ? 'Sólidos de concentrado / sólidos de alimentación × 100. La recuperación de cobre requiere leyes químicas.'
             : 'Concentrate solids / feed solids × 100. Copper recovery requires assays.'}</p>
         </section>}
-        {reconciliation && <section aria-label={lang === 'es' ? 'Reconciliación WLS' : 'WLS reconciliation'}>
-          <h5>{lang === 'es' ? 'Reconciliación por mínimos cuadrados ponderados' : 'Weighted least-squares reconciliation'}</h5>
+        {d.asset === 'FL1' && <GatewayWls s={s} />}
+        {reconciliation && <section aria-label={lang === 'es' ? 'Referencia WLS del navegador' : 'Browser WLS reference'}>
+          <h5>{lang === 'es' ? 'Comprobación WLS del navegador' : 'Browser WLS cross-check'}</h5>
           <p className="ob-note">{lang === 'es'
             ? 'Referencia estacionaria con igual peso absoluto para los tres caudales. Los valores estimados conservan sólidos secos. Los pesos no están calibrados al sitio.'
             : 'Steady-state reference with equal absolute weights for the three flows. Estimates conserve dry solids. Weights are not site-calibrated.'}</p>
@@ -63,6 +65,36 @@ export function LiveBalances({ s, assets }: { s: ViewState; assets?: string[] })
         <small>{lang === 'es' ? 'Ventana máxima' : 'Maximum time spread'} · {BALANCE_MAX_SKEW_MS / 1000} s</small>
       </article>;
     })}
+  </section>;
+}
+
+function GatewayWls({ s }: { s: ViewState }) {
+  const lang = useShellLang();
+  const result = admitGatewayWls(s.gatewayAnalysis, s.live ?? [], s.plant, s.now);
+  const reasons = {
+    missing: { en: 'Required observations are missing.', es: 'Faltan observaciones requeridas.' },
+    invalid: { en: 'Observation identity, quality, time or sequence is invalid.', es: 'La identidad, calidad, hora o secuencia no es válida.' },
+    skew: { en: 'Observation times exceed five seconds of spread.', es: 'Los tiempos superan cinco segundos de diferencia.' },
+    'outside-domain': { en: 'The estimate violates the nonnegative flow domain.', es: 'La estimación viola el dominio no negativo.' },
+    'solver-unavailable': { en: 'The gateway solver is unavailable.', es: 'El solucionador de la pasarela no está disponible.' },
+  };
+  return <section aria-label={lang === 'es' ? 'WLS de pasarela' : 'Gateway WLS'}>
+    <h5>{lang === 'es' ? 'WLS ejecutado en la pasarela' : 'Gateway-executed WLS'}</h5>
+    {result?.state === 'available' ? <>
+      <table className="caos-table"><thead><tr><th>Tag</th><th>{lang === 'es' ? 'Medido' : 'Measured'}</th>
+        <th>{lang === 'es' ? 'Estimado WLS' : 'WLS estimate'}</th></tr></thead>
+        <tbody>{result.tag_ids.map((id, i) => <tr key={id}><td>{id}</td>
+          <td>{formatValue(result.measured[i], lang)} t/h</td><td>{formatValue(result.estimates[i], lang)} t/h</td></tr>)}</tbody>
+      </table>
+      <p className="ob-note">{result.engine.id} · {result.engine.version} · #{result.sequence}</p>
+      <p className="ob-note">SHA-256 <code>{result.engine.source_sha256}</code></p>
+      <p className="ob-note">{result.times.join(' · ')}</p>
+    </> : <p>{result?.reason ? reasons[result.reason][lang] : (lang === 'es'
+      ? 'La pasarela no proporcionó una ejecución válida para esta muestra.'
+      : 'The gateway supplied no valid execution for this snapshot.')}</p>}
+    <p className="ob-note">{lang === 'es'
+      ? 'Balance estacionario con pesos absolutos iguales, sin calibración de sitio.'
+      : 'Steady-state balance with equal absolute weights, without site calibration.'}</p>
   </section>;
 }
 

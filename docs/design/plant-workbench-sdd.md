@@ -159,3 +159,18 @@ weights and a steady-state assumption. These weights require site calibration
 before uncertainty or fault claims can be made. Measured values remain visible
 alongside estimates. Missing, stale, skewed or negative projected flows are
 refused. The browser projection is checked against the Python weighted solver.
+
+### Gateway-executed flotation reconciliation
+
+The workbench requests `analysis=flotation` with its authenticated observation
+snapshot. The site gateway executes `weighted_reconcile` on the same read,
+using FL1 feed, concentrate and tailings in t/h. It returns the engine source
+hash, product version, sequence, timestamps, measured values and estimates.
+The working model assumes steady state and equal absolute uncertainty. These
+weights require site calibration. Missing, invalid, stale, mismatched or
+misaligned observations and negative estimates cause abstention. Solver failure
+leaves the observations available. The browser checks the evidence against the
+current snapshot and independently projects the balance before displaying it.
+The local browser cross-check remains separately labeled. This adapter executes
+the OreBridge reference solver. It does not assert execution of an external
+CAOS product or operating-site validation.

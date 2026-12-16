@@ -1,4 +1,4 @@
-import type { Observation } from '../lib/contract.types';
+import type { LiveReconciliation, Observation } from '../lib/contract.types';
 
 export const GATEWAY_REQUEST_TIMEOUT_MS = 5_000;
 
@@ -36,6 +36,7 @@ type SnapshotEnvelope = {
   source: 'site-opc-ua';
   graph_revision: string;
   records: Observation[];
+  analysis?: LiveReconciliation;
 };
 
 function isEnvelope(value: unknown): value is SnapshotEnvelope {
@@ -47,21 +48,20 @@ function isEnvelope(value: unknown): value is SnapshotEnvelope {
     && Array.isArray(snapshot.records);
 }
 
-export async function readGatewayObservations({
+type GatewayRequest = {
+  url: string; token: string; graphRevision: string; signal?: AbortSignal;
+  timeoutMs?: number; fetcher?: typeof fetch; includeAnalysis?: boolean;
+};
+
+export async function readGatewaySnapshot({
   url,
   token,
   graphRevision,
   signal,
   timeoutMs = GATEWAY_REQUEST_TIMEOUT_MS,
   fetcher = fetch,
-}: {
-  url: string;
-  token: string;
-  graphRevision: string;
-  signal?: AbortSignal;
-  timeoutMs?: number;
-  fetcher?: typeof fetch;
-}): Promise<Observation[]> {
+  includeAnalysis = true,
+}: GatewayRequest): Promise<SnapshotEnvelope> {
   const endpoint = new URL(url);
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(endpoint.hostname);
   if (endpoint.protocol !== 'https:' && !(endpoint.protocol === 'http:' && local)) {
@@ -81,7 +81,7 @@ export async function readGatewayObservations({
   }, timeoutMs);
 
   try {
-    const response = await fetcher(`${url.replace(/\/$/, '')}/api/observations`, {
+    const response = await fetcher(`${url.replace(/\/$/, '')}/api/observations${includeAnalysis ? '?analysis=flotation' : ''}`, {
       headers: { Authorization: `Bearer ${token}` },
       signal: request.signal,
       cache: 'no-store',
@@ -91,9 +91,14 @@ export async function readGatewayObservations({
     if (!isEnvelope(payload) || payload.graph_revision !== graphRevision) {
       throw new Error('Observation contract mismatch');
     }
-    return payload.records;
+    return payload;
   } finally {
     clearTimeout(timeout);
     signal?.removeEventListener('abort', forwardAbort);
   }
+}
+
+/** Compatibility helper for consumers that only need observations. */
+export async function readGatewayObservations(request: GatewayRequest): Promise<Observation[]> {
+  return (await readGatewaySnapshot({ ...request, includeAnalysis: false })).records;
 }

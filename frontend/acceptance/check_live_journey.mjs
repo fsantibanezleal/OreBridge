@@ -55,7 +55,7 @@ try {
     }));
     await route.fulfill({ response, json: payload });
   };
-  await page.route('**/api/observations', intercept);
+  await page.route('**/api/observations*', intercept);
   await page.locator('[data-source-state="unavailable"]').waitFor({ timeout: 15000 });
   await page.getByText(/without fresh, valid observations/).waitFor();
   mode = 'bad';
@@ -64,7 +64,7 @@ try {
   assert.equal(await page.locator('[data-source-state="connected"]').count(), 0);
   await page.getByRole('button', { name: /Open this case in focus mode/ }).click();
   await page.locator('.ob-focus-inspector').getByText('Source observation is stale').first().waitFor();
-  await page.unroute('**/api/observations', intercept);
+  await page.unroute('**/api/observations*', intercept);
   await page.locator('.ob-focus-inspector').getByText('FL1 · Valid observation').waitFor({ timeout: 15000 });
   await page.locator('.ob-focus-inspector').getByText('FL1 · Valid observation').waitFor();
   assert.equal(await page.locator('.ob-focus-inspector').getByText('Within replay threshold').count(), 0);

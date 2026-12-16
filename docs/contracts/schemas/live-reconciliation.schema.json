@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "live-reconciliation.schema.json",
+  "title": "LiveReconciliation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "engine",
+    "state",
+    "reason",
+    "unit",
+    "tag_ids",
+    "sequence",
+    "times",
+    "measured",
+    "estimates"
+  ],
+  "properties": {
+    "schema": {
+      "const": "orebridge.live-wls/v1"
+    },
+    "engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "source_sha256"
+      ],
+      "properties": {
+        "id": {
+          "const": "orebridge.reference.weighted_reconcile"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "state": {
+      "enum": [
+        "available",
+        "unavailable"
+      ]
+    },
+    "reason": {
+      "enum": [
+        null,
+        "missing",
+        "invalid",
+        "skew",
+        "outside-domain",
+        "solver-unavailable"
+      ]
+    },
+    "unit": {
+      "const": "t/h"
+    },
+    "tag_ids": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "sequence": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "times": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "measured": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "number"
+      }
+    },
+    "estimates": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "number",
+        "minimum": 0
+      }
+    }
+  }
+}

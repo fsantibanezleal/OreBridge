@@ -368,6 +368,15 @@ def main():
             }
         ),
     )
+    schemas["live-reconciliation"] = ("LiveReconciliation", obj({
+        "schema": {"const": "orebridge.live-wls/v1"},
+        "engine": obj({"id": {"const": "orebridge.reference.weighted_reconcile"}, "version": S,
+                       "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}),
+        "state": {"enum": ["available", "unavailable"]},
+        "reason": {"enum": [None, "missing", "invalid", "skew", "outside-domain", "solver-unavailable"]},
+        "unit": {"const": "t/h"}, "tag_ids": arr(S), "sequence": nullable({"type": "integer", "minimum": 0}),
+        "times": arr(S), "measured": arr(N), "estimates": arr({"type": "number", "minimum": 0}),
+    }))
     for file, (title, schema) in schemas.items():
         write(
             f"docs/contracts/schemas/{file}.schema.json",
@@ -381,6 +390,8 @@ def main():
     components = {name: {"$ref": f"schemas/{file}.schema.json"} for file, (name, _) in schemas.items()}
     components["Readiness"] = {"$ref": "schemas/readiness.schema.json"}
     components["UnavailableBody"] = obj({"detail": obj({"state": {"const": "missing"}, "reason": T})})
+    components["LearnedComparison"] = {"$ref": "schemas/learned-comparison.schema.json"}
+    components["ModelRegistry"] = {"$ref": "schemas/model-registry.schema.json"}
 
     def get(name):
         return {
@@ -407,6 +418,8 @@ def main():
         "/api/readiness": get("Readiness"),
         "/api/observations": {
             "get": {
+                "parameters": [{"name": "analysis", "in": "query", "required": False,
+                                "schema": {"type": "string", "enum": ["flotation"]}}],
                 "responses": {
                     "200": {
                         "description": "Authenticated read-only observation snapshot",
@@ -418,7 +431,8 @@ def main():
                                         "source": {"const": "site-opc-ua"},
                                         "graph_revision": S,
                                         "records": arr({"$ref": "#/components/schemas/Observation"}),
-                                    }
+                                        "analysis": {"$ref": "#/components/schemas/LiveReconciliation"},
+                                    }, required=["schema", "source", "graph_revision", "records"]
                                 )
                             }
                         },
@@ -434,7 +448,7 @@ def main():
             "openapi": "3.1.0",
             "info": {
                 "title": "OreBridge read-only local gateway",
-                "version": "2.0.0",
+                "version": "3.3.0",
                 "description": "Local site adapter and static replay documents; no write or control operations.",
             },
             "paths": paths,

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import asynccontextmanager
+from typing import Literal
 
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -86,7 +87,7 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
         return document("engine-evidence.json")
 
     @app.get("/api/observations")
-    async def observations(authorization: str | None = Header(default=None)):
+    async def observations(authorization: str | None = Header(default=None), analysis: Literal["flotation"] | None = None):
         token = authorization[7:] if authorization and authorization.startswith("Bearer ") else None
         if not token_matches(token, config.token):
             raise HTTPException(401, detail="bearer_token_required", headers={"WWW-Authenticate": "Bearer"})
@@ -105,12 +106,16 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
                 raise ValueError("source_not_configured")
             async with lock:
                 records = await source_reader.read()
-            return {
+                snapshot = {
                 "schema": "orebridge.observations/v1",
                 "source": "site-opc-ua",
                 "graph_revision": document("plant.json")["revision"],
                 "records": records,
             }
+                if analysis == "flotation":
+                    from .services.live_reconciliation import flotation_wls
+                    snapshot["analysis"] = await asyncio.to_thread(flotation_wls, records)
+                return snapshot
         except Exception as exc:
             # Source addresses, certificate paths and server errors stay local.
             raise HTTPException(
