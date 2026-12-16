@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 # ADR-0074: cheap checks on committed files. No pipeline test suite, no training stack, no bake: those run locally.
-# The web job builds the site and runs its unit tests (the contract and parity checks are milliseconds).
+# One runner reuses the installed web dependencies for build and contract checks.
 # Every step runs under `bash -eo pipefail`, so a failing command inside a pipe fails the step (T9).
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -102,21 +102,6 @@ jobs:
             echo "::error::main is a release: every catalog row must be real"; exit 1; fi
           [ "$code" -eq 0 ] || [ "$code" -eq 2 ]
 
-  web:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-      - name: Install
-        run: cd frontend && npm ci
       - name: Build (copy the declared artifacts, type-check, bundle, materialise the routes)
         run: cd frontend && npm run build
       - name: Unit tests (contract both ways, engine parity, artifact layer)
@@ -124,14 +109,6 @@ jobs:
       - name: Web baseline (tokens, classes, numbers, images, animation loops)
         run: python scripts/check_web_baseline.py
 
-  guards:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
       - name: Base-integrity guards (the regressions this archetype forbids; a model file a catalog row declares is admitted, 0.09.000)
         run: python scripts/check_base_integrity.py
       - name: No template residue (an instantiated product replaces the example)
