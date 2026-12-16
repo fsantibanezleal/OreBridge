@@ -1,0 +1,145 @@
+{
+  "schema": "orebridge.capacity-screen/v3",
+  "source": "authored synthetic graph expanded by deterministic cloning",
+  "app_url": "https://orebridge.fasl-work.com",
+  "buildCommit": "fdd1b9730541a5533a596b773aa7151c6e91c588",
+  "sourceGraphSha256": "22e19a8d03c279d489f58412f6a3c6083e43f6dc63473a7c3189eb6a6a6a64e0",
+  "startedAtUtc": "2026-12-16T10:25:19.177Z",
+  "platform": "win32-x64",
+  "host": {
+    "osVersion": "Windows 11 Pro",
+    "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+    "logicalCpus": 32,
+    "physicalMemoryBytes": 51250061312
+  },
+  "browser": "159.0.8154.59",
+  "browserChannel": "chrome",
+  "forceHighPerformanceGpu": true,
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "update_rate": "paused reference replay; no site connector or network telemetry",
+  "runStatus": "invalid-host-load",
+  "hostCpuLoad": {
+    "accounting": "estimated external/background CPU = total host CPU minus Chrome process-family CPU and Node harness CPU",
+    "maxPercent": 20,
+    "sampleWindowMs": 1000,
+    "preflightPercent": 16.94,
+    "preflightTotalHostPercent": 16.94,
+    "preflightHarnessProcessPercent": 0,
+    "samplesPercent": [
+      24.11,
+      29.43,
+      29.44,
+      27.22,
+      24.87
+    ],
+    "samples": [
+      {
+        "sampledAtUtc": "2026-12-16T10:25:21.680Z",
+        "totalHostPercent": 30.73,
+        "browserProcessPercent": 6.48,
+        "harnessProcessPercent": 0.14,
+        "backgroundPercent": 24.11
+      },
+      {
+        "sampledAtUtc": "2026-12-16T10:25:22.702Z",
+        "totalHostPercent": 30.58,
+        "browserProcessPercent": 1.01,
+        "harnessProcessPercent": 0.14,
+        "backgroundPercent": 29.43
+      },
+      {
+        "sampledAtUtc": "2026-12-16T10:25:23.726Z",
+        "totalHostPercent": 35.76,
+        "browserProcessPercent": 6.32,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 29.44
+      },
+      {
+        "sampledAtUtc": "2026-12-16T10:25:24.738Z",
+        "totalHostPercent": 33.82,
+        "browserProcessPercent": 6.22,
+        "harnessProcessPercent": 0.39,
+        "backgroundPercent": 27.22
+      },
+      {
+        "sampledAtUtc": "2026-12-16T10:25:25.755Z",
+        "totalHostPercent": 30.33,
+        "browserProcessPercent": 5.41,
+        "harnessProcessPercent": 0.05,
+        "backgroundPercent": 24.87
+      }
+    ],
+    "maximumObservedPercent": 29.44,
+    "maximumTotalHostPercent": 35.76,
+    "maximumBrowserProcessPercent": 6.48,
+    "maximumHarnessProcessPercent": 0.39,
+    "measurementError": "Error: CPU attribution returned a missing measurement",
+    "passed": false
+  },
+  "scales": [
+    {
+      "assets": 36,
+      "streams": 47,
+      "coldLoadMs": 3230.67,
+      "selectionAfterTwoFramesMs": [
+        29.77,
+        20.13,
+        61.43,
+        21.94,
+        18.5,
+        23.33,
+        17.16,
+        17.19,
+        16.35,
+        18.53,
+        22.23,
+        21.04
+      ],
+      "selectionP95Ms": 61.43,
+      "animationSamples": 370,
+      "animationIntervalP50Ms": 4.2,
+      "animationIntervalP95Ms": 4.3,
+      "animationIntervalsOver50ms": 0,
+      "rendererCaption": "The scene shows reference geometry, not a plant measurement.\nDrag to orbit · scroll to zoom · click equipment",
+      "hostCpuLoadPercent": [
+        24.11,
+        29.43,
+        29.44,
+        27.22,
+        24.87
+      ],
+      "totalHostCpuPercent": [
+        30.73,
+        30.58,
+        35.76,
+        33.82,
+        30.33
+      ],
+      "browserProcessCpuPercent": [
+        6.48,
+        1.01,
+        6.32,
+        6.22,
+        5.41
+      ],
+      "harnessProcessCpuPercent": [
+        0.14,
+        0.14,
+        0,
+        0.39,
+        0.05
+      ],
+      "memory": {
+        "jsHeapBytes": 25611560,
+        "hardwareConcurrency": 32,
+        "deviceMemoryGiB": 32,
+        "webgl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Laptop GPU (0x00002860) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "errors": [],
+      "capacityEvidenceValid": false
+    }
+  ]
+}
