@@ -1,0 +1,518 @@
+{
+  "schema": "orebridge.visual-review/v1",
+  "product": "OreBridge",
+  "release": "0.02.016",
+  "build_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+  "base_url": "https://orebridge.fasl-work.com",
+  "reviewed_at": "2026-12-16",
+  "reviewer": "Codex visual review of captured rendered routes",
+  "review_method": "All six mode contact sheets plus detailed inspection of global overview, flotation site plan, water-balance schematic and grinding 3D scene.",
+  "source": "public synthetic/reference replay; no live source configured",
+  "owner_acceptance": "pending",
+  "routes": [
+    {
+      "area": "global",
+      "view": "overview",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "global--overview--1440x900--en-light.png",
+      "sha256": "31a1ce6c3c90f066ffa3ceeb79d761bcb28cc71877824fb0940789387c3d4fa8",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "global",
+      "view": "site-plan",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "global--site-plan--1440x900--en-light.png",
+      "sha256": "7e99efd59b294f39d712b8183e433eb928506354f08d54ae5e1fe063095052b4",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "mine-extraction",
+      "view": "overview",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "mine-extraction--overview--1440x900--en-light.png",
+      "sha256": "5e544f995b8aa3a7482c20c095e11da191e7ebbeb2d651bd1252c626a809972f",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "mine-extraction",
+      "view": "site-plan",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "mine-extraction--site-plan--1440x900--en-light.png",
+      "sha256": "2438ca9008a1bb49f071ca75ab6163159f481a629d32da6fef523dbdf2611984",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "mine-extraction",
+      "view": "schematic",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "mine-extraction--schematic--1440x900--en-light.png",
+      "sha256": "51beeb7041cf392861b78190c13e3ccf3774180b5c78556d3915abb456be4d3c",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "mine-extraction",
+      "view": "3d",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "mine-extraction--3d--1440x900--en-light.png",
+      "sha256": "09720684eff23fe97b80af44b3b5c59a3b21a33709ed2f92028c000e95b91ec1",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "mine-extraction",
+      "view": "trends",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "mine-extraction--trends--1440x900--en-light.png",
+      "sha256": "da10877b67e88e8892057299716a9dc98ed65e7676a0c715c179046234afdb4d",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "mine-extraction",
+      "view": "engines",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "mine-extraction--engines--1440x900--en-light.png",
+      "sha256": "9d1146dc7b83f2d0661e3941d2a1d2d8ca0f34bcbdc89c966ddbd346bb405d53",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "crushing-stockpiling",
+      "view": "overview",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "crushing-stockpiling--overview--1440x900--en-light.png",
+      "sha256": "4cfb70b61917b504ca00e430a97b14be2593767b2d962babe968858226f3a806",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "crushing-stockpiling",
+      "view": "site-plan",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "crushing-stockpiling--site-plan--1440x900--en-light.png",
+      "sha256": "529ec7e1b5dfbb7a2cfb32dba604a37c8731bc1abcaa3a18df15b94efe4676f1",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "crushing-stockpiling",
+      "view": "schematic",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "crushing-stockpiling--schematic--1440x900--en-light.png",
+      "sha256": "c7258c72c519466b2360589726fd2f063ed3d716009a463ac5664a2bfea2c031",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "crushing-stockpiling",
+      "view": "3d",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "crushing-stockpiling--3d--1440x900--en-light.png",
+      "sha256": "7b94018b539a484aede59633aacfb4cb83e3416dcf7110d7e09703a598e5e585",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "crushing-stockpiling",
+      "view": "trends",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "crushing-stockpiling--trends--1440x900--en-light.png",
+      "sha256": "53240b338211e3ca5a348d4614876efdbac86c3c273f779d80aa5edc16e0a022",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "crushing-stockpiling",
+      "view": "engines",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "crushing-stockpiling--engines--1440x900--en-light.png",
+      "sha256": "0f99cf2578a268c68081a406b35c7bf5478a315d66bdeecabb9676edf3c53b5f",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "grinding",
+      "view": "overview",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "grinding--overview--1440x900--en-light.png",
+      "sha256": "d8d73c8aefec7249a4d39955fc7f1ac94c332131637b1103cf0b1da2f5286144",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "grinding",
+      "view": "site-plan",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "grinding--site-plan--1440x900--en-light.png",
+      "sha256": "637ec3cf3a8f5e4c2a2f9a141f533804fe901d4bb1c80a9006b8f255cf52b605",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "grinding",
+      "view": "schematic",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "grinding--schematic--1440x900--en-light.png",
+      "sha256": "536f08ecac8e2dcd9c811ede8ecac95d4983a22d82a71574d8fc7afc9ed375f1",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "grinding",
+      "view": "3d",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "grinding--3d--1440x900--en-light.png",
+      "sha256": "7e1e6a54d08d750c7ed8c96e5015e0f806e43e3180905582da0cfa572f2f8a56",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "grinding",
+      "view": "trends",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "grinding--trends--1440x900--en-light.png",
+      "sha256": "58ac06d22f1664d57fcc58ec5be6179dfc402b77a440de9317110489ce1576e9",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "grinding",
+      "view": "engines",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "grinding--engines--1440x900--en-light.png",
+      "sha256": "8f3fed87cd587273bf0b5a854d9ee27bfaf704edf931891c8347e2afc9aad58e",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "flotation",
+      "view": "overview",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "flotation--overview--1440x900--en-light.png",
+      "sha256": "cd95503912bbe80fbccac964970fb2bd17751055747a7384d778e348563ad04c",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "flotation",
+      "view": "site-plan",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "flotation--site-plan--1440x900--en-light.png",
+      "sha256": "75204ab45f5deefaa7604a26ff5dc4ffe81987d0fcbcdba3f9eee6dde4213ba2",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "flotation",
+      "view": "schematic",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "flotation--schematic--1440x900--en-light.png",
+      "sha256": "c79621ddc137cc6bd2beac66fc7313f1ac736cea6921d7821552a63cca0bec34",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "flotation",
+      "view": "3d",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "flotation--3d--1440x900--en-light.png",
+      "sha256": "51d8be29604d5966deb606d825d14f559d354d2a9d759c9ea64641acd53a64fd",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "flotation",
+      "view": "trends",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "flotation--trends--1440x900--en-light.png",
+      "sha256": "928712e43ddc44fd889c75c6c5080d28f7b410657bf11d69bd87e3a1b094c326",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "flotation",
+      "view": "engines",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "flotation--engines--1440x900--en-light.png",
+      "sha256": "52e2f83793554ad92bd3dc6a6526736df111804ef4a0bf061d6d25c0b7ca08cf",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "leach-sx-ew",
+      "view": "overview",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "leach-sx-ew--overview--1440x900--en-light.png",
+      "sha256": "6cfaa9f7ff96d0ad63208c76dbc0c73021b9e58cc9ae5e838f03ed6c6663e2bd",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "leach-sx-ew",
+      "view": "site-plan",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "leach-sx-ew--site-plan--1440x900--en-light.png",
+      "sha256": "f2cf070f5b806ee65df7fb7e965261ea345d65579f5c66af07994b6bbc813b37",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "leach-sx-ew",
+      "view": "schematic",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "leach-sx-ew--schematic--1440x900--en-light.png",
+      "sha256": "4a6862c37e69da10af907e8a1a0edd46bcc2fdd71f0b4508000fa246792a23e6",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "leach-sx-ew",
+      "view": "3d",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "leach-sx-ew--3d--1440x900--en-light.png",
+      "sha256": "329c7549a994eb6a63e9ede38bebfbbc4614d18cbd0edd33e951fbb93e0268ac",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "leach-sx-ew",
+      "view": "trends",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "leach-sx-ew--trends--1440x900--en-light.png",
+      "sha256": "528e1c3032c300a767c0ac26983e86e4ea3a78b6eff8a1a1c7f014e394857b4a",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "leach-sx-ew",
+      "view": "engines",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "leach-sx-ew--engines--1440x900--en-light.png",
+      "sha256": "452ac6a0ff1bccdc109528364138f342351801e84dee57bd72d4d7d43b4ef936",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "thickening-filtration",
+      "view": "overview",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "thickening-filtration--overview--1440x900--en-light.png",
+      "sha256": "4bd8daff1689c8a3038aa4c81091607f1c0925aee186f3885bd44781e3ee132c",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "thickening-filtration",
+      "view": "site-plan",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "thickening-filtration--site-plan--1440x900--en-light.png",
+      "sha256": "7e7a411088aca3bd014b1dfadcf91cf5f1606394212a00a65a18675b23acaf87",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "thickening-filtration",
+      "view": "schematic",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "thickening-filtration--schematic--1440x900--en-light.png",
+      "sha256": "9da31e57adce3f29a5eb8bef4f9d4bd3da1fa5f6295b479cefd3845fcbd57a46",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "thickening-filtration",
+      "view": "3d",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "thickening-filtration--3d--1440x900--en-light.png",
+      "sha256": "330059c69be5b9ec26bb5216516fc959ea65f11c5d9c5edf662e4269d3d895b8",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "thickening-filtration",
+      "view": "trends",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "thickening-filtration--trends--1440x900--en-light.png",
+      "sha256": "029fbfce16de1245db1323fdc36887ba8a7679ced242240b9067e2f2b6e336ef",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "thickening-filtration",
+      "view": "engines",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "thickening-filtration--engines--1440x900--en-light.png",
+      "sha256": "e0322172e4acfa2e5420d2f7e6dc3a417997abb8935600f8fe79591bd5ad2d16",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "water-balance",
+      "view": "overview",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "water-balance--overview--1440x900--en-light.png",
+      "sha256": "de329a22745f285117cf79b501a00129282e389607da6a705e353124af41445f",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "water-balance",
+      "view": "site-plan",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "water-balance--site-plan--1440x900--en-light.png",
+      "sha256": "930ae4069f477eb342079fa08194428fecc1ae8343a9aa988415a52a8d16f63a",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "water-balance",
+      "view": "schematic",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "water-balance--schematic--1440x900--en-light.png",
+      "sha256": "0eb113743a60f06b13d781bbfad007f3bf506f74af8c61b8e04949b6402b67f8",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "water-balance",
+      "view": "3d",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "water-balance--3d--1440x900--en-light.png",
+      "sha256": "9fac9de82a3aa80b226068f4c28be09055384ea942b9a05f2d3b948fd3a48202",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "water-balance",
+      "view": "trends",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "water-balance--trends--1440x900--en-light.png",
+      "sha256": "a70ff617590222d06ea87d990722e08d7d22a283c92a15a5973e0646d46f91da",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "water-balance",
+      "view": "engines",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "water-balance--engines--1440x900--en-light.png",
+      "sha256": "157040898917abf9ec8c1d28084f2b9eb7fee321301df231f091fab0e50048c2",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "tailings",
+      "view": "overview",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "tailings--overview--1440x900--en-light.png",
+      "sha256": "5c37dc3c580395a9fd1eb6c6dce298afc3d85dd1cd280d9e95bf76a796ca52be",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "tailings",
+      "view": "site-plan",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "tailings--site-plan--1440x900--en-light.png",
+      "sha256": "340b831f1e6e2b35349e6eaae6ec3b7f8ef93f08ffb4d3926a0aee97de418b94",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "tailings",
+      "view": "schematic",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "tailings--schematic--1440x900--en-light.png",
+      "sha256": "ef358c563432f7632810b78637e462a6f7db846f0235069ed51404d365a4beb5",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "tailings",
+      "view": "3d",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "tailings--3d--1440x900--en-light.png",
+      "sha256": "506c74c49716f24736f9d591b475fc06cec66df7205bdfe675d4ebd6161afd48",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "tailings",
+      "view": "trends",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "tailings--trends--1440x900--en-light.png",
+      "sha256": "cc1474fe632c42804df6d74f72bed86e5ebd41f529812c3aa63ceb37cf93c3a4",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "tailings",
+      "view": "engines",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "tailings--engines--1440x900--en-light.png",
+      "sha256": "a1cb297568fa1ec9527462795448412b4f17a04e5b53f9be2d0d938506540800",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "utilities",
+      "view": "overview",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "utilities--overview--1440x900--en-light.png",
+      "sha256": "2280eaecf3db9bf833e8f94001c650998f40aa1391a0fa11df416dc00ebf6323",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "utilities",
+      "view": "site-plan",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "utilities--site-plan--1440x900--en-light.png",
+      "sha256": "407953cf08ec95561666460e7f2d939c3e820c5d38aca47c975a1788a3ab4bee",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "utilities",
+      "view": "schematic",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "utilities--schematic--1440x900--en-light.png",
+      "sha256": "d696ea9a8c9eb894d757c72921b9336de6eb676eaec9ca831f78d3881717768c",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "utilities",
+      "view": "3d",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "utilities--3d--1440x900--en-light.png",
+      "sha256": "1a08617e35dd05d64bd77c2f478b5e4dafeb8a1e7eb8ff65973298a42964f465",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "utilities",
+      "view": "trends",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "utilities--trends--1440x900--en-light.png",
+      "sha256": "064d998d7b1865d8a3227f416cf2977d3344c3277c20f6755aa746fc59874f04",
+      "review_state": "inspected; findings in visual-review.md"
+    },
+    {
+      "area": "utilities",
+      "view": "engines",
+      "language": "en",
+      "source_sha": "7c02fc27385fde9531d98bd900f23f4d3912ea71",
+      "file": "utilities--engines--1440x900--en-light.png",
+      "sha256": "3eb309d5ef108a330cb6897f2206442c77c98f93bacddb716ae012f219dd1614",
+      "review_state": "inspected; findings in visual-review.md"
+    }
+  ]
+}
