@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { CITATIONS } from '../content/citations';
 import evidence from '../content/state-filter-evidence.json';
+import confirmation from '../content/conditional-confirmation.json';
 import { StateFilterEvidence } from './StateFilterEvidence';
 
 describe('fault-state evidence', () => {
@@ -16,5 +17,8 @@ describe('fault-state evidence', () => {
     expect(html).toContain(evidence.sha256);
     expect(html).toContain(evidence.report);
     expect(html).toContain('failed the false-positive comparison');
+    expect(html).toContain(confirmation.sha256);
+    expect(html).toContain(confirmation.report);
+    expect(html).toContain('The fresh holdout rejected confirmation');
   });
 });
