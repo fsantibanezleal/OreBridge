@@ -138,3 +138,15 @@ The offline parity experiment is rejected on held-out recall and its topology co
 The global and area engine views expose every bound reference output in a readable table. Selecting an engine also selects its equipment and exposes its exact source, original output paths, license and provenance. Values retain their original units and are explicitly external references. Process-specific synthetic views remain available for their supported equipment. The global view always lists all bound records.
 
 Acceptance requires all published records and metrics to remain visible, keyboard selection to resolve the corresponding source, and narrow Focus layouts to retain access to the content. Run `node frontend/scripts/check_engine_evidence.mjs <base-url>` against the built preview.
+
+### Copper material balance flowsheet
+
+The leach reference uses illustrative equipment sections and directed copper
+streams. The feed, dissolved, transferred and cathode rates retain kg/h units.
+Residue, raffinate and remaining solution complete the modeled copper balance.
+The SX section represents the two-stage lumped model. Sections are illustrative
+and have no surveyed dimensions. Existing process controls update the values.
+
+Acceptance covers keyboard equipment selection, label clearance, mobile Focus,
+and the conservation and limiting cases in the process unit tests. Run
+`node frontend/scripts/check_copper_route.mjs <base-url>` against the preview.
