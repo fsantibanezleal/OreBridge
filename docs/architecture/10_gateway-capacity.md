@@ -40,6 +40,10 @@ Issue #51 remains open for a named target-device profile, representative geometr
 
 Run the production preview from `frontend` on loopback with `npm run preview -- --host 127.0.0.1 --port 4174`.
 From the repository root run `python scripts/measure_live_browser.py --rate 2 --seconds 20 --output <path>`.
+The harness requires the preview's full build SHA to match checkout HEAD. For
+an explicitly selected release, pass `--expected-build <full-sha>`. The report
+records the preview SHA and harness SHA separately. A mismatch stops the screen
+before the simulator starts. Use a preview built with the declared SHA.
 The harness starts a local OPC UA simulator and authenticated read-only gateway,
 then drives the actual browser source controls. It measures the age of each
 newly rendered FL1 feed value from its source timestamp and the time from HTTP
