@@ -92,6 +92,27 @@ def test_adversarial_no_writes_or_traversal():
     assert client.get("/health").json()["read_only"] is True
 
 
+@pytest.mark.parametrize("bindings", [(dict(BINDING, tag_id="unknown"),), ({"node_id": "private-node"},)])
+def test_adversarial_invalid_configuration_is_not_reported_as_ready(bindings):
+    cfg = GatewayConfig(endpoint="opc.tcp://127.0.0.1:4840", token=TOKEN,
+                        bindings=bindings, allow_local_test=True)
+    client = TestClient(create_app(cfg))
+    health = client.get("/health").json()
+    assert health["source_configured"] is False
+    assert health["source_configuration"] == "invalid"
+    response = client.get("/api/observations", headers={"Authorization": f"Bearer {TOKEN}"})
+    assert response.status_code == 503
+    assert "private-node" not in response.text and cfg.endpoint not in response.text
+
+
+def test_configuration_health_does_not_claim_connectivity():
+    assert TestClient(create_app(GatewayConfig())).get("/health").json()["source_configuration"] == "absent"
+    health = TestClient(create_app(config())).get("/health").json()
+    assert health["source_configured"] is True
+    assert health["source_configuration"] == "configured"
+    assert "connected" not in health
+
+
 def test_adversarial_real_opc_stale():
     async def run():
         from asyncua import Server, ua
