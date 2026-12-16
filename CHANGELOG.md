@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.074] - 2026-12-16
+
+- Preserve and display the rejected joint temporal tree experiment.
+
 ## [0.02.073] - 2026-12-16
 
 - Show the audited convolution and healthy-subsequence results in the fault-state evidence view.

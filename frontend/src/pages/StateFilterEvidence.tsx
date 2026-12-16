@@ -48,9 +48,12 @@ export function StateFilterEvidence() {
     <p><a href={stacked.report}>{t('Stack per-case report', 'Informe del ensamblado por escenario')}</a> · SHA-256 <code>{stacked.sha256}</code></p>
     {temporal.map(experiment => <section key={experiment.id}>
       <h3>{experiment.id === 'convolution' ? t('Causal convolution experiment', 'Experimento de convolución causal') :
-        t('Healthy subsequence experiment', 'Experimento de subsecuencias saludables')}</h3>
+        experiment.id === 'joint' ? t('Joint temporal trees experiment', 'Experimento de árboles temporales conjuntos') :
+          t('Healthy subsequence experiment', 'Experimento de subsecuencias saludables')}</h3>
       {experiment.id === 'convolution' ? <P en="Trailing random projections failed the recall comparison with FACD and the 10 ms latency gate."
         es="Las proyecciones aleatorias causales fallaron la comparación de sensibilidad con FACD y el límite de 10 ms." /> :
+        experiment.id === 'joint' ? <P en="Shared tree partitions did not establish a recall gain over FACD. False alerts and latency exceeded the declared limits. Complete histories were required, reducing coverage."
+          es="Las particiones compartidas no establecieron una mejora de sensibilidad frente a FACD. Las falsas alarmas y la latencia superaron los límites. La exigencia de historias completas redujo la cobertura." /> :
         <P en="Healthy-reference distances reduced false alerts and event errors. The candidate failed the pointwise recall comparison with FACD and the 10 ms latency gate."
           es="Las distancias a referencias saludables redujeron falsas alarmas y errores de evento. El candidato falló la comparación de sensibilidad puntual con FACD y el límite de 10 ms." />}
       <table className="caos-table"><thead><tr><th>{t('Method', 'Método')}</th><th>{t('Recall', 'Sensibilidad')}</th><th>FPR</th><th>F1 {t('event', 'evento')}</th></tr></thead>
