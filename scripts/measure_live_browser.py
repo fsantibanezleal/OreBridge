@@ -54,7 +54,7 @@ async def measure(base: str, rate: float, seconds: float) -> dict:
                            origins=(f"{origin.scheme}://{origin.netloc}",), allow_local_test=True)
     http_port = await reserve_port()
     web = uvicorn.Server(uvicorn.Config(create_app(config, OPCReader(config)), host="127.0.0.1",
-                                        port=http_port, log_level="error", lifespan="off"))
+                                        port=http_port, log_level="error", lifespan="on"))
     stop = asyncio.Event()
     cpu_samples = []
     ticks = 0
