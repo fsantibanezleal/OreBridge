@@ -157,3 +157,13 @@ The [500 ms diagnostic](../research/results/orebridge-browser-poll-500ms-ab16520
 rendered ten responses from a 2 Hz simulated source in five seconds. A 100 ms
 screen timed out under host load and does not establish 10 Hz capacity. The
 measurement harness bounds concurrent observation work and records skipped samples.
+
+### Scoped analysis diagnostic
+
+The 0.02.057 candidate `e3b943222466d7c806f950293dbb56008f96d9ac` ran the
+10 Hz source and 100 ms polling screen for five seconds. It rendered 50 of 50
+responses, with no skipped samples or browser errors. Source-to-visible p95
+was 43 ms and response-to-visible p95 was 9.20 ms. Host CPU p95 was 33%, above
+the 20% qualification ceiling. This is a short diagnostic, not a qualified
+capacity envelope. The [raw result](../research/results/orebridge-browser-e3b9432-100ms-20261216.json)
+records the exact candidate and harness identities.
