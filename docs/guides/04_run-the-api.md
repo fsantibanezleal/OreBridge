@@ -17,3 +17,7 @@ GET /api/observations requires Authorization: Bearer with the configured token a
 Open the workbench Source rail, enter gateway origin and token, then connect read-only. The token stays in browser memory; disconnect clears token and history. Poll errors and rejected snapshots cannot replace newer accepted state with stale healthy values. Tests include an actual local OPC server/client, authentication/origin refusal and separate browser transport interactions. No operating site connection is claimed by those local tests.
 
 The gateway reuses one OPC UA session across serialized polls. A failed read discards the session and returns unavailable; the next poll attempts a fresh connection. Shutdown closes the session. The session is local to each gateway process.
+
+## Local end-to-end journey
+
+Build the frontend, install the API and browser dependencies, then run `python scripts/check_live_browser_journey.py`. The check starts a loopback-only OPC UA simulator, the read-only gateway and a Vite preview. It verifies source connection, the observed trend history, Focus status and disconnect. The simulator uses synthetic values and does not establish an operating-site connection. This local browser check is intentionally outside CI.
