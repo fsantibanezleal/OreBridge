@@ -1,11 +1,20 @@
 import { describe, it, expect } from 'vitest';
-import { linked, liveValue, assetState, safeStep, acceptSnapshot, evidenceStep, snapshotValue } from './model';
+import { linked, liveValue, assetReading, assetState, safeStep, acceptSnapshot, evidenceStep, snapshotValue } from './model';
 import graph from '../../../data/derived/plant.json';
 import trace from '../../../data/derived/PL-01/trace.json';
 import type { Plant, Trace, Observation } from '../lib/contract.types';
 const p=graph as Plant,t=trace as Trace,now=Date.parse('2026-10-31T12:00:00Z');
 const r:Observation={tag_id:'ROM.feed',asset_id:'ROM',unit:'t/h',value:720,quality:'good',sequence:100,source_time:'2026-10-31T11:57:00Z',server_time:'2026-10-31T12:00:00Z',receipt_time:'2026-10-31T12:00:00Z',freshness_basis:'server'};
 describe('connected plant state',()=>{
+ it('keeps area readings on the selected source and masks stale and unaligned values',()=>{
+   expect(assetReading(p,t,80,'tasc','ROM',[{...r,value:12345}],now)).toEqual({value:12345,unit:'t/h'});
+   expect(assetReading(p,t,80,'tasc','ROM',[r],now+16000)?.value).toBeNull();
+   expect(assetReading(p,t,80,'tasc','ROM',[],now)?.value).toBeNull();
+   const i=t.channels.findIndex(c=>c.asset_id==='FL1');
+   expect(assetReading(p,t,80,'tasc','FL1',null,now)?.value).toBe(snapshotValue(t,80,'tasc',i));
+   expect(assetReading(p,t,6,'tasc','FL1',null,now)?.value).toBeNull();
+ });
+
  it('withholds the whole aligned snapshot during common warmup',()=>{expect(evidenceStep(t,6,'tasc',5)).toBe(-1);expect(snapshotValue(t,6,'tasc',5)).toBeNull();expect(evidenceStep(t,6,'threshold',5)).toBe(6);expect(evidenceStep(t,14,'tasc',5)).toBe(8);});
  it('adversarial: keeps traversal bounded despite recirculation',()=>{const down=linked(p,'SAG','downstream');expect(down.has('CY1')).toBe(true);expect(down.has('SAG')).toBe(false);expect(down.size).toBeLessThan(p.assets.length);expect(safeStep(999,160)).toBe(159);});
  it('adversarial: keeps source change age separate from server confirmation',()=>{expect(liveValue(r,now,p)).toBe(720);expect(liveValue({...r,freshness_basis:'source'},now,p)).toBeNull();expect(liveValue({...r,value:0},now,p)).toBe(0);expect(liveValue(r,now+16000,p)).toBeNull();});
