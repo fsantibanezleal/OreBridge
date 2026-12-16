@@ -3,6 +3,7 @@ import { useShellLang } from '@fasl-work/caos-app-shell';
 import { BALANCE_MAX_SKEW_MS, LIVE_BALANCES, flotationHuber, flotationMassPull, flotationReconciliation, liveBalance, thickenerFlowRatio, waterBoundaryVolume } from '../engine/live-balance';
 import { formatValue } from './model';
 import { admitGatewayHuber, admitGatewayWls } from '../engine/gateway-wls';
+import { oreflowReference, OREFLOW_VERSION } from '../engine/oreflow-reference';
 import type { ViewState } from './views';
 
 export function LiveBalances({ s, assets }: { s: ViewState; assets?: string[] }) {
@@ -59,12 +60,42 @@ export function LiveBalances({ s, assets }: { s: ViewState; assets?: string[] })
             ? (lang === 'es' ? 'La estimación viola el dominio no negativo.' : 'Estimate violates the nonnegative flow domain.')
             : reasons[reconciliation.reason][lang]}</p>}
         </section>}
-        {d.asset === 'FL1' && <LiveHuber s={s} />}
+        {d.asset === 'FL1' && <><LiveHuber s={s} /><OreflowComparison s={s} /></>}
         {d.asset === 'PWT' && <LiveWaterWindow s={s} />}
         {(d.asset === 'CTH' || d.asset === 'TTH') && <ThickenerRatio s={s} asset={d.asset} />}
         <small>{lang === 'es' ? 'Ventana máxima' : 'Maximum time spread'} · {BALANCE_MAX_SKEW_MS / 1000} s</small>
       </article>;
     })}
+  </section>;
+}
+
+function OreflowComparison({ s }: { s: ViewState }) {
+  const lang = useShellLang();
+  const [confirmed, setConfirmed] = useState(false);
+  const result = oreflowReference(s.engines, s.live ?? [], s.plant, s.now, confirmed);
+  return <section aria-label={lang === 'es' ? 'Comparación OreFlow' : 'OreFlow comparison'}>
+    <h5>{lang === 'es' ? 'Referencia OreFlow · alimentación y concentrado' : 'OreFlow reference · feed and concentrate'}</h5>
+    <p className="ob-note">{lang === 'es'
+      ? `Caso sintético publicado, versión ${OREFLOW_VERSION}. La comparación no ejecuta OreFlow ni predice el comportamiento de la planta.`
+      : `Published synthetic case, version ${OREFLOW_VERSION}. This comparison does not execute OreFlow or predict plant behavior.`}</p>
+    <label><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />{' '}
+      {lang === 'es' ? 'Confirmo que ambos flujos corresponden a sólidos secos y a los límites equivalentes del caso.'
+        : 'I confirm both flows use dry solids and boundaries equivalent to the reference case.'}</label>
+    {result.state === 'available' ? <>
+      <table className="caos-table"><thead><tr><th>{lang === 'es' ? 'Flujo' : 'Flow'}</th>
+        <th>{lang === 'es' ? 'Observado' : 'Observed'}</th><th>{lang === 'es' ? 'Referencia' : 'Reference'}</th><th>Δ</th></tr></thead>
+        <tbody>{[lang === 'es' ? 'Alimentación' : 'Feed', lang === 'es' ? 'Concentrado' : 'Concentrate'].map((label, i) =>
+          <tr key={label}><td>{label}</td><td>{formatValue(result.measured[i], lang, 3)} t/h</td>
+            <td>{formatValue(result.reference[i], lang, 3)} t/h</td>
+            <td>{formatValue(result.measured[i] - result.reference[i], lang, 3)} t/h</td></tr>)}</tbody></table>
+      <p>{lang === 'es' ? 'Extracción másica observada / referencia' : 'Observed / reference mass pull'} ·{' '}
+        {formatValue(result.measuredPull, lang, 2)} % / {formatValue(result.referencePull, lang, 2)} %</p>
+      <p className="ob-note">#{result.sequence} · {result.times.map(t => new Date(t).toISOString()).join(' · ')}</p>
+      <a href={result.source} target="_blank" rel="noreferrer">{lang === 'es' ? 'Caso fuente fijado' : 'Pinned source case'}</a>
+      <p className="ob-note"><code>SHA-256 {result.sha256}</code></p>
+    </> : <p>{result.reason === 'basis' ? (lang === 'es' ? 'Se requiere confirmación de la base.' : 'Basis confirmation required.')
+      : result.reason === 'reference' ? (lang === 'es' ? 'La referencia fijada no es válida.' : 'Pinned reference is invalid.')
+      : (lang === 'es' ? 'Se requieren observaciones válidas y alineadas de la misma secuencia.' : 'Valid aligned observations from the same sequence are required.')}</p>}
   </section>;
 }
 
