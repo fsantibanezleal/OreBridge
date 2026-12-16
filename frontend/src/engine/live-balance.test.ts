@@ -3,7 +3,7 @@ import graph from '../../../data/derived/plant.json';
 import wlsReference from '../../../tests/fixtures/live_wls.json';
 import huberReference from '../../../tests/fixtures/live_huber.json';
 import type { Observation, Plant } from '../lib/contract.types';
-import { LIVE_BALANCES, flotationHuber, flotationMassPull, flotationReconciliation, liveBalance } from './live-balance';
+import { LIVE_BALANCES, flotationHuber, flotationMassPull, flotationReconciliation, liveBalance, waterBoundaryVolume } from './live-balance';
 
 const plant = graph as Plant;
 const now = Date.parse('2026-12-16T12:00:00Z');
@@ -103,5 +103,31 @@ describe('observed flotation Huber reconciliation', () => {
     }
     expect(flotationHuber(solids.slice(1), plant, now, [1, 1, 1])).toEqual({ state: 'unavailable', reason: 'missing' });
     expect(flotationHuber(solids, plant, now + 16000, [1, 1, 1])).toEqual({ state: 'unavailable', reason: 'invalid' });
+  });
+});
+
+describe('observed water boundary volume', () => {
+  const sample = (time: number, inflow: number, outflow: number) => ({
+    receivedAt: time,
+    records: [observation('PWT.in', inflow), observation('PWT.out', outflow)].map(r => ({
+      ...r, source_time: new Date(time).toISOString(), server_time: new Date(time).toISOString(),
+      receipt_time: new Date(time).toISOString(),
+    })),
+  });
+  it('integrates irregular samples with hours converted to seconds', () => {
+    const samples = [sample(now - 5000, 3700, 100), sample(now - 3000, 7300, 100), sample(now, 3700, 100)];
+    const result = waterBoundaryVolume(samples, plant, now);
+    expect(result).toMatchObject({ state: 'available', start: now - 5000, end: now, samples: 3 });
+    if (result.state === 'available') expect(result.volume).toBeCloseTo(7.5, 9);
+  });
+  it('adversarial: never bridges gaps, invalid samples or mixed time bases', () => {
+    const a = sample(now - 8000, 3700, 100), b = sample(now, 3700, 100);
+    expect(waterBoundaryVolume([a, b], plant, now).state).toBe('unavailable');
+    const bad = sample(now - 1000, 3700, 100);
+    bad.records[1].freshness_basis = 'source';
+    expect(waterBoundaryVolume([sample(now - 2000, 3700, 100), bad, b], plant, now).state).toBe('unavailable');
+    expect(waterBoundaryVolume([b, b], plant, now).state).toBe('unavailable');
+    expect(waterBoundaryVolume([sample(now - 2000, 3700, 100), b], plant, now + 7000).state).toBe('unavailable');
+    expect(waterBoundaryVolume([a, { receivedAt: now - 1000, records: [] }, b], plant, now).state).toBe('unavailable');
   });
 });

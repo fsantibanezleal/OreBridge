@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.050] - 2026-12-16
+
+- Integrate continuous observed water boundary flows over time.
+
 ## [0.02.049] - 2026-12-16
 
 - Connect Huber reconciliation with editable uncertainty to observed flotation flows.

@@ -33,6 +33,12 @@ try {
   await huber.getByText('Enter three valid positive standard deviations.').waitFor();
   await huber.getByLabel('FL1.concentrate σ (t/h)').fill('2');
   await huber.getByRole('cell', { name: 'FL1.concentrate', exact: true }).waitFor();
+  await page.getByLabel('Plant area', { exact: true }).selectOption('water-balance');
+  await page.getByRole('tab', { name: 'Plant layout', exact: true }).click();
+  const water = page.getByRole('region', { name: 'Observed net volume' }).first();
+  await water.getByText(/Trapezoidal integral of inflow minus outflow/).waitFor();
+  await water.locator('strong').waitFor({ timeout: 15000 });
+  await page.getByLabel('Plant area', { exact: true }).selectOption('flotation');
   await page.getByRole('tab', { name: 'Trends', exact: true }).click();
   let mode = 'empty';
   let badResponses = 0;
