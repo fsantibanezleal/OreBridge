@@ -1,0 +1,38 @@
+{
+  "report": "https://github.com/fsantibanezleal/OreBridge/blob/0efe2b812e43660fedd3bcabb3d8d43d037fbc79/docs/research/results/conditional-confirmation-20261216.json",
+  "sha256": "18dc5d7da7e5ac9fc60bf74cdd169e08056b48fc3a813c794554d508b305368b",
+  "recallCI": [
+    -0.005656249999999918,
+    0.002375000000000016
+  ],
+  "fprCI": [
+    -0.002577716753208096,
+    0.0017074534495303603
+  ],
+  "rows": [
+    {
+      "id": "conditional",
+      "recall": 0.9695625,
+      "fpr": 0.007948926776028575,
+      "eventF1": 0.8015450186467767
+    },
+    {
+      "id": "independent",
+      "recall": 0.97175,
+      "fpr": 0.008533908255060193,
+      "eventF1": 0.7900718484650555
+    },
+    {
+      "id": "facd",
+      "recall": 0.95796875,
+      "fpr": 0.016014643140627068,
+      "eventF1": 0.665446183385055
+    },
+    {
+      "id": "hgb",
+      "recall": 0.84634375,
+      "fpr": 0.01681563368170393,
+      "eventF1": 0.7345967805883752
+    }
+  ]
+}

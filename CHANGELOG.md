@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.064] - 2026-12-16
+
+- Publish the independently checked, rejected conditional-filter confirmation.
+
 ## [0.02.063] - 2026-12-16
 
 - Reject mixed gateway snapshots in live balance calculations.

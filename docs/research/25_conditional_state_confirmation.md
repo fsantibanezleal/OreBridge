@@ -24,3 +24,20 @@ Use 5000 paired seed-block resamples. Failure of any gate rejects confirmation.
 Use the native FACD reader and record its hash. Preserve all case counts,
 thresholds and failures. The working assumptions and limitations in report 23
 still apply. No field validity or production adoption follows automatically.
+
+## Result
+
+**Rejected.** On 768 cases per arm the conditional filter reached recall
+0.9695625 and FPR 0.00794893. The independent filter reached recall 0.97175
+and FPR 0.00853391. The paired recall difference was -0.0021875 with 95%
+interval [-0.00565625, 0.002375]. The FPR difference was -0.00058498 with
+interval [-0.00257772, 0.00170745]. Both preregistered comparison bounds
+failed. The candidate passed the original FACD/HGB recall and resource gates,
+including 8.09 ms p95 and 190.3 MB peak working set. No acceptance follows.
+
+The [raw report](results/conditional-confirmation-20261216.json) has SHA-256
+`18dc5d7da7e5ac9fc60bf74cdd169e08056b48fc3a813c794554d508b305368b`.
+`scripts/check_conditional_confirmation.py` independently recomputes all case
+counts and paired intervals. The native reader was compiled from the checked-in
+source and its binary digest is recorded in the report. The fresh test block
+is now exposed and must not be used to tune a successor.
