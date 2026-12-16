@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.021] - 2026-12-16
+
+- Calculate source-bound FL1 dry-solids and PWT water flow differences with explicit time alignment and missing-data refusal.
+
 ## [0.02.020] - 2026-12-16
 
 - Use accepted site observations in area asset readings and withhold stale or missing values. Align replay readings with method evidence.

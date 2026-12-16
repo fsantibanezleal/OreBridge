@@ -3,6 +3,7 @@ import { useShellLang, PlotCard, useWorkbenchState } from '@fasl-work/caos-app-s
 import { UPlotChart } from '@fasl-work/caos-app-shell/chart';
 import type { Plant, Trace, EngineEvidence, Observation, SiteSample } from '../lib/contract.types';
 import { ProcessView, type ProcessControls } from './ProcessView';
+import { LiveBalances } from './LiveBalances';
 import { ComponentSection } from './ComponentSection';
 const PlantScene = lazy(() => import('./PlantScene').then((module) => ({ default: module.PlantScene })));
 import { buildAreaModel, PLANT_AREAS, scopedRecords, type PlantScope } from './areas';
@@ -47,6 +48,7 @@ export function EvidenceView({s}:{s:ViewState}) {
  const deferred=(s.engines.deferred??[]).filter(r=>r.asset_id===s.selected);
  const mapHeight=Math.max(560,26+Math.ceil(areaRecords.length/2)*78);
  return <PlotCard fill title={{en:`${s.selected}: engine evidence`,es:`${s.selected}: evidencia de motores`}} lane={process?'live':'replay'} provenance={process?'synthetic':'published'} dataKey={key}><div className="ob-fill">
+ <LiveBalances s={s} assets={[s.selected]}/>
  {process?<ProcessView selected={s.selected} onSelect={s.onSelect} controls={s.processControls}/>:<>
  <p className="ob-note">{lang==='es'?'Cada conexión conserva el caso del motor original. Son referencias externas, no mediciones de esta planta. Pulse una conexión para inspeccionar su equipo.':'Each connection retains the original engine case. These are external references, not measurements of this plant. Select a connection to inspect its equipment.'}</p>
  {areaRecords.length?<svg className="ob-evidence-map" viewBox={`0 0 1000 ${mapHeight}`} role="img" aria-label={lang==='es'?`Motores publicados vinculados a equipos de ${s.scope}`:`Published engines linked to ${s.scope} assets`}>{areaRecords.map((r,i)=>{const x=10+(i%2)*500,y=12+Math.floor(i/2)*78,m=r.metrics[0];return <g key={r.id} transform={`translate(${x},${y})`} role="button" tabIndex={0} aria-label={`${r.id} → ${r.asset_id}`} onClick={()=>s.onSelect(r.asset_id)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();s.onSelect(r.asset_id);}}} className={`ob-engine-link ${r.asset_id===s.selected?'selected':''}`}><rect width="480" height="68" rx="6"/><text x="12" y="23" className="ob-map-name">{r.id.replace('CAOS_','')}</text><path d="M178 19H360m-6-5 6 5-6 5"/><text x="376" y="24" className="ob-map-name">{r.asset_id}</text><text x="12" y="48">{m.label.slice(0,31)}: {formatValue(m.value,lang)} {m.unit}</text><title>{r.id} {r.version} · {r.lane} · {r.provenance}</title></g>;})}</svg>:<p className="ob-area-empty">{lang==='es'?'No hay conexión de motor CAOS para los equipos de esta área.':'No CAOS engine artifact is bound to this area’s equipment.'}</p>}
