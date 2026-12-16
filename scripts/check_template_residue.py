@@ -100,10 +100,15 @@ def main() -> int:
         if Path(rel).suffix.lower() not in TEXT_SUFFIXES:
             continue
         try:
-            lines = (ROOT / rel).read_text(encoding="utf-8", errors="ignore").splitlines()
+            content = (ROOT / rel).read_text(encoding="utf-8", errors="ignore")
         except OSError:
             continue
-        for n, line in enumerate(lines, 1):
+        # Most files contain no marker. Search in C before entering the line-level
+        # loop. A match across a newline can only cause extra work, since the
+        # original per-line checks below still determine all findings.
+        if not any(pat.search(content) for _, pat in MARKERS):
+            continue
+        for n, line in enumerate(content.splitlines(), 1):
             for name, pat in MARKERS:
                 if pat.search(line):
                     hits.append(f"{rel}:{n}: {name}")
