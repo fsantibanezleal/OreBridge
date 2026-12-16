@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.047] - 2026-12-16
+
+- Keep scientific verification outside the CI guard mutation trigger.
+
 ## [0.02.046] - 2026-12-16
 
 - Connect bounded equal-weight WLS reconciliation to live flotation observations.
