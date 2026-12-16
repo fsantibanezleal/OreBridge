@@ -110,6 +110,43 @@ try {
       console.log(`${language}/${area}/site-plan: ${planResult.count} assets, ${planResult.issues.length ? planResult.issues.join('; ') : 'no overlap or clipping'}`);
       if (area !== 'water-balance') {
         const expectedStreams = referencePlant.streams.filter((stream) => areaAssetIds[area].includes(stream.source) || areaAssetIds[area].includes(stream.target));
+        const expectedBoundaryIds = expectedStreams.filter((stream) => areaAssetIds[area].includes(stream.source) !== areaAssetIds[area].includes(stream.target)).map((stream) => stream.id);
+        const routes = page.locator('.ob-area-stream-network');
+        const routeResult = await routes.evaluate((root) => {
+          const groups = [...root.querySelectorAll('.ob-area-stream-route[data-stream-id]')];
+          const ids = groups.map((group) => group.getAttribute('data-stream-id'));
+          const nodes = [...document.querySelectorAll('.ob-site-plan .ob-plan-asset-dot.core')].map((node) => ({ id: node.getAttribute('aria-label')?.split(' ')[0] ?? '', box: node.getBoundingClientRect() }));
+          const collisions = [];
+          for (const group of groups) {
+            const path = group.querySelector('.ob-area-stream-core');
+            if (!path) { collisions.push(`${group.getAttribute('data-stream-id')} has no visible route`); continue; }
+            const source = group.getAttribute('data-source-asset'), target = group.getAttribute('data-target-asset');
+            const matrix = path.getScreenCTM();
+            if (!matrix) { collisions.push(`${group.getAttribute('data-stream-id')} has no route transform`); continue; }
+            for (let sample = 1; sample < 40; sample++) {
+              const point = path.getPointAtLength(path.getTotalLength() * sample / 40);
+              const screen = new DOMPoint(point.x, point.y).matrixTransform(matrix);
+              for (const node of nodes) if (node.id !== source && node.id !== target && screen.x > node.box.left - 2 && screen.x < node.box.right + 2 && screen.y > node.box.top - 2 && screen.y < node.box.bottom + 2) collisions.push(`${group.getAttribute('data-stream-id')} crosses unrelated equipment ${node.id}`);
+            }
+          }
+          return {
+            ids,
+            unrouted: Number(root.getAttribute('data-area-unrouted-count')),
+            boundaryIds: [...document.querySelectorAll('.ob-site-boundary-ports [data-stream-id]')].map((port) => port.getAttribute('data-stream-id')),
+            missingArrowHeads: groups.filter((group) => !group.querySelector('.ob-area-stream-arrow')).map((group) => ({ id: group.getAttribute('data-stream-id'), points: group.getAttribute('data-point-count'), arrow: group.getAttribute('data-arrow-head'), path: group.querySelector('.ob-area-stream-core')?.getAttribute('d') })),
+            collisions: [...new Set(collisions)],
+          };
+        });
+        const expectedRouteIds = expectedStreams.map(({ id }) => id).sort();
+        if (routeResult.unrouted !== 0 || routeResult.ids.length !== expectedRouteIds.length || routeResult.ids.sort().some((id, index) => id !== expectedRouteIds[index]) || routeResult.boundaryIds.length !== expectedBoundaryIds.length || routeResult.boundaryIds.sort().some((id, index) => id !== expectedBoundaryIds.sort()[index]) || routeResult.missingArrowHeads.length || routeResult.collisions.length) {
+          errors.push(`${language}/${area}/site-plan: graph route mismatch, collision or missing directional boundary (${JSON.stringify(routeResult)})`);
+        }
+        const firstRoute = page.locator(`.ob-area-stream-route[data-stream-id="${expectedStreams[0]?.id}"]`);
+        const expectedSelectedAsset = await firstRoute.getAttribute('data-source-asset') || await firstRoute.getAttribute('data-target-asset');
+        await firstRoute.press('Enter');
+        const activeRouteId = await page.locator('.ob-area-stream-route[aria-pressed="true"]').getAttribute('data-stream-id');
+        const routeInspectorId = await page.locator('.ob-asset-inspector').first().getAttribute('data-asset-inspector').catch(() => null);
+        if (activeRouteId !== expectedStreams[0]?.id || routeInspectorId !== expectedSelectedAsset) errors.push(`${language}/${area}/site-plan: keyboard route selection did not highlight the stream and open a connected asset (${activeRouteId}, ${routeInspectorId})`);
         const ledger = page.locator(`[data-area-flow-ledger="${area}"]`);
         await ledger.waitFor({ state: 'visible', timeout: 10000 }).catch(() => errors.push(`${language}/${area}/site-plan: area flow ledger is missing`));
         const ledgerResult = await ledger.evaluate((root) => {

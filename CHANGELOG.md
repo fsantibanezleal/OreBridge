@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.02.016] - 2026-12-16
+
+### Changed
+
+- Route authored internal and boundary streams through each detailed area site plan with clear reference-only labeling, material identity, directional arrows and selectable evidence.
+- Preserve area-specific process information and all stream provenance in the accessible stream ledger.
+
 ## [0.02.015] - 2026-12-16
 
 ### Fixed
