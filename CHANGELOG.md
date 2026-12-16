@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.020] - 2026-12-16
+
+- Use accepted site observations in area asset readings and withhold stale or missing values. Align replay readings with method evidence.
+
 ## [0.02.019] - 2026-12-16
 
 ### Fixed
