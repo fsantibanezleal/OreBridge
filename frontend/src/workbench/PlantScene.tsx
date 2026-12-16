@@ -38,6 +38,7 @@ export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAss
   const host=useRef<HTMLDivElement>(null), root=useRef<T.Group|null>(null), assetObjects=useRef(new Map<string,T.Object3D>()), cameraRef=useRef<{camera:T.PerspectiveCamera;controls:OrbitControls}|null>(null), groundRef=useRef<T.Mesh|null>(null), gridRef=useRef<T.GridHelper|null>(null), fitCamera=useRef<()=>void>(()=>{});
   const invalidate=useRef<()=>void>(()=>{}),syncAnchors=useRef<()=>void>(()=>{});
   const [hovered,setHovered]=useState<string|null>(null);
+  const hoveredRef=useRef<string|null>(null);
   const state=useRef({selected,onSelect,onHoverAsset,onScopeChange,highlight,playing,trace,step,method,live,now,engines,overlay,lang,scope,hovered,areaAssetIds:new Set(areaModel.coreAssets.map(a=>a.id)),areaStreamIds:new Set(areaModel.internalStreams.map(e=>e.id))});state.current={selected,onSelect,onHoverAsset,onScopeChange,highlight,playing,trace,step,method,live,now,engines,overlay,lang,scope,hovered,areaAssetIds:new Set(areaModel.coreAssets.map(a=>a.id)),areaStreamIds:new Set(areaModel.internalStreams.map(e=>e.id))};
   const draw=useRef<(elapsed:number)=>void>(()=>{});
   const {play:requestDraw,pause:pauseDraw}=usePausedViz((_dt,elapsed)=>{draw.current(elapsed);return state.current.playing;});
@@ -70,8 +71,8 @@ export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAss
     let downX=0,downY=0;const down=(e:PointerEvent)=>{downX=e.clientX;downY=e.clientY;};const ray=new T.Raycaster();
     const hitAsset=(e:PointerEvent)=>{const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);for(const hit of ray.intersectObjects(objects.children,true)){let o:T.Object3D|null=hit.object;while(o&&!o.userData.assetId)o=o.parent;if(o?.userData.assetId)return String(o.userData.assetId);}return null;};
     const click=(e:PointerEvent)=>{if(Math.hypot(e.clientX-downX,e.clientY-downY)>6)return;const id=hitAsset(e);if(id){state.current.onSelect(id);const area=areaForAsset(plant,id);if(area)state.current.onScopeChange(area);}};
-    const hover=(e:PointerEvent)=>{const id=hitAsset(e);renderer.domElement.style.cursor=id?'pointer':'grab';setHovered(current=>{if(current!==id){state.current.onHoverAsset(id);return id;}return current;});};
-    const leave=()=>{renderer.domElement.style.cursor='grab';setHovered(null);state.current.onHoverAsset(null);};
+    const hover=(e:PointerEvent)=>{const id=hitAsset(e);renderer.domElement.style.cursor=id?'pointer':'grab';if(hoveredRef.current!==id){hoveredRef.current=id;setHovered(id);state.current.onHoverAsset(id);}};
+    const leave=()=>{renderer.domElement.style.cursor='grab';if(hoveredRef.current!==null){hoveredRef.current=null;setHovered(null);state.current.onHoverAsset(null);}};
     renderer.domElement.addEventListener('pointerdown',down);renderer.domElement.addEventListener('pointerup',click);renderer.domElement.addEventListener('pointermove',hover);renderer.domElement.addEventListener('pointerleave',leave);
     const animate=(t:number)=>{const started=performance.now();const s=state.current;
       for(const a of plant.assets){const o=assetObjects.current.get(a.id);if(!o)continue;o.visible=s.areaAssetIds.has(a.id);
