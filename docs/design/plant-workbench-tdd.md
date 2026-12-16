@@ -159,3 +159,14 @@ The [USGS balance example](https://pubs.usgs.gov/of/1990/ofr90-183/pdf/ofr_90-18
 explains inflow, outflow and accumulation. The [SciPy trapezoid documentation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.trapezoid.html)
 describes integration over ordered sample coordinates. Unit tests cover irregular
 intervals and invalid segments. The loopback browser journey checks the water area.
+
+### Observed thickener boundary rates
+
+CTH and TTH each show aligned feed minus underflow mass rates and their
+underflow/feed ratio. The site must confirm a common mass basis for both tags.
+A zero feed makes the ratio unavailable. Ratios above 100% can occur during
+transients. Overflow and accumulation are unmeasured, so the ratio cannot
+establish solids recovery or closure. The [Perry handbook](https://schneider.cheme.cmu.edu/Files/Perry%27s%20Chemical%20Engineers%27%20Handbook%207th%20Edition/18.%20Liquid-Solid%20Operations%20and%20Equipment.pdf#page=64) describes the two outlet boundaries.
+
+The reference settling profile is scoped to CTH and TTH. TSF and PU2 use their
+own bound engine evidence. Tests cover both ratios and invalid observations.

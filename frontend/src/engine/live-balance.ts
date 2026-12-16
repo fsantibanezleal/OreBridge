@@ -6,6 +6,10 @@ export const LIVE_BALANCES = [
     name: { en: 'Rougher dry solids', es: 'Sólidos secos rougher' } },
   { asset: 'PWT', unit: 'm3/h', inputs: ['PWT.in'], outputs: ['PWT.out'],
     name: { en: 'Water tank flow', es: 'Flujo del estanque de agua' } },
+  { asset: 'CTH', unit: 't/h', inputs: ['CTH.feed'], outputs: ['CTH.underflow'],
+    name: { en: 'Concentrate thickener', es: 'Espesador de concentrado' } },
+  { asset: 'TTH', unit: 't/h', inputs: ['TTH.feed'], outputs: ['TTH.underflow'],
+    name: { en: 'Tailings thickener', es: 'Espesador de relaves' } },
 ] as const;
 
 export const BALANCE_MAX_SKEW_MS = 5000;
@@ -17,11 +21,14 @@ type AlignedResult = { state: 'available'; times: number[]; values: number[] }
 
 function alignedFlows(ids: readonly string[], asset: string, unit: string, records: Observation[], plant: Plant, now: number): AlignedResult {
   const values: number[] = [], times: number[] = [];
+  let basis: string | undefined;
   for (const id of ids) {
     const matches = records.filter(r => r.tag_id === id);
     if (!matches.length) return { state: 'unavailable', reason: 'missing' };
     if (matches.length !== 1) return { state: 'unavailable', reason: 'invalid' };
     const record = matches[0];
+    if (basis !== undefined && record.freshness_basis !== basis) return { state: 'unavailable', reason: 'invalid' };
+    basis = record.freshness_basis;
     const value = liveValue(record, now, plant);
     const time = Date.parse((record.freshness_basis === 'server' ? record.server_time : record.source_time) ?? '');
     if (record.asset_id !== asset || record.unit !== unit || value === null || !Number.isFinite(time)) {
@@ -32,6 +39,19 @@ function alignedFlows(ids: readonly string[], asset: string, unit: string, recor
   }
   if (Math.max(...times) - Math.min(...times) > BALANCE_MAX_SKEW_MS) return { state: 'unavailable', reason: 'skew' };
   return { state: 'available', values, times };
+}
+
+/** Observed underflow/feed mass-rate ratio on a common site-confirmed basis.
+ * A value above 100% is possible during transients. Overflow is unmeasured.
+ */
+export function thickenerFlowRatio(asset: 'CTH' | 'TTH', records: Observation[], plant: Plant, now: number)
+  : { state: 'available'; percent: number } | { state: 'unavailable'; reason: 'missing' | 'invalid' | 'skew' | 'zero-feed' } {
+  const balance = liveBalance(LIVE_BALANCES[asset === 'CTH' ? 2 : 3], records, plant, now);
+  if (balance.state !== 'available') return balance;
+  const [feed, underflow] = balance.values;
+  if (feed <= 0) return { state: 'unavailable', reason: 'zero-feed' };
+  const percent = 100 * (underflow / feed);
+  return Number.isFinite(percent) ? { state: 'available', percent } : { state: 'unavailable', reason: 'invalid' };
 }
 
 export function liveBalance(def: typeof LIVE_BALANCES[number], records: Observation[], plant: Plant, now: number): BalanceResult {
