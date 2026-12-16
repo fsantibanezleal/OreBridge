@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.066] - 2026-12-16
+
+- Reuse verified identical-tree develop builds for main releases.
+
 ## [0.02.065] - 2026-12-16
 
 - Show all linked engine outputs and the declared observation freshness clock.
