@@ -17,7 +17,81 @@ defaults:
     shell: bash -eo pipefail {0}
 
 jobs:
+  reuse:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      reused: ${{ steps.result.outputs.reused }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Find successful develop build for the identical tree
+        id: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          parent=$(git rev-parse --verify HEAD^2 2>/dev/null) || exit 0
+          [ "$(git rev-parse "$parent^{tree}")" = "$(git rev-parse 'HEAD^{tree}')" ] || exit 0
+          run=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
+            -f branch=develop -f status=success -f head_sha="$parent" -f per_page=10 \
+            --jq '.workflow_runs[0].id // empty') || exit 0
+          [ -n "$run" ] || exit 0
+          echo "sha=$parent" >> "$GITHUB_OUTPUT"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v8
+        id: download
+        if: steps.candidate.outputs.run != ''
+        continue-on-error: true
+        with:
+          name: orebridge-site-${{ steps.candidate.outputs.sha }}
+          path: site
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.candidate.outputs.run }}
+      - name: Verify reused build and main-specific release guards
+        id: verify
+        if: steps.download.outcome == 'success'
+        continue-on-error: true
+        env:
+          SOURCE_SHA: ${{ steps.candidate.outputs.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          python3 scripts/check_version_coherence.py
+          python3 scripts/check_contract_versions.py --base "$BEFORE"
+          python3 scripts/check_skeleton.py docs/contracts/catalog.md
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess
+          site = pathlib.Path('site')
+          build = json.loads((site / 'build.json').read_text())
+          source = os.environ['SOURCE_SHA']
+          tree = lambda sha: subprocess.check_output(['git', 'rev-parse', sha + '^{tree}'], text=True).strip()
+          assert tree(source) == tree(os.environ['GITHUB_SHA'])
+          assert build['sha'] == source and build['version'] == pathlib.Path('VERSION').read_text().strip()
+          assert (site / 'index.html').is_file()
+          assert (site / 'CNAME').read_text().strip() == pathlib.Path('frontend/public/CNAME').read_text().strip()
+          build.update(sha=os.environ['GITHUB_SHA'], built_from=source)
+          (site / 'build.json').write_text(json.dumps(build, indent=2) + '\n')
+          PY
+      - uses: actions/upload-artifact@v7
+        id: upload
+        if: steps.verify.outcome == 'success'
+        continue-on-error: true
+        with:
+          name: orebridge-site-${{ github.sha }}
+          path: site
+          include-hidden-files: true
+          retention-days: 2
+          if-no-files-found: error
+      - id: result
+        if: steps.upload.outcome == 'success'
+        run: echo 'reused=true' >> "$GITHUB_OUTPUT"
   checks:
+    needs: reuse
+    if: always() && (needs.reuse.result == 'skipped' || needs.reuse.outputs.reused != 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -120,8 +194,7 @@ jobs:
       - name: CI budget, no training, trunk-only triggers (ADR-0074)
         run: python scripts/check_ci_budget.py
 
-      - name: Retain the validated main site for Pages
-        if: github.ref == 'refs/heads/main'
+      - name: Retain the validated site for reuse or Pages
         uses: actions/upload-artifact@v7
         with:
           name: orebridge-site-${{ github.sha }}
