@@ -11,7 +11,7 @@ import os
 import sys
 import time
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -152,24 +152,83 @@ class OPCReader:
         async with self._session_lock:
             await self._disconnect()
 
+    async def _connected_client(self):
+        if self._client is None:
+            client = self._new_client()
+            try:
+                if self.config.security_string:
+                    await client.set_security_string(self.config.security_string)
+                await client.connect(auto_reconnect=False)
+            except BaseException:
+                self._client = client
+                await self._disconnect()
+                raise
+            self._client = client
+        return self._client
+
+    async def read_history(self, tag_id, start, end, limit):
+        """Read one allow-listed node with a bounded OPC UA history request."""
+        from asyncua import ua
+
+        binding = next((b for b in self.bindings if b['tag_id'] == tag_id), None)
+        if (binding is None or not 1 <= limit <= 500 or start.tzinfo is None or end.tzinfo is None
+                or not timedelta(0) < end - start <= timedelta(hours=1) or end > datetime.now(UTC)):
+            raise ValueError('invalid_history_request')
+        details = ua.ReadRawModifiedDetails()
+        details.IsReadModified = False
+        details.StartTime, details.EndTime = start, end
+        details.NumValuesPerNode = limit + 1
+        details.ReturnBounds = False
+        async with self._session_lock:
+            try:
+                client = await self._connected_client()
+                node = client.get_node(binding['node_id'])
+                result = await node.history_read(details)
+                result.StatusCode.check()
+                values = result.HistoryData.DataValues
+                truncated = bool(result.ContinuationPoint) or len(values) > limit
+                if result.ContinuationPoint:
+                    params = ua.HistoryReadParameters()
+                    params.HistoryReadDetails = details
+                    params.TimestampsToReturn = ua.TimestampsToReturn.Both
+                    params.ReleaseContinuationPoints = True
+                    item = ua.HistoryReadValueId()
+                    item.NodeId, item.ContinuationPoint = node.nodeid, result.ContinuationPoint
+                    params.NodesToRead = [item]
+                    released = await node.session.history_read(params)
+                    released[0].StatusCode.check()
+            except BaseException:
+                await self._disconnect()
+                raise
+        samples = []
+        for dv in values[:limit]:
+            stamp = dv.ServerTimestamp if binding['freshness_basis'] == 'server' else dv.SourceTimestamp
+            if stamp is None:
+                continue
+            stamp = stamp.replace(tzinfo=UTC) if stamp.tzinfo is None else stamp.astimezone(UTC)
+            if not start <= stamp <= end:
+                continue
+            value = None
+            if dv.StatusCode is not None and dv.StatusCode.is_good() and dv.Value is not None:
+                try:
+                    candidate = canonical(dv.Value.Value, binding.get('source_unit', binding['unit']), binding['unit'])
+                    if candidate >= binding['minimum'] and (binding['maximum'] is None or candidate <= binding['maximum']):
+                        value = candidate
+                except (TypeError, ValueError, ArithmeticError):
+                    pass
+            samples.append({'time': stamp.isoformat(), 'value': value, 'quality': 'good' if value is not None else 'bad'})
+        samples.sort(key=lambda sample: sample['time'])
+        return {'schema': 'orebridge.history/v1', 'source': 'site-opc-ua', 'tag_id': tag_id,
+                'asset_id': binding['asset_id'], 'unit': binding['unit'], 'freshness_basis': binding['freshness_basis'],
+                'start': start.isoformat(), 'end': end.isoformat(), 'truncated': truncated, 'samples': samples}
+
     async def read_profiled(self):
         """Read one allow-listed batch over a serialized, reusable session."""
         async with self._session_lock:
             total_started = time.perf_counter()
             connect_started = time.perf_counter()
             try:
-                if self._client is None:
-                    client = self._new_client()
-                    try:
-                        if self.config.security_string:
-                            await client.set_security_string(self.config.security_string)
-                        await client.connect(auto_reconnect=False)
-                    except BaseException:
-                        self._client = client
-                        await self._disconnect()
-                        raise
-                    self._client = client
-                client = self._client
+                client = await self._connected_client()
                 connected = time.perf_counter()
                 self._next_sequence()
                 nodes = [client.get_node(binding["node_id"]) for binding in self.bindings]

@@ -426,6 +426,33 @@ def main():
         }
 
     paths = {
+        "/api/history/{tag_id}": {
+            "get": {
+                "parameters": [
+                    {"name": "tag_id", "in": "path", "required": True, "schema": S},
+                    *[{"name": name, "in": "query", "required": True,
+                       "schema": {"type": "string", "format": "date-time"}} for name in ("start", "end")],
+                    {"name": "limit", "in": "query", "required": False,
+                     "schema": {"type": "integer", "minimum": 1, "maximum": 500, "default": 500}},
+                ],
+                "responses": {
+                    "200": {"description": "Bounded authenticated OPC UA raw history",
+                            "content": {"application/json": {"schema": obj({
+                                "schema": {"const": "orebridge.history/v1"}, "source": {"const": "site-opc-ua"},
+                                "graph_revision": S, "tag_id": S, "asset_id": S, "unit": S,
+                                "freshness_basis": {"enum": ["source", "server"]},
+                                "start": {"type": "string", "format": "date-time"},
+                                "end": {"type": "string", "format": "date-time"}, "truncated": B,
+                                "samples": {**arr(obj({"time": {"type": "string", "format": "date-time"},
+                                                       "value": nullable(N), "quality": {"enum": ["good", "bad"]}})),
+                                            "maxItems": 500},
+                            })}}},
+                    **{code: {"description": description} for code, description in (
+                        ("401", "Authentication required"), ("404", "Unknown bound tag"),
+                        ("422", "Invalid window or limit"), ("503", "Historian unavailable"))},
+                },
+            }
+        },
         "/api/index": get("CaseIndex"),
         "/api/plant": get("PlantGraph"),
         "/api/engines": get("EngineEvidence"),
@@ -465,7 +492,7 @@ def main():
             "openapi": "3.1.0",
             "info": {
                 "title": "OreBridge read-only local gateway",
-                "version": "3.4.0",
+                "version": "3.5.0",
                 "description": "Local site adapter and static replay documents; no write or control operations.",
             },
             "paths": paths,
