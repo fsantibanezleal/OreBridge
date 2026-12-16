@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { gatewayConnectionLabel, gatewayConnectionTransition, readGatewayObservations } from './gateway';
+import { gatewayConnectionLabel, gatewayConnectionTransition, readGatewayObservations, snapshotConnectionEvent } from './gateway';
+import type { Observation } from '../lib/contract.types';
 
 const record = {
   tag_id: 'ROM.feed',
@@ -19,6 +20,13 @@ function response(payload: unknown): Response {
 }
 
 describe('read-only gateway snapshot contract', () => {
+  it('requires at least one validated observation before declaring the source usable', () => {
+    const good = record as Observation;
+    const bad: Observation = { ...good, value: null, quality: 'bad' };
+    expect(snapshotConnectionEvent([])).toBe('request-failed');
+    expect(snapshotConnectionEvent([bad])).toBe('request-failed');
+    expect(snapshotConnectionEvent([bad, good])).toBe('accepted-snapshot');
+  });
   it('changes source state only through connection, validated snapshot, failure and disconnect events', () => {
     expect(gatewayConnectionTransition('disconnected', 'connect')).toBe('connecting');
     expect(gatewayConnectionTransition('connecting', 'accepted-snapshot')).toBe('connected');

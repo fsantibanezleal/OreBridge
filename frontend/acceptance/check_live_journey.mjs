@@ -18,6 +18,26 @@ try {
   await page.getByText('History from this connection;', { exact: false }).waitFor();
   await page.locator('.uplot').first().waitFor({ timeout: 15000 });
   assert.equal(await page.getByLabel('Observed variable').inputValue(), 'FL1.feed');
+  let mode = 'empty';
+  let badResponses = 0;
+  const intercept = async route => {
+    const response = await route.fetch();
+    const payload = await response.json();
+    if (mode === 'bad') badResponses++;
+    payload.records = mode === 'empty' ? [] : payload.records.map(record => ({
+      ...record, value: null, quality: 'bad',
+    }));
+    await route.fulfill({ response, json: payload });
+  };
+  await page.route('**/api/observations', intercept);
+  await page.locator('[data-source-state="unavailable"]').waitFor({ timeout: 15000 });
+  await page.getByText(/without fresh, valid observations/).waitFor();
+  mode = 'bad';
+  for (let i = 0; i < 100 && !badResponses; i++) await page.waitForTimeout(100);
+  assert.ok(badResponses > 0, 'bad snapshot was not exercised');
+  assert.equal(await page.locator('[data-source-state="connected"]').count(), 0);
+  await page.unroute('**/api/observations', intercept);
+  await page.locator('[data-source-state="connected"]').waitFor({ timeout: 15000 });
   await page.getByRole('button', { name: /Open this case in focus mode/ }).click();
   await page.locator('.ob-focus-inspector').getByText('FL1 · Valid observation').waitFor();
   assert.equal(await page.locator('.ob-focus-inspector').getByText('Within replay threshold').count(), 0);
