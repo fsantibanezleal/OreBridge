@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.025] - 2026-12-16
+
+- Batch compatible static equipment meshes per asset to reduce 3D draw calls.
+
 ## [0.02.024] - 2026-12-16
 
 - Cache 3D equipment materials and update emphasis only when selection changes.

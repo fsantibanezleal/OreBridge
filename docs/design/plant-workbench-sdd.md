@@ -114,3 +114,7 @@ The area process circuit fits the available desktop width by default, including 
 ## 3D material updates
 
 Collect emissive materials once per scene or import, isolating materials shared across assets. Apply selection and highlight changes only to assets whose emphasis changes. Animation updates particle positions independently. Scope visibility follows area selection.
+
+## Static equipment batching
+
+Batch compatible opaque direct meshes within each authored asset, preserving its identity, material, transforms and shadow settings. Keep incompatible, named, mirrored and nested meshes separate. Imported scenes retain their original hierarchy.
