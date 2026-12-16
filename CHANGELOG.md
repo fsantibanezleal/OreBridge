@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.060] - 2026-12-16
+
+- Show the fault-state confirmation results, matched baselines and limitations.
+
 ## [0.02.059] - 2026-12-16
 
 - Refuse unconverged live Huber estimates in the gateway and browser.
