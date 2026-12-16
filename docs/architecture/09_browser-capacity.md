@@ -110,3 +110,23 @@ capacity envelope follows from this run.
 
 Raw report: [orebridge-capacity-0.02.036-invalid-20261216.json](../research/results/orebridge-capacity-0.02.036-invalid-20261216.json).
 SHA-256: `46bce470d9f3438a6005761236709a0cfce8e18bfaa3772b3dbd080e203ab4f5`. Issue #51 remains open.
+
+### Production 0.02.044 gateway and browser screen
+
+The exact production source commit `cc80cf29c38f6e001d155876616cd1e7568a33f9`
+was checked before measurement. The local Windows 11, 32-logical-CPU gateway
+screen used the 16-tag authored graph, real loopback OPC UA TCP and HTTP TCP,
+and ten seconds at each requested rate. At 1, 2 and 10 Hz it completed 11,
+21 and 101 polls respectively, with zero refused or partial polls and zero
+missed deadlines. HTTP p95 was 38.67, 12.55 and 11.00 ms respectively.
+These measurements describe the simulator and this host only.
+
+[Gateway raw report](../research/results/orebridge-gateway-capacity-0.02.044-20261216.json)
+
+The browser preflight measured 21.12% and 20.15% estimated background CPU
+on two attempts. Both exceeded the unchanged 20% limit. No browser launched,
+no scale was measured, and the larger-plant envelope remains unverified.
+
+[First refusal](../research/results/orebridge-browser-capacity-0.02.044-refusal-20261216.json)
+[Retry refusal](../research/results/orebridge-browser-capacity-0.02.044-retry-refusal-20261216.json)
+Issue #51 remains open.

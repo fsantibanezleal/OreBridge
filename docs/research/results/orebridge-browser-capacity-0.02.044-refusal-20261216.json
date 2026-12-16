@@ -1,0 +1,41 @@
+{
+  "schema": "orebridge.capacity-screen/v3",
+  "source": "authored synthetic graph expanded by deterministic cloning",
+  "app_url": "https://orebridge.fasl-work.com",
+  "buildCommit": "cc80cf29c38f6e001d155876616cd1e7568a33f9",
+  "sourceGraphSha256": "22e19a8d03c279d489f58412f6a3c6083e43f6dc63473a7c3189eb6a6a6a64e0",
+  "startedAtUtc": "2026-12-16T11:49:00.447Z",
+  "platform": "win32-x64",
+  "host": {
+    "osVersion": "Windows 11 Pro",
+    "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+    "logicalCpus": 32,
+    "physicalMemoryBytes": 51250061312
+  },
+  "browser": null,
+  "browserChannel": "chromium",
+  "forceHighPerformanceGpu": false,
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "update_rate": "paused reference replay; no site connector or network telemetry",
+  "runStatus": "refused-host-load",
+  "hostCpuLoad": {
+    "accounting": "estimated external/background CPU = total host CPU minus Chrome process-family CPU and Node harness CPU",
+    "maxPercent": 20,
+    "sampleWindowMs": 1000,
+    "preflightPercent": 21.12,
+    "preflightTotalHostPercent": 21.17,
+    "preflightHarnessProcessPercent": 0.05,
+    "samplesPercent": [],
+    "samples": [],
+    "maximumObservedPercent": 21.12,
+    "maximumTotalHostPercent": 21.17,
+    "maximumBrowserProcessPercent": null,
+    "maximumHarnessProcessPercent": null,
+    "measurementError": null,
+    "passed": false
+  },
+  "scales": []
+}
