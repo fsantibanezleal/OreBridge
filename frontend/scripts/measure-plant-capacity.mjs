@@ -11,10 +11,12 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import { attributeBackgroundPercent, cpuPercentFromSeconds } from './cpu-accounting.mjs';
 import { workload } from './plant-scale-workload.mjs';
+import { readPreviewIdentity } from './preview-identity.mjs';
 
 const baseUrl = process.env.OREBRIDGE_PREVIEW_URL;
 const outputPath = process.env.OREBRIDGE_CAPACITY_OUTPUT;
 if (!baseUrl || !outputPath) throw new Error('Set OREBRIDGE_PREVIEW_URL and OREBRIDGE_CAPACITY_OUTPUT');
+const buildCommit = await readPreviewIdentity(baseUrl, process.env.OREBRIDGE_BUILD_SHA);
 
 const referenceBytes = await readFile(new URL('../../data/derived/plant.json', import.meta.url));
 const reference = JSON.parse(referenceBytes.toString('utf8'));
@@ -64,7 +66,7 @@ const report = {
   schema: 'orebridge.capacity-screen/v3',
   source: 'authored synthetic graph expanded by deterministic cloning',
   app_url: baseUrl,
-  buildCommit: process.env.OREBRIDGE_BUILD_SHA ?? null,
+  buildCommit,
   sourceGraphSha256: createHash('sha256').update(referenceBytes).digest('hex'),
   startedAtUtc: new Date().toISOString(),
   platform: `${process.platform}-${process.arch}`,

@@ -1,5 +1,11 @@
 # Browser capacity screen
 
+The plant-scale screen requires `OREBRIDGE_BUILD_SHA` to contain the full
+lowercase SHA served by the preview's `build.json`. It checks the identity before
+creating output or starting Chrome. Missing metadata, redirects and mismatches
+stop the run. Historical reports without this check retain their original
+qualification limits.
+
 ## Scope
 
 This is a first scale screen for the current global 3D workbench, not an industrial capacity certification. It uses the exact authored 36-asset, 47-stream graph and deterministic extra assets and chain streams cloned from that graph. The generated graph tests renderer and selection work as counts rise; it does not represent a surveyed plant, realistic spatial density, or realistic equipment diversity.
