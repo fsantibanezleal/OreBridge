@@ -20,3 +20,17 @@ Report both FPRs, event scores, coverage and 5000 seed-block resamples.
 Require p95 at most 10 ms, peak at most 2 GiB and elapsed at most 300 s.
 Independently verify counts and intervals. Failure of any gate rejects
 confirmation. Synthetic evidence does not establish site validity.
+
+## Held-out result
+
+Rejected. Cardinality recall was 0.9635 and FPR 0.01791118, exceeding
+the absolute limit. Conditional HMM recall was 0.96278125 and FPR
+0.01850236. The paired recall gain was 0.00071875, with 95% interval
+[0.00040625, 0.0010625]. The relative FPR comparison passed, but the
+absolute FPR failure rejects confirmation. The p95 was 8.99 ms,
+peak 191,619,072 bytes and elapsed 16.50 s.
+
+The [raw report](results/cardinality-confirmation-20261216.json) retains
+all 768 cases per arm. `scripts/verify_cardinality_confirmation.py`
+independently checks counts and paired intervals. This test block is
+exposed and cannot be used for tuning.

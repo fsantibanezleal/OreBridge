@@ -257,3 +257,5 @@ The preregistered two-phase duration filter in `docs/research/29_duration_filter
 The peer-context filter in `docs/research/30_peer_context_filter_preregistration.md` failed its paired conditional-HMM and FPR comparison gates. The independently audited negative result remains research-only.
 
 The cardinality correction in `docs/research/31_cardinality_filter_preregistration.md` passed absolute false-positive and paired recall limits but failed the frozen no-increase FPR comparison. Its independently verified negative result remains research-only.
+
+The prospective confirmation in `docs/research/32_cardinality_confirmation.md` failed the absolute FPR gate. The frozen model remains research-only.

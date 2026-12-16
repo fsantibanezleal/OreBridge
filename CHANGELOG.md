@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.082] - 2026-12-16
+
+- Preserve the failed prospective cardinality confirmation.
+
 ## [0.02.081] - 2026-12-16
 
 - Preserve the independently audited cardinality correction experiment.
