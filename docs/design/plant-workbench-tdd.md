@@ -170,3 +170,20 @@ establish solids recovery or closure. The [Perry handbook](https://schneider.che
 
 The reference settling profile is scoped to CTH and TTH. TSF and PU2 use their
 own bound engine evidence. Tests cover both ratios and invalid observations.
+
+### Gateway WLS acceptance
+
+`tests/test_live_gateway_reconciliation.py` checks authenticated opt-in,
+same-snapshot execution, missing and invalid inputs, timestamp skew, solver
+failure and a real loopback OPC UA read with a stale-source refusal.
+`frontend/src/engine/gateway-wls.test.ts` checks snapshot and numerical
+agreement. `frontend/acceptance/check_live_balances.mjs` covers the displayed
+provenance and missing-input state in a browser. Loopback evidence does not
+establish operating-site commissioning.
+
+### Gateway Huber acceptance
+
+The loopback OPC test checks WLS and Huber against the same read and refuses
+stale data. API tests cover custom uncertainty, invalid parameters and solver
+failure. Gateway evidence tests reject altered estimates, scores, parameters,
+timestamps and sequences. Huber convergence is exposed explicitly.

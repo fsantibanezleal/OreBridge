@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.055] - 2026-12-16
+
+- Execute bounded, configurable Huber reconciliation on the same gateway snapshot as WLS, with browser evidence checks.
+
 ## [0.02.054] - 2026-12-16
 
 - Execute snapshot-bound flotation WLS in the read-only gateway with provenance and browser checks.

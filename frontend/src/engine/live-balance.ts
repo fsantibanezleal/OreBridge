@@ -104,7 +104,9 @@ export function flotationHuber(records: Observation[], plant: Plant, now: number
   if (balance.state !== 'available') return balance;
   const measured = balance.values;
   const signs = [1, -1, -1];
-  let estimates = [...measured];
+  const initialVariance = sigma.map(s => s * s);
+  const initialDenominator = initialVariance.reduce((a, b) => a + b, 0);
+  let estimates = measured.map((v, i) => v - initialVariance[i] * signs[i] * balance.residual / initialDenominator);
   let iterations = 0;
   let converged = false;
   for (; iterations < 30; iterations++) {

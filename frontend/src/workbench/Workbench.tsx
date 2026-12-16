@@ -52,17 +52,20 @@ export function Workbench() {
  const [overlay,setOverlay]=useState<'observations'|'engines'>('observations');
  const [processControls,setProcessControls]=useState<ProcessControls>({tau:6,current:400,acid:700});
  const [url,setUrl]=useState(''),[token,setToken]=useState(''),[live,setLive]=useState<Observation[]|null>(null),[gatewayAnalysis,setGatewayAnalysis]=useState<unknown>(null),[history,setHistory]=useState<SiteSample[]>([]),[connected,setConnected]=useState(false),[sourceState,setSourceState]=useState<GatewayConnectionState>('disconnected'),[sourceError,setSourceError]=useState(''),[now,setNow]=useState(Date.now());
+ const [huberSigma,setHuberSigma]=useState(['10','2','10']),[gatewayHuber,setGatewayHuber]=useState<unknown>(null);
  useEffect(()=>{if(!connected)return;const id=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(id);},[connected]);
  useEffect(()=>{if(!playing)return;const id=setInterval(()=>setStepState(s=>{if(s>=159){setPlaying(false);return 159;}return s+1;}),250);return()=>clearInterval(id);},[playing]);
  useEffect(()=>{
    if(!connected||graph.state!=='ready')return;const abort=new AbortController();let busy=false;const previous=new Map<string,Observation>();const plant=graph.data;
    async function poll(){if(busy)return;busy=true;try{
-     const incoming=await readGatewaySnapshot({url,token,graphRevision:plant.revision,signal:abort.signal});
+     const sigma=huberSigma.map(v=>v.trim()===''?NaN:Number(v));
+     const huberParameters=sigma.every(v=>Number.isFinite(v)&&v>=1e-6&&v<=1e6)?sigma:undefined;
+     const incoming=await readGatewaySnapshot({url,token,graphRevision:plant.revision,signal:abort.signal,huberSigma:huberParameters});
      const records=acceptSnapshot(plant,incoming.records,previous,Date.now());
-     if(!abort.signal.aborted){const event=snapshotConnectionEvent(records);setLive(records);setGatewayAnalysis(incoming.analysis??null);setSourceState(current=>gatewayConnectionTransition(current,event));setNow(Date.now());setHistory(h=>[...h,{receivedAt:Date.now(),records}].slice(-180));setSourceError(event==='accepted-snapshot'?'':'no-usable-observations');}
-   }catch(e){if(!abort.signal.aborted){setSourceState(current=>gatewayConnectionTransition(current,'request-failed'));setSourceError(String(e));setLive([]);setGatewayAnalysis(null);setHistory(h=>[...h,{receivedAt:Date.now(),records:[]}].slice(-180));}}finally{busy=false;}}
+     if(!abort.signal.aborted){const event=snapshotConnectionEvent(records);setLive(records);setGatewayAnalysis(incoming.analysis??null);setGatewayHuber(huberParameters?incoming.huber??null:null);setSourceState(current=>gatewayConnectionTransition(current,event));setNow(Date.now());setHistory(h=>[...h,{receivedAt:Date.now(),records}].slice(-180));setSourceError(event==='accepted-snapshot'?'':'no-usable-observations');}
+   }catch(e){if(!abort.signal.aborted){setSourceState(current=>gatewayConnectionTransition(current,'request-failed'));setSourceError(String(e));setLive([]);setGatewayAnalysis(null);setGatewayHuber(null);setHistory(h=>[...h,{receivedAt:Date.now(),records:[]}].slice(-180));}}finally{busy=false;}}
    void poll();const timer=setInterval(()=>void poll(),2000);return()=>{abort.abort();clearInterval(timer);};
- },[connected,url,token,graph.state]);
+ },[connected,url,token,graph.state,huberSigma]);
  const data=loaded.state==='ready'&&loaded.data.manifest.case_id===selectedCase?loaded.data:null;
  const highlight=useMemo(()=>graph.state==='ready'&&selected&&view?linked(graph.data,selected,'downstream'):new Set<string>(),[graph,selected,view]);
  const updateQuery=(values:Record<string,string|null>,replace=true)=>setSearch(previous=>{const next=new URLSearchParams(previous);for(const [key,value] of Object.entries(values))value===null?next.delete(key):next.set(key,value);return next;},{replace});
@@ -90,7 +93,7 @@ export function Workbench() {
  const setStep=(next:number)=>{const safe=safeStep(next,160);setStepState(safe);updateQuery({step:String(safe)});};
  const setMethod=(next:string)=>{setMethodState(next);updateQuery({method:next});};
  const chooseCase=(id:string)=>{setCaseId(id);setPlaying(false);setStep(80);updateQuery({case:id});};
- const s:ViewState|null=graph.state==='ready'&&engines.state==='ready'&&data?{plant:graph.data,trace:data.trace,engines:engines.data,selected,hoveredAsset,onHoverAsset:setHoveredAsset,step,method,highlight,playing,live,gatewayAnalysis,now,onSelect:chooseAsset,history,processControls,overlay,onOverlay:setOverlay,scope,onScopeChange:chooseScope}:null;
+ const s:ViewState|null=graph.state==='ready'&&engines.state==='ready'&&data?{plant:graph.data,trace:data.trace,engines:engines.data,selected,hoveredAsset,onHoverAsset:setHoveredAsset,step,method,highlight,playing,live,gatewayAnalysis,gatewayHuber,huberSigma,onHuberSigma:values=>{setGatewayHuber(null);setHuberSigma(values);},now,onSelect:chooseAsset,history,processControls,overlay,onOverlay:setOverlay,scope,onScopeChange:chooseScope}:null;
  const pending=<p data-state={loaded.state==='error'?'unavailable':'loading'} className="caos-pending" role="status">{loaded.state==='error'?loaded.error:t('Loading plant and verified replay artifacts…','Cargando planta y artefactos verificados…')}</p>;
  const scopeName=scope==='global'?t('Whole plant','Planta completa'):PLANT_AREAS.find(area=>area.id===scope)?.name[lang]??scope;
  const renderView=(active:PlantView):React.ReactNode=>{
@@ -151,7 +154,7 @@ export function Workbench() {
         <p className="ob-note">{t('Credentials stay in memory. Observations are read through the HTTPS gateway and never run synthetic replay models.','Las credenciales permanecen en memoria. Las observaciones se leen mediante el gateway HTTPS y nunca ejecutan modelos de reproducción sintética.')}</p>
         <label className="ob-control">{t('Gateway URL','URL del gateway')}<input type="url" value={url} disabled={connected} onChange={event=>setUrl(event.target.value)} placeholder="https://gateway.example"/></label>
         <label className="ob-control">{t('Access token','Token de acceso')}<input type="password" autoComplete="off" value={token} disabled={connected} onChange={event=>setToken(event.target.value)}/></label>
-        <button type="button" disabled={!connected&&(!url||!token)} onClick={()=>{if(connected){setConnected(false);setSourceState(current=>gatewayConnectionTransition(current,'disconnect'));setLive(null);setGatewayAnalysis(null);setHistory([]);setToken('');setSourceError('');}else{setPlaying(false);setLive([]);setGatewayAnalysis(null);setHistory([]);setSourceError('');setSourceState(current=>gatewayConnectionTransition(current,'connect'));setConnected(true);}}}>{connected?t('Disconnect','Desconectar'):t('Connect read-only','Conectar solo lectura')}</button>
+        <button type="button" disabled={!connected&&(!url||!token)} onClick={()=>{if(connected){setConnected(false);setSourceState(current=>gatewayConnectionTransition(current,'disconnect'));setLive(null);setGatewayAnalysis(null);setGatewayHuber(null);setHistory([]);setToken('');setSourceError('');}else{setPlaying(false);setLive([]);setGatewayAnalysis(null);setGatewayHuber(null);setHistory([]);setSourceError('');setSourceState(current=>gatewayConnectionTransition(current,'connect'));setConnected(true);}}}>{connected?t('Disconnect','Desconectar'):t('Connect read-only','Conectar solo lectura')}</button>
         {sourceError&&sourceState==='unavailable'&&<p role="alert">{sourceError==='no-usable-observations'?t('The gateway responded without fresh, valid observations. Check the source quality, timestamps and tag mapping.','El gateway respondió sin observaciones recientes y válidas. Revise la calidad, las marcas de tiempo y el mapa de tags.'):sourceError}</p>}
       </div>,
     },

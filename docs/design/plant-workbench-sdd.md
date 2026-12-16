@@ -174,3 +174,11 @@ current snapshot and independently projects the balance before displaying it.
 The local browser cross-check remains separately labeled. This adapter executes
 the OreBridge reference solver. It does not assert execution of an external
 CAOS product or operating-site validation.
+
+The same request executes `robust_reconcile` with a Huber threshold of 1.5,
+at most 30 iterations and three editable absolute standard deviations in t/h.
+The illustrative defaults are 10, 2 and 10. The optional `sigma` query accepts
+three finite values between 0.000001 and 1000000. Results include normalized
+residuals, iteration count and convergence status. The browser checks parameters,
+snapshot identity and numerical agreement before showing gateway provenance.
+The browser reference remains separately labeled when gateway evidence is absent.
