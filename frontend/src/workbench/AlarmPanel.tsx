@@ -9,7 +9,7 @@ export function AlarmPanel({ s, assetId, assetIds }: { s: ViewState; assetId?: s
   const renderEvent = (event: NonNullable<ViewState['alarms']>['events'][number]) => <article key={event.id} className="ob-inspector-signal">
     <button type="button" onClick={() => s.onSelect(event.asset_id)}>{event.asset_id}</button>
     <strong>{event.active ? (lang === 'es' ? 'Activo según evento' : 'Reported active') : (lang === 'es' ? 'Inactivo según evento' : 'Reported inactive')}</strong>
-    <span>{event.message || '—'}</span><small>{event.time} · {lang === 'es' ? 'Severidad' : 'Severity'} {event.severity} · {event.quality}</small>
+    <span>{event.message || (lang === 'es' ? 'Sin mensaje' : 'No message')}</span><small>{event.time} · {lang === 'es' ? 'Severidad' : 'Severity'} {event.severity} · {event.quality}</small>
   </article>;
   return <section aria-label={lang === 'es' ? 'Alarmas observadas' : 'Observed alarms'} className="ob-inspector-signals">
     <h3>{lang === 'es' ? 'Alarmas observadas' : 'Observed alarms'}</h3>
