@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.023] - 2026-12-16
+
+- Fit area schematics to the desktop viewport and retain an explicit full-scale detail view.
+
 ## [0.02.022] - 2026-12-16
 
 - Select each observed asset tag in live trends, with URL history and explicit unavailable readings.
