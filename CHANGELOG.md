@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.041] - 2026-12-16
+
+- Retain the verified production visual matrix and avoid reinstalling the CI schema validator.
+
 ## [0.02.040] - 2026-12-16
 
 - Frame 3D areas using occupied equipment bounds and orient elongated circuits across the viewport.
