@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.054] - 2026-12-16
+
+- Execute snapshot-bound flotation WLS in the read-only gateway with provenance and browser checks.
+
 ## [0.02.053] - 2026-12-16
 
 - Validate gateway source bindings and canonical bounds.
