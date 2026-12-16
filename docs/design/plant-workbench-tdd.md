@@ -145,3 +145,17 @@ Run `python scripts/verify_live_huber.py` in the pipeline environment to
 verify the reference cases. Frontend tests compare the browser calculation
 with those cases. The loopback browser journey exercises uncertainty editing
 and refusal. No engine pseudo-observations or site calibration are implied.
+
+### Observed water boundary volume
+
+The PWT workspace integrates inflow minus outflow using the composite
+trapezoidal rule on the midpoint of aligned observation times. The last
+continuous segment is used, with a six-second maximum gap and five-second
+maximum inter-tag skew. Repeated timestamps do not add volume. Missing or
+mixed-basis samples break the segment. The result is measured boundary volume,
+not measured tank inventory. Unmeasured flows can change actual storage.
+
+The [USGS balance example](https://pubs.usgs.gov/of/1990/ofr90-183/pdf/ofr_90-183.pdf#page=61)
+explains inflow, outflow and accumulation. The [SciPy trapezoid documentation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.trapezoid.html)
+describes integration over ordered sample coordinates. Unit tests cover irregular
+intervals and invalid segments. The loopback browser journey checks the water area.

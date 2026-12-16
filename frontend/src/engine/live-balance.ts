@@ -1,4 +1,4 @@
-import type { Observation, Plant } from '../lib/contract.types';
+import type { Observation, Plant, SiteSample } from '../lib/contract.types';
 import { liveValue } from '../workbench/model';
 
 export const LIVE_BALANCES = [
@@ -99,4 +99,46 @@ export function flotationHuber(records: Observation[], plant: Plant, now: number
   if (estimates.some(v => v < 0)) return { state: 'unavailable', reason: 'outside-domain' };
   return { state: 'available', estimates, measured, times: balance.times, iterations, converged,
     scores: estimates.map((v, i) => Math.abs(v - measured[i]) / sigma[i]) };
+}
+
+/** Integrate the trailing continuous PWT boundary-flow segment.
+ * Time is the midpoint of the two aligned source or server timestamps.
+ * No interval is bridged across a missing sample or a six-second gap.
+ */
+export function waterBoundaryVolume(history: SiteSample[], plant: Plant, now: number)
+  : { state: 'available'; volume: number; start: number; end: number; samples: number }
+  | { state: 'unavailable'; reason: 'insufficient' | 'stale' } {
+  const last = history.at(-1);
+  if (!last || !Number.isFinite(last.receivedAt) || now - last.receivedAt > 6000 || last.receivedAt > now + 2000) {
+    return { state: 'unavailable', reason: 'stale' };
+  }
+  if (liveBalance(LIVE_BALANCES[1], last.records, plant, now).state !== 'available') {
+    return { state: 'unavailable', reason: 'insufficient' };
+  }
+  let start = 0, end = 0, count = 0, volume = 0;
+  let previous: { time: number; rate: number; received: number; basis: string } | null = null;
+  for (const sample of history) {
+    const balance = liveBalance(LIVE_BALANCES[1], sample.records, plant, sample.receivedAt);
+    const rows = ['PWT.in', 'PWT.out'].map(id => sample.records.find(r => r.tag_id === id));
+    if (!Number.isFinite(sample.receivedAt) || sample.receivedAt > now + 2000 || balance.state !== 'available'
+        || !rows[0] || !rows[1] || rows[0].freshness_basis !== rows[1].freshness_basis) {
+      previous = null; count = 0; volume = 0; continue;
+    }
+    const time = (balance.times[0] + balance.times[1]) / 2;
+    const rate = balance.residual;
+    const basis = rows[0].freshness_basis;
+    if (previous && time === previous.time && rate === previous.rate && basis === previous.basis
+        && sample.receivedAt >= previous.received && sample.receivedAt - previous.received <= 6000) continue;
+    if (!previous || basis !== previous.basis || time <= previous.time || time - previous.time > 6000
+        || sample.receivedAt <= previous.received || sample.receivedAt - previous.received > 6000) {
+      start = time; end = time; count = 1; volume = 0;
+    } else {
+      volume += (previous.rate / 2 + rate / 2) * ((time - previous.time) / 3600000);
+      end = time; count++;
+    }
+    previous = { time, rate, received: sample.receivedAt, basis };
+  }
+  return previous && count >= 2 && Number.isFinite(volume)
+    ? { state: 'available', volume, start, end, samples: count }
+    : { state: 'unavailable', reason: 'insufficient' };
 }

@@ -39,12 +39,13 @@ async def main():
     await server.init()
     server.set_endpoint(f"opc.tcp://127.0.0.1:{opc_port}")
     ns = await server.register_namespace("urn:orebridge:browser-journey")
-    specs = [("FL1.feed", 720.0), ("FL1.concentrate", 18.6), ("FL1.tailings", 701.4)]
+    specs = [("FL1.feed", 720.0), ("FL1.concentrate", 18.6), ("FL1.tailings", 701.4),
+             ("PWT.in", 420.0), ("PWT.out", 410.0)]
     nodes, bindings = [], []
     for tag, value in specs:
         node = await server.nodes.objects.add_variable(ua.NodeId(tag, ns), tag, value)
         nodes.append(node)
-        bindings.append({"tag_id": tag, "asset_id": "FL1", "unit": "t/h",
+        bindings.append({"tag_id": tag, "asset_id": tag.split(".")[0], "unit": "m3/h" if tag.startswith("PWT.") else "t/h",
                          "node_id": node.nodeid.to_string(), "minimum": 0, "freshness_basis": "source"})
     config = GatewayConfig(endpoint=f"opc.tcp://127.0.0.1:{opc_port}", token=TOKEN,
                            bindings=tuple(bindings), origins=(origin,), allow_local_test=True)
