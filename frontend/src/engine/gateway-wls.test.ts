@@ -11,7 +11,7 @@ const rows: Observation[] = ids.map((tag_id, i) => ({ tag_id, asset_id: 'FL1', u
   value: [723, 20, 700][i], quality: 'good', sequence: 42, source_time: time, server_time: time,
   receipt_time: time, freshness_basis: 'source' }));
 const result: LiveReconciliation = { schema: 'orebridge.live-wls/v1', engine: {
-  id: 'orebridge.reference.weighted_reconcile', version: '0.02.053', source_sha256: 'a'.repeat(64) },
+  id: 'orebridge.reference.weighted_reconcile', version: 'test', source_sha256: 'a'.repeat(64) },
   state: 'available', reason: null, unit: 't/h', tag_ids: ids, sequence: 42,
   times: [time, time, time], measured: [723, 20, 700], estimates: [722, 21, 701] };
 
