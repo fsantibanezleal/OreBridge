@@ -2,6 +2,7 @@ import { DocSection, Equation, useFormat } from '@fasl-work/caos-app-shell';
 import { P, useT } from '../content/bi';
 import { bi } from '../content/plant-doc';
 import evidence from '../content/state-filter-evidence.json';
+import confirmation from '../content/conditional-confirmation.json';
 
 export function StateFilterEvidence() {
   const t = useT();
@@ -26,5 +27,14 @@ export function StateFilterEvidence() {
     <P en="The independent filter gained recall and raised false positives relative to the conditional filter. Its preregistered confirmation failed the false-positive comparison. The conditional comparator gained recall over FACD with a paired 95% interval of 0.00503–0.01650 in a secondary analysis. These results do not establish site validity or novelty."
       es="El filtro independiente aumentó sensibilidad y falsas alarmas respecto del condicional. Su confirmación preregistrada falló la comparación de falsas alarmas. El comparador condicional mejoró sensibilidad frente a FACD con intervalo pareado del 95 % de 0,00503–0,01650 en un análisis secundario. Estos resultados no establecen validez en terreno ni novedad." />
     <p><a href={evidence.report}>{t('Per-case report', 'Informe por escenario')}</a> · SHA-256 <code>{evidence.sha256}</code></p>
+    <h3>{t('Prospective conditional confirmation', 'Confirmación prospectiva del filtro condicional')}</h3>
+    <P en="The fresh holdout rejected confirmation. The paired recall interval crossed the -0.005 noninferiority margin and the false-positive difference interval crossed zero. The observed improvement in false alarms is not established at the required confidence level."
+      es="La prueba nueva rechazó la confirmación. El intervalo pareado de sensibilidad cruzó el margen de no inferioridad de -0,005 y el intervalo de falsas alarmas cruzó cero. La mejora observada no se establece al nivel de confianza requerido." />
+    <table className="caos-table"><thead><tr><th>{t('Method', 'Método')}</th><th>{t('Recall', 'Sensibilidad')}</th><th>FPR</th><th>F1 {t('event', 'evento')}</th></tr></thead>
+      <tbody>{confirmation.rows.map(row => <tr key={row.id}><td>{labels[row.id]}</td><td>{percent(row.recall)}</td>
+        <td>{percent(row.fpr)}</td><td>{format(row.eventF1, { decimals: 3 })}</td></tr>)}</tbody></table>
+    <p>{t('Paired 95% recall difference', 'Diferencia pareada de sensibilidad al 95 %')} · [{confirmation.recallCI.map(v => format(v, { decimals: 5 })).join(' / ')}]</p>
+    <p>{t('Paired 95% FPR difference', 'Diferencia pareada de FPR al 95 %')} · [{confirmation.fprCI.map(v => format(v, { decimals: 5 })).join(' / ')}]</p>
+    <p><a href={confirmation.report}>{t('Prospective per-case report', 'Informe prospectivo por escenario')}</a> · SHA-256 <code>{confirmation.sha256}</code></p>
   </DocSection>;
 }
