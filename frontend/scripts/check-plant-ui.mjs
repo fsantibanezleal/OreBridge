@@ -96,7 +96,7 @@ try{
   // The HTTP boundary is controlled here; real asyncua server/client transport is tested in Python.
   const endpoint=base+'/qa-gateway';let mode='good',sequence=100,requests=0;
   const source=new Date(Date.now()-180000).toISOString();
-  await page.route('**/qa-gateway/api/observations',async route=>{
+  await page.route('**/qa-gateway/api/observations*',async route=>{
    assert.equal(route.request().headers().authorization,'Bearer browser-test-token-123456789');
    requests++;
    if(mode==='hang'){
@@ -126,7 +126,7 @@ try{
   await tab('Source').click();await page.getByRole('button',{name:'Disconnect',exact:true}).click();assert.equal(await page.getByLabel('Access token',{exact:true}).inputValue(),'');
   await tab('Controls').click();assert.equal(await page.getByLabel('Replay time',{exact:true}).isEnabled(),true);
   await tab('Areas').click();await tab('3D scene').click();await page.getByTestId('plant-scene').waitFor();
-  await page.unroute('**/qa-gateway/api/observations');
+  await page.unroute('**/qa-gateway/api/observations*');
  });
  await checked('predictor curves render after warm-up gaps with finite axes and keyboard values',async()=>{
   await page.goto(base+'/benchmark');
