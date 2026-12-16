@@ -1,5 +1,17 @@
 import type { Asset, Plant, Trace, Observation } from '../lib/contract.types';
 export type Status = 'normal' | 'alarm' | 'unavailable' | 'context';
+const REFUSAL_LABELS = {
+  timestamp_missing: { en: 'Required timestamp missing', es: 'Falta una marca de tiempo requerida' },
+  source_quality: { en: 'Source quality is not good', es: 'La calidad de origen no es buena' },
+  stale: { en: 'Source observation is stale', es: 'La observación de origen está vencida' },
+  out_of_order: { en: 'Source time or sequence regressed', es: 'Retrocedió la hora o secuencia de origen' },
+  engineering_domain: { en: 'Outside engineering bounds', es: 'Fuera de los límites de ingeniería' },
+  invalid_observation: { en: 'Invalid observation', es: 'Observación inválida' },
+} as const;
+export function refusalLabel(record: Observation, lang: 'en' | 'es'): string | null {
+  const reason = record.rejection_reason;
+  return reason && Object.hasOwn(REFUSAL_LABELS, reason) ? REFUSAL_LABELS[reason][lang] : null;
+}
 export const METHODS = ['threshold', 'wls', 'robust-aligned', 'forecast', 'tasc', 'tasc-no-timing', 'tasc-no-engine', 'tasc-no-topology'] as const;
 export function linked(plant: Plant, id: string, direction: 'upstream' | 'downstream') {
   const found = new Set<string>(); const queue = [id];
@@ -64,6 +76,7 @@ export function acceptSnapshot(plant: Plant, rows: unknown, previous: Map<string
         typeof r.receipt_time !== 'string' || !Number.isFinite(Date.parse(r.receipt_time)) ||
         !Number.isSafeInteger(r.sequence) || r.sequence < 0 || !['good','bad','uncertain'].includes(r.quality) ||
         !['source','server'].includes(r.freshness_basis) ||
+        (r.rejection_reason !== undefined && (!Object.hasOwn(REFUSAL_LABELS, r.rejection_reason) || r.quality === 'good')) ||
         (r.source_time !== null && (typeof r.source_time !== 'string' || !Number.isFinite(Date.parse(r.source_time)))) ||
         (r.server_time !== null && (typeof r.server_time !== 'string' || !Number.isFinite(Date.parse(r.server_time)))) ||
         (r.value !== null && (typeof r.value !== 'number' || !Number.isFinite(r.value)))) throw Error('Invalid observation identity, unit or value');

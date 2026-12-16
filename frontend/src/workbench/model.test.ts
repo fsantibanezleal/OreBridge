@@ -1,11 +1,19 @@
 import { describe, it, expect } from 'vitest';
-import { linked, liveValue, assetReading, assetState, safeStep, acceptSnapshot, evidenceStep, snapshotValue } from './model';
+import { linked, liveValue, assetReading, assetState, safeStep, acceptSnapshot, evidenceStep, snapshotValue, refusalLabel } from './model';
 import graph from '../../../data/derived/plant.json';
 import trace from '../../../data/derived/PL-01/trace.json';
 import type { Plant, Trace, Observation } from '../lib/contract.types';
 const p=graph as Plant,t=trace as Trace,now=Date.parse('2026-10-31T12:00:00Z');
 const r:Observation={tag_id:'ROM.feed',asset_id:'ROM',unit:'t/h',value:720,quality:'good',sequence:100,source_time:'2026-10-31T11:57:00Z',server_time:'2026-10-31T12:00:00Z',receipt_time:'2026-10-31T12:00:00Z',freshness_basis:'server'};
 describe('connected plant state',()=>{
+ it('preserves bounded refusal evidence and translates it without accepting the value',()=>{
+   const rejected:Observation={...r,value:null,quality:'bad',rejection_reason:'stale'};
+   expect(acceptSnapshot(p,[rejected],new Map(),now)[0].rejection_reason).toBe('stale');
+   expect(refusalLabel(rejected,'en')).toContain('stale');
+   expect(refusalLabel(rejected,'es')).toContain('vencida');
+   expect(liveValue(rejected,now,p)).toBeNull();
+   expect(()=>acceptSnapshot(p,[{...r,rejection_reason:'stale'}],new Map(),now)).toThrow();
+ });
  it('accepts a later gateway restart sequence and rejects unsafe integers',()=>{
    const previous=new Map<string,Observation>();
    acceptSnapshot(p,[{...r,sequence:1_800_000_000_000_000}],previous,now);

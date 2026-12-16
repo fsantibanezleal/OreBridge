@@ -18,3 +18,5 @@ A responding gateway with no fresh valid observations is shown as unavailable.
 Rejected records remain visible as gaps, and polling continues until valid
 observations return. A mixed snapshot can contain usable and unavailable tags.
 The browser journey checks empty and bad responses and recovery.
+
+Rejected gateway records carry a bounded reason code for missing timestamps, source quality, stale data, ordering, engineering bounds or invalid observations. The equipment inspector translates these codes and never displays the rejected value. Older gateways may omit the optional reason.
