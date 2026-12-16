@@ -40,3 +40,29 @@ latency at most 10 ms, peak working set at most 2 GiB, elapsed at most
 300 s and host CPU at most 20% before and after. Report failures and
 retain the raw evidence. No candidate enters the app without separate
 acceptance and promotion. Synthetic results cannot establish field validity.
+
+## Result
+
+Rejected on the frozen test block. The [report](results/orebridge-channel-mixture-20261216.json)
+contains 768 cases per arm. The mixture achieved recall 0.49053 and
+point FPR 0.01957, compared with FACD 0.95566 and 0.01938 and HGB
+0.85456 and 0.01570 on the identical supported mask. The paired recall
+difference versus FACD was -0.46513, with a 95% seed-block interval
+[-0.49822, -0.42947]. The within-scenario permuted-label control retained
+recall 0.33834, above the 0.05 limit.
+
+The measured scenario p95 was 4.14 ms and peak working set was 204.7 MB.
+The 48.8 s run had host CPU 34.2% before and 28.8% after, exceeding the
+20% resource qualification limit. The model is excluded from the app.
+The report audit independently recomputes aggregate counts, paired
+intervals, hashes and gate decisions. The unit test checks the density
+calculation against SciPy and tests causal and missing-data behavior.
+These checks do not independently regenerate every scored point.
+
+The local feature set and two-component density model did not separate
+faults sufficiently. The exposed test block cannot be used for tuning.
+Run the experiment with the pinned offline environment and the verified
+forecast checkpoint from the v0.02.007 release. The FACD checkpoint is
+hash-pinned by the CCTF report. Use
+`python scripts/evaluate_channel_mixture.py --models-root <directory> --output <report>`
+and `python scripts/verify_channel_mixture.py <report>`.
