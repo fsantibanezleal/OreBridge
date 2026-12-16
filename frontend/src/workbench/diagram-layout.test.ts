@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitAreaSitePlan, labelRect, placeDiagramLabel, type DiagramRect } from './diagram-layout';
+import { fitAreaSitePlan, labelRect, placeDiagramLabel, routeOrthogonalPath, type DiagramPoint, type DiagramRect } from './diagram-layout';
 
 describe('area site-plan framing', () => {
   it('zooms the area composition to its equipment without cropping labels or changing the global sheet ratio', () => {
@@ -81,6 +81,50 @@ describe('schematic label placement', () => {
   });
 });
 
+describe('authored area stream routing', () => {
+  const bounds = { x: 40, y: 80, width: 1400, height: 640 };
+
+  it('routes orthogonally from equipment ports without crossing unrelated equipment', () => {
+    const source = { x: 220, y: 300, width: 150, height: 110 };
+    const target = { x: 990, y: 300, width: 150, height: 110 };
+    const obstacle = { x: 570, y: 250, width: 170, height: 210 };
+    const route = routeOrthogonalPath(source, target, [source, obstacle, target], bounds);
+    expect(route).not.toBeNull();
+    expect(route!.points[0]).toSatisfy((point: DiagramPoint) => isOnRectEdge(point, source));
+    expect(route!.points.at(-1)).toSatisfy((point: DiagramPoint) => isOnRectEdge(point!, target));
+    expect(route!.points.every((point, index, all) => index === 0 || point.x === all[index - 1].x || point.y === all[index - 1].y)).toBe(true);
+    expect(route!.points.slice(1).some((point, index) => segmentHitsRect(allPoints(route!.points)[index], point, expand(obstacle, 18)))).toBe(false);
+  });
+
+  it('chooses a different corridor when the shortest route would overlap an existing stream', () => {
+    const source = { x: 220, y: 300, width: 150, height: 110 };
+    const target = { x: 990, y: 300, width: 150, height: 110 };
+    const first = routeOrthogonalPath(source, target, [source, target], bounds);
+    const second = routeOrthogonalPath(source, target, [source, target], bounds, [first!.points]);
+    expect(first).not.toBeNull();
+    expect(second).not.toBeNull();
+    expect(second!.points).not.toEqual(first!.points);
+  });
+});
+
 function intersects(a: DiagramRect, b: DiagramRect): boolean {
   return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
 }
+
+function isOnRectEdge(point: DiagramPoint, rect: DiagramRect): boolean {
+  const onHorizontal = (point.y === rect.y || point.y === rect.y + rect.height) && point.x >= rect.x && point.x <= rect.x + rect.width;
+  const onVertical = (point.x === rect.x || point.x === rect.x + rect.width) && point.y >= rect.y && point.y <= rect.y + rect.height;
+  return onHorizontal || onVertical;
+}
+
+function segmentHitsRect(a: DiagramPoint, b: DiagramPoint, rect: DiagramRect): boolean {
+  if (a.y === b.y) return a.y > rect.y && a.y < rect.y + rect.height && Math.max(Math.min(a.x, b.x), rect.x) < Math.min(Math.max(a.x, b.x), rect.x + rect.width);
+  if (a.x === b.x) return a.x > rect.x && a.x < rect.x + rect.width && Math.max(Math.min(a.y, b.y), rect.y) < Math.min(Math.max(a.y, b.y), rect.y + rect.height);
+  return true;
+}
+
+function expand(rect: DiagramRect, amount: number): DiagramRect {
+  return { x: rect.x - amount, y: rect.y - amount, width: rect.width + amount * 2, height: rect.height + amount * 2 };
+}
+
+function allPoints(points: DiagramPoint[]): DiagramPoint[] { return points; }
