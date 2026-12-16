@@ -34,3 +34,14 @@ An EWMA would retain longer history and require a smoothing parameter. The
 fixed median avoids that tuning choice. Sustained false positives and short
 faults can defeat the hypothesis. A passing synthetic test would still require
 independent recomputation and separate deployment review.
+
+## Held-out result
+
+Rejected. The 768-case evaluation gives persistent recall 0.94753125 and FPR
+0.0101854, compared with FACD recall 0.96259375 and FPR 0.0185045.
+The paired recall difference against FACD is -0.0150625. The replayed run
+exceeded the 10 ms p95 budget at 18.88 ms. No deployment or superiority claim
+follows. The complete per-case report is in
+esults/persistent-evidence-20261216.json (SHA-256
+38a31fdd6b61458e8647d69eab0b47222e65e1e00c7368ea4c6084692156e61f).
+Counts and seed coverage were independently recomputed from that report.
