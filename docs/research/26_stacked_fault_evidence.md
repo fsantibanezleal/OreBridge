@@ -27,3 +27,18 @@ seed-block resamples. Measure end-to-end native FACD, both filters and stack
 at p95 at most 10 ms per scenario, peak working set at most 2 GiB and total
 runtime at most 300 s. Preserve all failures and case counts. No production
 adoption follows without separate review and site validation.
+
+## Result
+
+**Rejected.** The stack reached recall 0.97025 and FPR 0.0101824. The
+conditional filter reached 0.9698125 and 0.0118650, and the independent
+filter reached 0.97196875 and 0.0133037. The paired recall difference against
+the independent filter was -0.00171875, with 95% interval
+[-0.00234453, -0.001125]. The 11.25 ms p95 also exceeded the 10 ms gate.
+Peak working set was 273,383,424 bytes and measured experiment time was
+66.33 s after imports. The stack remains research-only.
+
+The [raw report](results/stacked-fault-evidence-20261216.json) has SHA-256
+`af45a8289e802d1c4fa8060b2ff13ffa159e20e1f915dca1bfddd686a470310f`.
+The independent checker recomputed all 3,840 case counts and paired intervals.
+The test block is exposed and cannot be used for successor tuning.

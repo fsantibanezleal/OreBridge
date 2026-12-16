@@ -3,6 +3,7 @@ import { P, useT } from '../content/bi';
 import { bi } from '../content/plant-doc';
 import evidence from '../content/state-filter-evidence.json';
 import confirmation from '../content/conditional-confirmation.json';
+import stacked from '../content/stacked-fault-evidence.json';
 
 export function StateFilterEvidence() {
   const t = useT();
@@ -10,7 +11,7 @@ export function StateFilterEvidence() {
   const labels: Record<string, string> = {
     conditional: t('Conditional state filter', 'Filtro de estado condicional'),
     independent: t('Independent-emission filter', 'Filtro de emisión independiente'),
-    facd: 'FACD', hgb: 'HGB',
+    facd: 'FACD', hgb: 'HGB', stack: t('Causal stack', 'Ensamble causal'),
   };
   const percent = (v: number) => format(v, { percent: true, decimals: 2 });
   return <DocSection area="state-filter" title={bi('Fault-state confirmation', 'Confirmación del estado de falla')} refs={['hgb']}>
@@ -36,5 +37,13 @@ export function StateFilterEvidence() {
     <p>{t('Paired 95% recall difference', 'Diferencia pareada de sensibilidad al 95 %')} · [{confirmation.recallCI.map(v => format(v, { decimals: 5 })).join(' / ')}]</p>
     <p>{t('Paired 95% FPR difference', 'Diferencia pareada de FPR al 95 %')} · [{confirmation.fprCI.map(v => format(v, { decimals: 5 })).join(' / ')}]</p>
     <p><a href={confirmation.report}>{t('Prospective per-case report', 'Informe prospectivo por escenario')}</a> · SHA-256 <code>{confirmation.sha256}</code></p>
+    <h3>{t('Causal stack experiment', 'Experimento de ensamblado causal')}</h3>
+    <P en="The discriminative stack reduced false alarms relative to the conditional filter. It failed the preregistered recall comparison against the independent filter and the latency limit. It is not an accepted production detector."
+      es="El ensamblado discriminativo redujo las falsas alarmas frente al filtro condicional. Incumplió la comparación de sensibilidad con el filtro independiente y el límite de latencia. No es un detector aceptado para producción." />
+    <table className="caos-table"><thead><tr><th>{t('Method', 'Método')}</th><th>{t('Recall', 'Sensibilidad')}</th><th>FPR</th><th>F1 {t('event', 'evento')}</th></tr></thead>
+      <tbody>{stacked.rows.map(row => <tr key={row.id}><td>{labels[row.id]}</td><td>{percent(row.recall)}</td>
+        <td>{percent(row.fpr)}</td><td>{format(row.eventF1, { decimals: 3 })}</td></tr>)}</tbody></table>
+    <p>p95 · {format(stacked.p95, { decimals: 2 })} ms · {t('Paired recall difference', 'Diferencia pareada de sensibilidad')} · [{stacked.independentCI.map(v => format(v, { decimals: 5 })).join(' / ')}]</p>
+    <p><a href={stacked.report}>{t('Stack per-case report', 'Informe del ensamblado por escenario')}</a> · SHA-256 <code>{stacked.sha256}</code></p>
   </DocSection>;
 }
