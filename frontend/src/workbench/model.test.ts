@@ -6,6 +6,13 @@ import type { Plant, Trace, Observation } from '../lib/contract.types';
 const p=graph as Plant,t=trace as Trace,now=Date.parse('2026-10-31T12:00:00Z');
 const r:Observation={tag_id:'ROM.feed',asset_id:'ROM',unit:'t/h',value:720,quality:'good',sequence:100,source_time:'2026-10-31T11:57:00Z',server_time:'2026-10-31T12:00:00Z',receipt_time:'2026-10-31T12:00:00Z',freshness_basis:'server'};
 describe('connected plant state',()=>{
+ it('accepts a later gateway restart sequence and rejects unsafe integers',()=>{
+   const previous=new Map<string,Observation>();
+   acceptSnapshot(p,[{...r,sequence:1_800_000_000_000_000}],previous,now);
+   expect(acceptSnapshot(p,[{...r,sequence:1_800_000_001_000_000}],previous,now)[0].quality).toBe('good');
+   expect(()=>acceptSnapshot(p,[{...r,sequence:Number.MAX_SAFE_INTEGER+1}],previous,now)).toThrow();
+   expect(()=>acceptSnapshot(p,[{...r,sequence:1}],previous,now)).toThrow('Out-of-order');
+ });
  it('keeps area readings on the selected source and masks stale and unaligned values',()=>{
    expect(assetReading(p,t,80,'tasc','ROM',[{...r,value:12345}],now)).toEqual({value:12345,unit:'t/h'});
    expect(assetReading(p,t,80,'tasc','ROM',[r],now+16000)?.value).toBeNull();

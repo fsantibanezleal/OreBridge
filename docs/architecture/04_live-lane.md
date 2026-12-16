@@ -7,3 +7,9 @@ The browser recomputes a bounded connected leach/SX/EW route from residence, aci
 An optional local gateway reads only configured OPC UA nodes. Remote transport must be signed/encrypted with a pinned server certificate; browser calls require a bearer token and explicit origins. No control/write route exists. The graph's semantic tag catalog fixes tag/asset/canonical-unit identity. Unit conversion happens before acceptance; source/server/receipt times and monotone sequence remain explicit.
 
 Each binding chooses source-change or server-confirmation freshness. A constant source can remain current under fresh server confirmation, without proving sensor health. The browser refuses incompatible mappings, naive timestamps and regressing snapshots. Rejected values remain unavailable; bounded connection history has gaps. Replay-trained detectors do not run on site data. There is no default site endpoint, credential or live connection.
+
+The gateway requires an explicit server certificate for every configured
+secure policy. Its browser-safe sequence advances across normal restarts using
+UTC microseconds, while the browser rejects sequence regressions. A clock
+rollback across restart requires time recovery or an explicit reconnect.
+The local encrypted OPC UA test checks the correct and incorrect server pins.

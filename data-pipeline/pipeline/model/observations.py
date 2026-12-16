@@ -75,6 +75,7 @@ def validate_observation(
             isinstance(record.get("sequence"), bool)
             or not isinstance(record.get("sequence"), int)
             or record["sequence"] < 0
+            or record["sequence"] >= 2**53
         ):
             return ObservationVerdict(False, "invalid", None, ("invalid_source_sequence",), age)
         if (receipt - current).total_seconds() > future_tolerance_s or (
