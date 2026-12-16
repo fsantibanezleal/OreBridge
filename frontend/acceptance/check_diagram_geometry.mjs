@@ -144,6 +144,7 @@ try {
         const firstRoute = page.locator(`.ob-area-stream-route[data-stream-id="${expectedStreams[0]?.id}"]`);
         const expectedSelectedAsset = await firstRoute.getAttribute('data-source-asset') || await firstRoute.getAttribute('data-target-asset');
         await firstRoute.press('Enter');
+        await page.locator(`.ob-asset-inspector[data-asset-inspector="${expectedSelectedAsset}"]`).first().waitFor({state:'visible'});
         const activeRouteId = await page.locator('.ob-area-stream-route[aria-pressed="true"]').getAttribute('data-stream-id');
         const routeInspectorId = await page.locator('.ob-asset-inspector').first().getAttribute('data-asset-inspector').catch(() => null);
         if (activeRouteId !== expectedStreams[0]?.id || routeInspectorId !== expectedSelectedAsset) errors.push(`${language}/${area}/site-plan: keyboard route selection did not highlight the stream and open a connected asset (${activeRouteId}, ${routeInspectorId})`);
@@ -180,6 +181,7 @@ try {
         if (!endpoint) throw new Error(`${language}/${area}: no selectable in-area stream endpoint`);
         const selectedId = await endpoint.getAttribute('data-asset-id');
         await endpoint.click();
+        await page.locator(`.ob-asset-inspector[data-asset-inspector="${selectedId}"]`).first().waitFor({state:'visible'});
         const selected = await page.locator('.ob-site-plan .ob-plan-asset-dot[aria-pressed="true"]').count();
         const inspectorId = await page.locator('.ob-asset-inspector').first().getAttribute('data-asset-inspector').catch(() => null);
         if (!selected || inspectorId !== selectedId) errors.push(`${language}/${area}/site-plan: stream endpoint selection did not update its equipment inspector (${selectedId}, ${inspectorId})`);
@@ -278,6 +280,7 @@ try {
 
     await selectionPage.locator('.ob-global-process-area[data-area-id="crushing-stockpiling"]').click();
     await selectionPage.waitForURL(/area=crushing-stockpiling.*view=schematic|view=schematic.*area=crushing-stockpiling/);
+    await selectionPage.getByTestId('area-schematic-crushing-stockpiling').waitFor({state:'visible'});
     const overviewDrillDown = await selectionPage.getByTestId('area-schematic-crushing-stockpiling').count() > 0;
     if (!overviewDrillDown) errors.push(`${language}/overview/crushing-stockpiling: global area selection did not open its detailed process diagram`);
     console.log(`${language}/overview-selection/crushing-stockpiling: ${overviewDrillDown ? 'opens its own area diagram' : 'FAILED'}`);
@@ -292,10 +295,12 @@ try {
     for (const area of areas) {
       await selectionPage.locator('.ob-site-plan .ob-plan-area').nth(areas.indexOf(area)).click();
       await selectionPage.waitForURL(new RegExp(`area=${area}.*view=site-plan|view=site-plan.*area=${area}`));
+      await selectionPage.locator('.ob-plan-asset-dot.core').first().waitFor({state:'visible'});
       const scopedPlanCount = await selectionPage.locator('.ob-plan-asset-dot.core').count();
       const expectedPlanCount = expectedPlanAssets[area];
       if (scopedPlanCount !== expectedPlanCount) errors.push(`${language}/${area}: detailed site plan contains ${scopedPlanCount} core assets; expected ${expectedPlanCount}`);
       await selectionPage.locator('button[data-tab="process"]').click();
+      await selectionPage.locator(area === 'water-balance' ? '.ob-water-schematic' : '.ob-process-schematic').waitFor({state:'visible'});
       const detailExists = area === 'water-balance'
         ? await selectionPage.locator('.ob-water-schematic').count() > 0
         : await selectionPage.getByTestId(`area-schematic-${area}`).count() > 0;

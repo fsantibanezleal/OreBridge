@@ -525,3 +525,13 @@
   [data-focus-shell] .ob-water-area-name{font-size:22px}
   [data-focus-shell] .ob-water-area-value{font-size:16px}
 }
+
+/* Fit the whole area circuit by default; detail mode preserves label scale and scroll access. */
+.ob-diagram-size-control{display:flex;align-items:center;gap:12px;margin:8px 0;color:var(--color-fg-subtle);font-size:12px}
+.ob-diagram-size-control button{border:1px solid var(--color-border);border-radius:6px;background:var(--color-surface-2);color:var(--color-fg);padding:6px 10px;cursor:pointer;font:inherit}
+.ob-area-inline-schematic[data-diagram-size="fit"] > .ob-diagram-scroll > svg.ob-process-schematic{width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;max-height:none!important;margin-inline:0!important}
+.ob-area-inline-schematic[data-diagram-size="detail"] > .ob-diagram-scroll > svg.ob-process-schematic{width:1480px!important;min-width:1480px!important;max-width:none!important;height:auto!important;max-height:none!important;margin-inline:0!important}
+
+.ob-area-inline-schematic[data-diagram-size] > .ob-diagram-scroll{display:block!important;overflow:auto!important;justify-content:initial!important;min-width:0!important}
+
+.ob-process-schematic{font-family:system-ui,sans-serif}
