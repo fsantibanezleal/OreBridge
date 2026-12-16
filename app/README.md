@@ -30,3 +30,5 @@ Set `OREBRIDGE_OPC_ENDPOINT`, `OREBRIDGE_GATEWAY_TOKEN`, `OREBRIDGE_TAG_MAP` and
 Keep the service on loopback unless the site operator has configured an authenticated HTTPS reverse proxy, certificate trust and an explicit browser origin policy. Do not expose OPC UA credentials to the browser. The workbench keeps its gateway bearer token in memory and sends it only to the configured HTTPS gateway.
 
 For the binding schema, timestamp and quality rules, CORS requirements, and connection steps, follow [Configure the read-only source gateway](../docs/guides/04_run-the-api.md). The public app remains synthetic until a real source has been separately commissioned; local simulator tests do not establish a connection to an operating mine.
+
+The gateway reuses a serialized OPC UA session across reads and closes it on application shutdown. A failed connection or read discards the session; the next request reconnects.

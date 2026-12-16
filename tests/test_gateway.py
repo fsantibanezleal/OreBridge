@@ -99,6 +99,9 @@ def test_adversarial_real_opc_stale():
             dv.SourceTimestamp = datetime.now(UTC) - timedelta(minutes=3)
             dv.ServerTimestamp = datetime.now(UTC)
             await node.write_value(dv)
+            # A source timestamp regression is rejected on a continuing session.
+            assert (await reader.read())[0]["quality"] == "bad"
+            await reader.close()
             reader = OPCReader(cfg)
             constant = (await reader.read())[0]
             assert constant["value"] == 730 and constant["quality"] == "good"
@@ -106,11 +109,98 @@ def test_adversarial_real_opc_stale():
             # sampling policy instead refuses its old change timestamp.
             from dataclasses import replace
 
+            await reader.close()
             reader = OPCReader(
                 replace(cfg, bindings=tuple({**b, "freshness_basis": "source"} for b in cfg.bindings))
             )
             stale = (await reader.read())[0]
             assert stale["value"] is None and stale["quality"] == "bad"
             assert len(await reader.read()) == 2
+            await reader.close()
+
+    asyncio.run(run())
+
+def test_session_reuse_failure_reconnect_and_shutdown(monkeypatch):
+    from types import SimpleNamespace
+
+    async def run():
+        clients = []
+        events = []
+        active = 0
+
+        class Client:
+            def __init__(self):
+                self.fail = False
+                clients.append(self)
+
+            async def set_security_string(self, value):
+                events.append(("security", value))
+
+            async def connect(self, *, auto_reconnect):
+                assert auto_reconnect is False
+                events.append(("connect", self))
+
+            def get_node(self, node_id):
+                return node_id
+
+            async def read_attributes(self, nodes):
+                nonlocal active
+                assert active == 0
+                active += 1
+                try:
+                    await asyncio.sleep(0)
+                    if self.fail:
+                        raise OSError("transport lost")
+                    now = datetime.now(UTC)
+                    return [SimpleNamespace(SourceTimestamp=now, ServerTimestamp=now,
+                        Value=SimpleNamespace(Value=720.0),
+                        StatusCode=SimpleNamespace(is_good=lambda: True)) for _ in nodes]
+                finally:
+                    active -= 1
+
+            async def disconnect(self):
+                events.append(("disconnect", self))
+
+        reader = OPCReader(config())
+        monkeypatch.setattr(reader, "_new_client", Client)
+        a, b = await asyncio.gather(reader.read(), reader.read())
+        assert a[0]["quality"] == b[0]["quality"] == "good"
+        assert len(clients) == 1
+        assert a[0]["sequence"] != b[0]["sequence"]
+        clients[0].fail = True
+        with pytest.raises(OSError, match="transport lost"):
+            await reader.read()
+        assert ("disconnect", clients[0]) in events
+        assert (await reader.read())[0]["quality"] == "good"
+        assert len(clients) == 2
+        await reader.close()
+        await reader.close()
+        assert events.count(("disconnect", clients[1])) == 1
+
+    asyncio.run(run())
+
+
+def test_failed_connect_is_disposed_and_next_read_retries(monkeypatch):
+    async def run():
+        events = []
+
+        class Client:
+            async def set_security_string(self, value):
+                events.append("security")
+
+            async def connect(self, *, auto_reconnect):
+                events.append("connect")
+                raise OSError("unavailable")
+
+            async def disconnect(self):
+                events.append("disconnect")
+
+        reader = OPCReader(config(security_string="test-security"))
+        monkeypatch.setattr(reader, "_new_client", Client)
+        for _ in range(2):
+            with pytest.raises(OSError):
+                await reader.read()
+        assert events == ["security", "connect", "disconnect"] * 2
+        await reader.close()
 
     asyncio.run(run())

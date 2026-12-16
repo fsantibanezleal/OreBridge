@@ -118,3 +118,7 @@ Collect emissive materials once per scene or import, isolating materials shared 
 ## Static equipment batching
 
 Batch compatible opaque direct meshes within each authored asset, preserving its identity, material, transforms and shadow settings. Keep incompatible, named, mirrored and nested meshes separate. Imported scenes retain their original hierarchy.
+
+## Read-only gateway session lifecycle
+
+The site gateway retains one authenticated OPC UA client and serializes allow-listed batch reads. Connection or read failure discards the session; the next poll reconnects. Application shutdown closes the session. Source timestamps and quality remain independently validated on each read. The public static app does not host this gateway. See TDD-28 and the session reuse screen.
