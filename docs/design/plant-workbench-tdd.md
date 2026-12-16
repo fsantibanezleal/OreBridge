@@ -129,6 +129,6 @@ The loopback OPC UA browser journey checks the rendered value and source label.
 
 The browser uses the single-equation equal-weight projection of
 `weighted_reconcile`. The shared reference cases are checked with
-`python scripts/check_live_wls_parity.py` in the pipeline environment.
+`python scripts/verify_live_wls_parity.py` in the pipeline environment.
 Frontend tests verify conservation, nonnegative-domain refusal and parity.
 The loopback OPC UA journey checks the measured and estimated table.
