@@ -24,7 +24,9 @@ CAL = tuple(range(162000, 162032))
 TEST = tuple(range(163000, 163016))
 
 
-def run(root, native_library=None):
+def run(root, native_library=None, *, primary='conditional'):
+    if primary not in ('conditional', 'independent'):
+        raise ValueError('unsupported primary filter')
     if len(set(FIT + CAL + TEST + tuple(facd.FIT_SEEDS) + tuple(facd.CALIBRATION_SEEDS)
                + tuple(facd.TEST_SEEDS))) != sum(map(len, (FIT, CAL, TEST, facd.FIT_SEEDS,
                                                          facd.CALIBRATION_SEEDS, facd.TEST_SEEDS))):
@@ -72,27 +74,28 @@ def run(root, native_library=None):
                 probs = predict(case)
                 filter_tick = time.perf_counter()
                 valid = case.valid & supported[None, :]
-                candidate = csf.score(model, probs, valid)
+                candidate = csf.score(model, probs, valid, independent=primary == 'independent')
                 filter_times.append((time.perf_counter() - filter_tick) * 1000)
                 latencies.append((time.perf_counter() - tick) * 1000)
-                independent = csf.score(model, probs, valid, independent=True)
-                mask = valid & np.isfinite(candidate) & np.isfinite(independent)
+                other = csf.score(model, probs, valid, independent=primary != 'independent')
+                conditional, independent = (candidate, other) if primary == 'conditional' else (other, candidate)
+                mask = valid & np.isfinite(conditional) & np.isfinite(independent)
                 mask[:facd.WARMUP] = False
-                alarms = {'conditional': candidate > thresholds['conditional'],
+                alarms = {'conditional': conditional > thresholds['conditional'],
                           'independent': independent > thresholds['independent'],
                           'facd': probs > manifest['facd_calibration']['threshold'],
                           'hgb': forecast_alarms(innovation)}
                 for name, alarm in alarms.items():
                     rows[name].append(row(case, alarm, mask))
     aggregate = {name: _aggregate(values) for name, values in rows.items()}
-    paired = {name: _paired_recall(rows['conditional'], rows[name]) for name in ('facd', 'hgb')}
+    paired = {name: _paired_recall(rows[primary], rows[name]) for name in ('facd', 'hgb')}
     p95 = float(np.quantile(latencies, .95))
     peak, elapsed = _peak_working_set_bytes(), time.perf_counter() - start
-    statistical = (aggregate['conditional']['recall'] > max(.8399375, aggregate['facd']['recall'], aggregate['hgb']['recall'])
-                   and aggregate['conditional']['false_positive_rate'] <= ALPHA
+    statistical = (aggregate[primary]['recall'] > max(.8399375, aggregate['facd']['recall'], aggregate['hgb']['recall'])
+                   and aggregate[primary]['false_positive_rate'] <= ALPHA
                    and all(v['ci95'][0] > 0 for v in paired.values()))
     resources = peak is not None and peak <= 2 * 1024**3 and elapsed <= 300 and p95 <= 10
-    return {'schema': 'orebridge.conditional-state-filter/v1', 'classification': 'synthetic research only',
+    return {'schema': 'orebridge.conditional-state-filter/v1', 'classification': 'synthetic research only', 'primary': primary,
             'source_sha256': hashlib.sha256((ROOT / 'data-pipeline/pipeline/stages/conditional_state_filter.py').read_bytes()).hexdigest(),
             'runner_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
             'native_library_sha256': hashlib.sha256(Path(native_library).read_bytes()).hexdigest() if native_library else None,
