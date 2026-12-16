@@ -132,3 +132,9 @@ Equipment footprints use kind-specific top views, including haulage, earthworks,
 ### Parity reconstruction research
 
 The offline parity experiment is rejected on held-out recall and its topology control. Retain the raw evidence and keep the candidate outside the workbench. No field or novelty claim is supported.
+
+### Engine evidence workspace
+
+The global and area engine views expose every bound reference output in a readable table. Selecting an engine also selects its equipment and exposes its exact source, original output paths, license and provenance. Values retain their original units and are explicitly external references. Process-specific synthetic views remain available for their supported equipment. The global view always lists all bound records.
+
+Acceptance requires all published records and metrics to remain visible, keyboard selection to resolve the corresponding source, and narrow Focus layouts to retain access to the content. Run `node frontend/scripts/check_engine_evidence.mjs <base-url>` against the built preview.
