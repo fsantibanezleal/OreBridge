@@ -96,7 +96,7 @@ export function flotationReconciliation(records: Observation[], plant: Plant, no
 /** Huber IRLS for FL1, matching the all-valid, no-engine Python TASC branch. */
 export function flotationHuber(records: Observation[], plant: Plant, now: number, sigma: readonly number[])
   : { state: 'available'; estimates: number[]; measured: number[]; scores: number[]; times: number[]; iterations: number; converged: boolean }
-  | { state: 'unavailable'; reason: 'missing' | 'invalid' | 'skew' | 'outside-domain' | 'uncertainty' } {
+  | { state: 'unavailable'; reason: 'missing' | 'invalid' | 'skew' | 'outside-domain' | 'uncertainty' | 'solver-unavailable' } {
   if (sigma.length !== 3 || sigma.some(v => !Number.isFinite(v) || v < 1e-6 || v > 1e6)) {
     return { state: 'unavailable', reason: 'uncertainty' };
   }
@@ -118,6 +118,7 @@ export function flotationHuber(records: Observation[], plant: Plant, now: number
     estimates = next;
     if (change < 1e-8) { iterations++; converged = true; break; }
   }
+  if (!converged) return { state: 'unavailable', reason: 'solver-unavailable' };
   if (estimates.some(v => v < 0)) return { state: 'unavailable', reason: 'outside-domain' };
   return { state: 'available', estimates, measured, times: balance.times, iterations, converged,
     scores: estimates.map((v, i) => Math.abs(v - measured[i]) / sigma[i]) };

@@ -91,6 +91,8 @@ def flotation_huber(records, sigma=DEFAULT_SIGMA, now=None):
         estimates, scores = solved["state"].tolist(), solved["score"].tolist()
     except (ImportError, ValueError, ArithmeticError):
         return {**result, "reason": "solver-unavailable"}
+    if not solved["converged"]:
+        return {**result, "reason": "solver-unavailable"}
     if any(not math.isfinite(v) or v < 0 for v in estimates + scores):
         return {**result, "reason": "outside-domain"}
     return {**result, "state": "available", "reason": None, "sequence": selected[0]["sequence"],

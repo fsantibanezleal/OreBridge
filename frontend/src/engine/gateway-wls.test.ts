@@ -64,5 +64,6 @@ describe('gateway Huber evidence', () => {
     }
     expect(admitGatewayHuber(huber, sigma, rows, plant, now + 16000)).toBeNull();
     expect(admitGatewayHuber(huber, [0, 2, 10], rows, plant, now)).toBeNull();
+    expect(admitGatewayHuber({ ...huber, converged: false }, sigma, rows, plant, now)).toBeNull();
   });
 });

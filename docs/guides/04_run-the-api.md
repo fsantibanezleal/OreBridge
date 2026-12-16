@@ -21,6 +21,7 @@ The response also includes Huber reconciliation. Use
 `?analysis=flotation&sigma=10,2,10` to set the three absolute standard
 deviations in t/h. Each must be finite and between 0.000001 and 1000000.
 Invalid parameters return 422. Defaults are illustrative, not site-calibrated.
+The gateway returns `solver-unavailable` when Huber iteration does not converge.
 The gateway requires the pinned NumPy and SciPy dependencies in
 `requirements-api.txt`. The public Pages site does not run this service.
 

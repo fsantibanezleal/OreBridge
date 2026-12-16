@@ -139,7 +139,8 @@ The live FL1 workspace runs the all-valid, no-engine branch of TASC with
 editable standard deviations and a fixed Huber threshold of 1.5. Initial
 uncertainties are illustrative. The solver reports measured values, estimates,
 normalized adjustments and convergence. Missing or skewed observations and
-negative estimates are refused. A nonconverged result is labeled.
+negative estimates and results that fail to converge within 30 iterations are refused.
+Gateway evidence must also declare convergence before the browser admits it.
 
 Run `python scripts/verify_live_huber.py` in the pipeline environment to
 verify the reference cases. Frontend tests compare the browser calculation

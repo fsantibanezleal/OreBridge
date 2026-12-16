@@ -74,6 +74,21 @@ def test_huber_uncertainty_and_refusal(monkeypatch):
     assert flotation_huber(rows, now=now)['reason'] == 'solver-unavailable'
 
 
+def test_huber_refuses_unconverged_solution(monkeypatch):
+    from pipeline.model import reconciliation
+
+    original = reconciliation.robust_reconcile
+
+    def unconverged(*args, **kwargs):
+        return {**original(*args, **kwargs), 'converged': False}
+
+    monkeypatch.setattr(reconciliation, 'robust_reconcile', unconverged)
+    now = datetime.now(UTC).isoformat()
+    result = flotation_huber(records(now), now=now)
+    assert result['state'] == 'unavailable' and result['reason'] == 'solver-unavailable'
+    assert result['estimates'] == [] and result['sequence'] is None
+
+
 def test_authenticated_opt_in_uses_the_same_read():
     rows = records(datetime.now(UTC).isoformat())
 

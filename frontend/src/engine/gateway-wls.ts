@@ -47,7 +47,7 @@ export function admitGatewayHuber(value: unknown, sigma: readonly number[], reco
       a.sequence === null && !a.times.length && !a.measured.length && !a.estimates.length && !a.scores.length &&
       a.iterations === 0 && !a.converged ? a : null;
   }
-  if (a.state !== 'available' || a.reason !== null || !Number.isSafeInteger(a.sequence) || a.iterations < 1 ||
+  if (a.state !== 'available' || a.reason !== null || !a.converged || !Number.isSafeInteger(a.sequence) || a.iterations < 1 ||
       a.times.length !== 3 || a.measured.length !== 3 || a.estimates.length !== 3 || a.scores.length !== 3) return null;
   const local = flotationHuber(records, plant, now, sigma);
   if (local.state !== 'available') return null;
