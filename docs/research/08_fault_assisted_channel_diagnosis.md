@@ -1,5 +1,10 @@
 # BS-6: Fault-Assisted Channel Diagnosis (FACD)
 
+**Comparator correction, 2026-12-16.** The original report thresholded
+signed HGB innovations and missed negative residuals. The corrected HGB
+results and paired interval are recorded in [the audit](12_hgb_comparator_correction.md).
+The FACD scores and failed resource gate are unchanged.
+
 **Status: implemented; held-out statistical criteria pass, but the preregistered resource gate fails.** This is a supervised synthetic-data comparator, not a novelty claim, an accepted detector, or evidence of mine performance.
 
 ## Rationale and prior art
@@ -44,10 +49,10 @@ The preregistered full matrix ran under Python 3.12.15, NumPy 2.2.6, SciPy 1.18.
 | Arm | Point recall | Point FPR | Event F1 | TP | FP | FN | TN | Score p95/scenario |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | FACD supervised synthetic labels | 0.94222 | 0.01385 | 0.57123 | 30,151 | 24,181 | 1,849 | 1,721,867 | 16.984 ms |
-| Frozen HGB forecast on same new seeds | 0.62331 | 0.00721 | 0.74128 | 19,946 | 12,583 | 12,054 | 1,733,465 | comparator |
+| Frozen HGB forecast, corrected | 0.84766 | 0.01732 | 0.63715 | 27,125 | 30,233 | 4,875 | 1,715,815 | comparator |
 | FACD with within-channel permuted fit labels | 0.04625 | 0.01788 | 0.21871 | 1,480 | 31,215 | 30,520 | 1,714,833 | 12.347 ms |
 
-FACD's recall difference from the same-block HGB was +0.31891 (paired 16-seed bootstrap 95% CI [+0.30553, +0.33156]); its point recall and FPR also clear the numerical acceptance limits. The label-permutation control collapses, which is consistent with the score depending on label alignment. However, FACD event F1 is materially lower than HGB's, and the candidate exceeds its preregistered 10 ms/scenario p95 limit (16.984 ms). The total run took 34.61 s and peak working set was 354,578,432 bytes, inside their respective ceilings. **The candidate fails the joint acceptance because the resource limit is binding; it is not accepted or eligible for app integration.** No threshold or test-seed configuration was changed after the run.
+FACD's recall difference from the corrected same-block HGB was +0.09456 (paired 16-seed bootstrap 95% CI [+0.05800, +0.13450]); its point recall and FPR also clear the numerical acceptance limits. The label-permutation control collapses, which is consistent with the score depending on label alignment. However, FACD event F1 is materially lower than HGB's, and the candidate exceeds its preregistered 10 ms/scenario p95 limit (16.984 ms). The total run took 34.61 s and peak working set was 354,578,432 bytes, inside their respective ceilings. **The candidate fails the joint acceptance because the resource limit is binding; it is not accepted or eligible for app integration.** No threshold or test-seed configuration was changed after the run.
 
 Independent verification reconstructed all 768 candidate, HGB and label-permutation case cells; all confusion totals, event totals, coverage and paired intervals; and the healthy-only threshold by a deterministic fit/calibration replay. The same-SHA code commit and checkpoint manifest were verified. The retained artifact is [`results/orebridge-facd-20261212.json`](results/orebridge-facd-20261212.json). The result is limited to the authored synthetic plant and the current injected fault families.
 

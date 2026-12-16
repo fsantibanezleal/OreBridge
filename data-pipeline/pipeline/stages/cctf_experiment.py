@@ -428,12 +428,12 @@ def run_to_path(models_root, reference_path, output_path):
         facd_aggregate = _aggregate(facd_rows)
         paired_facd = _paired_recall(candidate["rows"], facd_rows)
         baseline_rows = []
-        from .gcrc_experiment import _batch_innovations
+        from .gcrc_experiment import _batch_innovations, forecast_alarms
         for scenario in test_scenarios():
             innovations = _batch_innovations(baseline, [scenario])[0]
             scores = innovations[WARMUP:]
             valid = scenario.valid[WARMUP:] & candidate_bundle["supported"][None, :] & np.isfinite(scores)
-            alarms = scores > 1.0
+            alarms = forecast_alarms(scores)
             truth = scenario.fault[WARMUP:]
             numeric = confusion(alarms[valid], truth[valid])
             per_channel = [

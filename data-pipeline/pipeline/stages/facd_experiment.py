@@ -253,7 +253,7 @@ def run_to_path(models_root, reference_path, output_path):
         # The committed reference matrix predates this disjoint seed block. Generate
         # the exact same registered HGB checkpoint's comparator rows for these seeds.
         baseline_case_rows = []
-        from .gcrc_experiment import _batch_innovations
+        from .gcrc_experiment import _batch_innovations, forecast_alarms
         from ..model.scenarios import generate
         for family, *_ in FAMILIES:
             for seed in TEST_SEEDS:
@@ -262,7 +262,7 @@ def run_to_path(models_root, reference_path, output_path):
                     innovations = _batch_innovations(baseline, [scenario])[0]
                     scores = innovations[WARMUP:]
                     valid = scenario.valid[WARMUP:] & np.isfinite(scores)
-                    alarms = scores > 1.0
+                    alarms = forecast_alarms(scores)
                     truth = scenario.fault[WARMUP:]
                     num = confusion(alarms[valid], truth[valid])
                     event_truth = (truth & valid).any(axis=1)

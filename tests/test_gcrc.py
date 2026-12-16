@@ -11,6 +11,7 @@ from pipeline.stages.gcrc_experiment import (
     fit_graph_model,
     raw_score,
     signed_innovations,
+    forecast_alarms,
     evaluate,
     verify_checkpoint_manifest,
 )
@@ -25,6 +26,17 @@ class ZeroPredictor:
 @pytest.fixture
 def forecast_bundle():
     return {"model": ZeroPredictor(), "scale": np.ones(16), "threshold": np.ones(16), "lags": 4}
+
+
+def test_forecast_alarm_matches_absolute_reference_for_both_residual_signs(forecast_bundle):
+    from pipeline.model.learning import forecast_scores
+
+    values = np.zeros((20, 16))
+    values[5, 0], values[6, 1] = -2, 2
+    signed = signed_innovations(forecast_bundle, values)
+    np.testing.assert_array_equal(forecast_alarms(signed), forecast_scores(forecast_bundle, values) > 1)
+    assert forecast_alarms(signed)[5, 0] and forecast_alarms(signed)[6, 1]
+    assert not forecast_alarms(signed)[0, 0]
 
 
 def test_factor_graph_is_symmetric_nonreflexive_and_has_process_edges():

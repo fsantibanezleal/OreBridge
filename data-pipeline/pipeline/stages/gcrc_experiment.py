@@ -45,6 +45,12 @@ def signed_innovations(bundle, values):
     return out
 
 
+def forecast_alarms(innovations):
+    """Match the frozen forecast score, which uses absolute residual magnitude."""
+    values = np.asarray(innovations, dtype=float)
+    return np.isfinite(values) & (np.abs(values) > 1.0)
+
+
 def factor_graph(mode="factor", seed=221):
     """Undirected channel graph induced by authored conservation factors."""
     A = conservation_matrix()
