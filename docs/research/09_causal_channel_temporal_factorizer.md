@@ -1,5 +1,10 @@
 # BS-7 Causal Channel Temporal Factorizer
 
+**Comparator correction, 2026-12-16.** The original HGB comparison used
+signed innovations. The [corrected audit](12_hgb_comparator_correction.md)
+uses absolute residuals and supersedes the HGB recall and paired interval.
+The CCTF false-positive and permutation failures remain unchanged.
+
 **State:** preregistered candidate evaluated; rejected by its frozen statistical gates
 **Registered:** 2026-12-13  
 **Issue:** [OreBridge #35](https://github.com/fsantibanezleal/OreBridge/issues/35)  
@@ -96,7 +101,7 @@ The preregistered run was executed once against all frozen seed blocks without c
 |---|---:|---:|---|
 | Point recall | 0.971250 | > 0.8399375 | Pass |
 | False-positive rate | 0.0213622 | ≤ 0.0159102 | **Fail** |
-| Paired 16-seed recall gain vs HGB | +0.344500 | lower 95% bound > 0 | Pass; HGB recall 0.626750 |
+| Paired 16-seed recall gain vs HGB | +0.154656 | lower 95% bound > 0 | Pass; corrected HGB recall 0.816594 |
 | Paired 16-seed recall gain vs FACD | +0.014875 (95% CI 0.005375 to 0.025438) | lower 95% bound > 0 | Pass; FACD recall 0.956375 |
 | Label-permutation recall | 0.0538125 | ≤ 0.05 | **Fail** |
 | Inference p95 / peak working set / run time | 1.450 ms/scenario / 610,754,560 bytes / 69.287 s | ≤ 10 ms / ≤ 2 GiB / ≤ 300 s | Pass |

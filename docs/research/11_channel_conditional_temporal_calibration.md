@@ -59,3 +59,45 @@ The calibration adds one comparison per supported channel and stores 16
 thresholds. Compare a pooled threshold and the original CCTF decision as
 ablations. No model or threshold is published to the app without acceptance.
 The synthetic labels and fixed topology cannot establish site efficacy.
+
+## Result, 2026-12-16
+
+**Rejected.** The [complete report](results/orebridge-conditional-temporal-20261216.json)
+contains all 768 held-out cases for each of six arms, the calibration
+thresholds and counts, source and checkpoint digests, and resource evidence.
+
+| Arm | Recall | Point FPR | Event F1 |
+|---|---:|---:|---:|
+| Channel conditional | 0.95281 | 0.01839 | 0.74596 |
+| Pooled negative calibration | 0.96628 | 0.01664 | 0.65648 |
+| Original CCTF | 0.97075 | 0.02144 | 0.60551 |
+| FACD | 0.96256 | 0.01937 | 0.63480 |
+| HGB | 0.83731 | 0.01706 | 0.72616 |
+| Permuted control | 0.03213 | 0.01814 | 0.19330 |
+
+The conditional arm reduced false positives relative to original CCTF but
+exceeded the fixed 0.0159102 limit. Its recall difference against FACD was
+-0.00975 with paired 95% interval [-0.01778, -0.00100]. The permutation
+control passed its recall limit. The scoring p95 was 1.75 ms, peak working
+set 407,060,480 bytes and elapsed time 36.98 seconds. Host CPU was 38.7%
+before and 22.6% after, exceeding the 20% resource condition. Statistical
+and resource acceptance both failed.
+
+`scripts/verify_conditional_temporal.py` independently recomputes the
+calibration ranks, all six arms' point and event counts, delays, coverage,
+and paired intervals from the pinned checkpoints. The candidate stays
+outside application inference. The test block is now exposed and must not
+be reused to tune a replacement.
+
+To reproduce, obtain the hash-verified `forecast-model.joblib` from the
+[v0.02.007 release](https://github.com/fsantibanezleal/OreBridge/releases/tag/v0.02.007)
+and install the pinned `requirements-cctf.txt` environment. Run
+`python scripts/evaluate_conditional_temporal.py --models-root <directory> --output <report>`
+and then
+`python scripts/verify_conditional_temporal.py --models-root <directory> <report>`.
+Timing and host load will vary.
+
+The initial local run incorrectly thresholded signed HGB innovations. The
+published report uses their absolute magnitude, matching `forecast_scores`.
+The candidate, thresholds and seed blocks were unchanged during this correction.
+The earlier FACD and CCTF comparator issue is tracked in [186](https://github.com/fsantibanezleal/OreBridge/issues/186).
