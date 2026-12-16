@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.076] - 2026-12-16
+
+- Expand capacity instrumentation and preserve process topology in generated workloads.
+
 ## [0.02.075] - 2026-12-16
 
 - Anchor historian queries to validated gateway receipt time under browser clock skew.
