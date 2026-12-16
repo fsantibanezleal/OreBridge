@@ -7,8 +7,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'data-pipeline'), str(ROOT / 'scripts')]
-import evaluate_conditional_state_filter as experiment
-from pipeline.stages import conditional_state_filter as base, duration_filter as duration
+import evaluate_conditional_state_filter as experiment  # noqa: E402
+from pipeline.stages import conditional_state_filter as base, duration_filter as duration  # noqa: E402
 
 
 def run(root, native):
