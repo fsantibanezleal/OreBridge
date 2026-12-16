@@ -9,6 +9,7 @@ import logging
 import os
 from pathlib import Path
 import platform
+import re
 import secrets
 import subprocess
 import sys
@@ -22,7 +23,22 @@ from app.main import create_app  # noqa: E402
 from measure_gateway_capacity import reserve_port, summary  # noqa: E402
 
 
-async def measure(base: str, rate: float, seconds: float) -> dict:
+def require_preview_identity(build: dict, expected: str) -> str:
+    """Reject missing, abbreviated or mismatched preview identities."""
+    if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{40}", expected):
+        raise ValueError("Expected build must be a full lowercase Git SHA")
+    actual = build.get("sha") if isinstance(build, dict) else None
+    if actual != expected:
+        raise ValueError(f"Preview build mismatch: expected {expected}, received {actual!r}")
+    return actual
+
+
+def checkout_sha() -> str:
+    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, check=True,
+                          capture_output=True, text=True).stdout.strip()
+
+
+async def measure(base: str, rate: float, seconds: float, expected_build: str) -> dict:
     from asyncua import Server, ua
     import psutil
     import uvicorn
@@ -34,6 +50,8 @@ async def measure(base: str, rate: float, seconds: float) -> dict:
         raise ValueError("Rate must be in (0, 10] and duration in [5, 300]")
     with urlopen(base.rstrip("/") + "/build.json", timeout=5) as response:
         preview_build = json.load(response)
+    require_preview_identity(preview_build, expected_build)
+    harness_sha = checkout_sha()
     plant = json.loads((ROOT / "data/derived/plant.json").read_text(encoding="utf-8"))
     server = Server()
     await server.init()
@@ -124,11 +142,10 @@ async def measure(base: str, rate: float, seconds: float) -> dict:
         web.should_exit = True
         if web_task:
             await web_task
-    sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, check=True,
-                         capture_output=True, text=True).stdout.strip()
     sources = ["scripts/measure_live_browser.py", "frontend/scripts/measure-live-browser.mjs"]
     source_hashes = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in sources}
-    return {"schema": "orebridge.gateway-browser-screen/v1", "build": sha, "preview_build": preview_build,
+    return {"schema": "orebridge.gateway-browser-screen/v1", "harness_sha": harness_sha,
+            "build": expected_build, "preview_build": preview_build,
             "harness_sha256": source_hashes,
             "classification": "local synthetic diagnostic only",
             "environment": {"platform": platform.platform(), "processor": platform.processor(),
@@ -146,9 +163,10 @@ def main():
     parser.add_argument("--preview", default="http://127.0.0.1:4174")
     parser.add_argument("--rate", type=float, default=2)
     parser.add_argument("--seconds", type=float, default=20)
+    parser.add_argument("--expected-build", help="Full preview release SHA; defaults to checkout HEAD")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    report = asyncio.run(measure(args.preview, args.rate, args.seconds))
+    report = asyncio.run(measure(args.preview, args.rate, args.seconds, args.expected_build or checkout_sha()))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"output": str(args.output), "browser": report["browser"]["sourceToVisibleMs"],

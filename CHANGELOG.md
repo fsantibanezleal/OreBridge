@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.02.053] - 2026-12-16
+
+- Validate gateway source bindings and canonical bounds.
+- Verify served build identity in browser capacity screens.
+
 ## [0.02.052] - 2026-12-16
 
 - Scope CI guard mutation checks to relevant changes.
