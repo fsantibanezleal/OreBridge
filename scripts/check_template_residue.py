@@ -44,6 +44,16 @@ MARKERS: tuple[tuple[str, re.Pattern[str]], ...] = (
     # the example's executive view (content/executive.json): a product writes its own, never keeps the example's
     ("the example executive view", re.compile(r"Hospital capacity in respiratory seasons|Capacidad hospitalaria en las temporadas respiratorias|Managing-the-flow-of-patients-through-hospital")),
 )
+# Every marker requires at least one of these literal strings. The inexpensive
+# prefilter only skips files where no marker can match.
+MARKER_LITERALS = (
+    "SIR", "EX01_", "EX02_", "EX03_", "EX04_", "CTRL_degenerate", "CAOS Product", "caos-product",
+    "example.trace", "example.manifest", "example.index", "Kermack", "McKendrick", "Hethcote",
+    "COVERAGE", "herd threshold", "EXAMPLE engine", "teaching engine",
+    "Hospital capacity in respiratory seasons", "Capacidad hospitalaria en las temporadas respiratorias",
+    "Managing-the-flow-of-patients-through-hospital",
+)
+
 FORBIDDEN_FILES = ("STRUCTURE.md", ".vscode/")
 # the helper scripts too: precompute.sh and precompute.ps1 named an example case and were never scanned
 TEXT_SUFFIXES = {
@@ -106,7 +116,7 @@ def main() -> int:
         # Most files contain no marker. Search in C before entering the line-level
         # loop. A match across a newline can only cause extra work, since the
         # original per-line checks below still determine all findings.
-        if not any(pat.search(content) for _, pat in MARKERS):
+        if not any(literal in content for literal in MARKER_LITERALS):
             continue
         for n, line in enumerate(content.splitlines(), 1):
             for name, pat in MARKERS:
