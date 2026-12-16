@@ -463,7 +463,7 @@ export function SitePlanView({ s }: { s: ViewState }) {
             const boxes = assetBoxes.filter(box => area.assetIds.includes(box.asset.id)).map(box => box.occupied);
             return boxes.length > 0 && <polygon key={area.id} points={spatialEnvelope(boxes)}
               style={{ '--area-color': area.color } as CSSProperties} data-area-id={area.id}
-              className={previewArea === area.id ? 'active' : ''}/>;
+              className={previewArea === area.id ? 'ob-spatial-envelope-active' : undefined}/>;
           })}
         </g>}
         {s.scope !== 'global' && s.scope !== 'water-balance' && <g aria-label={lang === 'es' ? 'Huella de referencia del área' : 'Reference area footprint'}>
