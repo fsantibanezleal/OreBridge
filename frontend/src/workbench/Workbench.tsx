@@ -156,7 +156,7 @@ export function Workbench() {
         <p className="ob-note">{t('Credentials stay in memory. Observations are read through the HTTPS gateway and never run synthetic replay models.','Las credenciales permanecen en memoria. Las observaciones se leen mediante el gateway HTTPS y nunca ejecutan modelos de reproducción sintética.')}</p>
         <label className="ob-control">{t('Gateway URL','URL del gateway')}<input type="url" value={url} disabled={connected} onChange={event=>setUrl(event.target.value)} placeholder="https://gateway.example"/></label>
         <label className="ob-control">{t('Access token','Token de acceso')}<input type="password" autoComplete="off" value={token} disabled={connected} onChange={event=>setToken(event.target.value)}/></label>
-        <label className="ob-control">{t('Gateway polling interval','Intervalo de consulta del gateway')}<select value={pollMs} disabled={connected} onChange={event=>setPollMs(Number(event.target.value))}>
+        <label className="ob-control">{t('Gateway polling interval','Intervalo de consulta del gateway')}<select aria-label={t('Gateway polling interval','Intervalo de consulta del gateway')} value={pollMs} disabled={connected} onChange={event=>setPollMs(Number(event.target.value))}>
           {[2000,1000,500,100].map(ms=><option key={ms} value={ms}>{ms} ms · {1000/ms} Hz</option>)}
         </select></label>
         <p className="ob-note">{t('One request at a time. Slow responses reduce the effective rate. Higher rates increase gateway load.','Una solicitud a la vez. Las respuestas lentas reducen la frecuencia efectiva. Una frecuencia mayor aumenta la carga del gateway.')}</p>

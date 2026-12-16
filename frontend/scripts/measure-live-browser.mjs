@@ -15,13 +15,15 @@ if (!base || !gateway || !token || !Number.isFinite(seconds) || seconds < 5) {
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = [], samples = [], pending = new Set();
-let measuring = false, responses = 0, unrendered = 0, repeated = 0, lastSourceTime = null;
+let measuring = false, responses = 0, unrendered = 0, repeated = 0, skipped = 0, lastSourceTime = null;
 page.on('pageerror', e => errors.push(String(e)));
 page.on('response', response => {
   if (!measuring || new URL(response.url()).origin + new URL(response.url()).pathname !== gateway + '/api/observations') return;
+  responses++;
+  // Bound observer overhead when the source outpaces the browser.
+  if (pending.size) { skipped++; return; }
   const task = (async () => {
     const received = performance.now();
-    responses++;
     try {
       if (!response.ok()) throw Error('gateway response failed');
       const record = (await response.json()).records.find(r => r.tag_id === 'FL1.feed');
@@ -65,7 +67,7 @@ try {
     classification: 'local simulator diagnostic, not field capacity acceptance',
     browser: browser.version(), node: process.version, os: version(), logicalCpus: cpus().length,
     memoryBytes: totalmem(), viewport: [1440, 900], jsHeapBytes: memory, durationSeconds: seconds,
-    appPollSeconds: pollMs / 1000, responses, rendered: samples.length, repeated, unrendered, errors, samples,
+    appPollSeconds: pollMs / 1000, responses, rendered: samples.length, repeated, skipped, unrendered, errors, samples,
     sourceToVisibleMs: summary(samples.map(s => s.sourceToVisibleMs)),
     responseToVisibleMs: summary(samples.map(s => s.responseToVisibleMs)) }));
 } finally {
