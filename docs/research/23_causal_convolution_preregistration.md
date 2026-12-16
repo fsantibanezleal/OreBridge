@@ -1,0 +1,45 @@
+# Causal multiscale convolution evidence
+
+## Frozen hypothesis
+
+Issue #35 remains open. Test whether causal, channel-local random convolution
+features improve the frozen supervised FACD detector at the same false-alarm
+budget. The proposal combines the existing instantaneous plant features with
+trailing temporal projections. It makes no novelty or field-validity claim.
+[ROCKET](https://arxiv.org/abs/1910.13051) and
+[MiniRocket](https://arxiv.org/abs/2012.08791) establish random convolution
+features for classification. Their whole-series pooling is unsuitable for
+online pointwise decisions. This experiment uses only trailing windows.
+
+Use eight fixed seeded length-five kernels at dilations 1, 2 and 4. Half have
+zero-mean weights and half retain a level response. For each projection retain
+the current value and the mean and maximum of its last four values. Require
+all contributing target-channel observations to be valid. Append these
+features to the existing causal FACD features. Fit one histogram gradient
+boosting classifier per supported channel using the existing FACD parameters.
+Sample up to eight positive and eight negative points per scenario per channel,
+then cap each class at 6,000 points with a fixed random seed. Fit normalization
+on healthy training data only. Unsupported channels abstain.
+
+Training seeds 211000-211015 cover healthy and all fault families at severity
+0.5, 1, 2 and 4. Healthy calibration seeds 212000-212031 set one upper empirical
+threshold at pointwise FPR 0.0159102. Test seeds 213000-213015 cover the frozen
+family/severity matrix once. Compare frozen FACD and HGB on identical supported
+points. The shuffled-kernel control permutes temporal positions using a fixed
+permutation and is descriptive, not a separately trained comparator.
+
+Require recall above both comparators and 0.8399375, FPR at most 0.0159102,
+positive paired seed-block 95% recall-gain lower bounds against both, and
+scenario p95 end-to-end latency at most 10 ms, peak working set at most 2 GiB
+and evaluation runtime at most 300 s. Report coverage, event metrics, delay,
+training cost, feature and scoring latency, and negative results. Use one
+numerical thread. A pass still requires independent recomputation before any
+product integration. No test seed may be used to tune the candidate.
+
+The fixed kernels need bounded trailing history and linear work in channels,
+samples and kernels. A learned temporal network adds training and deployment
+cost. A raw-feature-only model is represented by the frozen FACD comparator,
+whose training set differs, so the comparison cannot isolate feature causality.
+Faults shorter than the receptive field and changing operating regimes may
+defeat the hypothesis. GPU transfer and a browser port are outside this
+bounded offline CPU experiment.
