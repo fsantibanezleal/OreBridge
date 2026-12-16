@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.033] - 2026-12-16
+
+- Record and independently replay the rejected causal parity reconstruction experiment.
+
 ## [0.02.032] - 2026-12-16
 
 - Label live Focus readings as valid observations without asserting a replay threshold.
