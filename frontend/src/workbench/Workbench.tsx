@@ -35,11 +35,16 @@ export function Workbench() {
  const [caseId,setCaseId]=useState(()=>search.get('case')??'');
  const selectedCase=caseId||(index.state==='ready'?index.data.default_case:'');
  const loaded=useArtifact(s=>selectedCase?loadCase(selectedCase,s):new Promise<CaseData>(()=>undefined),[selectedCase]);
- const [scope,setScopeState]=useState<PlantScope>(()=>asScope(search.get('area')));
- const [view,setViewState]=useState<PlantView>(()=>asView(search.get('view')));
+ const scope=asScope(search.get('area'));
+ const view=asView(search.get('view'));
  const [showingContext,setShowingContext]=useState(false);
  const [overviewPreviewArea,setOverviewPreviewArea]=useState<AreaId|null>(null);
- const [selected,setSelectedState]=useState(()=>search.get('asset')||'SAG');
+ const requestedAsset=search.get('asset')||'SAG';
+ const selected=useMemo(()=>{
+   if(graph.state!=='ready'||scope==='global')return requestedAsset;
+   const core=buildAreaModel(graph.data,scope).coreAssets;
+   return core.some(asset=>asset.id===requestedAsset)?requestedAsset:core[0]?.id??requestedAsset;
+ },[graph,scope,requestedAsset]);
  const [hoveredAsset,setHoveredAsset]=useState<string|null>(null);
  const [step,setStepState]=useState(()=>safeStep(Number(search.get('step')??80),160));
  const [playing,setPlaying]=useState(false),[method,setMethodState]=useState(search.get('method')||'threshold');
@@ -60,37 +65,28 @@ export function Workbench() {
  },[connected,url,token,graph.state]);
  const data=loaded.state==='ready'&&loaded.data.manifest.case_id===selectedCase?loaded.data:null;
  const highlight=useMemo(()=>graph.state==='ready'&&selected&&view?linked(graph.data,selected,'downstream'):new Set<string>(),[graph,selected,view]);
- const updateQuery=(values:Record<string,string|null>)=>setSearch(previous=>{const next=new URLSearchParams(previous);for(const [key,value] of Object.entries(values))value===null?next.delete(key):next.set(key,value);return next;},{replace:true});
+ const updateQuery=(values:Record<string,string|null>,replace=true)=>setSearch(previous=>{const next=new URLSearchParams(previous);for(const [key,value] of Object.entries(values))value===null?next.delete(key):next.set(key,value);return next;},{replace});
  useEffect(()=>{
-   const nextScope=asScope(search.get('area'));
-   const requestedView=asView(search.get('view'));
-   const nextView=requestedView;
-   setScopeState(nextScope);
-   setViewState(nextView);
-   setSelectedState(search.get('asset')||'SAG');
    setStepState(safeStep(Number(search.get('step')??80),160));
    setMethodState(search.get('method')||'threshold');
    setCaseId(search.get('case')??'');
  },[search]);
- useEffect(()=>{if(graph.state!=='ready'||scope==='global')return;const core=buildAreaModel(graph.data,scope).coreAssets;if(core.some(asset=>asset.id===selected)||!core[0])return;setSelectedState(core[0].id);updateQuery({asset:core[0].id});},[graph,scope,selected]);
- const chooseView=(next:PlantView)=>{setShowingContext(false);setViewState(next);updateQuery({view:next});};
- const chooseScope=(next:PlantScope)=>{
-   setScopeState(next);
+ useEffect(()=>{if(selected!==requestedAsset)updateQuery({asset:selected});},[selected,requestedAsset]);
+ const chooseView=(next:PlantView)=>{setShowingContext(false);updateQuery({view:next},false);};
+ const chooseScope=(next:PlantScope,preferredAsset?:string)=>{
+   setShowingContext(false);
    setHoveredAsset(null);
    setOverviewPreviewArea(null);
-   let nextAsset=selected;
+   let nextAsset=preferredAsset??selected;
    if(next!=='global'&&graph.state==='ready'){
      const core=buildAreaModel(graph.data,next).coreAssets;
-     if(!core.some(asset=>asset.id===selected)&&core[0])nextAsset=core[0].id;
+     if(!core.some(asset=>asset.id===nextAsset)&&core[0])nextAsset=core[0].id;
    }
-   if(nextAsset!==selected)setSelectedState(nextAsset);
-   // A global overview drill-down opens the selected area's own process diagram.
-   // Direct area URLs can still select the first-class area overview explicitly.
-   const nextView:PlantView=next==='global'?'overview':view==='overview'?'schematic':view;
-   setViewState(nextView);
-   updateQuery({area:next==='global'?null:next,asset:nextAsset,view:nextView});
+   // Only the global overview drills into a schematic. Area overviews stay overviews.
+   const nextView:PlantView=next==='global'?'overview':scope==='global'&&view==='overview'?'schematic':view;
+   updateQuery({area:next==='global'?null:next,asset:nextAsset,view:nextView},false);
  };
- const chooseAsset=(id:string)=>{setSelectedState(id);setHoveredAsset(null);updateQuery({asset:id});};
+ const chooseAsset=(id:string)=>{setHoveredAsset(null);updateQuery({asset:id});};
  const setStep=(next:number)=>{const safe=safeStep(next,160);setStepState(safe);updateQuery({step:String(safe)});};
  const setMethod=(next:string)=>{setMethodState(next);updateQuery({method:next});};
  const chooseCase=(id:string)=>{setCaseId(id);setPlaying(false);setStep(80);updateQuery({case:id});};

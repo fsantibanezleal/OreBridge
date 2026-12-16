@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.02.019] - 2026-12-16
+
+### Fixed
+
+- Preserve the area overview when switching between areas and keep the selected boundary equipment in the destination area.
+- Record discrete area and view navigation in browser history so back and forward restore the matching workspace.
+
 ## [0.02.018] - 2026-12-16
 
 ### Fixed
