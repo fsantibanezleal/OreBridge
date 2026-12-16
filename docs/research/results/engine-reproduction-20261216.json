@@ -1,0 +1,144 @@
+{
+  "schema": "orebridge.engine-reproduction/v1",
+  "evidence_sha256": "03c5b0893051a0301485dfb97dbdcccf863741887195d32a9b0d0bf221301a63",
+  "seed": 7,
+  "records": [
+    {
+      "id": "CAOS_ChancaDEM",
+      "version": "0.11.000",
+      "lane": "upstream_replay",
+      "metrics": 2,
+      "max_absolute_export_difference": 0.0,
+      "result_sha256": null,
+      "source_sha256": "63418c158cdfc7d8ebd32ffcb751d3fb8e5d12c1a4d5629f4a31e3ec021cebc2"
+    },
+    {
+      "id": "CAOS_OreFlow",
+      "version": "0.10.007",
+      "lane": "upstream_replay",
+      "metrics": 4,
+      "max_absolute_export_difference": 4.9472873797640204e-08,
+      "result_sha256": null,
+      "source_sha256": "30276390310ac5b75bc505a8a7d47a936bbc16ee4389679e97af12673f958f4e"
+    },
+    {
+      "id": "CAOS_PitForge",
+      "version": "0.14.000",
+      "lane": "upstream_replay",
+      "metrics": 2,
+      "max_absolute_export_difference": 0.0,
+      "result_sha256": null,
+      "source_sha256": "91f00e2921114535ff080adf0b05c40fb49fe44f288ff774badd5a02dfd8b9c5"
+    },
+    {
+      "id": "CAOS_CutoffGrade",
+      "version": "0.09.001",
+      "lane": "upstream_replay",
+      "metrics": 1,
+      "max_absolute_export_difference": 0.0,
+      "result_sha256": null,
+      "source_sha256": "c97021dfe33ba334fb9a0956e2eb000175f4c1b91e289d3595f3f5be5cb8ddcf"
+    },
+    {
+      "id": "CAOS_FragmentIQ",
+      "version": "0.10.001",
+      "lane": "upstream_replay",
+      "metrics": 2,
+      "max_absolute_export_difference": 0.0,
+      "result_sha256": null,
+      "source_sha256": "97db51365c2d28f6e46e06febe5399b5f617c6c72646bcb54991f6238d830981"
+    },
+    {
+      "id": "CAOS_FrothSeg",
+      "version": "0.06.006",
+      "lane": "upstream_replay",
+      "metrics": 2,
+      "max_absolute_export_difference": 0.0,
+      "result_sha256": null,
+      "source_sha256": "19ee22b3ef7152008579e114aba1338540fb61c3731b16f8dc51f832ddee8444"
+    },
+    {
+      "id": "CAOS_TailWatch",
+      "version": "0.14.001",
+      "lane": "upstream_replay",
+      "metrics": 1,
+      "max_absolute_export_difference": 0.0,
+      "result_sha256": null,
+      "source_sha256": "5421d658bd22cc37550d6bcdfe9f4393570e87b455f985ed739888aefceebf46"
+    },
+    {
+      "id": "CAOS_RotorVitals",
+      "version": "0.48.001",
+      "lane": "upstream_replay",
+      "metrics": 1,
+      "max_absolute_export_difference": 0.0,
+      "result_sha256": null,
+      "source_sha256": "318670d4522c7a671e87c56f4aa086a5fa8f47f4eed1c1c2e28c8a6d0a88b816"
+    },
+    {
+      "id": "CAOS_StockTwin",
+      "version": "0.07.000",
+      "lane": "upstream_replay",
+      "metrics": 2,
+      "max_absolute_export_difference": 0.0,
+      "result_sha256": null,
+      "source_sha256": "39a362092f77fe163956dc7a3cd79a9b3d29530b664f443757fa27803a1be995"
+    },
+    {
+      "id": "CAOS_DispatchLab",
+      "version": "0.23.004",
+      "lane": "upstream_replay",
+      "metrics": 2,
+      "max_absolute_export_difference": 0.0,
+      "result_sha256": null,
+      "source_sha256": "8dd9286545326ca5e222f22da4ff338a5c8d3d3e7e2f34d53e2b00cc76170e8b"
+    },
+    {
+      "id": "minehaulsim",
+      "version": "0.12.1",
+      "lane": "executed_model",
+      "metrics": 3,
+      "max_absolute_export_difference": 3.2865500543266535e-08,
+      "result_sha256": "8d980095e9f7f8c427367af4df14dcf1e27fd17ff53ca93a95f73194c6c30fa6",
+      "source_sha256": null
+    },
+    {
+      "id": "bedblend",
+      "version": "0.7.3",
+      "lane": "executed_model",
+      "metrics": 3,
+      "max_absolute_export_difference": 3.117566649279979e-09,
+      "result_sha256": "bdd3425fe8f63622cb6852870e578ae8e746cfe1e93d7fce48512780bc349357",
+      "source_sha256": null
+    },
+    {
+      "id": "milldem",
+      "version": "0.3.1",
+      "lane": "executed_model",
+      "metrics": 2,
+      "max_absolute_export_difference": 2.6782345230458304e-08,
+      "result_sha256": "2c84b574d6bc68b686a17914265bdf6eae0f4749a9292fda38f09159a859176f",
+      "source_sha256": null
+    },
+    {
+      "id": "oreblocks",
+      "version": "0.6.6",
+      "lane": "executed_model",
+      "metrics": 2,
+      "max_absolute_export_difference": 3.5390257835388184e-08,
+      "result_sha256": "8a5483f1354f2d80a6db4ca68a28571a4a6f6fcbfd0e869271c010ada126db43",
+      "source_sha256": null
+    },
+    {
+      "id": "blastfrag",
+      "version": "0.8.0",
+      "lane": "executed_model",
+      "metrics": 2,
+      "max_absolute_export_difference": 3.3327864912280347e-09,
+      "result_sha256": "4f7eb678a31bfdfcfc23d2a9838e0df59b10ca790543ef60460bb06543dc2b97",
+      "source_sha256": null
+    }
+  ],
+  "elapsed_seconds": 26.65772509999806,
+  "scope": "Pinned reference artifacts and package executions; no site calibration or field validation."
+}
