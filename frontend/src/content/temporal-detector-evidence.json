@@ -58,5 +58,35 @@
         "eventF1": 0.7201517750402827
       }
     ]
+  },
+  {
+    "id": "joint",
+    "report": "https://github.com/fsantibanezleal/OreBridge/blob/dfce38420d84171fff361aac983e5fe53e9b1616/docs/research/results/joint-temporal-trees-20261216.json",
+    "sha256": "fe47389f9879b59054cca6a2557b017bdc58b61b8dc2139ae7375fcfa050e7a4",
+    "p95": 11.565840000002934,
+    "ci": [
+      -0.010031249999999936,
+      0.011407031250000048
+    ],
+    "rows": [
+      {
+        "id": "candidate",
+        "recall": 0.961875,
+        "fpr": 0.03360716677170317,
+        "eventF1": 0.5734118233590919
+      },
+      {
+        "id": "facd",
+        "recall": 0.96159375,
+        "fpr": 0.017323637151410116,
+        "eventF1": 0.6885155223674203
+      },
+      {
+        "id": "hgb",
+        "recall": 0.8259375,
+        "fpr": 0.01361617693398456,
+        "eventF1": 0.7902111815365376
+      }
+    ]
   }
 ]
