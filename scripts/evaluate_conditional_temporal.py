@@ -130,7 +130,7 @@ def run(models_root):
                 alarms = {
                     "conditional": scores > thresholds[0], "permuted": perm > thresholds[1],
                     "pooled": scores > pooled, "original": scores > manifest["protocol"]["threshold"],
-                    "facd": facd_scores > manifest["facd_calibration"]["threshold"], "hgb": forecast > 1,
+                    "facd": facd_scores > manifest["facd_calibration"]["threshold"], "hgb": np.abs(forecast) > 1,
                 }
                 for name, prediction in alarms.items():
                     rows[name].append(row(scenario, prediction, supported))
