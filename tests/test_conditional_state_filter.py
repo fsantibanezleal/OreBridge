@@ -3,7 +3,7 @@ from itertools import product
 import numpy as np
 import pytest
 
-from pipeline.stages.conditional_state_filter import Counts, _prepare, score
+from pipeline.stages.conditional_state_filter import Counts, _prepare, score, score_serial
 
 
 def test_forward_matches_explicit_state_path_sum():
@@ -37,3 +37,16 @@ def test_missing_resets_and_future_cannot_change_past():
     np.testing.assert_allclose(full[:3], score(model, p[:3], valid[:3]), equal_nan=True)
     with pytest.raises(ValueError):
         score(model, [[float('nan')]], [[True]])
+
+
+@pytest.mark.parametrize('independent', [False, True])
+def test_prefix_products_match_serial_with_gaps(independent):
+    rng = np.random.default_rng(714)
+    p = rng.random((127, 16))
+    valid = rng.random(p.shape) > .15
+    counts = Counts(16)
+    counts.add(p, valid, rng.random(p.shape) > .8)
+    model = counts.model()
+    np.testing.assert_allclose(score(model, p, valid, independent=independent),
+                               score_serial(model, p, valid, independent=independent),
+                               atol=1e-12, rtol=1e-12, equal_nan=True)
