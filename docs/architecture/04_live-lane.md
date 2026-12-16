@@ -13,3 +13,8 @@ secure policy. Its browser-safe sequence advances across normal restarts using
 UTC microseconds, while the browser rejects sequence regressions. A clock
 rollback across restart requires time recovery or an explicit reconnect.
 The local encrypted OPC UA test checks the correct and incorrect server pins.
+
+A responding gateway with no fresh valid observations is shown as unavailable.
+Rejected records remain visible as gaps, and polling continues until valid
+observations return. A mixed snapshot can contain usable and unavailable tags.
+The browser journey checks empty and bad responses and recovery.
