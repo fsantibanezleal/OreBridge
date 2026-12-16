@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.065] - 2026-12-16
+
+- Show all linked engine outputs and the declared observation freshness clock.
+
 ## [0.02.064] - 2026-12-16
 
 - Publish the independently checked, rejected conditional-filter confirmation.
