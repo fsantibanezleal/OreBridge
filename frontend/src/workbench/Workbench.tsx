@@ -113,7 +113,7 @@ export function Workbench() {
  const focusAssetId=hoveredAsset??selected;
  const focusAsset=graph.state==='ready'?graph.data.assets.find(asset=>asset.id===focusAssetId):undefined;
  const focusStatus=focusAsset&&s?assetState(focusAsset,s.trace,s.step,s.method,s.live,s.now,s.plant):'unavailable';
- const focusStatusText=focusStatus==='normal'?t('Within threshold','Dentro del umbral'):focusStatus==='alarm'?t('Model discrepancy','Discrepancia del modelo'):focusStatus==='context'?t('Reference context','Contexto de referencia'):t('Unavailable','No disponible');
+ const focusStatusText=focusStatus==='normal'?(live!==null?t('Valid observation','Observación válida'):t('Within replay threshold','Dentro del umbral de reproducción')):focusStatus==='alarm'?t('Replay discrepancy','Discrepancia de reproducción'):focusStatus==='context'?t('Reference context','Contexto de referencia'):t('Unavailable','No disponible');
   const equipmentOptions = graph.state === 'ready'
     ? (scope === 'global' ? graph.data.assets : buildAreaModel(graph.data, scope).coreAssets)
     : [];

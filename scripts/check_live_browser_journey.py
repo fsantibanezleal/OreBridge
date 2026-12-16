@@ -1,0 +1,112 @@
+"""Local OPC UA to browser acceptance journey. Requires a built frontend and Playwright."""
+from __future__ import annotations
+
+import asyncio
+import os
+from pathlib import Path
+import socket
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from app.gateway import GatewayConfig  # noqa: E402
+from app.main import create_app  # noqa: E402
+
+TOKEN = "local-journey-test-token-32-characters"
+
+
+def bound_socket():
+    sock = socket.socket()
+    sock.bind(("127.0.0.1", 0))
+    sock.listen()
+    sock.setblocking(False)
+    return sock
+
+
+async def main():
+    from asyncua import Server, ua
+    import uvicorn
+
+    opc_sock = bound_socket()
+    opc_port = opc_sock.getsockname()[1]
+    opc_sock.close()
+    web_sock, api_sock = bound_socket(), bound_socket()
+    web_port, api_port = web_sock.getsockname()[1], api_sock.getsockname()[1]
+    web_sock.close()  # Vite owns its listener
+    origin = f"http://127.0.0.1:{web_port}"
+    server = Server()
+    await server.init()
+    server.set_endpoint(f"opc.tcp://127.0.0.1:{opc_port}")
+    ns = await server.register_namespace("urn:orebridge:browser-journey")
+    specs = [("FL1.feed", 720.0), ("FL1.concentrate", 18.6), ("FL1.tailings", 701.4)]
+    nodes, bindings = [], []
+    for tag, value in specs:
+        node = await server.nodes.objects.add_variable(ua.NodeId(tag, ns), tag, value)
+        nodes.append(node)
+        bindings.append({"tag_id": tag, "asset_id": "FL1", "unit": "t/h",
+                         "node_id": node.nodeid.to_string(), "minimum": 0, "freshness_basis": "source"})
+    config = GatewayConfig(endpoint=f"opc.tcp://127.0.0.1:{opc_port}", token=TOKEN,
+                           bindings=tuple(bindings), origins=(origin,), allow_local_test=True)
+    api = uvicorn.Server(uvicorn.Config(create_app(config), log_level="error", lifespan="on"))
+    node = "node"
+    preview = await asyncio.create_subprocess_exec(
+        node, str(ROOT / "frontend/node_modules/vite/bin/vite.js"), "preview",
+        "--host", "127.0.0.1", "--port", str(web_port), "--strictPort",
+        cwd=ROOT / "frontend",
+    )
+    api_task = asyncio.create_task(api.serve(sockets=[api_sock]))
+    try:
+        async with server:
+            async def publish():
+                while True:
+                    from datetime import UTC, datetime
+                    stamp = datetime.now(UTC)
+                    for (_, value), node_ref in zip(specs, nodes, strict=True):
+                        dv = ua.DataValue(ua.Variant(value, ua.VariantType.Double))
+                        dv.SourceTimestamp = stamp
+                        await node_ref.write_value(dv)
+                    await asyncio.sleep(0.5)
+
+            producer = asyncio.create_task(publish())
+            try:
+                for _ in range(100):
+                    if preview.returncode is not None:
+                        raise RuntimeError("Vite preview exited")
+                    if api.started:
+                        try:
+                            reader, writer = await asyncio.open_connection("127.0.0.1", web_port)
+                            writer.close()
+                            await writer.wait_closed()
+                            break
+                        except OSError:
+                            pass
+                    await asyncio.sleep(0.1)
+                else:
+                    raise TimeoutError("Local services did not start")
+                browser = await asyncio.create_subprocess_exec(
+                    node, "acceptance/check_live_journey.mjs", origin, f"http://127.0.0.1:{api_port}",
+                    cwd=ROOT / "frontend", env={**os.environ, "OREBRIDGE_TEST_TOKEN": TOKEN},
+                )
+                try:
+                    code = await asyncio.wait_for(browser.wait(), timeout=60)
+                finally:
+                    if browser.returncode is None:
+                        browser.terminate()
+                        await browser.wait()
+                if code:
+                    raise RuntimeError(f"Browser journey failed with exit code {code}")
+            finally:
+                producer.cancel()
+                await asyncio.gather(producer, return_exceptions=True)
+    finally:
+        api.should_exit = True
+        await api_task
+        if preview.returncode is None:
+            preview.terminate()
+            await preview.wait()
+        api_sock.close()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
