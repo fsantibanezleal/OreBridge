@@ -21,6 +21,9 @@ This project uses a three-level branch flow:
 3. Open a pull request from your `task/<slug>` branch **into `develop`** (never straight into `main`).
 4. `develop` is promoted to `main` via its own pull request when a change is release-ready.
 
+Promote `develop` to `main` with a merge commit, not a squash merge. A squash promotion drops the shared ancestry;
+the next release then replays already shipped changes and conflicts in versioned release metadata.
+
 `main` is the deployed/released branch; it is never committed to directly.
 
 ## Pull requests
