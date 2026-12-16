@@ -32,3 +32,16 @@ Require p95 at most 10 ms, peak at most 2 GiB and elapsed at most 300 s.
 Verify against exhaustive enumeration on small examples and independently
 recompute counts and intervals. Report coverage and event scores.
 Preserve failed results and keep exposed seeds out of tuning.
+
+## Held-out result
+
+Rejected under the frozen comparison rule. Cardinality recall was
+0.96284375 and FPR 0.01217609. Conditional HMM recall was 0.9616875
+and FPR 0.01166036. The paired recall gain was 0.00115625 with 95%
+interval [0.00071875, 0.00171875]. The absolute FPR gate passed,
+but the no-increase comparison failed. The p95 was 7.67 ms, peak
+191,160,320 bytes and elapsed 15.27 s. The candidate remains research-only.
+
+The [raw report](results/cardinality-filter-20261216.json) retains the
+768 cases per arm. The independent verifier recomputes counts and intervals.
+This test block is exposed and cannot be reused for tuning.
