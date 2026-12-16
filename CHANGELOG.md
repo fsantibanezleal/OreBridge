@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.052] - 2026-12-16
+
+- Scope CI guard mutation checks to relevant changes.
+
 ## [0.02.051] - 2026-12-16
 
 - Connect thickener boundary rates and correct settling reference scope.
