@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.059] - 2026-12-16
+
+- Refuse unconverged live Huber estimates in the gateway and browser.
+
 ## [0.02.058] - 2026-12-16
 
 - Preserve observation ordering across view changes and discard aborted responses.
