@@ -195,7 +195,8 @@ def test_failed_connect_is_disposed_and_next_read_retries(monkeypatch):
             async def disconnect(self):
                 events.append("disconnect")
 
-        reader = OPCReader(config(security_string="test-security"))
+        security = "Basic256Sha256,SignAndEncrypt,client.der,key.pem,server.der"
+        reader = OPCReader(config(security_string=security))
         monkeypatch.setattr(reader, "_new_client", Client)
         for _ in range(2):
             with pytest.raises(OSError):
@@ -204,3 +205,33 @@ def test_failed_connect_is_disposed_and_next_read_retries(monkeypatch):
         await reader.close()
 
     asyncio.run(run())
+
+
+@pytest.mark.parametrize("security", [
+    "Basic256Sha256,SignAndEncrypt,client.der,key.pem",
+    "Basic256Sha256,SignAndEncrypt,client.der,key.pem,",
+    "Basic256Sha256,SignAndEncrypt,,key.pem,server.der",
+    "Basic256Sha256,Sign,client.der,key.pem,server.der",
+    "Basic256Sha256,SignAndEncrypt,client.der,key.pem,server.der,extra",
+])
+def test_remote_requires_explicit_server_certificate(security):
+    with pytest.raises(ValueError, match="explicit_server_certificate_required"):
+        GatewayConfig(endpoint="opc.tcp://plant.invalid:4840", token=TOKEN,
+                      bindings=(BINDING,), security_string=security).validate()
+
+
+def test_sequence_survives_normal_restart_and_local_clock_rollback(monkeypatch):
+    import app.gateway as gateway
+
+    ticks = iter([1_800_000_000_000_000_000, 1_799_999_999_000_000_000,
+                  1_800_000_001_000_000_000])
+    monkeypatch.setattr(gateway.time, "time_ns", lambda: next(ticks))
+    first = OPCReader(config())
+    first._next_sequence()
+    initial = first.sequence
+    first._next_sequence()
+    assert first.sequence == initial + 1
+    restarted = OPCReader(config())
+    restarted._next_sequence()
+    assert restarted.sequence > first.sequence
+    assert restarted.sequence < 2**53

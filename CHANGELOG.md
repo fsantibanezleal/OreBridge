@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.02.036] - 2026-12-16
+
+- Require an explicit OPC server certificate and preserve observation ordering across normal gateway restarts.
+- Report unavailable sources when a snapshot contains no fresh valid observations.
+
 ## [0.02.035] - 2026-12-16
 
 - Replace leach reference boxes with an equipment and copper balance flowsheet.

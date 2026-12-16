@@ -9,7 +9,7 @@ import { AssetInspector } from './AssetInspector';
 import { AreaFocusMetrics, AreaInformation, AreaPreview, AreaProcessGuide, PlantOverviewView, ProcessSchematicView, SitePlanView, WaterBalanceFocusSummary } from './AreaVisuals';
 import type { AreaId, PlantScope } from './areas';
 import { buildAreaModel, PLANT_AREAS } from './areas';
-import { gatewayConnectionLabel, gatewayConnectionTransition, readGatewayObservations, type GatewayConnectionState } from './gateway';
+import { gatewayConnectionLabel, gatewayConnectionTransition, readGatewayObservations, snapshotConnectionEvent, type GatewayConnectionState } from './gateway';
 import { ProcessRail, type ProcessControls } from './ProcessView';
 import './plant.css';
 import './visualization.css';
@@ -59,7 +59,7 @@ export function Workbench() {
    async function poll(){if(busy)return;busy=true;try{
      const incoming=await readGatewayObservations({url,token,graphRevision:plant.revision,signal:abort.signal});
      const records=acceptSnapshot(plant,incoming,previous,Date.now());
-     if(!abort.signal.aborted){setLive(records);setSourceState(current=>gatewayConnectionTransition(current,'accepted-snapshot'));setNow(Date.now());setHistory(h=>[...h,{receivedAt:Date.now(),records}].slice(-180));setSourceError('');}
+     if(!abort.signal.aborted){const event=snapshotConnectionEvent(records);setLive(records);setSourceState(current=>gatewayConnectionTransition(current,event));setNow(Date.now());setHistory(h=>[...h,{receivedAt:Date.now(),records}].slice(-180));setSourceError(event==='accepted-snapshot'?'':'no-usable-observations');}
    }catch(e){if(!abort.signal.aborted){setSourceState(current=>gatewayConnectionTransition(current,'request-failed'));setSourceError(String(e));setLive([]);setHistory(h=>[...h,{receivedAt:Date.now(),records:[]}].slice(-180));}}finally{busy=false;}}
    void poll();const timer=setInterval(()=>void poll(),2000);return()=>{abort.abort();clearInterval(timer);};
  },[connected,url,token,graph.state]);
@@ -152,7 +152,7 @@ export function Workbench() {
         <label className="ob-control">{t('Gateway URL','URL del gateway')}<input type="url" value={url} disabled={connected} onChange={event=>setUrl(event.target.value)} placeholder="https://gateway.example"/></label>
         <label className="ob-control">{t('Access token','Token de acceso')}<input type="password" autoComplete="off" value={token} disabled={connected} onChange={event=>setToken(event.target.value)}/></label>
         <button type="button" disabled={!connected&&(!url||!token)} onClick={()=>{if(connected){setConnected(false);setSourceState(current=>gatewayConnectionTransition(current,'disconnect'));setLive(null);setHistory([]);setToken('');setSourceError('');}else{setPlaying(false);setLive([]);setHistory([]);setSourceError('');setSourceState(current=>gatewayConnectionTransition(current,'connect'));setConnected(true);}}}>{connected?t('Disconnect','Desconectar'):t('Connect read-only','Conectar solo lectura')}</button>
-        {sourceError&&sourceState==='unavailable'&&<p role="alert">{sourceError}</p>}
+        {sourceError&&sourceState==='unavailable'&&<p role="alert">{sourceError==='no-usable-observations'?t('The gateway responded without fresh, valid observations. Check the source quality, timestamps and tag mapping.','El gateway respondió sin observaciones recientes y válidas. Revise la calidad, las marcas de tiempo y el mapa de tags.'):sourceError}</p>}
       </div>,
     },
   ];

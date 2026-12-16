@@ -15,6 +15,12 @@ export function gatewayConnectionTransition(_current: GatewayConnectionState, ev
   return next[event];
 }
 
+/** Call only after semantic, time and quality validation of the snapshot. */
+export function snapshotConnectionEvent(records: Observation[]): GatewayConnectionEvent {
+  return records.some(record => record.quality === 'good' && record.value !== null)
+    ? 'accepted-snapshot' : 'request-failed';
+}
+
 export function gatewayConnectionLabel(state: GatewayConnectionState, language: 'en' | 'es'): string {
   const labels: Record<GatewayConnectionState, { en: string; es: string }> = {
     disconnected: { en: 'Synthetic reference', es: 'Referencia sintética' },

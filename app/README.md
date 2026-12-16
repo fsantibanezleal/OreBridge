@@ -32,3 +32,18 @@ Keep the service on loopback unless the site operator has configured an authenti
 For the binding schema, timestamp and quality rules, CORS requirements, and connection steps, follow [Configure the read-only source gateway](../docs/guides/04_run-the-api.md). The public app remains synthetic until a real source has been separately commissioned; local simulator tests do not establish a connection to an operating mine.
 
 The gateway reuses a serialized OPC UA session across reads and closes it on application shutdown. A failed connection or read discards the session; the next request reconnects.
+
+## Certificate pinning and restart ordering
+
+The remote security string has exactly five nonempty fields:
+`Basic256Sha256,SignAndEncrypt,client-cert.der,client-key.pem,server-cert.der`.
+Use the site's actual trusted certificate paths. A missing server certificate
+is refused before connection. The encrypted loopback test verifies a successful
+pinned session and rejection of a different server certificate.
+
+The gateway issues monotonically increasing, browser-safe UTC microsecond
+sequence numbers. A normal restart continues above the previous sequence when
+the host clock has advanced. A clock rollback across a restart remains a
+fail-closed ordering error until time catches up or the operator reconnects.
+Source and server timestamp checks still apply independently. Synchronize the
+gateway clock with the site's time service.
