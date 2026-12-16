@@ -109,6 +109,20 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
         except Exception as exc:
             raise HTTPException(503, detail="history_source_unavailable") from exc
 
+    @app.get("/api/alarms")
+    async def alarms(authorization: str | None = Header(default=None)):
+        token = authorization[7:] if authorization and authorization.startswith("Bearer ") else None
+        if not token_matches(token, config.token):
+            raise HTTPException(401, detail="bearer_token_required", headers={"WWW-Authenticate": "Bearer"})
+        if configuration_error is not None or source_reader is None:
+            raise HTTPException(503, detail="alarm_source_unavailable")
+        try:
+            async with lock:
+                result = await source_reader.read_alarms()
+            return {**result, "graph_revision": document("plant.json")["revision"]}
+        except Exception as exc:
+            raise HTTPException(503, detail="alarm_source_unavailable") from exc
+
     @app.get("/api/observations")
     async def observations(authorization: str | None = Header(default=None), analysis: Literal["flotation"] | None = None,
                            sigma: str | None = None):

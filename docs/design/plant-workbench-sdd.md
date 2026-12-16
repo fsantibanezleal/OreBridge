@@ -12,6 +12,8 @@ For connected trends, allow selection of every observed tag bound to the selecte
 
 Offer a separate on-demand raw historian query for the selected bound tag. Restrict it to one hour and 500 samples, identify the timestamp basis and truncation, and show unavailable history explicitly. Validate graph revision, identity, units, ordering and engineering bounds before plotting. Connection history remains available independently.
 
+Subscribe to read-only OPC UA alarm conditions from configured source-to-asset mappings. Show last reported active/inactive state, severity, quality, message and event time in global, area and equipment views. Initial condition coverage is unknown until events arrive. Never interpret an empty subscription as an alarm-free plant. Bound retained conditions and disclose degraded coverage.
+
 The product is an observation and engineering workspace. It does not write setpoints or control equipment. Public data is synthetic; a live-site claim is allowed only after a real read-only source is configured and validated.
 
 ## 2. Required view hierarchy
