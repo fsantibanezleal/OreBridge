@@ -376,3 +376,17 @@ def test_web_baseline_requires_the_stylesheet_of_every_shell_entry_it_imports(tm
     plain = _web_tree(tmp_path / "c", "0.8.0", ".my-row { color: red; }\n")
     _put(plain, "frontend/src/main.tsx", f"import {{ AppShell }} from '{shell}';\nimport '{shell}/styles.css';\n")
     assert _run("check_web_baseline.py", str(plain)).returncode == 0
+
+@pytest.mark.parametrize("sample", [
+    "SIR", "EX01_example", "EX02_example", "EX03_example", "EX04_example", "CTRL_degenerate",
+    '"name": "CAOS Product"', "caos-product-frontend", "example.trace/v1", "example.manifest/v1",
+    "example.index/v1", "Kermack", "McKendrick", "Hethcote", "COVERAGE", "herd threshold",
+    "EXAMPLE engine", "teaching engine", "Hospital capacity in respiratory seasons",
+    "Capacidad hospitalaria en las temporadas respiratorias", "Managing-the-flow-of-patients-through-hospital",
+])
+def test_residue_prefilter_keeps_marker_examples(sample):
+    sys.path.insert(0, str(SCRIPTS))
+    import check_template_residue as r
+
+    assert any(pattern.search(sample) for _, pattern in r.MARKERS)
+    assert any(literal in sample for literal in r.MARKER_LITERALS)
