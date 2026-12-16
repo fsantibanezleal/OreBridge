@@ -468,7 +468,9 @@ export function SitePlanView({ s }: { s: ViewState }) {
         </g>}
         {s.scope !== 'global' && s.scope !== 'water-balance' && <g aria-label={lang === 'es' ? 'Huella de referencia del área' : 'Reference area footprint'}>
           <rect className="ob-site-building" x={areaExtent.x} y={areaExtent.y} width={areaExtent.width} height={areaExtent.height} rx="8"/>
-          <text className="ob-site-building-label" x={areaExtent.x + 14} y={areaExtent.y + 20}>{areaName(s.scope, lang).toLocaleUpperCase(lang)} · {lang === 'es' ? 'ENRUTAMIENTO DE REFERENCIA · NO ES LEVANTAMIENTO' : 'AUTHORED REFERENCE ROUTING · NOT SURVEYED'}</text>
+          <rect x={areaExtent.x} y={areaExtent.y} width={areaExtent.width} height={areaExtent.height}
+            rx="8" fill="url(#ob-site-grid)" opacity=".45" pointerEvents="none"/>
+          <text className="ob-site-building-label" x={areaExtent.x + 14} y={areaExtent.y + 20}>{areaName(s.scope, lang).toLocaleUpperCase(lang)} · {lang === 'es' ? 'DISTRIBUCIÓN ESPACIAL · NO ES LEVANTAMIENTO' : 'AUTHORED SPATIAL LAYOUT · NOT SURVEYED'}</text>
         </g>}
         {selectedArea && s.scope !== 'water-balance' && showRoutes && <g className="ob-area-stream-network" aria-label={lang === 'es' ? 'Conexiones de proceso derivadas del grafo' : 'Graph-derived process connections'} data-area-route-count={geometry.routes.length} data-area-unrouted-count={model.streams.length - geometry.routedIds.size}>
           {geometry.routes.map((route) => {
