@@ -1,0 +1,41 @@
+{
+  "report": "https://github.com/fsantibanezleal/OreBridge/blob/e9ac25fd007e0681291338496853cf4dd7746df4/docs/research/results/stacked-fault-evidence-20261216.json",
+  "sha256": "af45a8289e802d1c4fa8060b2ff13ffa159e20e1f915dca1bfddd686a470310f",
+  "p95": 11.253790000591835,
+  "independentCI": [
+    -0.002344531250000084,
+    -0.0011249999999999316
+  ],
+  "rows": [
+    {
+      "id": "stack",
+      "recall": 0.97025,
+      "fpr": 0.010182398465405477,
+      "eventF1": 0.756740457823454
+    },
+    {
+      "id": "conditional",
+      "recall": 0.9698125,
+      "fpr": 0.011864995369757905,
+      "eventF1": 0.741411556255537
+    },
+    {
+      "id": "independent",
+      "recall": 0.97196875,
+      "fpr": 0.013303677735150152,
+      "eventF1": 0.7215869757227089
+    },
+    {
+      "id": "facd",
+      "recall": 0.96440625,
+      "fpr": 0.020054736076200556,
+      "eventF1": 0.6280509559487083
+    },
+    {
+      "id": "hgb",
+      "recall": 0.8061875,
+      "fpr": 0.015916457203333775,
+      "eventF1": 0.7268023726776242
+    }
+  ]
+}
