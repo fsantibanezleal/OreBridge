@@ -16,6 +16,8 @@ from guard_plant_paths import changed_paths, guard_plants_relevant  # noqa: E402
     [
         "scripts/check_sdd.py",
         "scripts/check_ci_budget.py",
+        "scripts/guard_plant_paths.py",
+        "scripts/check_new_unclassified_guard.py",
         "scripts/instantiate.py",
         "tests/adversarial/test_check_sdd.py",
         ".template-version",
@@ -38,11 +40,16 @@ def test_guard_plants_run_for_watched_gate_paths(path: str) -> None:
         "frontend/scripts/check_story_mode.mjs",
         "scripts/measure_facd_score_profiles.py",
         "scripts/verify_live_wls_parity.py",
+        "scripts/check_live_browser_journey.py",
         "docs/architecture/09_browser-capacity.md",
     ],
 )
 def test_guard_plants_skip_unrelated_tools_and_docs(path: str) -> None:
     assert not guard_plants_relevant([path])
+
+
+def test_local_journey_does_not_mask_a_guard_change() -> None:
+    assert guard_plants_relevant(["./scripts/check_live_browser_journey.py", "scripts/check_sdd.py"])
 
 
 def test_workflow_delegates_path_selection_to_tested_helper() -> None:

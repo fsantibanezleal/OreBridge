@@ -11,18 +11,23 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 WATCHED_PATHS = (
     "scripts/check_*.py",
+    "scripts/guard_plant_paths.py",
     "scripts/instantiate.py",
     "tests/adversarial/*",
     ".template-version",
     ".github/workflows/*",
     "frontend/scripts/gate.mjs",
 )
+# These run product journeys locally and do not implement CI guards.
+# Unknown check scripts still trigger the full suite.
+LOCAL_ONLY_CHECKS = frozenset({"scripts/check_live_browser_journey.py"})
 
 
 def guard_plants_relevant(paths: list[str]) -> bool:
     """Return whether a changed path has a planted-defect regression in CI."""
     normalized = [path.replace("\\", "/").removeprefix("./") for path in paths]
-    return any(fnmatchcase(path, pattern) for path in normalized for pattern in WATCHED_PATHS)
+    return any(path not in LOCAL_ONLY_CHECKS and fnmatchcase(path, pattern)
+               for path in normalized for pattern in WATCHED_PATHS)
 
 
 def changed_paths(base: str, head: str) -> list[str] | None:
