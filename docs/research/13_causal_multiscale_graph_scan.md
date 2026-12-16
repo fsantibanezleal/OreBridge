@@ -51,3 +51,35 @@ temporal model has already failed the fixed false-positive gate. Graph
 conditioning can suppress common-mode faults or propagate noise, so the
 identity ablation can falsify its usefulness. Neither ablation replaces the
 strongest baseline. The exposed test seeds cannot be used to tune a successor.
+
+## Result, 2026-12-16
+
+Rejected. The [full report](results/orebridge-multiscale-20261216.json)
+contains five arms on 768 held-out scenarios. The independent sliding-window
+oracle verified calibration, all point and event counts, delays, coverage
+and paired intervals.
+
+| Arm | Recall | Point FPR | Event F1 |
+|---|---:|---:|---:|
+| Graph multiscale | 0.95525 | 0.06340 | 0.56749 |
+| Identity multiscale | 0.95444 | 0.06573 | 0.55322 |
+| Graph single window | 0.87634 | 0.03079 | 0.63631 |
+| FACD | 0.94903 | 0.01522 | 0.68805 |
+| HGB | 0.84619 | 0.01771 | 0.73795 |
+
+The graph scan exceeds the fixed 0.0159102 false-positive limit. Its paired
+recall difference against FACD is +0.00622 with a 95% interval
+[-0.01050, +0.02400]. The p95 end-to-end scenario latency was 30.80 ms,
+above 10 ms. Peak working set was 204,410,880 bytes and elapsed time
+27.80 seconds. Host CPU was 19.2% before and 31.9% after, exceeding the
+20% bound. Statistical and resource gates both failed.
+
+The identity graph is nearly as effective on recall, so the evidence does
+not support a material graph advantage. The fixed scan amplifies persistent
+false alarms. Do not integrate this candidate or tune on these exposed
+test seeds. The result is synthetic and does not establish site performance.
+
+Run `python scripts/evaluate_multiscale_scan.py --models-root <directory> --output <report>`
+with the pinned offline scientific environment and the hash-verified
+[forecast checkpoint](https://github.com/fsantibanezleal/OreBridge/releases/tag/v0.02.007).
+Verify with `python scripts/verify_multiscale_scan.py --models-root <directory> <report>`.

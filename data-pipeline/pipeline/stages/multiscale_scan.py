@@ -1,8 +1,6 @@
 """Offline causal multiscale scan of signed graph-conditioned innovations."""
 import numpy as np
 
-from .gcrc_experiment import factor_graph, fit_graph_model
-
 WINDOWS = (1, 4, 12)
 FIT_SEEDS = tuple(range(100100, 100132))
 CALIBRATION_SEEDS = tuple(range(101000, 101032))

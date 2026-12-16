@@ -1,4 +1,5 @@
 """Evaluate the frozen multiscale graph scan on disjoint synthetic seeds."""
+# ruff: noqa: E402
 import argparse
 import hashlib
 import importlib.metadata
