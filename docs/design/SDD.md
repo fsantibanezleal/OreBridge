@@ -255,3 +255,7 @@ Model boundary: separate real checkpoints and manifests for HGB and Ridge, a typ
 The preregistered two-phase duration filter in `docs/research/29_duration_filter_preregistration.md` fails the false-positive and paired conditional-HMM gates. Its independently verified results are retained in `docs/research/results/duration-filter-20261216.json`. The filter is research-only and does not satisfy R-B1. Tests are in `tests/test_duration_filter.py` and `scripts/verify_duration_filter.py`.
 
 The peer-context filter in `docs/research/30_peer_context_filter_preregistration.md` failed its paired conditional-HMM and FPR comparison gates. The independently audited negative result remains research-only.
+
+The cardinality correction in `docs/research/31_cardinality_filter_preregistration.md` passed absolute false-positive and paired recall limits but failed the frozen no-increase FPR comparison. Its independently verified negative result remains research-only.
+
+The prospective confirmation in `docs/research/32_cardinality_confirmation.md` failed the absolute FPR gate. The frozen model remains research-only.
