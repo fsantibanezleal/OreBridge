@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import importlib.metadata
 import json
 import math
 from pathlib import Path
@@ -41,6 +42,11 @@ def cutoff(values):
 
 
 def load_models(models_root):
+    mismatches = {name: (expected, importlib.metadata.version(name))
+                  for name, expected in cctf.ENVIRONMENT_PINS.items()
+                  if not cctf._matches_environment_pin(name, expected, importlib.metadata.version(name))}
+    if mismatches:
+        raise RuntimeError(f"pinned experiment environment required: {mismatches}")
     import torch
     torch.set_num_threads(1)
     manifest = json.loads((RESULTS / "orebridge-cctf-20261215.json").read_text(encoding="utf-8"))
