@@ -40,7 +40,7 @@ async def main():
     server.set_endpoint(f"opc.tcp://127.0.0.1:{opc_port}")
     ns = await server.register_namespace("urn:orebridge:browser-journey")
     specs = [("FL1.feed", 720.0), ("FL1.concentrate", 18.6), ("FL1.tailings", 701.4),
-             ("PWT.in", 420.0), ("PWT.out", 410.0)]
+             ("PWT.in", 420.0), ("PWT.out", 410.0), ("CTH.feed", 20.0), ("CTH.underflow", 18.0)]
     nodes, bindings = [], []
     for tag, value in specs:
         node = await server.nodes.objects.add_variable(ua.NodeId(tag, ns), tag, value)

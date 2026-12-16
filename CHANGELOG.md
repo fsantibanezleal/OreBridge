@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.051] - 2026-12-16
+
+- Connect thickener boundary rates and correct settling reference scope.
+
 ## [0.02.050] - 2026-12-16
 
 - Integrate continuous observed water boundary flows over time.

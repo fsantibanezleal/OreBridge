@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useShellLang } from '@fasl-work/caos-app-shell';
-import { BALANCE_MAX_SKEW_MS, LIVE_BALANCES, flotationHuber, flotationMassPull, flotationReconciliation, liveBalance, waterBoundaryVolume } from '../engine/live-balance';
+import { BALANCE_MAX_SKEW_MS, LIVE_BALANCES, flotationHuber, flotationMassPull, flotationReconciliation, liveBalance, thickenerFlowRatio, waterBoundaryVolume } from '../engine/live-balance';
 import { formatValue } from './model';
 import type { ViewState } from './views';
 
@@ -59,9 +59,24 @@ export function LiveBalances({ s, assets }: { s: ViewState; assets?: string[] })
         </section>}
         {d.asset === 'FL1' && <LiveHuber s={s} />}
         {d.asset === 'PWT' && <LiveWaterWindow s={s} />}
+        {(d.asset === 'CTH' || d.asset === 'TTH') && <ThickenerRatio s={s} asset={d.asset} />}
         <small>{lang === 'es' ? 'Ventana máxima' : 'Maximum time spread'} · {BALANCE_MAX_SKEW_MS / 1000} s</small>
       </article>;
     })}
+  </section>;
+}
+
+function ThickenerRatio({ s, asset }: { s: ViewState; asset: 'CTH' | 'TTH' }) {
+  const lang = useShellLang();
+  const result = thickenerFlowRatio(asset, s.live ?? [], s.plant, s.now);
+  return <section aria-label={lang === 'es' ? 'Relación de espesador' : 'Thickener flow ratio'}>
+    <h5>{lang === 'es' ? 'Descarga / alimentación' : 'Underflow / feed'}</h5>
+    {result.state === 'available' ? <strong>{formatValue(result.percent, lang, 2)} %</strong>
+      : <p>{result.reason === 'zero-feed' ? (lang === 'es' ? 'La alimentación debe ser positiva.' : 'Feed must be positive.')
+        : (lang === 'es' ? 'Observaciones ausentes, inválidas o desalineadas.' : 'Observations missing, invalid or misaligned.')}</p>}
+    <p className="ob-note">{lang === 'es'
+      ? 'Relación de tasas másicas sobre la misma base confirmada en terreno. No mide recuperación. La descarga puede superar la alimentación durante transitorios. El rebose y la acumulación no se miden aquí.'
+      : 'Mass-rate ratio on a site-confirmed common basis. This does not measure recovery. Underflow can exceed feed during transients. Overflow and accumulation are unmeasured here.'}</p>
   </section>;
 }
 
