@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.069] - 2026-12-16
+
+- Observe configured OPC UA alarm conditions with explicit incomplete coverage.
+
 ## [0.02.068] - 2026-12-16
 
 - Add bounded read-only OPC UA historian queries and selected-tag trends.

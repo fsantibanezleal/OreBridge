@@ -9,7 +9,7 @@ import { AssetInspector } from './AssetInspector';
 import { AreaFocusMetrics, AreaInformation, AreaPreview, AreaProcessGuide, PlantOverviewView, ProcessSchematicView, SitePlanView, WaterBalanceFocusSummary } from './AreaVisuals';
 import type { AreaId, PlantScope } from './areas';
 import { buildAreaModel, PLANT_AREAS } from './areas';
-import { gatewayConnectionLabel, gatewayConnectionTransition, readGatewayHistory, readGatewaySnapshot, snapshotConnectionEvent, type GatewayConnectionState } from './gateway';
+import { gatewayConnectionLabel, gatewayConnectionTransition, readGatewayAlarms, readGatewayHistory, readGatewaySnapshot, snapshotConnectionEvent, type AlarmSnapshot, type GatewayConnectionState } from './gateway';
 import { ProcessRail, type ProcessControls } from './ProcessView';
 import './plant.css';
 import './visualization.css';
@@ -53,11 +53,22 @@ export function Workbench() {
  const [processControls,setProcessControls]=useState<ProcessControls>({tau:6,current:400,acid:700});
  const [url,setUrl]=useState(''),[token,setToken]=useState(''),[live,setLive]=useState<Observation[]|null>(null),[gatewayAnalysis,setGatewayAnalysis]=useState<unknown>(null),[history,setHistory]=useState<SiteSample[]>([]),[connected,setConnected]=useState(false),[sourceState,setSourceState]=useState<GatewayConnectionState>('disconnected'),[sourceError,setSourceError]=useState(''),[now,setNow]=useState(Date.now());
  const [huberSigma,setHuberSigma]=useState(['10','2','10']),[gatewayHuber,setGatewayHuber]=useState<unknown>(null);
+ const [alarms,setAlarms]=useState<AlarmSnapshot|null>(null);
  const [pollMs,setPollMs]=useState(2000);
  const previousObservations=useRef(new Map<string,Observation>());
  const historyLimit=Math.min(1800,360000/pollMs);
  const requestAnalysis=view==='engines'&&selected==='FL1';
  useEffect(()=>{if(!connected)return;const id=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(id);},[connected]);
+ useEffect(()=>{
+   if(!connected||graph.state!=='ready'){setAlarms(null);return;}
+   const abort=new AbortController();const plant=graph.data;let busy=false;
+   async function pollAlarms(){if(busy)return;busy=true;try{
+     const data=await readGatewayAlarms({url,token,graphRevision:plant.revision,assetIds:new Set(plant.assets.map(a=>a.id)),signal:abort.signal});
+     if(!abort.signal.aborted)setAlarms(data);
+   }catch{if(!abort.signal.aborted)setAlarms(null);}finally{busy=false;}}
+   void pollAlarms();const timer=setInterval(()=>void pollAlarms(),5000);
+   return()=>{abort.abort();clearInterval(timer);};
+ },[connected,url,token,graph]);
  useEffect(()=>{if(!playing)return;const id=setInterval(()=>setStepState(s=>{if(s>=159){setPlaying(false);return 159;}return s+1;}),250);return()=>clearInterval(id);},[playing]);
  useEffect(()=>{
    if(!connected||graph.state!=='ready')return;const abort=new AbortController();let busy=false;const previous=previousObservations.current;const plant=graph.data;
@@ -98,7 +109,7 @@ export function Workbench() {
  const setStep=(next:number)=>{const safe=safeStep(next,160);setStepState(safe);updateQuery({step:String(safe)});};
  const setMethod=(next:string)=>{setMethodState(next);updateQuery({method:next});};
  const chooseCase=(id:string)=>{setCaseId(id);setPlaying(false);setStep(80);updateQuery({case:id});};
- const s:ViewState|null=graph.state==='ready'&&engines.state==='ready'&&data?{plant:graph.data,trace:data.trace,engines:engines.data,selected,hoveredAsset,onHoverAsset:setHoveredAsset,step,method,highlight,playing,live,gatewayAnalysis,gatewayHuber,huberSigma,onHuberSigma:values=>{setGatewayHuber(null);setHuberSigma(values);},now,onSelect:chooseAsset,history,loadHistory:connected?async(tagId,signal)=>{const tag=graph.data.tags.find(t=>t.tag_id===tagId&&t.asset_id===selected);if(!tag)throw new Error('Unknown tag');const end=new Date();return readGatewayHistory({url,token,graphRevision:graph.data.revision,tagId,assetId:tag.asset_id,unit:tag.unit,start:new Date(end.getTime()-3600000),end,signal});}:undefined,processControls,overlay,onOverlay:setOverlay,scope,onScopeChange:chooseScope}:null;
+ const s:ViewState|null=graph.state==='ready'&&engines.state==='ready'&&data?{plant:graph.data,trace:data.trace,engines:engines.data,selected,hoveredAsset,onHoverAsset:setHoveredAsset,step,method,highlight,playing,live,alarms,gatewayAnalysis,gatewayHuber,huberSigma,onHuberSigma:values=>{setGatewayHuber(null);setHuberSigma(values);},now,onSelect:chooseAsset,history,loadHistory:connected?async(tagId,signal)=>{const tag=graph.data.tags.find(t=>t.tag_id===tagId&&t.asset_id===selected);if(!tag)throw new Error('Unknown tag');const end=new Date();return readGatewayHistory({url,token,graphRevision:graph.data.revision,tagId,assetId:tag.asset_id,unit:tag.unit,start:new Date(end.getTime()-3600000),end,signal});}:undefined,processControls,overlay,onOverlay:setOverlay,scope,onScopeChange:chooseScope}:null;
  const pending=<p data-state={loaded.state==='error'?'unavailable':'loading'} className="caos-pending" role="status">{loaded.state==='error'?loaded.error:t('Loading plant and verified replay artifacts…','Cargando planta y artefactos verificados…')}</p>;
  const scopeName=scope==='global'?t('Whole plant','Planta completa'):PLANT_AREAS.find(area=>area.id===scope)?.name[lang]??scope;
  const renderView=(active:PlantView):React.ReactNode=>{

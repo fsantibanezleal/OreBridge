@@ -1,5 +1,5 @@
 import type { LiveHuber, LiveReconciliation, Observation } from '../lib/contract.types';
-import type { paths } from '../lib/contract.gen';
+import type { components, paths } from '../lib/contract.gen';
 
 export const GATEWAY_REQUEST_TIMEOUT_MS = 5_000;
 
@@ -68,6 +68,45 @@ function gatewayEndpoint(url: string) {
 }
 
 export type HistoryEnvelope = paths['/api/history/{tag_id}']['get']['responses'][200]['content']['application/json'];
+export type AlarmSnapshot = components['schemas']['AlarmSnapshot'];
+
+export async function readGatewayAlarms({url, token, graphRevision, signal, fetcher = fetch, assetIds}: GatewayRequest & {
+  assetIds: ReadonlySet<string>;
+}): Promise<AlarmSnapshot> {
+  gatewayEndpoint(url);
+  const request = new AbortController();
+  const forwardAbort = () => request.abort(signal?.reason);
+  if (signal?.aborted) forwardAbort();
+  else signal?.addEventListener('abort', forwardAbort, {once:true});
+  const timeout = setTimeout(() => request.abort(), GATEWAY_REQUEST_TIMEOUT_MS);
+  try {
+    const response = await fetcher(`${url.replace(/\/$/, '')}/api/alarms`, {
+      headers: {Authorization:`Bearer ${token}`}, signal:request.signal, cache:'no-store',
+    });
+    if (!response.ok) throw new Error(`Gateway HTTP ${response.status}`);
+    const p = await response.json() as Partial<AlarmSnapshot> | null;
+    if (!p || p.schema !== 'orebridge.alarms/v1' || p.source !== 'site-opc-ua' || p.graph_revision !== graphRevision
+      || !['unconfigured','observing','degraded'].includes(p.state ?? '') || p.incomplete !== true
+      || (p.state === 'unconfigured' ? p.since !== null : !Number.isFinite(Date.parse(p.since ?? '')))
+      || !Array.isArray(p.events) || p.events.length > 256 || (p.state === 'unconfigured' && p.events.length > 0)) {
+      throw new Error('Alarm contract mismatch');
+    }
+    const seen = new Set<string>();
+    for (const e of p.events) {
+      if (!e || !/^[0-9a-f]{64}$/.test(e.id) || seen.has(e.id) || !assetIds.has(e.asset_id)
+        || !Number.isFinite(Date.parse(e.time)) || Date.parse(e.time) > Date.now()+2000
+        || typeof e.active !== 'boolean' || !Number.isInteger(e.severity) || e.severity < 0 || e.severity > 1000
+        || !['good','bad','unknown'].includes(e.quality) || typeof e.message !== 'string' || e.message.length > 512) {
+        throw new Error('Invalid alarm event');
+      }
+      seen.add(e.id);
+    }
+    return p as AlarmSnapshot;
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener('abort', forwardAbort);
+  }
+}
 
 export async function readGatewayHistory({ url, token, graphRevision, signal, fetcher = fetch,
   timeoutMs = GATEWAY_REQUEST_TIMEOUT_MS, tagId, assetId, unit, start, end }: GatewayRequest & {

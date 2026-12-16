@@ -406,6 +406,16 @@ def main():
     components["UnavailableBody"] = obj({"detail": obj({"state": {"const": "missing"}, "reason": T})})
     components["LearnedComparison"] = {"$ref": "schemas/learned-comparison.schema.json"}
     components["ModelRegistry"] = {"$ref": "schemas/model-registry.schema.json"}
+    components["AlarmSnapshot"] = obj({
+        "schema": {"const": "orebridge.alarms/v1"}, "source": {"const": "site-opc-ua"}, "graph_revision": S,
+        "state": {"enum": ["unconfigured", "observing", "degraded"]},
+        "since": nullable({"type": "string", "format": "date-time"}), "incomplete": {"const": True},
+        "events": {**arr(obj({"id": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "asset_id": S,
+                              "time": {"type": "string", "format": "date-time"}, "active": B,
+                              "severity": {"type": "integer", "minimum": 0, "maximum": 1000},
+                              "quality": {"enum": ["good", "bad", "unknown"]},
+                              "message": {"type": "string", "maxLength": 512}})), "maxItems": 256},
+    })
 
     def get(name):
         return {
@@ -426,6 +436,13 @@ def main():
         }
 
     paths = {
+        "/api/alarms": {
+            "get": {"responses": {
+                "200": {"description": "Observed read-only alarm conditions since subscription start",
+                        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AlarmSnapshot"}}}},
+                "401": {"description": "Authentication required"}, "503": {"description": "Alarm source unavailable"},
+            }}
+        },
         "/api/history/{tag_id}": {
             "get": {
                 "parameters": [
@@ -492,7 +509,7 @@ def main():
             "openapi": "3.1.0",
             "info": {
                 "title": "OreBridge read-only local gateway",
-                "version": "3.5.0",
+                "version": "3.6.0",
                 "description": "Local site adapter and static replay documents; no write or control operations.",
             },
             "paths": paths,
