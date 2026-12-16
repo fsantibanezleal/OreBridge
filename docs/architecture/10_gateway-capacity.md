@@ -50,6 +50,19 @@ expected to be skipped. This screen does not measure every source update,
 large geometry, concurrent users or operating-site transport. Host load is
 recorded for interpretation and the result remains diagnostic.
 
+The 2026-12-16 runs used preview commit `e400ff9`, 36 assets, 47 streams,
+16 tags, one Chromium page at 1440 × 900, and 20 seconds per rate. Each
+run rendered ten sampled responses with zero unrendered responses or page
+errors. Source age p95 was 735 ms at 1 Hz, 505 ms at 2 Hz and 133 ms at
+10 Hz. Response-to-visible p95 was 39, 44 and 43 ms respectively. With ten
+samples, p95 and p99 are the maximum under the nearest-rank convention.
+Host CPU p95 was 46.52%, 52.76% and 55.56%, so these observations do not
+qualify a clean-host capacity envelope. Source age is measured for the
+sampled value only, and the two-second browser poll skips intermediate
+source updates. Raw reports are [1 Hz](../research/results/orebridge-live-browser-0.02.021-1hz-20261216.json),
+[2 Hz](../research/results/orebridge-live-browser-0.02.021-2hz-20261216.json) and
+[10 Hz](../research/results/orebridge-live-browser-0.02.021-10hz-20261216.json).
+
 ## Reproduction
 
 From the repository root, install the pinned API requirements and run:
