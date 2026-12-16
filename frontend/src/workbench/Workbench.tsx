@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { CaseWorkbench, useShellLang, type RailSection, type WorkbenchGroup } from '@fasl-work/caos-app-shell';
 import { getJSON, loadCase, loadIndex, useArtifact, type CaseData } from '../api/artifacts';
@@ -54,16 +54,18 @@ export function Workbench() {
  const [url,setUrl]=useState(''),[token,setToken]=useState(''),[live,setLive]=useState<Observation[]|null>(null),[gatewayAnalysis,setGatewayAnalysis]=useState<unknown>(null),[history,setHistory]=useState<SiteSample[]>([]),[connected,setConnected]=useState(false),[sourceState,setSourceState]=useState<GatewayConnectionState>('disconnected'),[sourceError,setSourceError]=useState(''),[now,setNow]=useState(Date.now());
  const [huberSigma,setHuberSigma]=useState(['10','2','10']),[gatewayHuber,setGatewayHuber]=useState<unknown>(null);
  const [pollMs,setPollMs]=useState(2000);
+ const previousObservations=useRef(new Map<string,Observation>());
  const historyLimit=Math.min(1800,360000/pollMs);
  const requestAnalysis=view==='engines'&&selected==='FL1';
  useEffect(()=>{if(!connected)return;const id=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(id);},[connected]);
  useEffect(()=>{if(!playing)return;const id=setInterval(()=>setStepState(s=>{if(s>=159){setPlaying(false);return 159;}return s+1;}),250);return()=>clearInterval(id);},[playing]);
  useEffect(()=>{
-   if(!connected||graph.state!=='ready')return;const abort=new AbortController();let busy=false;const previous=new Map<string,Observation>();const plant=graph.data;
+   if(!connected||graph.state!=='ready')return;const abort=new AbortController();let busy=false;const previous=previousObservations.current;const plant=graph.data;
    async function poll(){if(busy)return;busy=true;try{
      const sigma=huberSigma.map(v=>v.trim()===''?NaN:Number(v));
      const huberParameters=sigma.every(v=>Number.isFinite(v)&&v>=1e-6&&v<=1e6)?sigma:undefined;
      const incoming=await readGatewaySnapshot({url,token,graphRevision:plant.revision,signal:abort.signal,includeAnalysis:requestAnalysis,huberSigma:requestAnalysis?huberParameters:undefined});
+     if(abort.signal.aborted)return;
      const records=acceptSnapshot(plant,incoming.records,previous,Date.now());
      if(!abort.signal.aborted){const event=snapshotConnectionEvent(records);setLive(records);setGatewayAnalysis(incoming.analysis??null);setGatewayHuber(huberParameters?incoming.huber??null:null);setSourceState(current=>gatewayConnectionTransition(current,event));setNow(Date.now());setHistory(h=>[...h,{receivedAt:Date.now(),records}].slice(-historyLimit));setSourceError(event==='accepted-snapshot'?'':'no-usable-observations');}
    }catch(e){if(!abort.signal.aborted){setSourceState(current=>gatewayConnectionTransition(current,'request-failed'));setSourceError(String(e));setLive([]);setGatewayAnalysis(null);setGatewayHuber(null);setHistory(h=>[...h,{receivedAt:Date.now(),records:[]}].slice(-historyLimit));}}finally{busy=false;}}
@@ -161,7 +163,7 @@ export function Workbench() {
           {[2000,1000,500,100].map(ms=><option key={ms} value={ms}>{ms} ms · {1000/ms} Hz</option>)}
         </select></label>
         <p className="ob-note">{t('One request at a time. Slow responses reduce the effective rate. Higher rates increase gateway load.','Una solicitud a la vez. Las respuestas lentas reducen la frecuencia efectiva. Una frecuencia mayor aumenta la carga del gateway.')}</p>
-        <button type="button" disabled={!connected&&(!url||!token)} onClick={()=>{if(connected){setConnected(false);setSourceState(current=>gatewayConnectionTransition(current,'disconnect'));setLive(null);setGatewayAnalysis(null);setGatewayHuber(null);setHistory([]);setToken('');setSourceError('');}else{setPlaying(false);setLive([]);setGatewayAnalysis(null);setGatewayHuber(null);setHistory([]);setSourceError('');setSourceState(current=>gatewayConnectionTransition(current,'connect'));setConnected(true);}}}>{connected?t('Disconnect','Desconectar'):t('Connect read-only','Conectar solo lectura')}</button>
+        <button type="button" disabled={!connected&&(!url||!token)} onClick={()=>{previousObservations.current=new Map<string,Observation>();if(connected){setConnected(false);setSourceState(current=>gatewayConnectionTransition(current,'disconnect'));setLive(null);setGatewayAnalysis(null);setGatewayHuber(null);setHistory([]);setToken('');setSourceError('');}else{setPlaying(false);setLive([]);setGatewayAnalysis(null);setGatewayHuber(null);setHistory([]);setSourceError('');setSourceState(current=>gatewayConnectionTransition(current,'connect'));setConnected(true);}}}>{connected?t('Disconnect','Desconectar'):t('Connect read-only','Conectar solo lectura')}</button>
         {sourceError&&sourceState==='unavailable'&&<p role="alert">{sourceError==='no-usable-observations'?t('The gateway responded without fresh, valid observations. Check the source quality, timestamps and tag mapping.','El gateway respondió sin observaciones recientes y válidas. Revise la calidad, las marcas de tiempo y el mapa de tags.'):sourceError}</p>}
       </div>,
     },
