@@ -1,0 +1,62 @@
+[
+  {
+    "id": "convolution",
+    "report": "https://github.com/fsantibanezleal/OreBridge/blob/0a05ea2cf5bcac1d3d354e9a9f25ffc1bf7e3dcc/docs/research/results/causal-convolution-20261216.json",
+    "sha256": "61997c61b8e8cc92b76ec560047b0667ed9d92a7eb1d70b414f2e732a38ef8fa",
+    "p95": 30.424415000015866,
+    "ci": [
+      -0.030813281250000022,
+      -0.008246875000000023
+    ],
+    "rows": [
+      {
+        "id": "candidate",
+        "recall": 0.93684375,
+        "fpr": 0.015124647062874457,
+        "eventF1": 0.6761579169203391
+      },
+      {
+        "id": "facd",
+        "recall": 0.9568125,
+        "fpr": 0.01660526134563735,
+        "eventF1": 0.6712702818585968
+      },
+      {
+        "id": "hgb",
+        "recall": 0.82834375,
+        "fpr": 0.019179119895324014,
+        "eventF1": 0.7160022690939095
+      }
+    ]
+  },
+  {
+    "id": "subsequence",
+    "report": "https://github.com/fsantibanezleal/OreBridge/blob/0a05ea2cf5bcac1d3d354e9a9f25ffc1bf7e3dcc/docs/research/results/healthy-subsequence-20261216.json",
+    "sha256": "57a2d6ba13a430cfffd9f5f1f7c203b56a17adac49ca28ba46f0f793069c303f",
+    "p95": 20.589124999423802,
+    "ci": [
+      -0.024500781249999968,
+      -0.014531249999999996
+    ],
+    "rows": [
+      {
+        "id": "candidate",
+        "recall": 0.94259375,
+        "fpr": 0.0155421362280411,
+        "eventF1": 0.7452348713675658
+      },
+      {
+        "id": "facd",
+        "recall": 0.9623125,
+        "fpr": 0.01700364600596619,
+        "eventF1": 0.663928271719447
+      },
+      {
+        "id": "hgb",
+        "recall": 0.84934375,
+        "fpr": 0.017338208485250247,
+        "eventF1": 0.7201517750402827
+      }
+    ]
+  }
+]
