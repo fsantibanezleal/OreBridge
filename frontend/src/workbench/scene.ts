@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { batchAssetMeshes } from './scene-batching';
 import type { Asset, Plant } from '../lib/contract.types';
 const material = (color: number, metalness = .28, roughness = .74) => new T.MeshStandardMaterial({ color, metalness, roughness });
 /** Distinct equipment geometry in metres. The scene is an authored engineering reference. */
@@ -60,7 +61,7 @@ export function equipment(a: Asset): T.Group {
 }
 export function buildPlant(plant: Plant) {
   const group = new T.Group(); group.name='OreBridge'; group.userData={schema:plant.schema, revision:plant.revision, provenance:plant.provenance};
-  for(const a of plant.assets)group.add(equipment(a)); return group;
+  for(const a of plant.assets){const object=equipment(a);batchAssetMeshes(object);group.add(object);} return group;
 }
 export function validateGLTF(json: unknown, plant: Plant) {
   if(!json || typeof json!=='object') throw Error('Invalid glTF');
