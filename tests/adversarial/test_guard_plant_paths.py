@@ -20,8 +20,6 @@ from guard_plant_paths import changed_paths, guard_plants_relevant  # noqa: E402
         ".template-version",
         ".github/workflows/ci.yml",
         "frontend/scripts/gate.mjs",
-        "frontend/scripts/check-plant-ui.mjs",
-        "frontend/scripts/check_visual_modes.mjs",
     ],
 )
 def test_guard_plants_run_for_watched_gate_paths(path: str) -> None:
@@ -34,6 +32,9 @@ def test_guard_plants_run_for_watched_gate_paths(path: str) -> None:
         "frontend/scripts/measure-plant-capacity.mjs",
         "frontend/scripts/cpu-accounting.mjs",
         "frontend/scripts/inspect-plant.mjs",
+        "frontend/scripts/check-plant-ui.mjs",
+        "frontend/scripts/check_visual_modes.mjs",
+        "frontend/scripts/check_story_mode.mjs",
         "scripts/measure_facd_score_profiles.py",
         "docs/architecture/09_browser-capacity.md",
     ],
