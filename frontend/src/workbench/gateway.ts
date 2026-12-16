@@ -122,12 +122,13 @@ export async function readGatewayAlarms({url, token, graphRevision, signal, fetc
 }
 
 export async function readGatewayHistory({ url, token, graphRevision, signal, fetcher = fetch,
-  timeoutMs = GATEWAY_REQUEST_TIMEOUT_MS, tagId, assetId, unit, start, end }: GatewayRequest & {
-  tagId: string; assetId: string; unit: string; start: Date; end: Date;
+  timeoutMs = GATEWAY_REQUEST_TIMEOUT_MS, tagId, assetId, unit, freshnessBasis, start, end }: GatewayRequest & {
+  tagId: string; assetId: string; unit: string; freshnessBasis: 'source' | 'server'; start: Date; end: Date;
 }): Promise<HistoryEnvelope> {
   gatewayEndpoint(url);
   const duration = end.getTime() - start.getTime();
-  if (!Number.isFinite(duration) || duration <= 0 || duration > 3600000 || !Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+  if (!Number.isFinite(duration) || duration <= 0 || duration > 3600000 || !['source','server'].includes(freshnessBasis)
+    || !Number.isFinite(timeoutMs) || timeoutMs <= 0) {
     throw new Error('Invalid history window');
   }
   const request = new AbortController();
@@ -143,7 +144,7 @@ export async function readGatewayHistory({ url, token, graphRevision, signal, fe
     if (!response.ok) throw new Error(`Gateway HTTP ${response.status}`);
     const p = await response.json() as Partial<HistoryEnvelope> | null;
     if (!p || p.schema !== 'orebridge.history/v1' || p.source !== 'site-opc-ua' || p.graph_revision !== graphRevision
-      || p.tag_id !== tagId || p.asset_id !== assetId || p.unit !== unit || !['source','server'].includes(p.freshness_basis ?? '')
+      || p.tag_id !== tagId || p.asset_id !== assetId || p.unit !== unit || p.freshness_basis !== freshnessBasis
       || p.start !== start.toISOString().replace(/Z$/, '+00:00') && Date.parse(p.start ?? '') !== start.getTime()
       || p.end !== end.toISOString().replace(/Z$/, '+00:00') && Date.parse(p.end ?? '') !== end.getTime()
       || typeof p.truncated !== 'boolean' || !Array.isArray(p.samples) || p.samples.length > 500) {

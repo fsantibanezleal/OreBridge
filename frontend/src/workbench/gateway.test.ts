@@ -53,12 +53,15 @@ it('binds historian samples to the requested graph, tag, unit and time window', 
     samples: [{ time: start.toISOString(), value: 720, quality: 'good' },
       { time: '2026-12-15T00:10:00Z', value: null, quality: 'bad' }] };
   const request = { url: 'https://gateway.example', token: 'test-token', graphRevision: 'rev-1',
-    tagId: 'ROM.feed', assetId: 'ROM', unit: 't/h', start, end };
+    tagId: 'ROM.feed', assetId: 'ROM', unit: 't/h', freshnessBasis: 'source' as const, start, end };
   let target = '';
   await expect(readGatewayHistory({ ...request, fetcher: async input => {target = String(input); return response(payload);} })).resolves.toEqual(payload);
+  const serverTimed = {...payload, freshness_basis:'server'};
+  await expect(readGatewayHistory({...request, freshnessBasis:'server', fetcher:async()=>response(serverTimed)})).resolves.toEqual(serverTimed);
   expect(new URL(target).pathname).toBe('/api/history/ROM.feed');
   expect(new URL(target).searchParams.get('limit')).toBe('500');
   for (const invalid of [{ ...payload, unit: 'kW' }, { ...payload, graph_revision: 'old' },
+    { ...payload, freshness_basis: 'server' }, { ...payload, freshness_basis: undefined },
     { ...payload, samples: [...payload.samples].reverse() },
     { ...payload, samples: [{ time: start.toISOString(), quality: 'bad', value: 0 }] }]) {
     await expect(readGatewayHistory({ ...request, fetcher: async () => response(invalid) })).rejects.toThrow();
