@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.062] - 2026-12-16
+
+- Compare confirmed FL1 dry-solids observations with the pinned OreFlow reference case.
+
 ## [0.02.061] - 2026-12-16
 
 - Independently validate successive read-only commissioning snapshots.
