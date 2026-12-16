@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.075] - 2026-12-16
+
+- Anchor historian queries to validated gateway receipt time under browser clock skew.
+
 ## [0.02.074] - 2026-12-16
 
 - Preserve and display the rejected joint temporal tree experiment.

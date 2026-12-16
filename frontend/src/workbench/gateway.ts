@@ -70,6 +70,16 @@ function gatewayEndpoint(url: string) {
 export type HistoryEnvelope = paths['/api/history/{tag_id}']['get']['responses'][200]['content']['application/json'];
 export type AlarmSnapshot = components['schemas']['AlarmSnapshot'];
 
+/** Use the gateway's receipt clock for history bounds after a validated snapshot. */
+export function historyWindowFromReceipt(receipt: string, now: number): {start: Date; end: Date} {
+  const end = Date.parse(receipt);
+  if (!/(?:Z|[+-]\d{2}:\d{2})$/.test(receipt) || !Number.isFinite(end) || !Number.isFinite(now)
+    || end > now + 2000 || now - end > 15000) {
+    throw new Error('Gateway receipt time unavailable or stale');
+  }
+  return {start:new Date(end - 3600000), end:new Date(end)};
+}
+
 export async function readGatewayAlarms({url, token, graphRevision, signal, fetcher = fetch, assetIds}: GatewayRequest & {
   assetIds: ReadonlySet<string>;
 }): Promise<AlarmSnapshot> {

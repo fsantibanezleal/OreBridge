@@ -192,3 +192,7 @@ The loopback OPC test checks WLS and Huber against the same read and refuses
 stale data. API tests cover custom uncertainty, invalid parameters and solver
 failure. Gateway evidence tests reject altered estimates, scores, parameters,
 timestamps and sequences. Huber convergence is exposed explicitly.
+
+## Historian clock boundary
+
+Historian windows end at the selected tag’s validated gateway receipt time. This avoids rejecting a request when the browser clock runs ahead of the gateway. Missing, unzoned, stale or excessively future receipts are refused. The displayed window retains its exact start and end. The gateway continues to enforce its own clock and one-hour bound. See `frontend/src/workbench/gateway.test.ts`.

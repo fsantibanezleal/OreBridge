@@ -9,7 +9,7 @@ import { AssetInspector } from './AssetInspector';
 import { AreaFocusMetrics, AreaInformation, AreaPreview, AreaProcessGuide, PlantOverviewView, ProcessSchematicView, SitePlanView, WaterBalanceFocusSummary } from './AreaVisuals';
 import type { AreaId, PlantScope } from './areas';
 import { buildAreaModel, PLANT_AREAS } from './areas';
-import { gatewayConnectionLabel, gatewayConnectionTransition, readGatewayAlarms, readGatewayHistory, readGatewaySnapshot, snapshotConnectionEvent, type AlarmSnapshot, type GatewayConnectionState } from './gateway';
+import { gatewayConnectionLabel, gatewayConnectionTransition, historyWindowFromReceipt, readGatewayAlarms, readGatewayHistory, readGatewaySnapshot, snapshotConnectionEvent, type AlarmSnapshot, type GatewayConnectionState } from './gateway';
 import { ProcessRail, type ProcessControls } from './ProcessView';
 import './plant.css';
 import './visualization.css';
@@ -109,7 +109,7 @@ export function Workbench() {
  const setStep=(next:number)=>{const safe=safeStep(next,160);setStepState(safe);updateQuery({step:String(safe)});};
  const setMethod=(next:string)=>{setMethodState(next);updateQuery({method:next});};
  const chooseCase=(id:string)=>{setCaseId(id);setPlaying(false);setStep(80);updateQuery({case:id});};
- const s:ViewState|null=graph.state==='ready'&&engines.state==='ready'&&data?{plant:graph.data,trace:data.trace,engines:engines.data,selected,hoveredAsset,onHoverAsset:setHoveredAsset,step,method,highlight,playing,live,alarms,gatewayAnalysis,gatewayHuber,huberSigma,onHuberSigma:values=>{setGatewayHuber(null);setHuberSigma(values);},now,onSelect:chooseAsset,history,loadHistory:connected?async(tagId,signal)=>{const tag=graph.data.tags.find(t=>t.tag_id===tagId&&t.asset_id===selected);if(!tag)throw new Error('Unknown tag');const end=new Date();return readGatewayHistory({url,token,graphRevision:graph.data.revision,tagId,assetId:tag.asset_id,unit:tag.unit,start:new Date(end.getTime()-3600000),end,signal});}:undefined,processControls,overlay,onOverlay:setOverlay,scope,onScopeChange:chooseScope}:null;
+ const s:ViewState|null=graph.state==='ready'&&engines.state==='ready'&&data?{plant:graph.data,trace:data.trace,engines:engines.data,selected,hoveredAsset,onHoverAsset:setHoveredAsset,step,method,highlight,playing,live,alarms,gatewayAnalysis,gatewayHuber,huberSigma,onHuberSigma:values=>{setGatewayHuber(null);setHuberSigma(values);},now,onSelect:chooseAsset,history,loadHistory:connected?async(tagId,signal)=>{const tag=graph.data.tags.find(t=>t.tag_id===tagId&&t.asset_id===selected);if(!tag)throw new Error('Unknown tag');const receipt=live?.find(r=>r.tag_id===tagId&&r.asset_id===selected)?.receipt_time;if(!receipt)throw new Error('Gateway receipt unavailable');const {start,end}=historyWindowFromReceipt(receipt,Date.now());return readGatewayHistory({url,token,graphRevision:graph.data.revision,tagId,assetId:tag.asset_id,unit:tag.unit,start,end,signal});}:undefined,processControls,overlay,onOverlay:setOverlay,scope,onScopeChange:chooseScope}:null;
  const pending=<p data-state={loaded.state==='error'?'unavailable':'loading'} className="caos-pending" role="status">{loaded.state==='error'?loaded.error:t('Loading plant and verified replay artifacts…','Cargando planta y artefactos verificados…')}</p>;
  const scopeName=scope==='global'?t('Whole plant','Planta completa'):PLANT_AREAS.find(area=>area.id===scope)?.name[lang]??scope;
  const renderView=(active:PlantView):React.ReactNode=>{
