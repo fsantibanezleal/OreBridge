@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.086] - 2026-12-16
+
+- Add authenticated, validated operator-supplied site geometry overlays with explicit provenance.
+
 ## [0.02.085] - 2026-12-16
 
 - Preserve independently risk-validated calibration evidence.

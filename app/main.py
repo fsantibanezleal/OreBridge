@@ -39,8 +39,14 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
     lock = asyncio.Lock()
     source_reader = reader
     configuration_error = None
+    site_layout = None
     try:
         config.validate()
+        if config.site_layout_path:
+            from .gateway import ROOT
+            import json
+            graph = json.loads((ROOT / "data/derived/plant.json").read_text(encoding="utf-8"))
+            site_layout = config.load_layout(graph)
     except (ValueError, KeyError, TypeError, OSError):
         # Configuration may contain site-specific addresses and file paths.
         configuration_error = "invalid" if config.endpoint or config.bindings else "absent"
@@ -86,6 +92,17 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
     @app.get("/api/engines")
     def engines():
         return document("engine-evidence.json")
+
+    @app.get("/api/site-layout")
+    def layout(authorization: str | None = Header(default=None)):
+        token = authorization[7:] if authorization and authorization.startswith("Bearer ") else None
+        if not token_matches(token, config.token):
+            raise HTTPException(401, detail="bearer_token_required", headers={"WWW-Authenticate": "Bearer"})
+        if configuration_error is not None:
+            raise HTTPException(503, detail="site_layout_unavailable")
+        if site_layout is None:
+            raise HTTPException(404, detail="site_layout_not_configured")
+        return site_layout
 
     @app.get("/api/history/{tag_id}")
     async def history(tag_id: str, start: datetime, end: datetime,

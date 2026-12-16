@@ -1,4 +1,4 @@
-import type { LiveHuber, LiveReconciliation, Observation } from '../lib/contract.types';
+import type { LiveHuber, LiveReconciliation, Observation, Plant } from '../lib/contract.types';
 import type { components, paths } from '../lib/contract.gen';
 
 export const GATEWAY_REQUEST_TIMEOUT_MS = 5_000;
@@ -65,6 +65,64 @@ function gatewayEndpoint(url: string) {
     throw new Error('Gateway URL must not contain credentials, query parameters or a fragment');
   }
   return endpoint;
+}
+
+export type SiteLayout = components['schemas']['SiteLayout'];
+
+/** Validate the entire overlay before applying any geometry. */
+export function validateSiteLayout(value: unknown, plant: Plant): SiteLayout {
+  if (!value || typeof value !== 'object') throw new Error('Invalid site layout');
+  const layout = value as SiteLayout;
+  if (layout.schema !== 'orebridge.site-layout/v1' || layout.graph_id !== plant.id
+    || layout.graph_revision !== plant.revision || layout.provenance !== 'operator_supplied_unverified'
+    || typeof layout.site_label !== 'string' || !layout.site_label.trim() || layout.site_label.length > 120
+    || !Array.isArray(layout.assets) || layout.assets.length !== plant.assets.length) throw new Error('Site layout identity mismatch');
+  const remaining = new Set(plant.assets.map(asset => asset.id));
+  for (const asset of layout.assets) {
+    if (!asset || !remaining.delete(asset.id)) throw new Error('Invalid site layout asset');
+    for (const key of ['position', 'size'] as const) {
+      const vector = asset[key];
+      if (!Array.isArray(vector) || vector.length !== 3 || vector.some(v =>
+        typeof v !== 'number' || !Number.isFinite(v) || Math.abs(v) > 1_000_000 || (key === 'size' && v <= 0))) {
+        throw new Error('Invalid site layout geometry');
+      }
+    }
+  }
+  if (remaining.size) throw new Error('Incomplete site layout');
+  return layout;
+}
+
+export function applySiteLayout(plant: Plant, layout: SiteLayout): Plant {
+  validateSiteLayout(layout, plant);
+  const byId = new Map(layout.assets.map(asset => [asset.id, asset]));
+  return {...plant, assets: plant.assets.map(asset => {
+    const geometry = byId.get(asset.id)!;
+    return {...asset, position: geometry.position, size: geometry.size};
+  })};
+}
+
+export async function readGatewayLayout({url, token, signal, fetcher = fetch}: Pick<GatewayRequest, 'url'|'token'|'signal'|'fetcher'>,
+  plant: Plant): Promise<SiteLayout | null> {
+  gatewayEndpoint(url);
+  const controller = new AbortController();
+  const abort = () => controller.abort(signal?.reason);
+  if (signal?.aborted) abort();
+  else signal?.addEventListener('abort', abort, {once:true});
+  const timeout = setTimeout(() => controller.abort(), GATEWAY_REQUEST_TIMEOUT_MS);
+  try {
+    const response = await fetcher(`${url.replace(/\/$/, '')}/api/site-layout`, {
+      headers: {Authorization: `Bearer ${token}`}, signal: controller.signal, cache: 'no-store',
+    });
+    if (response.status === 404) {
+      const body = await response.json() as {detail?: string};
+      if (body.detail === 'site_layout_not_configured') return null;
+    }
+    if (!response.ok) throw new Error(`Gateway HTTP ${response.status}`);
+    return validateSiteLayout(await response.json(), plant);
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener('abort', abort);
+  }
 }
 
 export type HistoryEnvelope = paths['/api/history/{tag_id}']['get']['responses'][200]['content']['application/json'];

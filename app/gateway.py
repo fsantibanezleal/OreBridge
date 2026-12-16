@@ -31,6 +31,7 @@ class GatewayConfig:
     allow_local_test: bool = False
     max_age_s: float = 15
     alarm_sources: tuple[dict, ...] = ()
+    site_layout_path: str | None = None
 
     @classmethod
     def from_env(cls):
@@ -49,7 +50,14 @@ class GatewayConfig:
             security_string=os.environ.get("OREBRIDGE_OPC_SECURITY"),
             allow_local_test=os.environ.get("OREBRIDGE_ALLOW_LOCAL_TEST") == "1",
             alarm_sources=tuple(json.loads(Path(alarm_file).read_text(encoding="utf-8"))) if alarm_file else (),
+            site_layout_path=os.environ.get("OREBRIDGE_SITE_LAYOUT"),
         )
+
+    def load_layout(self, graph):
+        if not self.site_layout_path:
+            return None
+        from .site_layout import load_site_layout
+        return load_site_layout(self.site_layout_path, graph)
 
     def validate(self):
         if not self.endpoint or not self.bindings:
@@ -93,6 +101,7 @@ class GatewayConfig:
         if not (ROOT / "data/derived/plant.json").is_file():
             raise ValueError("plant_graph_not_available")
         graph = json.loads((ROOT / "data/derived/plant.json").read_text(encoding="utf-8"))
+        self.load_layout(graph)
         tags = {t["tag_id"]: t for t in graph["tags"]}
         assets = {a["id"] for a in graph["assets"]}
         alarm_nodes = [a.get("node_id") for a in self.alarm_sources]
