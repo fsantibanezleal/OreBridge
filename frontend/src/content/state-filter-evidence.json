@@ -1,0 +1,12 @@
+{
+  "report": "https://github.com/fsantibanezleal/OreBridge/blob/f8c6c59044c5ecef07cfe07ef7b71de9776e89db/docs/research/results/independent-state-confirmation-20261216.json",
+  "sha256": "4d2cecd312ccd2a511e005891f9ddba9c7b2a6f148b41da6a6d0dee095dc8848",
+  "cases": 768,
+  "points": 999552,
+  "rows": [
+    { "id": "conditional", "recall": 0.9724375, "fpr": 0.010329160603254398, "eventF1": 0.766248228386313 },
+    { "id": "independent", "recall": 0.97471875, "fpr": 0.012158519645455747, "eventF1": 0.743351583887368 },
+    { "id": "facd", "recall": 0.962, "fpr": 0.01811065451779336, "eventF1": 0.6452208645607405 },
+    { "id": "hgb", "recall": 0.83359375, "fpr": 0.01572215240111126, "eventF1": 0.746211714132187 }
+  ]
+}
