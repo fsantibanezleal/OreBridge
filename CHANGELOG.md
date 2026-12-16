@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.02.014] - 2026-12-16
+
+### Changed
+
+- Add a separate, area-specific stream table below each 2D site plan, with selectable endpoints, units and explicit reference-data provenance.
+- Keep mobile process-stream detail reachable inside its own horizontal scroll region.
+
+### Fixed
+
+- Remove the React render-phase state update from the 3D scene hover path.
+
 ## [0.02.013] - 2026-12-15
 
 ### Fixed

@@ -455,9 +455,54 @@ export function SitePlanView({ s }: { s: ViewState }) {
         })}
       </svg></div>
       <div className="ob-plan-legend"><span><i className="ob-plan-swatch mine"/>{lang === 'es' ? 'Minería' : 'Mining'}</span><span><i className="ob-plan-swatch process"/>{lang === 'es' ? 'Proceso' : 'Process'}</span><span><i className="ob-plan-swatch water"/>{lang === 'es' ? 'Agua/solución' : 'Water/solution'}</span>{s.scope === 'water-balance' && <span>{model.coreAssets.length} {lang === 'es' ? 'activos participantes en 8 áreas de planta' : 'participating assets across 8 plant areas'}</span>}<span>{lang === 'es' ? 'Los valores de referencia no son telemetría de sitio.' : 'Authored reference values are not site telemetry.'}</span></div>
+      {selectedArea && s.scope !== 'water-balance' && <AreaPlanFlowLedger s={s} model={model}/>}
       {s.scope === 'global' && <AreaPreview s={s} areaId={previewArea}/>}
     </div>
   </AtlasFrame>;
+}
+
+function AreaPlanFlowLedger({ s, model }: { s: ViewState; model: AreaModel }) {
+  const lang = useShellLang();
+  const flows = [
+    ...model.incoming.map((stream) => ({ stream, direction: 'in' as const })),
+    ...model.internalStreams.map((stream) => ({ stream, direction: 'area' as const })),
+    ...model.outgoing.map((stream) => ({ stream, direction: 'out' as const })),
+  ];
+  const assets = new Map(model.assets.map((asset) => [asset.id, asset]));
+  const label = (id: string) => `${id} · ${assets.get(id)?.name[lang] ?? id}`;
+  const title = lang === 'es' ? 'Corrientes de proceso del área' : 'Area process streams';
+  if (!flows.length) return <section className="ob-site-flow-ledger" aria-label={title} data-area-flow-ledger={model.scope}>
+    <div><span className="ob-eyebrow">{lang === 'es' ? 'CONTEXTO DE PROCESO' : 'PROCESS CONTEXT'}</span><h3>{title}</h3></div>
+    <p className="ob-area-empty">{lang === 'es' ? 'El contrato no define corrientes para esta área.' : 'The contract defines no streams for this area.'}</p>
+  </section>;
+  return <section className="ob-site-flow-ledger" aria-label={title} data-area-flow-ledger={model.scope}>
+    <div className="ob-site-flow-heading">
+      <div><span className="ob-eyebrow">{lang === 'es' ? 'CONTEXTO DE PROCESO' : 'PROCESS CONTEXT'}</span><h3>{title}</h3></div>
+      <span>{model.internalStreams.length} {lang === 'es' ? 'internas' : 'in-area'} · {model.incoming.length} {lang === 'es' ? 'entradas' : 'in'} · {model.outgoing.length} {lang === 'es' ? 'salidas' : 'out'}</span>
+    </div>
+    <div className="ob-site-flow-table-scroll" role="region" aria-label={lang === 'es' ? 'Tabla desplazable de corrientes' : 'Scrollable process stream table'} tabIndex={0}>
+      <table className="ob-site-flow-table">
+        <thead><tr>
+          <th scope="col">{lang === 'es' ? 'Dirección' : 'Direction'}</th>
+          <th scope="col">{lang === 'es' ? 'Material' : 'Material'}</th>
+          <th scope="col">{lang === 'es' ? 'Tasa de referencia' : 'Reference rate'}</th>
+          <th scope="col">{lang === 'es' ? 'Origen' : 'From'}</th>
+          <th scope="col" aria-label={lang === 'es' ? 'Dirección del flujo' : 'Flow direction'}></th>
+          <th scope="col">{lang === 'es' ? 'Destino' : 'To'}</th>
+          <th scope="col">{lang === 'es' ? 'Evidencia' : 'Evidence'}</th>
+        </tr></thead>
+        <tbody>{flows.map(({ stream, direction }) => <tr key={stream.id} data-stream-id={stream.id}>
+          <th scope="row"><span className={`ob-site-flow-direction ${direction}`}>{direction === 'area' ? (lang === 'es' ? 'INTERNA' : 'IN-AREA') : direction === 'in' ? (lang === 'es' ? 'ENTRADA' : 'IN') : (lang === 'es' ? 'SALIDA' : 'OUT')}</span></th>
+          <td>{streamMaterialLabel(stream.material, lang)}</td>
+          <td className="ob-site-flow-rate">{formatValue(stream.nominal, lang, 1)} <small>{stream.unit}</small></td>
+          <td><button className="ob-site-flow-asset" data-asset-id={stream.source} type="button" aria-label={`${lang === 'es' ? 'Seleccionar equipo' : 'Select equipment'} ${label(stream.source)}`} aria-pressed={s.selected === stream.source} onClick={() => s.onSelect(stream.source)}>{label(stream.source)}</button></td>
+          <td className="ob-site-flow-arrow" aria-hidden="true">→</td>
+          <td><button className="ob-site-flow-asset" data-asset-id={stream.target} type="button" aria-label={`${lang === 'es' ? 'Seleccionar equipo' : 'Select equipment'} ${label(stream.target)}`} aria-pressed={s.selected === stream.target} onClick={() => s.onSelect(stream.target)}>{label(stream.target)}</button></td>
+          <td className="ob-site-flow-evidence"><code>{stream.id}</code><small>{lang === 'es' ? 'tasa nominal; no es telemetría' : 'authored rate; not plant telemetry'}</small></td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+  </section>;
 }
 
 function EquipmentNode({ s, model, asset, position }: { s: ViewState; model: AreaModel; asset: Asset; position: XY }) {

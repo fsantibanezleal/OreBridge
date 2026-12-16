@@ -507,6 +507,8 @@
 @media(min-width:901px){
   [data-focus-shell] .ob-focus-drawing>.ob-view-surface{display:flex;flex:1 1 auto;flex-direction:column;height:100%;min-height:0;overflow:hidden}
   [data-focus-shell] .ob-focus-drawing>.ob-view-surface>.ob-view-content{display:flex;flex:1 1 auto;flex-direction:column;height:100%;min-height:0;overflow:hidden}
+  [data-focus-shell] .ob-focus-drawing>.ob-view-surface:has(.ob-site-flow-ledger){overflow:auto}
+  [data-focus-shell] .ob-focus-drawing>.ob-view-surface:has(.ob-site-flow-ledger)>.ob-view-content{flex:0 0 auto;height:auto;min-height:100%;overflow:visible}
   [data-focus-shell] .ob-atlas-view[data-view="schematic"]:not([data-scope="global"]){display:flex;flex:1 1 auto;flex-direction:column;width:100%;height:100%;min-height:0;overflow:hidden}
   [data-focus-shell] .ob-atlas-view[data-view="schematic"]:not([data-scope="global"])>.ob-process-kpis{display:none}
   [data-focus-shell] .ob-atlas-view[data-view="schematic"]:not([data-scope="global"])>.ob-area-inline-schematic{display:flex;flex:1 1 auto;flex-direction:column;width:100%;height:auto;min-height:0;overflow:hidden}
