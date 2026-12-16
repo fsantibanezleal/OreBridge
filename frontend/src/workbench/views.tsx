@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { useShellLang, PlotCard, useWorkbenchState } from '@fasl-work/caos-app-shell';
 import { UPlotChart } from '@fasl-work/caos-app-shell/chart';
 import type { Plant, Trace, EngineEvidence, Observation, SiteSample } from '../lib/contract.types';
@@ -19,10 +20,20 @@ export function DiagramView({s}:{s:ViewState}) {
 }
 function SiteTrends({s}:{s:ViewState}) {
  const lang=useShellLang(),key=useWorkbenchState()?.stateKey;
- const record=s.live?.find(r=>r.asset_id===s.selected)??s.history.flatMap(h=>h.records).reverse().find(r=>r.asset_id===s.selected);
- if(!record)return <PlotCard title={{en:'Site observations',es:'Observaciones de planta'}} lane="live" provenance="real" dataKey={key}><p>{lang==='es'?'Este equipo no tiene observaciones de la fuente configurada.':'This equipment has no observations from the configured source.'}</p></PlotCard>;
+ const [search,setSearch]=useSearchParams();
+ const observed=new Set([...(s.live??[]),...s.history.flatMap(h=>h.records)].filter(r=>r.asset_id===s.selected).map(r=>r.tag_id));
+ const tags=s.plant.tags.filter(t=>t.asset_id===s.selected&&observed.has(t.tag_id));
+ const tag=tags.find(t=>t.tag_id===search.get('tag'))??tags[0];
+ const current=tag?s.live?.find(r=>r.tag_id===tag.tag_id&&r.asset_id===s.selected):undefined;
+ const value=current?liveValue(current,s.now,s.plant):null;
  const start=s.history[0]?.receivedAt??s.now;
- return <PlotCard fill title={{en:record.tag_id,es:record.tag_id}} lane="live" provenance="real" dataKey={key}><div className="ob-fill"><p className="ob-note">{lang==='es'?'Historial de esta conexión; las fuentes ausentes o inválidas dejan huecos.':'History from this connection; missing or invalid source values leave gaps.'}</p>{s.history.length<2?<p>{lang==='es'?'Esperando la segunda observación.':'Waiting for the second observation.'}</p>:<UPlotChart height="fill" title={{en:'Site source history',es:'Historia de la fuente'}} x={{values:s.history.map(h=>(h.receivedAt-start)/1000),label:{en:'Elapsed receipt time',es:'Tiempo desde recepción inicial'},unit:'s'}} y={{label:{en:record.tag_id,es:record.tag_id},unit:record.unit}} series={[{label:{en:record.tag_id,es:record.tag_id},values:s.history.map(h=>{const r=h.records.find(r=>r.tag_id===record.tag_id&&r.unit===record.unit);return r?(liveValue(r,h.receivedAt,s.plant)??null):null;}),color:'--color-accent'}]}/>}</div></PlotCard>;
+ if(!tag)return <PlotCard title={{en:'Site observations',es:'Observaciones de planta'}} lane="live" provenance="real" dataKey={key}><p>{lang==='es'?'Este equipo no tiene observaciones de la fuente configurada.':'This equipment has no observations from the configured source.'}</p></PlotCard>;
+ const time=current?(current.freshness_basis==='server'?current.server_time:current.source_time):null;
+ return <PlotCard fill title={{en:tag.tag_id,es:tag.tag_id}} lane="live" provenance="real" dataKey={key}><div className="ob-fill">
+ <label className="ob-control">{lang==='es'?'Variable observada':'Observed variable'}<select aria-label={lang==='es'?'Variable observada':'Observed variable'} value={tag.tag_id} onChange={e=>{const id=e.target.value;setSearch(previous=>{const next=new URLSearchParams(previous);next.set('tag',id);return next;},{replace:false});}}>{tags.map(t=><option key={t.tag_id} value={t.tag_id}>{t.label[lang]} · {t.tag_id} · {t.unit}</option>)}</select></label>
+ <p className="ob-note">{formatValue(value,lang)} {tag.unit} · {value===null?(lang==='es'?'No disponible':'Unavailable'):(lang==='es'?'Calidad válida':'Good quality')} · {time??(lang==='es'?'Sin hora vigente':'No freshness time')}</p>
+ <p className="ob-note">{lang==='es'?'Historial de esta conexión; las fuentes ausentes o inválidas dejan huecos.':'History from this connection; missing or invalid source values leave gaps.'}</p>
+ {s.history.length<2?<p>{lang==='es'?'Esperando la segunda observación.':'Waiting for the second observation.'}</p>:<UPlotChart key={tag.tag_id} height="fill" title={{en:'Site source history',es:'Historia de la fuente'}} x={{values:s.history.map(h=>(h.receivedAt-start)/1000),label:{en:'Elapsed receipt time',es:'Tiempo desde recepción inicial'},unit:'s'}} y={{label:tag.label,unit:tag.unit}} series={[{label:tag.label,values:s.history.map(h=>{const r=h.records.find(r=>r.tag_id===tag.tag_id&&r.unit===tag.unit&&r.asset_id===s.selected);return r?liveValue(r,h.receivedAt,s.plant):null;}),color:'--color-accent'}]}/>}</div></PlotCard>;
 }
 export function TrendsView({s}:{s:ViewState}) { if(s.live!==null)return <SiteTrends s={s}/>;return <ReplayTrends s={s}/>;}
 function ReplayTrends({s}:{s:ViewState}) {
