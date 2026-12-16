@@ -1,0 +1,322 @@
+{
+  "schema": "orebridge.gateway-browser-screen/v1",
+  "harness_sha": "1648fb72cd07ecc4b19a9bf536b7ecdfc9337091",
+  "build": "e3b943222466d7c806f950293dbb56008f96d9ac",
+  "preview_build": {
+    "version": "0.02.057",
+    "sha": "e3b943222466d7c806f950293dbb56008f96d9ac",
+    "built": "2026-12-16T16:23:11.910Z"
+  },
+  "harness_sha256": {
+    "scripts/measure_live_browser.py": "3a2c51e42d4a5a93e038fba96c09143e14c9ba41349432679422c5342e4d79e2",
+    "frontend/scripts/measure-live-browser.mjs": "e41606f5cedb5c321b86231a861ad79723e50abc71d9ced63af8ec85cac9c276"
+  },
+  "classification": "local synthetic diagnostic only",
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "logical_cpus": 32,
+    "host_cpu_percent": {
+      "p50": 19.4,
+      "p95": 33.0,
+      "p99": 35.32,
+      "max": 35.9
+    }
+  },
+  "protocol": {
+    "source_hz": 10.0,
+    "source_ticks": 103,
+    "tags": 16,
+    "assets": 36,
+    "streams": 47,
+    "transport": "loopback OPC UA and authenticated HTTP",
+    "source_data": "synthetic",
+    "site_capacity_qualified": false
+  },
+  "browser": {
+    "schema": "orebridge.live-browser-screen/v1",
+    "classification": "local simulator diagnostic, not field capacity acceptance",
+    "browser": "153.0.8010.12",
+    "node": "v24.14.1",
+    "os": "Windows 11 Pro",
+    "logicalCpus": 32,
+    "memoryBytes": 51250061312,
+    "viewport": [
+      1440,
+      900
+    ],
+    "jsHeapBytes": 10600000,
+    "durationSeconds": 5,
+    "appPollSeconds": 0.1,
+    "responses": 50,
+    "rendered": 50,
+    "repeated": 0,
+    "skipped": 0,
+    "unrendered": 0,
+    "errors": [],
+    "samples": [
+      {
+        "sequence": 1797438485575615,
+        "sourceToVisibleMs": 75,
+        "responseToVisibleMs": 49.960199999999986
+      },
+      {
+        "sequence": 1797438485681824,
+        "sourceToVisibleMs": 33,
+        "responseToVisibleMs": 7.6574999999998
+      },
+      {
+        "sequence": 1797438485767692,
+        "sourceToVisibleMs": 11,
+        "responseToVisibleMs": 5.807099999999991
+      },
+      {
+        "sequence": 1797438485867063,
+        "sourceToVisibleMs": 47,
+        "responseToVisibleMs": 38.92189999999982
+      },
+      {
+        "sequence": 1797438485969053,
+        "sourceToVisibleMs": 27,
+        "responseToVisibleMs": 5.401600000000144
+      },
+      {
+        "sequence": 1797438486068184,
+        "sourceToVisibleMs": 19,
+        "responseToVisibleMs": 8.917500000000473
+      },
+      {
+        "sequence": 1797438486166994,
+        "sourceToVisibleMs": 12,
+        "responseToVisibleMs": 3.6431000000002314
+      },
+      {
+        "sequence": 1797438486267261,
+        "sourceToVisibleMs": 20,
+        "responseToVisibleMs": 7.171900000000278
+      },
+      {
+        "sequence": 1797438486371996,
+        "sourceToVisibleMs": 12,
+        "responseToVisibleMs": 5.552499999999782
+      },
+      {
+        "sequence": 1797438486466986,
+        "sourceToVisibleMs": 10,
+        "responseToVisibleMs": 5.0987999999997555
+      },
+      {
+        "sequence": 1797438486574777,
+        "sourceToVisibleMs": 28,
+        "responseToVisibleMs": 6.336100000000442
+      },
+      {
+        "sequence": 1797438486682056,
+        "sourceToVisibleMs": 11,
+        "responseToVisibleMs": 5.7193999999999505
+      },
+      {
+        "sequence": 1797438486765226,
+        "sourceToVisibleMs": 11,
+        "responseToVisibleMs": 6.290099999999256
+      },
+      {
+        "sequence": 1797438486865800,
+        "sourceToVisibleMs": 29,
+        "responseToVisibleMs": 3.1238000000003012
+      },
+      {
+        "sequence": 1797438486967894,
+        "sourceToVisibleMs": 38,
+        "responseToVisibleMs": 3.126800000000003
+      },
+      {
+        "sequence": 1797438487066864,
+        "sourceToVisibleMs": 19,
+        "responseToVisibleMs": 9.19669999999951
+      },
+      {
+        "sequence": 1797438487165372,
+        "sourceToVisibleMs": 40,
+        "responseToVisibleMs": 5.118999999999687
+      },
+      {
+        "sequence": 1797438487264258,
+        "sourceToVisibleMs": 27,
+        "responseToVisibleMs": 5.804200000000492
+      },
+      {
+        "sequence": 1797438487368127,
+        "sourceToVisibleMs": 11,
+        "responseToVisibleMs": 5.035799999999654
+      },
+      {
+        "sequence": 1797438487467361,
+        "sourceToVisibleMs": 12,
+        "responseToVisibleMs": 6.316400000000613
+      },
+      {
+        "sequence": 1797438487580553,
+        "sourceToVisibleMs": 28,
+        "responseToVisibleMs": 5.313300000000709
+      },
+      {
+        "sequence": 1797438487663083,
+        "sourceToVisibleMs": 11,
+        "responseToVisibleMs": 6.04989999999998
+      },
+      {
+        "sequence": 1797438487765574,
+        "sourceToVisibleMs": 12,
+        "responseToVisibleMs": 6.359699999999975
+      },
+      {
+        "sequence": 1797438487864907,
+        "sourceToVisibleMs": 13,
+        "responseToVisibleMs": 6.258499999999913
+      },
+      {
+        "sequence": 1797438487976913,
+        "sourceToVisibleMs": 24,
+        "responseToVisibleMs": 5.649199999999837
+      },
+      {
+        "sequence": 1797438488064975,
+        "sourceToVisibleMs": 18,
+        "responseToVisibleMs": 4.185599999999795
+      },
+      {
+        "sequence": 1797438488166980,
+        "sourceToVisibleMs": 11,
+        "responseToVisibleMs": 5.698899999999412
+      },
+      {
+        "sequence": 1797438488264268,
+        "sourceToVisibleMs": 10,
+        "responseToVisibleMs": 5.3992000000007465
+      },
+      {
+        "sequence": 1797438488367170,
+        "sourceToVisibleMs": 11,
+        "responseToVisibleMs": 6.348100000000159
+      },
+      {
+        "sequence": 1797438488466187,
+        "sourceToVisibleMs": 8,
+        "responseToVisibleMs": 3.573699999999917
+      },
+      {
+        "sequence": 1797438488579152,
+        "sourceToVisibleMs": 41,
+        "responseToVisibleMs": 4.929299999999785
+      },
+      {
+        "sequence": 1797438488667739,
+        "sourceToVisibleMs": 11,
+        "responseToVisibleMs": 6.276600000000144
+      },
+      {
+        "sequence": 1797438488765233,
+        "sourceToVisibleMs": 13,
+        "responseToVisibleMs": 5.8375999999998385
+      },
+      {
+        "sequence": 1797438488868838,
+        "sourceToVisibleMs": 12,
+        "responseToVisibleMs": 5.720400000000154
+      },
+      {
+        "sequence": 1797438488974308,
+        "sourceToVisibleMs": 43,
+        "responseToVisibleMs": 9.07470000000012
+      },
+      {
+        "sequence": 1797438489066341,
+        "sourceToVisibleMs": 20,
+        "responseToVisibleMs": 6.682699999999386
+      },
+      {
+        "sequence": 1797438489167119,
+        "sourceToVisibleMs": 12,
+        "responseToVisibleMs": 7.396900000000642
+      },
+      {
+        "sequence": 1797438489267685,
+        "sourceToVisibleMs": 10,
+        "responseToVisibleMs": 5.749499999999898
+      },
+      {
+        "sequence": 1797438489364564,
+        "sourceToVisibleMs": 11,
+        "responseToVisibleMs": 5.90059999999994
+      },
+      {
+        "sequence": 1797438489465119,
+        "sourceToVisibleMs": 11,
+        "responseToVisibleMs": 4.918500000000677
+      },
+      {
+        "sequence": 1797438489561484,
+        "sourceToVisibleMs": 11,
+        "responseToVisibleMs": 5.5634000000000015
+      },
+      {
+        "sequence": 1797438489666582,
+        "sourceToVisibleMs": 9,
+        "responseToVisibleMs": 4.912800000000061
+      },
+      {
+        "sequence": 1797438489778461,
+        "sourceToVisibleMs": 36,
+        "responseToVisibleMs": 4.983400000000074
+      },
+      {
+        "sequence": 1797438489866249,
+        "sourceToVisibleMs": 26,
+        "responseToVisibleMs": 5.169200000000274
+      },
+      {
+        "sequence": 1797438489971842,
+        "sourceToVisibleMs": 34,
+        "responseToVisibleMs": 5.646099999999933
+      },
+      {
+        "sequence": 1797438490066941,
+        "sourceToVisibleMs": 33,
+        "responseToVisibleMs": 6.8771999999999025
+      },
+      {
+        "sequence": 1797438490177421,
+        "sourceToVisibleMs": 11,
+        "responseToVisibleMs": 5.838200000000143
+      },
+      {
+        "sequence": 1797438490268893,
+        "sourceToVisibleMs": 29,
+        "responseToVisibleMs": 6.37329999999929
+      },
+      {
+        "sequence": 1797438490366176,
+        "sourceToVisibleMs": 30,
+        "responseToVisibleMs": 5.805200000000696
+      },
+      {
+        "sequence": 1797438490474199,
+        "sourceToVisibleMs": 27,
+        "responseToVisibleMs": 6.188799999999901
+      }
+    ],
+    "sourceToVisibleMs": {
+      "p50": 13,
+      "p95": 43,
+      "p99": 75,
+      "max": 75
+    },
+    "responseToVisibleMs": {
+      "p50": 5.804200000000492,
+      "p95": 9.19669999999951,
+      "p99": 49.960199999999986,
+      "max": 49.960199999999986
+    }
+  }
+}
