@@ -75,18 +75,23 @@
 .ob-site-flow-heading{display:flex;align-items:end;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
 .ob-site-flow-heading h3,.ob-site-flow-ledger>div:first-child h3{margin:.15rem 0 0;font-size:1rem}
 .ob-site-flow-heading>span{color:var(--color-fg-subtle);font-size:.72rem;font-variant-numeric:tabular-nums}
-.ob-site-flow-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:.55rem}
-.ob-site-flow-card{display:grid;gap:.45rem;min-width:0;padding:.6rem .65rem;border:1px solid var(--color-border);border-left:3px solid var(--color-accent);border-radius:6px;background:var(--color-surface-2)}
-.ob-site-flow-card.in{border-left-color:#39a8c8}.ob-site-flow-card.out{border-left-color:#9a806b}
-.ob-site-flow-card-head{display:flex;align-items:center;gap:.45rem;min-width:0;color:var(--color-fg-subtle);font-size:.72rem}
-.ob-site-flow-card-head>span:nth-child(2){min-width:0;flex:1;color:var(--color-fg);font-weight:600}
-.ob-site-flow-card-head>strong{flex:0 0 auto;color:var(--color-fg);font:650 .76rem var(--font-mono,monospace);font-variant-numeric:tabular-nums}
-.ob-site-flow-card-head>strong small{color:var(--color-fg-subtle);font:500 .67rem var(--font-sans,system-ui)}
-.ob-site-flow-endpoints{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:.35rem;color:var(--color-fg-faint);font-size:.68rem}
-.ob-site-flow-endpoints button{min-width:0;padding:.3rem .4rem;border:1px solid var(--color-border);border-radius:5px;background:var(--color-surface);color:var(--color-fg);font:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer}
-.ob-site-flow-endpoints button[aria-pressed="true"]{border-color:var(--color-accent);background:var(--color-accent-soft);font-weight:650}
-.ob-site-flow-endpoints button:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
-.ob-site-flow-source{color:var(--color-fg-subtle);font-size:.63rem;line-height:1.4}
+.ob-site-flow-table-scroll{max-width:100%;overflow:auto;border:1px solid var(--color-border);border-radius:5px;overscroll-behavior:contain;scrollbar-width:thin}
+.ob-site-flow-table{width:100%;min-width:910px;border-collapse:collapse;font-size:.7rem}
+.ob-site-flow-table th,.ob-site-flow-table td{padding:.43rem .5rem;border-bottom:1px solid var(--color-border);text-align:left;vertical-align:middle}
+.ob-site-flow-table thead th{position:sticky;top:0;background:var(--color-surface-2);color:var(--color-fg-subtle);font-size:.63rem;font-weight:650;letter-spacing:.035em}
+.ob-site-flow-table tbody tr:last-child th,.ob-site-flow-table tbody tr:last-child td{border-bottom:0}
+.ob-site-flow-direction{display:inline-block;min-width:4.4rem;color:var(--color-fg-subtle);font-size:.61rem;font-weight:700;letter-spacing:.035em}
+.ob-site-flow-direction.in{color:#087fa2}.ob-site-flow-direction.out{color:#8a654c}.ob-site-flow-direction.area{color:var(--color-accent)}
+.ob-site-flow-rate{white-space:nowrap;color:var(--color-fg);font:650 .72rem var(--font-mono,monospace);font-variant-numeric:tabular-nums}
+.ob-site-flow-rate small{color:var(--color-fg-subtle);font:500 .65rem var(--font-sans,system-ui)}
+.ob-site-flow-asset{padding:0;border:0;background:transparent;color:var(--color-fg);font:inherit;text-align:left;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--color-accent) 45%,transparent);text-underline-offset:2px;cursor:pointer}
+.ob-site-flow-asset[aria-pressed="true"]{color:var(--color-accent);font-weight:700;text-decoration-color:currentColor}
+.ob-site-flow-asset:focus-visible,.ob-site-flow-table-scroll:focus-visible{outline:2px solid var(--color-accent);outline-offset:-2px}
+.ob-site-flow-arrow{color:var(--color-fg-faint);text-align:center!important}
+.ob-site-flow-evidence{min-width:130px;color:var(--color-fg-subtle);font-size:.61rem}
+.ob-site-flow-evidence code,.ob-site-flow-evidence small{display:block}
+.ob-site-flow-evidence code{color:var(--color-fg);font:600 .62rem var(--font-mono,monospace)}
+.ob-site-flow-evidence small{margin-top:.12rem;line-height:1.3}
 .ob-view-surface:has(.ob-site-flow-ledger){height:100%;min-height:0;overflow:auto;overscroll-behavior:contain}
 .ob-focus-layout .ob-explorer-stage{height:100%;min-height:0;overflow:auto;border:0;border-radius:0;background:transparent}
 .ob-focus-layout .ob-plot-layout{height:100%;min-height:0;padding:0}

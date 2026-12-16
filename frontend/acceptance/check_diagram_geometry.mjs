@@ -115,29 +115,33 @@ try {
         const ledgerResult = await ledger.evaluate((root) => {
           const plan = document.querySelector('.ob-site-plan');
           const region = plan?.closest('.ob-diagram-scroll');
-          const cards = [...root.querySelectorAll('[data-stream-id]')];
+          const table = root.querySelector('.ob-site-flow-table');
+          const rows = [...root.querySelectorAll('.ob-site-flow-table tbody tr[data-stream-id]')];
+          const tableScroll = root.querySelector('.ob-site-flow-table-scroll');
           return {
-            count: cards.length,
-            ids: cards.map((card) => card.getAttribute('data-stream-id')),
-            provenance: cards.every((card) => /not plant telemetry|no es telemetría/i.test(card.querySelector('.ob-site-flow-source')?.textContent ?? '')),
-            endpoints: cards.every((card) => card.querySelectorAll('.ob-site-flow-endpoints button').length === 2),
+            table: !!table,
+            count: rows.length,
+            ids: rows.map((row) => row.getAttribute('data-stream-id')),
+            provenance: rows.every((row) => /not plant telemetry|no es telemetría/i.test(row.querySelector('.ob-site-flow-evidence')?.textContent ?? '')),
+            endpoints: rows.every((row) => row.querySelectorAll('button[data-asset-id]').length === 2),
             belowPlan: !!plan && !!region && root.getBoundingClientRect().top >= region.getBoundingClientRect().bottom - 1,
             width: root.getBoundingClientRect().width,
             scrollWidth: root.scrollWidth,
+            mobileTableScroll: innerWidth > 900 || !!tableScroll && getComputedStyle(tableScroll).overflowX === 'auto' && tableScroll.scrollWidth > tableScroll.clientWidth,
           };
         });
         const expectedIds = new Set(expectedStreams.map(({ id }) => id));
-        if (ledgerResult.count !== expectedIds.size || ledgerResult.ids.some((id) => !expectedIds.has(id)) || !ledgerResult.provenance || !ledgerResult.endpoints || !ledgerResult.belowPlan || ledgerResult.scrollWidth > ledgerResult.width + 1) {
+        if (!ledgerResult.table || ledgerResult.count !== expectedIds.size || ledgerResult.ids.some((id) => !expectedIds.has(id)) || !ledgerResult.provenance || !ledgerResult.endpoints || !ledgerResult.belowPlan || !ledgerResult.mobileTableScroll || ledgerResult.scrollWidth > ledgerResult.width + 1) {
           errors.push(`${language}/${area}/site-plan: stream detail does not match the canonical graph or is obscured (${JSON.stringify(ledgerResult)})`);
         }
-        const endpoints = await ledger.locator('.ob-site-flow-endpoints button').all();
+        const endpoints = await ledger.locator('.ob-site-flow-asset').all();
         let endpoint;
         for (const candidate of endpoints) {
-          const id = (await candidate.innerText()).split(' · ')[0];
+          const id = await candidate.getAttribute('data-asset-id');
           if (areaAssetIds[area].includes(id)) { endpoint = candidate; break; }
         }
         if (!endpoint) throw new Error(`${language}/${area}: no selectable in-area stream endpoint`);
-        const selectedId = (await endpoint.innerText()).split(' · ')[0];
+        const selectedId = await endpoint.getAttribute('data-asset-id');
         await endpoint.click();
         const selected = await page.locator('.ob-site-plan .ob-plan-asset-dot[aria-pressed="true"]').count();
         const inspectorId = await page.locator('.ob-asset-inspector').first().getAttribute('data-asset-inspector').catch(() => null);
