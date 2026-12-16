@@ -124,3 +124,11 @@ The definition follows the mass-pull ratio described in
 [Fundamentals for the understanding of process development](https://dokumente.ub.tu-clausthal.de/servlets/MCRFileNodeServlet/clausthal_derivate_00002093/Db%20115586.pdf#page=32).
 Unit checks cover missing, stale, skewed and incompatible observations.
 The loopback OPC UA browser journey checks the rendered value and source label.
+
+### Observed flotation WLS
+
+The browser uses the single-equation equal-weight projection of
+`weighted_reconcile`. The shared reference cases are checked with
+`python scripts/check_live_wls_parity.py` in the pipeline environment.
+Frontend tests verify conservation, nonnegative-domain refusal and parity.
+The loopback OPC UA journey checks the measured and estimated table.

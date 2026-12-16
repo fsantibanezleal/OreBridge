@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import graph from '../../../data/derived/plant.json';
+import wlsReference from '../../../tests/fixtures/live_wls.json';
 import type { Observation, Plant } from '../lib/contract.types';
-import { LIVE_BALANCES, flotationMassPull, liveBalance } from './live-balance';
+import { LIVE_BALANCES, flotationMassPull, flotationReconciliation, liveBalance } from './live-balance';
 
 const plant = graph as Plant;
 const now = Date.parse('2026-12-16T12:00:00Z');
@@ -51,5 +52,31 @@ describe('observed flotation mass pull', () => {
       .toEqual({ state: 'unavailable', reason: 'invalid' });
     expect(flotationMassPull([solids[0], { ...solids[1], server_time: new Date(now - 6000).toISOString() }], plant, now))
       .toEqual({ state: 'unavailable', reason: 'skew' });
+  });
+});
+
+describe('observed flotation WLS', () => {
+  it('matches the independent Python weighted solver on admissible reference cases', () => {
+    for (const example of wlsReference.cases) {
+      const rows = ['FL1.feed', 'FL1.concentrate', 'FL1.tailings']
+        .map((id, index) => observation(id, example.measured[index]));
+      const result = flotationReconciliation(rows, plant, now);
+      if (!example.admissible) {
+        expect(result).toEqual({ state: 'unavailable', reason: 'outside-domain' });
+      } else {
+        expect(result.state).toBe('available');
+        if (result.state !== 'available') throw Error('Expected WLS estimate');
+        result.estimates.forEach((value, i) => expect(value).toBeCloseTo(example.projected[i], 9));
+        expect(result.estimates[0] - result.estimates[1] - result.estimates[2]).toBeCloseTo(0, 9);
+        expect(result.measured).toEqual(example.measured);
+      }
+    }
+  });
+
+  it('adversarial: refuses missing and stale WLS observations without substituting estimates', () => {
+    expect(flotationReconciliation(solids.slice(0, 2), plant, now))
+      .toEqual({ state: 'unavailable', reason: 'missing' });
+    expect(flotationReconciliation(solids, plant, now + 16000))
+      .toEqual({ state: 'unavailable', reason: 'invalid' });
   });
 });
