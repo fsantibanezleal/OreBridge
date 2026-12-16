@@ -111,3 +111,16 @@ Per-tag refusal codes are tested against gateway validation and the browser Focu
 ### Area-aware 3D framing
 
 The camera fits the projected corners of occupied equipment boxes at the current viewport aspect ratio. Elongated areas use an oblique direction across the circuit. Overview and top view recompute their fit independently. Unit tests cover portrait and landscape projection, camera nonmutation, and long-axis orientation. Browser review on the local production build covered leach, water, global and mobile views. Site geometry remains reference geometry.
+
+### Observed flotation mass pull
+
+For FL1, the read-only workspace divides concentrate dry-solids flow by feed
+dry-solids flow and multiplies by 100. Both observations must have matching
+asset and units, pass freshness and quality validation, and fall within the
+five-second alignment window. Zero feed and ratios outside the 0–100% display
+range are refused. Copper recovery requires assays and is not inferred.
+
+The definition follows the mass-pull ratio described in
+[Fundamentals for the understanding of process development](https://dokumente.ub.tu-clausthal.de/servlets/MCRFileNodeServlet/clausthal_derivate_00002093/Db%20115586.pdf#page=32).
+Unit checks cover missing, stale, skewed and incompatible observations.
+The loopback OPC UA browser journey checks the rendered value and source label.
