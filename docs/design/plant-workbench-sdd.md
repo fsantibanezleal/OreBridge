@@ -181,6 +181,7 @@ The illustrative defaults are 10, 2 and 10. The optional `sigma` query accepts
 three finite values between 0.000001 and 1000000. Results include normalized
 residuals, iteration count and convergence status. The browser checks parameters,
 snapshot identity and numerical agreement before showing gateway provenance.
+An estimate that fails to converge within the iteration limit is unavailable.
 The browser reference remains separately labeled when gateway evidence is absent.
 The workbench requests gateway reconciliation only while the FL1 engine evidence
 view is selected. Other views request observations alone to limit solver load.

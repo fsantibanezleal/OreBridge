@@ -83,6 +83,12 @@ describe('observed flotation WLS', () => {
 });
 
 describe('observed flotation Huber reconciliation', () => {
+  it('refuses a solution that exceeds the iteration budget', () => {
+    const rows = ['FL1.feed', 'FL1.concentrate', 'FL1.tailings']
+      .map((id, i) => observation(id, [4045.502, 0.4541, 0.0456][i]));
+    expect(flotationHuber(rows, plant, now, [0.2331, 0.2829, 0.2266]))
+      .toEqual({ state: 'unavailable', reason: 'solver-unavailable' });
+  });
   it('matches Python TASC with unequal uncertainties and conserves solids', () => {
     for (const example of huberReference) {
       const rows = ['FL1.feed', 'FL1.concentrate', 'FL1.tailings']
