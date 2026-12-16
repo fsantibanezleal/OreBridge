@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gatewayConnectionLabel, gatewayConnectionTransition, readGatewayAlarms, readGatewayHistory, readGatewayObservations, readGatewaySnapshot, snapshotConnectionEvent } from './gateway';
+import { gatewayConnectionLabel, gatewayConnectionTransition, historyWindowFromReceipt, readGatewayAlarms, readGatewayHistory, readGatewayObservations, readGatewaySnapshot, snapshotConnectionEvent } from './gateway';
 import type { Observation } from '../lib/contract.types';
 
 const record = {
@@ -31,6 +31,17 @@ it('rejects alarm events outside the graph and preserves unknown initial coverag
     await expect(readGatewayAlarms({...request,fetcher:async()=>response(invalid)})).rejects.toThrow();
   }
   await expect(readGatewayAlarms({...request,fetcher:async()=>response({...payload,refresh:'complete',incomplete:false})})).resolves.toBeTruthy();
+});
+
+it('uses gateway time for history when the browser clock is ahead', () => {
+  const receipt = '2026-12-15T00:00:00Z';
+  const now = Date.parse(receipt) + 1500;
+  const {start, end} = historyWindowFromReceipt(receipt, now);
+  expect(end.toISOString()).toBe('2026-12-15T00:00:00.000Z');
+  expect(end.getTime() - start.getTime()).toBe(3600000);
+  for (const invalid of ['2026-12-15T00:00:00', 'invalid', '2026-12-15T00:01:00Z', '2026-12-14T23:59:00Z']) {
+    expect(() => historyWindowFromReceipt(invalid, now)).toThrow();
+  }
 });
 
 it('binds historian samples to the requested graph, tag, unit and time window', async () => {
