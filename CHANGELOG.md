@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.057] - 2026-12-16
+
+- Execute flotation reconciliation only when its evidence view is selected.
+
 ## [0.02.056] - 2026-12-16
 
 - Add bounded configurable gateway polling and measure browser delivery at selected intervals.

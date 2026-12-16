@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gatewayConnectionLabel, gatewayConnectionTransition, readGatewayObservations, snapshotConnectionEvent } from './gateway';
+import { gatewayConnectionLabel, gatewayConnectionTransition, readGatewayObservations, readGatewaySnapshot, snapshotConnectionEvent } from './gateway';
 import type { Observation } from '../lib/contract.types';
 
 const record = {
@@ -20,6 +20,19 @@ function response(payload: unknown): Response {
 }
 
 describe('read-only gateway snapshot contract', () => {
+  it('requests solver work only when analysis is explicitly enabled', async () => {
+    const urls: string[] = [];
+    const fetcher: typeof fetch = async input => {
+      urls.push(String(input));
+      return response({ schema: 'orebridge.observations/v1', source: 'site-opc-ua', graph_revision: 'rev-1', records: [record] });
+    };
+    const request = { url: 'https://gateway.example', token: 'test-token', graphRevision: 'rev-1', fetcher };
+    await readGatewaySnapshot({ ...request, includeAnalysis: false });
+    await readGatewaySnapshot({ ...request, includeAnalysis: true, huberSigma: [4, 2, 10] });
+    expect(new URL(urls[0]).search).toBe('');
+    expect(new URL(urls[1]).searchParams.get('analysis')).toBe('flotation');
+    expect(new URL(urls[1]).searchParams.get('sigma')).toBe('4,2,10');
+  });
   it('requires at least one validated observation before declaring the source usable', () => {
     const good = record as Observation;
     const bad: Observation = { ...good, value: null, quality: 'bad' };
