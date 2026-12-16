@@ -22,13 +22,16 @@ type AlignedResult = { state: 'available'; times: number[]; values: number[] }
 function alignedFlows(ids: readonly string[], asset: string, unit: string, records: Observation[], plant: Plant, now: number): AlignedResult {
   const values: number[] = [], times: number[] = [];
   let basis: string | undefined;
+  let sequence: number | undefined;
   for (const id of ids) {
     const matches = records.filter(r => r.tag_id === id);
     if (!matches.length) return { state: 'unavailable', reason: 'missing' };
     if (matches.length !== 1) return { state: 'unavailable', reason: 'invalid' };
     const record = matches[0];
     if (basis !== undefined && record.freshness_basis !== basis) return { state: 'unavailable', reason: 'invalid' };
+    if (sequence !== undefined && record.sequence !== sequence) return { state: 'unavailable', reason: 'invalid' };
     basis = record.freshness_basis;
+    sequence = record.sequence;
     const value = liveValue(record, now, plant);
     const time = Date.parse((record.freshness_basis === 'server' ? record.server_time : record.source_time) ?? '');
     if (record.asset_id !== asset || record.unit !== unit || value === null || !Number.isFinite(time)) {
