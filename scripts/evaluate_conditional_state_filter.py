@@ -24,7 +24,7 @@ CAL = tuple(range(162000, 162032))
 TEST = tuple(range(163000, 163016))
 
 
-def run(root):
+def run(root, native_library=None):
     if len(set(FIT + CAL + TEST + tuple(facd.FIT_SEEDS) + tuple(facd.CALIBRATION_SEEDS)
                + tuple(facd.TEST_SEEDS))) != sum(map(len, (FIT, CAL, TEST, facd.FIT_SEEDS,
                                                          facd.CALIBRATION_SEEDS, facd.TEST_SEEDS))):
@@ -36,9 +36,21 @@ def run(root):
     with threadpool_limits(limits=1):
         hgb, supervised, manifest = load_models(root)
         supported = np.array([m is not None for m in supervised['estimators']])
+        native = None
+        if native_library:
+            from pipeline.stages.native_facd import NativeFACD
+            native = NativeFACD(supervised['estimators'], native_library)
+
+        def predict(case):
+            if native is None:
+                return facd.score(supervised, case)[0]
+            values = facd.finite_history(np.where(case.valid, case.observed, np.nan))
+            features = facd.features(values, case.valid, supervised['center'], supervised['scale'])
+            return native.predict(features)
+
         counts = csf.Counts(len(supported))
         for case in cases(FIT):
-            probs, _ = facd.score(supervised, case)
+            probs = predict(case)
             valid = case.valid & supported[None, :]
             valid[:facd.WARMUP] = False
             counts.add(probs, valid, case.fault)
@@ -46,7 +58,7 @@ def run(root):
         pools = {name: [] for name in ('conditional', 'independent')}
         for seed in CAL:
             case = generate(family='healthy', seed=seed)
-            probs, _ = facd.score(supervised, case)
+            probs = predict(case)
             valid = case.valid & supported[None, :]
             for name in pools:
                 scores = csf.score(model, probs, valid, independent=name == 'independent')
@@ -57,7 +69,7 @@ def run(root):
             innovations = _batch_innovations(hgb, batch)
             for case, innovation in zip(batch, innovations, strict=True):
                 tick = time.perf_counter()
-                probs, _ = facd.score(supervised, case)
+                probs = predict(case)
                 filter_tick = time.perf_counter()
                 valid = case.valid & supported[None, :]
                 candidate = csf.score(model, probs, valid)
@@ -83,6 +95,8 @@ def run(root):
     return {'schema': 'orebridge.conditional-state-filter/v1', 'classification': 'synthetic research only',
             'source_sha256': hashlib.sha256((ROOT / 'data-pipeline/pipeline/stages/conditional_state_filter.py').read_bytes()).hexdigest(),
             'runner_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+            'native_library_sha256': hashlib.sha256(Path(native_library).read_bytes()).hexdigest() if native_library else None,
+            'inference_backend': 'native-numeric' if native_library else 'sklearn',
             'facd_sha256': manifest['facd_model_file_sha256'], 'forecast_sha256': manifest['checkpoint_sha256'],
             'fit_seeds': list(FIT), 'calibration_seeds': list(CAL), 'test_seeds': list(TEST),
             'thresholds': thresholds, 'aggregate': aggregate, 'paired': paired, 'rows': rows,
@@ -96,8 +110,9 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--models-root', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--native-library', type=Path)
     args = parser.parse_args()
-    result = run(args.models_root)
+    result = run(args.models_root, args.native_library)
     with args.output.open('x', encoding='utf-8') as output:
         json.dump(result, output, separators=(',', ':'), allow_nan=False)
         output.write('\n')
