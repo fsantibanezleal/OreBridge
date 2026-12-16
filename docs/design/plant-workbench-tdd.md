@@ -107,3 +107,7 @@ regression and browser-safe integer tests cover restart ordering. Run
 with the API environment, plus the local browser journey after building.
 
 Per-tag refusal codes are tested against gateway validation and the browser Focus inspector. Mixed snapshots retain valid records while rejected values remain unavailable.
+
+### Area-aware 3D framing
+
+The camera fits the projected corners of occupied equipment boxes at the current viewport aspect ratio. Elongated areas use an oblique direction across the circuit. Overview and top view recompute their fit independently. Unit tests cover portrait and landscape projection, camera nonmutation, and long-axis orientation. Browser review on the local production build covered leach, water, global and mobile views. Site geometry remains reference geometry.
