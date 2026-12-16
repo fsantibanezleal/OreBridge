@@ -263,3 +263,5 @@ The prospective confirmation in `docs/research/32_cardinality_confirmation.md` f
 The fault-aware calibration in `docs/research/33_fault_aware_calibration.md` failed the absolute FPR gate on its fresh test block. Its independently checked evidence is research-only.
 
 The seed-block risk calibration in `docs/research/34_seed_block_risk_calibration.md` reduced false alarms but failed the paired FACD recall gate. Its evidence remains research-only.
+
+The independently risk-validated cardinality experiment in `docs/research/35_validated_risk_calibration.md` failed paired recall bounds against FACD and conditional HMM. Its result remains research-only.

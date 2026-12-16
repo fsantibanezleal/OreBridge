@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.085] - 2026-12-16
+
+- Preserve independently risk-validated calibration evidence.
+
 ## [0.02.084] - 2026-12-16
 
 - Preserve seed-block risk calibration evidence.
