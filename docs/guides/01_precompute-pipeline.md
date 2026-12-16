@@ -8,6 +8,8 @@ For a bounded regeneration, use `infer --no-train --models-root <external-model-
 
 Keep train 100-107, forecast-calibration 200-203, state-calibration 300-307 and test 1000-1015 disjoint. Changing a model, source or result requires regenerating affected evidence, a declared schema version change where appropriate, executed lessons and updated manuscripts. CI validates committed artifacts; full training is local work.
 
+To independently reproduce the 15 bound engine records, run `python scripts/check_engine_reproduction.py --output <external-report.json>` in the pipeline environment with the thread settings above. This executes the five pinned packages and retrieves and verifies ten immutable upstream artifacts. Use `--cache-root <external-cache>` to retain verified source files and `--offline` to replay that cache. The check compares source and result hashes, identities, units and exported metrics within seven-decimal rounding. It does not establish field calibration. Run it locally when engine bindings change.
+
 ## Additional fitted causal family
 
 `train` fits HGB and native multioutput Ridge; each has its own checkpoint. For an existing trusted HGB root, `train-ridge --models-root <external models>` explicitly fits only Ridge. `extend --no-train --output <external candidate> --models-root <external models>` requires an existing published benchmark in the candidate, preserves its original eight-method bytes, and adds a paired HGB/Ridge comparison. It regenerates release manifests and validates all required model metadata. The extension uses already-known original test slots; it is not prospectively untouched test selection.
