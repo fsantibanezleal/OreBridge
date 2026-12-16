@@ -36,6 +36,33 @@ This is one developer workstation and one local process, with synthetic values a
 
 Issue #51 remains open for a named target-device profile, representative geometry and concurrency, combined browser rendering plus live update measurement, and a longer agreed latency budget. Issue #1 remains open until an authorized operating endpoint, certificates, verified tag/unit/asset map, surveyed geometry and operator acceptance exist. Public data remains explicitly synthetic. A site endpoint, credentials or telemetry are not inferred or fabricated by this study.
 
+## Combined browser screen
+
+Run the production preview from `frontend` on loopback with `npm run preview -- --host 127.0.0.1 --port 4174`.
+From the repository root run `python scripts/measure_live_browser.py --rate 2 --seconds 20 --output <path>`.
+The harness starts a local OPC UA simulator and authenticated read-only gateway,
+then drives the actual browser source controls. It measures the age of each
+newly rendered FL1 feed value from its source timestamp and the time from HTTP
+response to visible value. It records repeated source timestamps, unrendered
+responses, browser errors, host CPU, browser heap, preview build and harness
+hashes. The app polls every two seconds, so intermediate source updates are
+expected to be skipped. This screen does not measure every source update,
+large geometry, concurrent users or operating-site transport. Host load is
+recorded for interpretation and the result remains diagnostic.
+
+The 2026-12-16 runs used preview commit `e400ff9`, 36 assets, 47 streams,
+16 tags, one Chromium page at 1440 × 900, and 20 seconds per rate. Each
+run rendered ten sampled responses with zero unrendered responses or page
+errors. Source age p95 was 735 ms at 1 Hz, 505 ms at 2 Hz and 133 ms at
+10 Hz. Response-to-visible p95 was 39, 44 and 43 ms respectively. With ten
+samples, p95 and p99 are the maximum under the nearest-rank convention.
+Host CPU p95 was 46.52%, 52.76% and 55.56%, so these observations do not
+qualify a clean-host capacity envelope. Source age is measured for the
+sampled value only, and the two-second browser poll skips intermediate
+source updates. Raw reports are [1 Hz](../research/results/orebridge-live-browser-0.02.021-1hz-20261216.json),
+[2 Hz](../research/results/orebridge-live-browser-0.02.021-2hz-20261216.json) and
+[10 Hz](../research/results/orebridge-live-browser-0.02.021-10hz-20261216.json).
+
 ## Reproduction
 
 From the repository root, install the pinned API requirements and run:
