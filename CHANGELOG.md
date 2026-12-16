@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.061] - 2026-12-16
+
+- Independently validate successive read-only commissioning snapshots.
+
 ## [0.02.060] - 2026-12-16
 
 - Show the fault-state confirmation results, matched baselines and limitations.
