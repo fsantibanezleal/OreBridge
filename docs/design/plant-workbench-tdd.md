@@ -92,3 +92,10 @@ Verify the preregistered report with `scripts/verify_parity_reconstruction.py` a
 ### Engine evidence workspace verification
 
 The browser check compares the global table to the shipped engine-evidence contract, exercises each source using the keyboard, and checks the mine area in mobile Focus. The visual review of 0.02.032 is retained under `docs/research/results/production-visual-0.02.032` as the baseline for issue #228.
+
+### Copper flowsheet verification
+
+The local browser check exercises all three selectable units, verifies label
+clearance and checks the mobile Focus scroll container. Existing process tests
+compare the browser calculation against the independent Python bake and check
+the conservation and limiting cases.

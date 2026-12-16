@@ -26,7 +26,7 @@ const readySelectors = {
   schematic: '.ob-process-schematic, .ob-water-schematic',
   '3d': '.ob-scene canvas',
   trends: '.ob-trend-availability, .ob-trend-channel-panel, .uplot, .ob-analysis-view',
-  engines: '.ob-evidence-map, .ob-evidence, .ob-analysis-view',
+  engines: '.ob-engine-workspace, .ob-process-node, .ob-note',
 };
 
 const buildResponse = await fetch(`${base}/build.json`, { redirect: 'error' });

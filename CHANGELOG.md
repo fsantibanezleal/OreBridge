@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.02.035] - 2026-12-16
+
+- Replace leach reference boxes with an equipment and copper balance flowsheet.
+- Reduce template guard scan cost with a literal prefilter.
+
 ## [0.02.034] - 2026-12-16
 
 - Expose complete engine outputs and source provenance in the scoped workspace.
