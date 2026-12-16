@@ -136,3 +136,14 @@ no scale was measured, and the larger-plant envelope remains unverified.
 [First refusal](../research/results/orebridge-browser-capacity-0.02.044-refusal-20261216.json)
 [Retry refusal](../research/results/orebridge-browser-capacity-0.02.044-retry-refusal-20261216.json)
 Issue #51 remains open.
+
+### Browser diagnostic on cab86907
+
+The loopback browser harness ran against an exact-SHA local build at 1, 2 and
+10 Hz for ten seconds each. All three runs rendered five polls without browser
+errors. The application polls every two seconds, so these rates describe source
+updates and do not establish 10 Hz rendering. Source-to-visible p95 was 913,
+745 and 141 ms respectively. Host CPU p95 was 54.06%, 43.73% and 44.17%.
+These exceed the 20% background ceiling, so the runs do not qualify a capacity
+envelope. The raw diagnostics are in `docs/research/results/orebridge-browser-cab8690-{1,2,10}hz-20261216.json`.
+The larger-scale and controlled-host measurements remain open.
