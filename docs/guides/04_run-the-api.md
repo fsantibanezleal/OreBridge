@@ -39,6 +39,8 @@ After configuring the authorized gateway environment, run
 `python scripts/commission_readonly_gateway.py --output <new-file-in-device-data-root> --samples 3 --interval 1`.
 The command reads only the configured nodes, records the graph hash, tag coverage,
 timestamps, quality, bounded refusal reasons and timings, and closes the session.
+It independently checks asset identity, units, freshness policy, timestamps,
+monotone sequence and coherent batch identity across successive samples.
 It omits raw values, node IDs, endpoint addresses and credentials. Store the
 report locally under the site's data handling rules. Existing files are never
 overwritten. Exit 0 means every configured tag passed every sample, 1 means
