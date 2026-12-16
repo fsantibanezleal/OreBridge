@@ -8,6 +8,8 @@ Build one connected mineral-plant application. Operators and engineers start fro
 
 For connected site observations, show the FL1 dry-solids flow difference and PWT water flow difference where their assets are in scope. Calculate input minus output only from fresh, unit-matched observations within five seconds of each other on their declared freshness time basis. Show the contributing tags, values and times. Missing or asynchronous inputs make the result unavailable. These instantaneous differences exclude accumulation and unmeasured streams and cannot establish balance closure or diagnose a fault.
 
+For connected trends, allow selection of every observed tag bound to the selected asset. Preserve the tag in the URL, show its current quality and freshness time, and retain gaps for invalid or missing samples. A tag from another asset must never be displayed under the selected asset.
+
 The product is an observation and engineering workspace. It does not write setpoints or control equipment. Public data is synthetic; a live-site claim is allowed only after a real read-only source is configured and validated.
 
 ## 2. Required view hierarchy

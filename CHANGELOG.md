@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.022] - 2026-12-16
+
+- Select each observed asset tag in live trends, with URL history and explicit unavailable readings.
+
 ## [0.02.021] - 2026-12-16
 
 - Calculate source-bound FL1 dry-solids and PWT water flow differences with explicit time alignment and missing-data refusal.
