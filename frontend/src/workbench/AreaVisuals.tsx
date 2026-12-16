@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useShellLang } from '@fasl-work/caos-app-shell';
 import type { Asset, Plant, Stream } from '../lib/contract.types';
-import { aggregateWaterRoutes, AreaId, AreaModel, PLANT_AREAS, PlantScope, buildAreaModel } from './areas';
+import { aggregateWaterRoutes, AreaId, AreaModel, PLANT_AREAS, PlantScope, areaForAsset, buildAreaModel } from './areas';
 import { EquipmentGlyph } from './EquipmentGlyph';
+import { spatialEnvelope, spatialFootprintSize, spatialPositions } from './site-plan-spatial';
+import { SpatialEquipment } from './SpatialEquipment';
 import type { ViewState } from './views';
 import { assetReading, assetState, formatValue, liveValue } from './model';
 import { fitAreaSitePlan, labelRect, placeDiagramLabel, routeOrthogonalPath, type DiagramPoint, type DiagramRect } from './diagram-layout';
@@ -20,29 +22,6 @@ function AtlasFrame({ s, title, children }: { s: ViewState; title: { en: string;
     <div className="ob-view-content">{children}</div>
   </section>;
 }
-
-const AREA_POS: Record<AreaId, XY> = {
-  'mine-extraction': { x: 155, y: 186 },
-  'crushing-stockpiling': { x: 405, y: 186 },
-  grinding: { x: 665, y: 186 },
-  flotation: { x: 925, y: 186 },
-  'thickening-filtration': { x: 1182, y: 186 },
-  'leach-sx-ew': { x: 405, y: 380 },
-  'water-balance': { x: 760, y: 380 },
-  tailings: { x: 1110, y: 380 },
-  utilities: { x: 1360, y: 380 },
-};
-
-const WATER_PLAN_POS: Record<Exclude<AreaId, 'water-balance'>, XY> = {
-  'mine-extraction': { x: 200, y: 215 },
-  'crushing-stockpiling': { x: 560, y: 215 },
-  grinding: { x: 920, y: 215 },
-  flotation: { x: 1280, y: 215 },
-  'thickening-filtration': { x: 200, y: 545 },
-  'leach-sx-ew': { x: 560, y: 545 },
-  tailings: { x: 920, y: 545 },
-  utilities: { x: 1280, y: 545 },
-};
 
 const DETAIL_LAYOUT: Partial<Record<AreaId, Record<string, XY>>> = {
   'mine-extraction': { PIT:{x:390,y:380}, SHV:{x:650,y:380}, TRK:{x:910,y:380} },
@@ -113,11 +92,12 @@ interface SitePlanStreamRoute {
   badge: DiagramPoint | null;
 }
 
-function sitePlanAssetBox(asset: Asset, center: XY): SitePlanAssetBox {
-  const width = Math.max(132, Math.min(230, asset.size[0] * 2.15));
-  const depth = Math.max(92, Math.min(166, asset.size[2] * 2.05));
+function sitePlanAssetBox(asset: Asset, center: XY, overview = false): SitePlanAssetBox {
+  const { width, height: depth } = spatialFootprintSize(asset, overview);
   const body = { x: center.x - width / 2, y: center.y - depth / 2, width, height: depth };
-  return { asset, center, body, occupied: { ...body, height: depth + 52 } };
+  const labelWidth = Math.max(width, overview ? 86 : 150);
+  return { asset, center, body, occupied: { x: center.x - labelWidth / 2, y: body.y,
+    width: labelWidth, height: depth + (overview ? 30 : 52) } };
 }
 
 function sitePlanBoundaryPorts(model: AreaModel): SitePlanBoundaryPort[] {
@@ -389,84 +369,24 @@ export function PlantOverviewView({ s, onPreviewArea }: { s: ViewState; onPrevie
   </AtlasFrame>;
 }
 
-function PlanGlyph({ asset, width, height }: { asset: Asset; width: number; height: number }) {
-  const kind = asset.kind;
-  const base = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
-  let drawing: ReactNode;
-  if (kind === 'stockpile' || kind === 'heap' || kind === 'pit') drawing = <>
-    <path {...base} d="M8 62 Q19 52 28 51 Q38 24 57 31 Q75 17 90 40 Q103 44 112 62Z"/>
-    <path {...base} d="M18 62 Q35 48 44 48 M28 62 Q47 43 58 43 M41 62 Q60 39 73 39 M60 62 Q79 42 90 42"/>
-    <path {...base} d="M10 67H110"/>
-  </>;
-  else if (kind === 'conveyor') drawing = <>
-    <path {...base} d="M10 55 91 21 108 35 27 66Z"/><path {...base} d="M24 49 90 22 M31 57 98 29"/>
-    {[24,48,72,96].map((x) => <path key={x} {...base} d={`M${x} ${58-(x-24)*.38}v12`}/>)}
-  </>;
-  else if (kind === 'crusher') drawing = <>
-    <rect {...base} x="26" y="15" width="68" height="52" rx="3"/><path {...base} d="M37 26H83L61 39 83 53H37L59 40Z"/>
-    <path {...base} d="M8 41H26M94 41H112"/>
-  </>;
-  else if (kind === 'screen') drawing = <>
-    <rect {...base} x="13" y="18" width="94" height="44" rx="2"/>
-    {[29,43,57,71,85].map((x) => <path key={x} {...base} d={`M${x} 21v38`}/>)}
-    <path {...base} d="M18 29H102M18 40H102M18 51H102"/>
-  </>;
-  else if (kind === 'mill' || kind === 'motor') drawing = <>
-    <rect {...base} x="20" y="23" width="80" height="34" rx="16"/><path {...base} d="M30 19v42M90 19v42M14 40H20M100 40H108"/>
-    <circle {...base} cx="61" cy="40" r="10"/><path {...base} d="M61 31v18M52 40h18"/>
-  </>;
-  else if (kind === 'flotation') drawing = <>
-    <rect {...base} x="10" y="15" width="100" height="50" rx="3"/>
-    {[24,48,72,96].map((x) => <g key={x}><circle {...base} cx={x} cy="40" r="8"/><path {...base} d={`M${x} 27v7m-4-4 4 4 4-4`}/></g>)}
-    <path {...base} d="M14 57H106"/>
-  </>;
-  else if (kind === 'thickener' || kind === 'tailings' || kind === 'pond') drawing = <>
-    <ellipse {...base} cx="60" cy="40" rx="42" ry="27"/><ellipse {...base} cx="60" cy="40" rx="32" ry="19"/>
-    <path {...base} d="M19 40H101M60 14V66M60 40 30 56M60 40 90 56"/>
-  </>;
-  else if (kind === 'filter') drawing = <>
-    <rect {...base} x="15" y="16" width="90" height="48" rx="2"/>
-    {[27,39,51,63,75,87,99].map((x) => <path key={x} {...base} d={`M${x} 20v40`}/>)}
-    <path {...base} d="M10 67H110"/>
-  </>;
-  else if (kind === 'pump') drawing = <>
-    <circle {...base} cx="58" cy="40" r="20"/><circle {...base} cx="58" cy="40" r="7"/>
-    <path {...base} d="M10 40H38M78 40H110M58 20V10M58 60V70M58 40 75 29"/>
-  </>;
-  else if (kind === 'tank' || kind === 'bin' || kind === 'sx' || kind === 'electrowin') drawing = <>
-    {[35,84].map((x) => <g key={x}><circle {...base} cx={x} cy="40" r="20"/><circle {...base} cx={x} cy="40" r="12"/><path {...base} d={`M${x-12} 40H${x+12}`}/></g>)}
-    <path {...base} d="M10 40H15M104 40H110"/>
-  </>;
-  else if (kind === 'truck' || kind === 'shovel') drawing = kind === 'truck' ? <>
-    <rect {...base} x="18" y="20" width="62" height="40" rx="5"/><rect {...base} x="80" y="27" width="27" height="28" rx="3"/>
-    <circle {...base} cx="35" cy="63" r="5"/><circle {...base} cx="70" cy="63" r="5"/><circle {...base} cx="94" cy="60" r="4"/>
-  </> : <>
-    <rect {...base} x="22" y="25" width="42" height="33"/><path {...base} d="M64 32 92 14 101 21 75 43 88 57M16 62H72"/><circle {...base} cx="36" cy="61" r="4"/><circle {...base} cx="57" cy="61" r="4"/>
-  </>;
-  else drawing = <>
-    <rect {...base} x="20" y="18" width="80" height="46" rx="2"/><path {...base} d="M28 26H92M28 56H92M40 18v46M80 18v46"/>
-  </>;
-  return <svg className="ob-plan-glyph" x={-width/2} y={-height/2} width={width} height={height} viewBox="0 0 120 80" aria-hidden="true" data-kind={kind}>{drawing}</svg>;
-}
-
 export function SitePlanView({ s }: { s: ViewState }) {
   const lang = useShellLang();
+  const [showRoutes, setShowRoutes] = useState(false);
   const [previewArea, setPreviewArea] = useState<AreaId | null>(null);
   const [activeStreamId, setActiveStreamId] = useState<string | null>(null);
   const [hoveredStreamId, setHoveredStreamId] = useState<string | null>(null);
   const model = useMemo(() => buildAreaModel(s.plant, s.scope), [s.plant, s.scope]);
   const selectedArea = s.scope === 'global' ? null : model.area;
-  const visibleAreas = selectedArea ? [selectedArea] : PLANT_AREAS;
-  const positions = useMemo(() => {
-    const raw = layoutFor(model);
-    if (s.scope === 'global') return raw;
-    const core = new Set(model.coreAssets.map((asset) => asset.id));
-    const center = { x: 740, y: 380 }, scale = s.scope === 'utilities' || s.scope === 'water-balance' ? 1 : 1.3;
-    return new Map([...raw].map(([id, point]) => [id, core.has(id) ? { x: center.x + (point.x - center.x) * scale, y: center.y + (point.y - center.y) * scale } : point]));
-  }, [model, s.scope]);
-  const assetBoxes = useMemo(() => model.coreAssets.map((asset) => sitePlanAssetBox(asset, positions.get(asset.id) ?? sortedFallback(model, asset, 0))), [model, positions]);
+  const overviewPlan = s.scope === 'global' || s.scope === 'water-balance';
+  const positions = useMemo(() => spatialPositions(model.coreAssets, asset => {
+    const box = sitePlanAssetBox(asset, { x: 0, y: 0 }, overviewPlan);
+    return { width: box.body.width, height: box.body.height };
+  }, overviewPlan), [model, overviewPlan]);
+  const assetBoxes = useMemo(() => model.coreAssets.map(asset =>
+    sitePlanAssetBox(asset, positions.get(asset.id)!, overviewPlan)), [model, positions, overviewPlan]);
   const boundaryPorts = useMemo(() => sitePlanBoundaryPorts(model), [model]);
   const geometry = useMemo(() => {
+    if (overviewPlan || !showRoutes) return { routes: [], routedIds: new Set<string>() };
     const coreById = new Map(assetBoxes.map((box) => [box.asset.id, box]));
     const portByStream = new Map(boundaryPorts.map((port) => [port.stream.id, port]));
     const labelRects: DiagramRect[] = [];
@@ -501,12 +421,12 @@ export function SitePlanView({ s }: { s: ViewState }) {
       routed.push({ stream, direction, sourceAssetId: source?.asset.id ?? null, targetAssetId: target?.asset.id ?? null, points: route.points, badge });
     }
     return { routes: routed, routedIds: new Set(routed.map((route) => route.stream.id)) };
-  }, [assetBoxes, boundaryPorts, model]);
+  }, [assetBoxes, boundaryPorts, model, overviewPlan, showRoutes]);
   const sitePlanFrame = useMemo(() => {
     if (s.scope === 'global' || s.scope === 'water-balance') return { x: 0, y: 0, width: W, height: H };
-    const equipment = [...assetBoxes.map((box) => box.occupied), ...boundaryPorts.map((port) => port.rect)];
+    const equipment = [...assetBoxes.map((box) => box.occupied), ...(showRoutes ? boundaryPorts.map((port) => port.rect) : [])];
     return fitAreaSitePlan(equipment, { width: W, height: H });
-  }, [assetBoxes, boundaryPorts, s.scope]);
+  }, [assetBoxes, boundaryPorts, s.scope, showRoutes]);
   const areaExtent = useMemo(() => {
     const boxes = assetBoxes.map((box) => box.occupied);
     if (!boxes.length) return { x: 220, y: 160, width: 1040, height: 500 };
@@ -519,6 +439,18 @@ export function SitePlanView({ s }: { s: ViewState }) {
   const activeRouteId = hoveredStreamId ?? activeStreamId;
   return <AtlasFrame s={s} title={{ en: '2D site plan', es: 'Plano 2D de planta' }}>
     <div className="ob-atlas-view" data-scope={s.scope}><div className="ob-view-caption"><div><span className="ob-eyebrow">{lang === 'es' ? 'DISTRIBUCIÓN ESPACIAL' : 'SPATIAL LAYOUT'}</span><h2>{areaName(s.scope, lang)}</h2></div><span>{s.scope === 'global' ? (lang === 'es' ? 'Vista superior de toda la instalación' : 'Top-down site overview') : (lang === 'es' ? 'Área enfocada · seleccione un activo para abrir su detalle' : 'Focused area · select an asset to open its detail')}</span></div>
+      {overviewPlan && <nav className="ob-spatial-area-nav" aria-label={lang === 'es' ? 'Áreas de planta' : 'Plant areas'}>
+        {PLANT_AREAS.map(area => <button type="button" key={area.id} className="ob-plan-area" data-area-id={area.id}
+          style={{ '--area-color': area.color } as CSSProperties}
+          onMouseEnter={() => setPreviewArea(area.id)} onMouseLeave={() => setPreviewArea(null)}
+          onFocus={() => setPreviewArea(area.id)} onBlur={() => setPreviewArea(null)}
+          onClick={() => s.onScopeChange(area.id)}>{area.name[lang]} <small>{buildAreaModel(s.plant, area.id).coreAssets.length} {lang === 'es' ? 'equipos' : 'assets'}</small></button>)}
+      </nav>}
+      {selectedArea && s.scope !== 'water-balance' && <div className="ob-spatial-controls">
+        <button type="button" aria-pressed={showRoutes} onClick={() => setShowRoutes(!showRoutes)}>
+          {lang === 'es' ? 'Corrientes de referencia' : 'Reference streams'}
+        </button><span>{lang === 'es' ? 'Distribución espacial de equipos' : 'Spatial equipment layout'}</span>
+      </div>}
       <span className="ob-diagram-scroll-hint">{lang === 'es' ? 'Deslice para recorrer el plano completo' : 'Scroll horizontally to inspect the full plan'}</span><div className="ob-diagram-scroll" role="region" tabIndex={0} aria-label={lang === 'es' ? 'Plano espacial desplazable' : 'Scrollable spatial plan'}><svg className="ob-site-plan" viewBox={`${sitePlanFrame.x} ${sitePlanFrame.y} ${sitePlanFrame.width} ${sitePlanFrame.height}`} role="img" aria-label={lang === 'es' ? `Plano espacial ${areaName(s.scope, lang)}` : `${areaName(s.scope, lang)} spatial plan`}>
         <defs>
           <pattern id="ob-site-grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="var(--ob-grid)" strokeWidth="1"/></pattern>
@@ -526,48 +458,19 @@ export function SitePlanView({ s }: { s: ViewState }) {
         </defs>
         <rect width={W} height={H} fill="url(#ob-site-grid)"/>
         <rect className="ob-site-boundary" x="40" y="70" width="1400" height="670" rx="10"/>
-        {s.scope !== 'global' && s.scope !== 'water-balance' && <g aria-label={lang === 'es' ? 'Huella de referencia del área' : 'Reference area footprint'}>
-          <rect className="ob-site-building" x={areaExtent.x} y={areaExtent.y} width={areaExtent.width} height={areaExtent.height} rx="8"/>
-          <text className="ob-site-building-label" x="70" y="105">{areaName(s.scope, lang).toLocaleUpperCase(lang)} · {lang === 'es' ? 'ENRUTAMIENTO DE REFERENCIA · NO ES LEVANTAMIENTO' : 'AUTHORED REFERENCE ROUTING · NOT SURVEYED'}</text>
-        </g>}
-        {s.scope === 'global' && <>
-          <path className="ob-site-road" d="M70 300H1410M120 610H1390M320 90V690M760 90V690M1200 90V690"/>
-          <path className="ob-site-road-center" d="M70 300H1410M120 610H1390M320 90V690M760 90V690M1200 90V690"/>
-          <g className="ob-site-north" transform="translate(1370 118)"><path d="M0 34 15 0 30 34 15 26Z"/><text x="15" y="52" textAnchor="middle">N</text></g>
-        </>}
-        {s.scope === 'global' && <g className="ob-site-main-route">
-          <path d="M150 258H365M535 258H628M800 258H900M1072 258H1190" markerEnd="url(#ob-site-arrow)"/>
-          <path d="M472 330V516H702M1010 330V516H1252" markerEnd="url(#ob-site-arrow)"/>
-        </g>}
-        {s.scope === 'water-balance' && <g className="ob-water-site-map" data-water-spatial-network="true">
-          <text className="ob-site-building-label" x="82" y="62">{lang === 'es' ? 'PLANO DE REFERENCIA DE PLANTA · ACTIVOS CON APORTE DE AGUA · NO ES LEVANTAMIENTO' : 'PLANT REFERENCE PLAN · WATER-BEARING ASSETS · NOT SURVEYED'}</text>
-          <path className="ob-water-site-road" d="M70 370H1410M380 96V650M740 96V650M1100 96V650"/>
-          <path className="ob-water-site-road-center" d="M70 370H1410M380 96V650M740 96V650M1100 96V650"/>
-          <g className="ob-site-north" transform="translate(1390 55)"><path d="M0 28 12 0 24 28 12 21Z"/><text x="12" y="43" textAnchor="middle">N</text></g>
-          {PLANT_AREAS.filter((area) => area.id !== 'water-balance').map((area) => {
-            const point = WATER_PLAN_POS[area.id as Exclude<AreaId, 'water-balance'>];
-            const assets = model.coreAssets.filter((asset) => area.assetIds.includes(asset.id));
-            const zoneX = point.x - 160, zoneY = point.y - 110;
-            return <g key={area.id} className="ob-water-plan-zone" data-area-id={area.id} style={{ '--area-color': area.color } as CSSProperties}>
-              <rect x={zoneX} y={zoneY} width="320" height="220" rx="8"/>
-              <text className="ob-water-plan-area-name" x={zoneX + 16} y={zoneY + 24}>{area.name[lang]}</text>
-              <text className="ob-water-plan-area-count" x={zoneX + 16} y={zoneY + 43}>{assets.length ? `${assets.length} ${lang === 'es' ? 'equipos con aporte de agua' : 'water-bearing assets'}` : (lang === 'es' ? 'Sin corrientes de agua modeladas' : 'No water-bearing streams modeled')}</text>
-              {assets.map((asset, index) => {
-                const status = assetState(asset, s.trace, s.step, s.method, s.live, s.now, s.plant);
-                const x = zoneX + 44 + (index % 4) * 80;
-                const y = zoneY + 84 + Math.floor(index / 4) * 82;
-                return <g key={asset.id} className={`ob-plan-asset-dot core ob-water-plan-asset ${s.selected === asset.id ? 'selected' : ''}`} transform={`translate(${x} ${y})`} role="button" tabIndex={0} aria-label={`${asset.id} ${asset.name[lang]} · ${status}`} aria-pressed={s.selected === asset.id}
-                  onMouseEnter={() => s.onHoverAsset(asset.id)} onMouseLeave={() => s.onHoverAsset(null)} onFocus={() => s.onHoverAsset(asset.id)} onBlur={() => s.onHoverAsset(null)} onClick={() => s.onSelect(asset.id)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); s.onSelect(asset.id); } }}>
-                  <circle className={`ob-water-plan-status state-${status}`} r="32"/>
-                  <PlanGlyph asset={asset} width={62} height={42}/>
-                  <text className="ob-water-plan-asset-id" y="31" textAnchor="middle">{asset.id}</text>
-                  <title>{asset.name[lang]} · {area.name[lang]} · {status}</title>
-                </g>;
-              })}
-            </g>;
+        {overviewPlan && <g className="ob-spatial-envelopes" aria-hidden="true">
+          {PLANT_AREAS.filter(area => area.id !== 'water-balance').map(area => {
+            const boxes = assetBoxes.filter(box => area.assetIds.includes(box.asset.id)).map(box => box.occupied);
+            return boxes.length > 0 && <polygon key={area.id} points={spatialEnvelope(boxes)}
+              style={{ '--area-color': area.color } as CSSProperties} data-area-id={area.id}
+              className={previewArea === area.id ? 'active' : ''}/>;
           })}
         </g>}
-        {selectedArea && s.scope !== 'water-balance' && <g className="ob-area-stream-network" aria-label={lang === 'es' ? 'Conexiones de proceso derivadas del grafo' : 'Graph-derived process connections'} data-area-route-count={geometry.routes.length} data-area-unrouted-count={model.streams.length - geometry.routedIds.size}>
+        {s.scope !== 'global' && s.scope !== 'water-balance' && <g aria-label={lang === 'es' ? 'Huella de referencia del área' : 'Reference area footprint'}>
+          <rect className="ob-site-building" x={areaExtent.x} y={areaExtent.y} width={areaExtent.width} height={areaExtent.height} rx="8"/>
+          <text className="ob-site-building-label" x={areaExtent.x + 14} y={areaExtent.y + 20}>{areaName(s.scope, lang).toLocaleUpperCase(lang)} · {lang === 'es' ? 'ENRUTAMIENTO DE REFERENCIA · NO ES LEVANTAMIENTO' : 'AUTHORED REFERENCE ROUTING · NOT SURVEYED'}</text>
+        </g>}
+        {selectedArea && s.scope !== 'water-balance' && showRoutes && <g className="ob-area-stream-network" aria-label={lang === 'es' ? 'Conexiones de proceso derivadas del grafo' : 'Graph-derived process connections'} data-area-route-count={geometry.routes.length} data-area-unrouted-count={model.streams.length - geometry.routedIds.size}>
           {geometry.routes.map((route) => {
             const endpoint = route.sourceAssetId ?? route.targetAssetId;
             const selected = activeRouteId === route.stream.id;
@@ -584,25 +487,18 @@ export function SitePlanView({ s }: { s: ViewState }) {
             </g>;
           })}
         </g>}
-        {s.scope === 'global' ? visibleAreas.map((area) => {
-          const areaModel = buildAreaModel(s.plant, area.id);
-          const group = areaModel.coreAssets;
-          const p = AREA_POS[area.id];
-          const assets = representativeAssets(areaModel, 4);
-          return <g key={area.id} data-area-id={area.id} className="ob-plan-area" role="button" tabIndex={0} aria-label={`${area.name[lang]} · open area`} onMouseEnter={() => setPreviewArea(area.id)} onMouseLeave={() => setPreviewArea(null)} onFocus={() => setPreviewArea(area.id)} onBlur={() => setPreviewArea(null)} onClick={() => s.onScopeChange(area.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); s.onScopeChange(area.id); } }} transform={`translate(${p.x - 105},${p.y - 68})`}>
-            <rect className="ob-site-area-hit" width="210" height="136" fill="transparent" pointerEvents="all"/><text className="ob-plan-title" x="16" y="25">{area.name[lang]}</text><text className="ob-plan-count" x="16" y="43">{group.length} {lang === 'es' ? 'equipos' : 'assets'} · {lang === 'es' ? 'abrir' : 'open'} ↗</text>
-            {assets.map((asset, index) => <g key={asset.id} transform={`translate(${10 + index * 48},57)`} className="ob-plan-asset" onClick={(e) => { e.stopPropagation(); s.onScopeChange(area.id, asset.id); }}><EquipmentGlyph asset={asset} compact/><text x="30" y="57" textAnchor="middle">{asset.id}</text></g>)}
-          </g>;
-        }) : s.scope === 'water-balance' ? null : model.coreAssets.map((asset) => {
+        {model.coreAssets.map((asset) => {
           const point = positions.get(asset.id) ?? sortedFallback(model, asset, 0); const core = model.coreAssets.some((item) => item.id === asset.id); const status = assetState(asset, s.trace, s.step, s.method, s.live, s.now, s.plant);
-          const footprintWidth = core ? Math.max(132, Math.min(230, asset.size[0] * 2.15)) : 72;
-          const footprintDepth = core ? Math.max(92, Math.min(166, asset.size[2] * 2.05)) : 52;
-          return <g key={asset.id} className={`ob-plan-asset-dot ${core ? 'core' : 'boundary'} ${s.selected === asset.id ? 'selected' : ''}`} transform={`translate(${point.x} ${point.y})`} role="button" tabIndex={0} aria-label={`${asset.id} ${asset.name[lang]}`} aria-pressed={s.selected === asset.id} onMouseEnter={() => s.onHoverAsset(asset.id)} onMouseLeave={() => s.onHoverAsset(null)} onFocus={() => s.onHoverAsset(asset.id)} onBlur={() => s.onHoverAsset(null)} onClick={() => s.onSelect(asset.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); s.onSelect(asset.id); } }}>
+          const footprint = sitePlanAssetBox(asset, point, overviewPlan).body;
+          const footprintWidth = footprint.width;
+          const footprintDepth = footprint.height;
+          const assetArea = areaForAsset(s.plant, asset.id);
+          return <g key={asset.id} className={`ob-plan-asset-dot ${core ? 'core' : 'boundary'} ${s.selected === asset.id ? 'selected' : ''}`} transform={`translate(${point.x} ${point.y})`} role="button" tabIndex={0} aria-label={`${asset.id} ${asset.name[lang]}`} aria-pressed={s.selected === asset.id} onMouseEnter={() => s.onHoverAsset(asset.id)} onMouseLeave={() => s.onHoverAsset(null)} onFocus={() => s.onHoverAsset(asset.id)} onBlur={() => s.onHoverAsset(null)} onClick={() => s.scope === 'global' && assetArea ? s.onScopeChange(assetArea, asset.id) : s.onSelect(asset.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (s.scope === 'global' && assetArea) s.onScopeChange(assetArea, asset.id); else s.onSelect(asset.id); } }}>
             {core ? <>
               <rect className={`ob-site-footprint state-${status}`} x={-footprintWidth/2} y={-footprintDepth/2} width={footprintWidth} height={footprintDepth} rx="3"/>
-              <PlanGlyph asset={asset} width={footprintWidth - 14} height={footprintDepth - 14}/>
+              <SpatialEquipment asset={asset} width={footprintWidth - 14} height={footprintDepth - 14}/>
               <text className="ob-site-asset-id" y={footprintDepth/2+17} textAnchor="middle">{asset.id}</text>
-              <text className="ob-site-asset-name" y={footprintDepth/2+32} textAnchor="middle">{asset.name[lang]}</text>
+              {!overviewPlan && <text className="ob-site-asset-name" y={footprintDepth/2+32} textAnchor="middle">{asset.name[lang]}</text>}
             </> : <>
               <circle className={`state-${status}`} r="19"/><path className="ob-site-boundary-mark" d="M-7 0H7M0-7 7 0 0 7"/>
               <text className="ob-site-asset-id" y="31" textAnchor="middle">{asset.id}</text>
@@ -610,7 +506,7 @@ export function SitePlanView({ s }: { s: ViewState }) {
             <title>{asset.name[lang]} · {status}</title>
           </g>;
         })}
-        {selectedArea && s.scope !== 'water-balance' && <g className="ob-site-boundary-ports" aria-label={lang === 'es' ? 'Límites de entrada y salida' : 'Incoming and outgoing process boundaries'}>
+        {selectedArea && s.scope !== 'water-balance' && showRoutes && <g className="ob-site-boundary-ports" aria-label={lang === 'es' ? 'Límites de entrada y salida' : 'Incoming and outgoing process boundaries'}>
           {boundaryPorts.map((port) => {
             const external = model.assets.find((asset) => asset.id === port.externalAssetId);
             const coreAssetId = port.direction === 'in' ? port.stream.target : port.stream.source;
@@ -631,10 +527,10 @@ export function SitePlanView({ s }: { s: ViewState }) {
         </g>}
       </svg></div>
       <div className="ob-plan-legend">{selectedArea && s.scope !== 'water-balance' ? <>
-        <span><i className="ob-route-swatch slurry"/>{lang === 'es' ? 'Pulpa/mineral' : 'Ore/slurry'}</span><span><i className="ob-route-swatch concentrate"/>{lang === 'es' ? 'Concentrado' : 'Concentrate'}</span><span><i className="ob-route-swatch tailings"/>{lang === 'es' ? 'Relaves/residuo' : 'Tailings/residue'}</span><span><i className="ob-route-swatch water"/>{lang === 'es' ? 'Agua' : 'Water'}</span><span><i className="ob-route-swatch solution"/>{lang === 'es' ? 'Solución/electrolito' : 'Solution/electrolyte'}</span><span><i className="ob-route-swatch reagent"/>{lang === 'es' ? 'Reactivo/fase orgánica' : 'Reagent/organic'}</span><span><i className="ob-route-swatch product"/>{lang === 'es' ? 'Cobre' : 'Copper'}</span><span>{geometry.routes.length} / {model.streams.length} {lang === 'es' ? 'corrientes enrutadas' : 'streams routed'}</span>
-      </> : <><span><i className="ob-plan-swatch mine"/>{lang === 'es' ? 'Minería' : 'Mining'}</span><span><i className="ob-plan-swatch process"/>{lang === 'es' ? 'Proceso' : 'Process'}</span><span><i className="ob-plan-swatch water"/>{lang === 'es' ? 'Agua/solución' : 'Water/solution'}</span>{s.scope === 'water-balance' && <span>{model.coreAssets.length} {lang === 'es' ? 'activos participantes en 8 áreas de planta' : 'participating assets across 8 plant areas'}</span>}</>}<span>{lang === 'es' ? 'Las posiciones y tasas son de referencia; no son geometría ni telemetría de sitio.' : 'Positions and rates are authored references, not surveyed geometry or site telemetry.'}</span></div>
-      {selectedArea && s.scope !== 'water-balance' && <AreaPlanFlowLedger s={s} model={model} activeStreamId={activeRouteId} onHoverStream={setHoveredStreamId} onSelectStream={setActiveStreamId}/>}
-      {s.scope === 'global' && <AreaPreview s={s} areaId={previewArea}/>}
+        <span><i className="ob-route-swatch slurry"/>{lang === 'es' ? 'Pulpa/mineral' : 'Ore/slurry'}</span><span><i className="ob-route-swatch concentrate"/>{lang === 'es' ? 'Concentrado' : 'Concentrate'}</span><span><i className="ob-route-swatch tailings"/>{lang === 'es' ? 'Relaves/residuo' : 'Tailings/residue'}</span><span><i className="ob-route-swatch water"/>{lang === 'es' ? 'Agua' : 'Water'}</span><span><i className="ob-route-swatch solution"/>{lang === 'es' ? 'Solución/electrolito' : 'Solution/electrolyte'}</span><span><i className="ob-route-swatch reagent"/>{lang === 'es' ? 'Reactivo/fase orgánica' : 'Reagent/organic'}</span><span><i className="ob-route-swatch product"/>{lang === 'es' ? 'Cobre' : 'Copper'}</span><span>{showRoutes ? geometry.routes.length : 0} / {model.streams.length} {lang === 'es' ? 'corrientes enrutadas' : 'streams routed'}</span>
+      </> : <><span><i className="ob-plan-swatch process"/>{lang === 'es' ? 'Contornos de referencia por área' : 'Reference area envelopes'}</span>{s.scope === 'water-balance' && <span>{model.coreAssets.length} {lang === 'es' ? 'equipos con aporte de agua' : 'water-bearing assets'}</span>}</>}<span>{lang === 'es' ? 'Las posiciones y tasas son de referencia; no son geometría ni telemetría de sitio.' : 'Positions and rates are authored references, not surveyed geometry or site telemetry.'}</span></div>
+      {selectedArea && <AreaPlanFlowLedger s={s} model={model} activeStreamId={activeRouteId} onHoverStream={setHoveredStreamId} onSelectStream={setActiveStreamId}/>}
+      {overviewPlan && <AreaPreview s={s} areaId={previewArea}/>}
     </div>
   </AtlasFrame>;
 }
@@ -648,7 +544,8 @@ function AreaPlanFlowLedger({ s, model, activeStreamId, onHoverStream, onSelectS
   ];
   const assets = new Map(model.assets.map((asset) => [asset.id, asset]));
   const label = (id: string) => `${id} · ${assets.get(id)?.name[lang] ?? id}`;
-  const title = lang === 'es' ? 'Corrientes de proceso del área' : 'Area process streams';
+  const water = model.scope === 'water-balance';
+  const title = water ? (lang === 'es' ? 'Transferencias de agua de referencia' : 'Reference water transfers') : (lang === 'es' ? 'Corrientes de proceso del área' : 'Area process streams');
   if (!flows.length) return <section className="ob-site-flow-ledger" aria-label={title} data-area-flow-ledger={model.scope}>
     <div><span className="ob-eyebrow">{lang === 'es' ? 'CONTEXTO DE PROCESO' : 'PROCESS CONTEXT'}</span><h3>{title}</h3></div>
     <p className="ob-area-empty">{lang === 'es' ? 'El contrato no define corrientes para esta área.' : 'The contract defines no streams for this area.'}</p>
@@ -672,7 +569,7 @@ function AreaPlanFlowLedger({ s, model, activeStreamId, onHoverStream, onSelectS
         <tbody>{flows.map(({ stream, direction }) => <tr key={stream.id} data-stream-id={stream.id} data-active={activeStreamId === stream.id} onMouseEnter={() => onHoverStream(stream.id)} onMouseLeave={() => onHoverStream(null)} onFocusCapture={() => onHoverStream(stream.id)} onBlurCapture={() => onHoverStream(null)}>
           <th scope="row"><span className={`ob-site-flow-direction ${direction}`}>{direction === 'area' ? (lang === 'es' ? 'INTERNA' : 'IN-AREA') : direction === 'in' ? (lang === 'es' ? 'ENTRADA' : 'IN') : (lang === 'es' ? 'SALIDA' : 'OUT')}</span></th>
           <td>{streamMaterialLabel(stream.material, lang)}</td>
-          <td className="ob-site-flow-rate">{formatValue(stream.nominal, lang, 1)} <small>{stream.unit}</small></td>
+          <td className="ob-site-flow-rate">{formatValue(water ? stream.water_m3_h : stream.nominal, lang, 1)} <small>{water ? 'm³/h' : stream.unit}</small></td>
           <td><button className="ob-site-flow-asset" data-asset-id={stream.source} type="button" aria-label={`${lang === 'es' ? 'Seleccionar equipo' : 'Select equipment'} ${label(stream.source)}`} aria-pressed={s.selected === stream.source} onClick={() => s.onSelect(stream.source)}>{label(stream.source)}</button></td>
           <td className="ob-site-flow-arrow" aria-hidden="true">→</td>
           <td><button className="ob-site-flow-asset" data-asset-id={stream.target} type="button" aria-label={`${lang === 'es' ? 'Seleccionar equipo' : 'Select equipment'} ${label(stream.target)}`} aria-pressed={s.selected === stream.target} onClick={() => s.onSelect(stream.target)}>{label(stream.target)}</button></td>

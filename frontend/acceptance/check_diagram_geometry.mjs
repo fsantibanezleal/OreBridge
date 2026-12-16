@@ -92,16 +92,11 @@ try {
           if (overlap(items[i].box, items[j].box)) collisions.push(`${items[i].id} overlaps ${items[j].id}`);
         }
         const scope = root.closest('.ob-atlas-view')?.getAttribute('data-scope');
-        const waterMap = scope === 'water-balance' ? root.querySelector('.ob-water-site-map[data-water-spatial-network="true"]') : null;
-        const footprint = (waterMap ? root.querySelector('.ob-site-boundary') : root.querySelector('.ob-site-building'))?.getBoundingClientRect();
-        const outsideFootprint = footprint ? items.filter(({ box }) => box.x < footprint.x || box.y < footprint.y || box.x + box.width > footprint.x + footprint.width || box.y + box.height > footprint.y + footprint.height).map(({ id }) => `${id} is outside the ${waterMap ? 'plant' : 'area'} footprint`) : ['spatial footprint is missing'];
-        if (waterMap) {
-          const zones = [...waterMap.querySelectorAll('.ob-water-plan-zone[data-area-id]')];
-          const zoneAreas = new Set(zones.map((zone) => zone.getAttribute('data-area-id')));
-          if (zones.length !== 8 || zoneAreas.size !== 8) outsideFootprint.push('water layer does not retain all eight physical area zones');
-          if (waterMap.querySelectorAll('.ob-water-plan-asset[role="button"]').length !== 22) outsideFootprint.push('water layer does not expose all 22 participating assets');
-          if (items.some(({ element }) => !element.closest('.ob-water-plan-zone[data-area-id]'))) outsideFootprint.push('water-bearing asset is not placed in its physical area zone');
-        }
+        const overview = scope === 'water-balance' || scope === 'global';
+        const footprint = root.querySelector(overview ? '.ob-site-boundary' : '.ob-site-building')?.getBoundingClientRect();
+        const outsideFootprint = footprint ? items.filter(({ box }) => box.x < footprint.x || box.y < footprint.y || box.x + box.width > footprint.x + footprint.width || box.y + box.height > footprint.y + footprint.height).map(({ id }) => id + ' is outside the footprint') : ['spatial footprint is missing'];
+        if (scope === 'water-balance' && items.length !== 22) outsideFootprint.push('water layer must expose all 22 participating assets');
+        if (root.querySelectorAll('.ob-spatial-equipment').length !== items.length) outsideFootprint.push('missing equipment footprints');
         const sheet = root.getBoundingClientRect();
         const clipped = items.filter(({ box }) => box.x < sheet.x || box.y < sheet.y || box.x + box.width > sheet.right || box.y + box.height > sheet.bottom).map(({ id }) => `${id} is outside the plan boundary`);
         return { count: items.length, issues: [...collisions, ...outsideFootprint, ...clipped] };
@@ -111,6 +106,9 @@ try {
       if (area !== 'water-balance') {
         const expectedStreams = referencePlant.streams.filter((stream) => areaAssetIds[area].includes(stream.source) || areaAssetIds[area].includes(stream.target));
         const expectedBoundaryIds = expectedStreams.filter((stream) => areaAssetIds[area].includes(stream.source) !== areaAssetIds[area].includes(stream.target)).map((stream) => stream.id);
+        const routeToggle = page.getByRole('button', { name: /Reference streams|Corrientes de referencia/ });
+        if (await routeToggle.getAttribute('aria-pressed') !== 'false') errors.push(area + ': reference overlay should start disabled');
+        await routeToggle.click();
         const routes = page.locator('.ob-area-stream-network');
         const routeResult = await routes.evaluate((root) => {
           const groups = [...root.querySelectorAll('.ob-area-stream-route[data-stream-id]')];
@@ -223,7 +221,7 @@ try {
 
     await selectionPage.locator('button[data-tab="plant-layout"]').click();
     await selectionPage.locator('.caos-wb-rail').getByRole('tabpanel', { name: /^Areas$|^Áreas$/ }).getByRole('button', { name: /2D site plan|Plano 2D/ }).click();
-    const waterPlanArea = selectionPage.locator('.ob-site-plan .ob-plan-area[data-area-id="water-balance"]');
+    const waterPlanArea = selectionPage.locator('.ob-spatial-area-nav .ob-plan-area[data-area-id="water-balance"]');
     const waterPlanSummary = await waterPlanArea.textContent() ?? '';
     const hasWaterAssets = language === 'ES' ? /22\s+equipos/.test(waterPlanSummary) : /22\s+assets/.test(waterPlanSummary);
     if (!hasWaterAssets) errors.push(`${language}/global-site-plan/water-balance: water-linked asset count is missing or zero`);
@@ -288,14 +286,14 @@ try {
     await selectionPage.locator('select').first().selectOption('global');
     await selectionPage.locator('button[data-tab="plant-layout"]').click();
     await selectionPage.getByRole('button', { name: /2D site plan|Plano 2D/ }).click();
-    const planArea = selectionPage.locator('.ob-site-plan .ob-plan-area').nth(1);
+    const planArea = selectionPage.locator('.ob-spatial-area-nav .ob-plan-area').nth(1);
     await planArea.hover();
     const planPreview = selectionPage.locator('.ob-area-preview[data-preview-area="crushing-stockpiling"]');
     await planPreview.waitFor({ state: 'visible', timeout: 5000 }).catch(() => errors.push(`${language}/site-plan-hover/crushing-stockpiling: area preview did not appear`));
     for (const area of areas) {
-      await selectionPage.locator('.ob-site-plan .ob-plan-area').nth(areas.indexOf(area)).click();
+      await selectionPage.locator('.ob-spatial-area-nav .ob-plan-area').nth(areas.indexOf(area)).click();
       await selectionPage.waitForURL(new RegExp(`area=${area}.*view=site-plan|view=site-plan.*area=${area}`));
-      await selectionPage.locator('.ob-plan-asset-dot.core').first().waitFor({state:'visible'});
+      await selectionPage.locator(`.ob-atlas-view[data-scope="${area}"] .ob-plan-asset-dot.core`).first().waitFor({state:'visible'});
       const scopedPlanCount = await selectionPage.locator('.ob-plan-asset-dot.core').count();
       const expectedPlanCount = expectedPlanAssets[area];
       if (scopedPlanCount !== expectedPlanCount) errors.push(`${language}/${area}: detailed site plan contains ${scopedPlanCount} core assets; expected ${expectedPlanCount}`);

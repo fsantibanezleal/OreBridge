@@ -44,7 +44,7 @@
 .ob-plan-stream.water { stroke: #39a8c8; stroke-dasharray: 10 7; }
 .ob-plan-area, .ob-plan-asset-dot { transition: opacity .15s ease, filter .15s ease; }
 .ob-plan-asset-dot { cursor: pointer; }
-.ob-plan-asset-dot circle { stroke: var(--color-fg); stroke-width: 1.4; }
+.ob-plan-asset-dot > circle { stroke: var(--color-fg); stroke-width: 1.4; }
 .ob-plan-asset-dot .ob-site-footprint { fill: var(--color-surface); stroke: #76858a; stroke-width: 2; filter: drop-shadow(0 3px 4px #0003); }
 .ob-plan-asset-dot .ob-site-footprint.state-normal { stroke: #3caa91; }
 .ob-plan-asset-dot .ob-site-footprint.state-alarm { stroke: #d45b50; stroke-width: 3; }
@@ -535,3 +535,19 @@
 .ob-area-inline-schematic[data-diagram-size] > .ob-diagram-scroll{display:block!important;overflow:auto!important;justify-content:initial!important;min-width:0!important}
 
 .ob-process-schematic{font-family:system-ui,sans-serif}
+
+.ob-spatial-controls { display:flex; align-items:center; gap:.75rem; margin:.4rem 0 .7rem; font-size:.8rem; color:var(--color-fg-subtle); }
+.ob-spatial-controls button { border:1px solid var(--color-border); border-radius:6px; padding:.35rem .65rem; background:var(--color-surface); color:var(--color-fg); cursor:pointer; }
+.ob-spatial-controls button[aria-pressed="true"] { border-color:var(--color-accent); color:var(--color-accent); }
+.ob-spatial-equipment { --ob-spatial-metal:#8299a3; --ob-spatial-dark:#465b65; --ob-spatial-light:#b9c7cc; --ob-spatial-liquid:#80a9b0; }
+.ob-site-plan .ob-site-footprint { fill:color-mix(in srgb, var(--color-surface-2) 75%, #9aaeb5); stroke-width:2; }
+.ob-site-plan .ob-spatial-equipment { pointer-events:none; }
+
+.ob-spatial-area-nav { display:flex; flex-wrap:wrap; gap:.3rem; margin:.4rem 0 .7rem; }
+.ob-spatial-area-nav button { border:1px solid var(--color-border); border-radius:5px; padding:.3rem .5rem; color:var(--color-fg); background:var(--color-surface); font-size:.75rem; cursor:pointer; }
+.ob-spatial-area-nav button:hover, .ob-spatial-area-nav button:focus-visible { border-color:var(--color-accent); color:var(--color-accent); }
+.ob-spatial-area-nav button { border-inline-start:3px solid var(--area-color); }
+.ob-spatial-area-nav small { opacity:.75; }
+.ob-spatial-envelopes { pointer-events:none; }
+.ob-spatial-envelopes polygon { fill:var(--area-color); fill-opacity:.055; stroke:var(--area-color); stroke-opacity:.65; stroke-width:2; stroke-dasharray:8 6; stroke-linejoin:round; }
+.ob-spatial-envelopes polygon.active { fill-opacity:.17; stroke-opacity:1; stroke-width:3; }
