@@ -128,3 +128,7 @@ The site gateway retains one authenticated OPC UA client and serializes allow-li
 Project the authored local X/Z equipment positions with a common scale per view. Enlarge small footprints for legibility and move labels and footprints deterministically to avoid collisions. Show reference area envelopes at plant and water scope, keyed to the area controls. These envelopes are display aids, not surveyed boundaries. Draw equipment-kind top views and keep process routing optional, explicitly illustrative, and separate from the spatial drawing. The full directed stream ledger remains available with rates, units and evidence. Water scope lists water contributions in m³/h. No road or geographic north is inferred from the graph.
 
 Equipment footprints use kind-specific top views, including haulage, earthworks, mills, flotation, SX, EW, ponds, pumps, cyclones, filters, electrical equipment and storage. They are illustrative reference drawings, not vendor or surveyed plans.
+
+### Parity reconstruction research
+
+The offline parity experiment is rejected on held-out recall and its topology control. Retain the raw evidence and keep the candidate outside the workbench. No field or novelty claim is supported.

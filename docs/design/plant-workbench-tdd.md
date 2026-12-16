@@ -84,3 +84,7 @@ The browser geometry gate checks each displayed equipment drawing against the as
 ### Local live-source journey
 
 The local OPC UA browser journey checks the real read-only adapter and gateway through the workbench, including observed trend history, Focus wording and token clearing on disconnect. Run `python scripts/check_live_browser_journey.py` after building the frontend. It uses a loopback simulator and does not establish site commissioning.
+
+### Parity reconstruction verification
+
+Verify the preregistered report with `scripts/verify_parity_reconstruction.py` and independently replay held-out counts with `scripts/replay_parity_reconstruction.py`. Unit checks cover projection algebra, causality and invalid input refusal.
