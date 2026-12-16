@@ -18,6 +18,11 @@ try {
   await page.getByText('History from this connection;', { exact: false }).waitFor();
   await page.locator('.uplot').first().waitFor({ timeout: 15000 });
   assert.equal(await page.getByLabel('Observed variable').inputValue(), 'FL1.feed');
+  await page.getByRole('tab', { name: 'CAOS engines', exact: true }).click();
+  const pull = page.getByRole('region', { name: 'Observed mass pull' });
+  await pull.getByText('2.58 %', { exact: true }).waitFor({ timeout: 15000 });
+  await pull.getByText(/Copper recovery requires assays/).waitFor();
+  await page.getByRole('tab', { name: 'Trends', exact: true }).click();
   let mode = 'empty';
   let badResponses = 0;
   const intercept = async route => {

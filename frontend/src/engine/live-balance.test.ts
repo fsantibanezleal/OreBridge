@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import graph from '../../../data/derived/plant.json';
 import type { Observation, Plant } from '../lib/contract.types';
-import { LIVE_BALANCES, liveBalance } from './live-balance';
+import { LIVE_BALANCES, flotationMassPull, liveBalance } from './live-balance';
 
 const plant = graph as Plant;
 const now = Date.parse('2026-12-16T12:00:00Z');
@@ -27,6 +27,29 @@ describe('observed flow differences', () => {
     expect(liveBalance(LIVE_BALANCES[0], solids, plant, now + 16000).state).toBe('unavailable');
     const earlier = new Date(now - 6000).toISOString();
     expect(liveBalance(LIVE_BALANCES[0], [{ ...solids[0], server_time: earlier }, ...solids.slice(1)], plant, now))
+      .toEqual({ state: 'unavailable', reason: 'skew' });
+  });
+});
+
+describe('observed flotation mass pull', () => {
+  it('uses dry concentrate and feed only, preserving their times and units', () => {
+    expect(flotationMassPull(solids.slice(0, 2), plant, now)).toMatchObject({
+      state: 'available', percent: 100 * 20 / 720, values: [720, 20], times: [now, now],
+    });
+    expect(flotationMassPull([solids[0], { ...solids[1], value: 0 }], plant, now))
+      .toMatchObject({ state: 'available', percent: 0 });
+  });
+
+  it('refuses missing, stale, skewed, mismatched and out-of-range inputs', () => {
+    expect(flotationMassPull([solids[0]], plant, now)).toEqual({ state: 'unavailable', reason: 'missing' });
+    expect(flotationMassPull(solids, plant, now + 16000)).toEqual({ state: 'unavailable', reason: 'invalid' });
+    expect(flotationMassPull([{ ...solids[0], value: 0 }, solids[1]], plant, now))
+      .toEqual({ state: 'unavailable', reason: 'zero-feed' });
+    expect(flotationMassPull([solids[0], { ...solids[1], value: 721 }], plant, now))
+      .toEqual({ state: 'unavailable', reason: 'outside-range' });
+    expect(flotationMassPull([solids[0], { ...solids[1], unit: 'm3/h' }], plant, now))
+      .toEqual({ state: 'unavailable', reason: 'invalid' });
+    expect(flotationMassPull([solids[0], { ...solids[1], server_time: new Date(now - 6000).toISOString() }], plant, now))
       .toEqual({ state: 'unavailable', reason: 'skew' });
   });
 });

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.043] - 2026-12-16
+
+- Display validated observed flotation dry-solids mass pull.
+
 ## [0.02.042] - 2026-12-16
 
 - Exclude production screenshot bytes from adversarial guard sandboxes.
