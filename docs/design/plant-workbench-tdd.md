@@ -4,6 +4,8 @@ These are product acceptance tests, not only code checks. A test fails if a diff
 
 ## A. Model and graph tests
 
+Historian acceptance requires a real loopback OPC UA history read, bounded/truncated responses, authorization and window refusal, plus browser rejection of mismatched identity and invalid samples. See `tests/test_gateway_history.py` and `frontend/src/workbench/gateway.test.ts`.
+
 | ID | Acceptance test |
 |---|---|
 | TDD-01 | Every required area ID exists; each required core asset is assigned exactly once; all authored assets are assigned to an area or explicitly classified as shared context. |

@@ -27,6 +27,8 @@ The gateway requires the pinned NumPy and SciPy dependencies in
 
 Open the workbench Source rail, enter gateway origin and token, then connect read-only. The token stays in browser memory; disconnect clears token and history. Poll errors and rejected snapshots cannot replace newer accepted state with stale healthy values. Tests include an actual local OPC server/client, authentication/origin refusal and separate browser transport interactions. No operating site connection is claimed by those local tests.
 
+In Trends, select an observed variable and load the last hour from the OPC UA historian. The server must historize that bound node and grant the gateway identity read-history access. The authenticated `GET /api/history/{tag_id}` accepts timezone-aware `start` and `end` values and a `limit` from 1 to 500. Windows cannot exceed one hour or end in the future. The response reports truncation and preserves bad-quality samples as gaps. An unavailable historian returns 503. Historical timestamps follow the binding's declared source or server policy. The connection-history chart remains separate from server history.
+
 The gateway reuses one OPC UA session across serialized polls. A failed read discards the session and returns unavailable; the next poll attempts a fresh connection. Shutdown closes the session. The session is local to each gateway process.
 
 ## Local end-to-end journey
