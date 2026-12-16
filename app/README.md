@@ -6,7 +6,7 @@ OreBridge's public app is static GitHub Pages with authored synthetic reference 
 
 | Route | Access | Result |
 |---|---|---|
-| `GET /health`, `GET /healthz` | Public | Service health and whether a source is configured. This does not prove that a plant source is reachable. |
+| `GET /health`, `GET /healthz` | Public | Service health and source configuration state (`absent`, `invalid`, `configured`). Configuration validation does not prove that a plant source is reachable. |
 | `GET /api/index`, `GET /api/plant`, `GET /api/engines` | Public | The committed compact replay index, reference plant and engine evidence. |
 | `GET /api/cases` | Public | The immutable replay case index. |
 | `GET /api/cases/{case_id}/manifest` | Public | The manifest for a known replay case. |

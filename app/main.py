@@ -36,16 +36,27 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
     app.include_router(content.router)
     lock = asyncio.Lock()
     source_reader = reader
-    if source_reader is None and config.endpoint:
+    configuration_error = None
+    try:
+        config.validate()
+    except (ValueError, KeyError, TypeError, OSError):
+        # Configuration may contain site-specific addresses and file paths.
+        configuration_error = "invalid" if config.endpoint or config.bindings else "absent"
+    if source_reader is None and configuration_error is None:
         try:
             source_reader = OPCReader(config)
-        except ValueError:
-            pass  # Health/replay remain available; source returns declared 503.
+        except (ValueError, KeyError, TypeError, OSError):
+            configuration_error = "invalid"
 
     @app.get("/health")
     @app.get("/healthz")
     def health() -> dict:
-        return {"status": "ok", "source_configured": bool(config.endpoint), "read_only": True}
+        return {
+            "status": "ok",
+            "source_configured": configuration_error is None,
+            "source_configuration": configuration_error or "configured",
+            "read_only": True,
+        }
 
     def document(path):
         try:
@@ -79,12 +90,16 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
         token = authorization[7:] if authorization and authorization.startswith("Bearer ") else None
         if not token_matches(token, config.token):
             raise HTTPException(401, detail="bearer_token_required", headers={"WWW-Authenticate": "Bearer"})
-        try:
-            config.validate()
-        except ValueError as exc:
+        if configuration_error is not None:
             raise HTTPException(
-                503, detail={"state": "missing", "reason": {"en": str(exc), "es": str(exc)}}
-            ) from exc
+                503, detail={
+                    "state": "missing",
+                    "reason": {
+                        "en": "Site gateway configuration is unavailable or invalid.",
+                        "es": "La configuración de la pasarela no está disponible o no es válida.",
+                    },
+                },
+            )
         try:
             if source_reader is None:
                 raise ValueError("source_not_configured")
