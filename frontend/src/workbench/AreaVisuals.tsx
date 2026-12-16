@@ -8,6 +8,7 @@ import { assetReading, assetState, formatValue, liveValue } from './model';
 import { fitAreaSitePlan, labelRect, placeDiagramLabel, routeOrthogonalPath, type DiagramPoint, type DiagramRect } from './diagram-layout';
 import { streamMaterialLabel } from './stream-material';
 import { AREA_GUIDE } from './area-content';
+import { LiveBalances } from './LiveBalances';
 
 const W = 1480;
 const H = 760;
@@ -372,8 +373,9 @@ export function PlantOverviewView({ s, onPreviewArea }: { s: ViewState; onPrevie
     <div className="ob-atlas-view" data-scope={s.scope}>
       {!isGlobal && <AreaSelector s={s}/>}
       {!isGlobal && <header className="ob-atlas-heading"><div><span className="ob-eyebrow">{isGlobal ? (lang === 'es' ? 'MINA → PLANTA' : 'MINE → PLANT') : (lang === 'es' ? 'ÁREA DE PROCESO' : 'PROCESS AREA')}</span><h2>{isGlobal ? (lang === 'es' ? 'Operación minera y planta de procesos' : 'Mine and mineral processing plant') : model.area!.name[lang]}</h2><p>{isGlobal ? (lang === 'es' ? 'Seleccione un área para abrir su vista de proceso, información y evidencia.' : 'Select an area to open its process views, information and evidence.') : model.area!.purpose[lang]}</p></div><span className={`ob-source-badge ${s.live === null ? 'synthetic' : 'live'}`}><i/>{s.live === null ? (lang === 'es' ? 'REPRODUCCIÓN SINTÉTICA' : 'SYNTHETIC REPLAY') : (lang === 'es' ? 'GATEWAY SOLO LECTURA' : 'READ-ONLY GATEWAY')}</span></header>}
-      {isGlobal ? <div className="ob-overview-body ob-overview-flowsheet"><div className="ob-overview-card"><GlobalProcessMap s={s} overview onPreview={onPreviewArea}/></div></div> : <>
+      {isGlobal ? <><div className="ob-overview-body ob-overview-flowsheet"><div className="ob-overview-card"><GlobalProcessMap s={s} overview onPreview={onPreviewArea}/></div></div><LiveBalances s={s}/></> : <>
         <AreaInformation s={s} model={model}/>
+        <LiveBalances s={s} assets={model.coreAssets.map(a => a.id)}/>
         <section className="ob-area-overview-grid" aria-label={lang === 'es' ? 'Resumen del área' : 'Area overview'}>
         <div className="ob-area-workspace-main"><div className="ob-section-title"><h3>{lang === 'es' ? 'Activos y límites del área' : 'Area assets and boundaries'}</h3><span>{model.coreAssets.length} {lang === 'es' ? 'equipos internos' : 'core assets'}</span></div>
           <div className="ob-area-asset-grid">{model.coreAssets.map((asset) => { const status = assetState(asset, s.trace, s.step, s.method, s.live, s.now, s.plant); const metric = assetReading(s.plant, s.trace, s.step, s.method, asset.id, s.live, s.now); return <button key={asset.id} type="button" className={`ob-asset-card ${status}`} onMouseEnter={() => s.onHoverAsset(asset.id)} onMouseLeave={() => s.onHoverAsset(null)} onFocus={() => s.onHoverAsset(asset.id)} onBlur={() => s.onHoverAsset(null)} onClick={() => s.onSelect(asset.id)} aria-pressed={s.selected === asset.id}>

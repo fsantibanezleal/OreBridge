@@ -6,6 +6,8 @@ Status: required product design, 2026-11-01. This specification supersedes the f
 
 Build one connected mineral-plant application. Operators and engineers start from a global mine-to-plant overview, open an area to see its own detailed process diagram, and move among 2D process schematic, 3D spatial view and data/evidence views without losing asset identity, time, source or provenance.
 
+For connected site observations, show the FL1 dry-solids flow difference and PWT water flow difference where their assets are in scope. Calculate input minus output only from fresh, unit-matched observations within five seconds of each other on their declared freshness time basis. Show the contributing tags, values and times. Missing or asynchronous inputs make the result unavailable. These instantaneous differences exclude accumulation and unmeasured streams and cannot establish balance closure or diagnose a fault.
+
 The product is an observation and engineering workspace. It does not write setpoints or control equipment. Public data is synthetic; a live-site claim is allowed only after a real read-only source is configured and validated.
 
 ## 2. Required view hierarchy
