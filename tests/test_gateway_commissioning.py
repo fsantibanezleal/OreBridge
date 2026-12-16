@@ -1,4 +1,5 @@
 import asyncio
+from datetime import UTC, datetime, timedelta
 import json
 from pathlib import Path
 import socket
@@ -24,10 +25,18 @@ class Reader:
         self.count += 1
         if self.mode == "failure":
             raise OSError("private endpoint and node")
-        rows = [{"tag_id": "ROM.feed", "quality": "bad" if self.mode == "bad" else "good",
+        now = datetime.now(UTC).isoformat()
+        old = (datetime.now(UTC) - timedelta(minutes=1)).isoformat()
+        rows = [{"tag_id": "ROM.feed", "asset_id": "ROM", "unit": "t/h", "value": 12345,
+                 "freshness_basis": "server", "receipt_time": now,
+                 "quality": "bad" if self.mode == "bad" else "good",
                  "rejection_reason": "stale" if self.mode == "bad" else None,
-                 "sequence": self.count, "source_time": "2026-12-16T00:00:00Z",
-                 "server_time": "2026-12-16T00:00:00Z", "value": 12345}]
+                 "sequence": 1 if self.mode == "repeat" else self.count,
+                 "source_time": old if self.mode == "stale" else now, "server_time": old if self.mode == "stale" else now}]
+        if self.mode == "wrong-unit":
+            rows[0]["unit"] = "m3/h"
+        if self.mode == "wrong-basis":
+            rows[0]["freshness_basis"] = "source"
         return ([] if self.mode == "missing" else rows), {"total": 1.0}
 
     async def close(self):
@@ -36,7 +45,9 @@ class Reader:
 
 def test_commissioning_reports_coverage_and_redacts_site_details():
     for mode, state in (("good", "passed"), ("bad", "observations_rejected"),
-                        ("missing", "observations_rejected"), ("failure", "source_unavailable")):
+                        ("missing", "observations_rejected"), ("repeat", "observations_rejected"),
+                        ("stale", "observations_rejected"), ("wrong-unit", "observations_rejected"),
+                        ("wrong-basis", "observations_rejected"), ("failure", "source_unavailable")):
         reader = Reader(mode)
         report = asyncio.run(collect(CONFIG, reader, 2, 0.2))
         assert report["state"] == state and reader.closed
