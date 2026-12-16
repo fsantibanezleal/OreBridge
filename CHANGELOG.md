@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.040] - 2026-12-16
+
+- Frame 3D areas using occupied equipment bounds and orient elongated circuits across the viewport.
+
 ## [0.02.039] - 2026-12-16
 
 - Preserve the independently replayed, rejected causal peer reconstruction experiment.

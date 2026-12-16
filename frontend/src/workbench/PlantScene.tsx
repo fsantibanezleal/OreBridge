@@ -8,7 +8,7 @@ import type { Plant, Trace, Observation, EngineEvidence } from '../lib/contract.
 import { buildPlant, validateGLTF } from './scene';
 import { areaForAsset, buildAreaModel, PLANT_AREAS } from './areas';
 import type { PlantScope } from './areas';
-import { fitPerspectiveDistance } from './camera-fit';
+import { areaViewDirection, fitEquipmentDistance } from './camera-fit';
 import { collectSceneEmphasis, updateSceneEmphasis, type SceneEmphasis } from './scene-emphasis';
 
 export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAsset,highlight,playing,live,now,engines,overlay,onOverlay,scope,onScopeChange}:{engines:EngineEvidence;overlay:'observations'|'engines';onOverlay:(v:'observations'|'engines')=>void;plant:Plant;trace:Trace|null;step:number;method:string;selected:string;onSelect:(id:string)=>void;onHoverAsset:(id:string|null)=>void;highlight:Set<string>;playing:boolean;live:Observation[]|null;now:number;scope:PlantScope;onScopeChange:(scope:PlantScope)=>void}) {
@@ -16,6 +16,7 @@ export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAss
   const areaModel=useMemo(()=>buildAreaModel(plant,scope),[plant,scope]);
   const host=useRef<HTMLDivElement>(null), root=useRef<T.Group|null>(null), assetObjects=useRef(new Map<string,T.Object3D>()), cameraRef=useRef<{camera:T.PerspectiveCamera;controls:OrbitControls}|null>(null), groundRef=useRef<T.Mesh|null>(null), gridRef=useRef<T.GridHelper|null>(null), fitCamera=useRef<()=>void>(()=>{});
   const invalidate=useRef<()=>void>(()=>{}),syncAnchors=useRef<()=>void>(()=>{});
+  const frameView=useRef<(top:boolean)=>void>(()=>{});
   const emphasis=useRef<SceneEmphasis>(new Map()),syncAppearance=useRef<()=>void>(()=>{});
   const [hovered,setHovered]=useState<string|null>(null);
   const hoveredRef=useRef<string|null>(null);
@@ -28,7 +29,7 @@ export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAss
     try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}catch{setError('WebGL unavailable; use the process diagram and asset selector. / WebGL no disponible; use el diagrama y selector.');return;}
     renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.domElement.setAttribute('aria-label','Connected plant 3D / Planta conectada 3D');element.appendChild(renderer.domElement);
     const scene=new T.Scene();const camera=new T.PerspectiveCamera(38,1,.1,2400);camera.position.set(175,150,195);
-    const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(8,0,0);controls.enableDamping=false;controls.minDistance=15;controls.maxDistance=650;controls.maxPolarAngle=Math.PI*.49;cameraRef.current={camera,controls};
+    const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(8,0,0);controls.enableDamping=false;controls.minDistance=15;controls.maxDistance=2200;controls.maxPolarAngle=Math.PI*.4999;cameraRef.current={camera,controls};
     scene.add(new T.HemisphereLight(0xe8f0ee,0x53635f,1.6));const sun=new T.DirectionalLight(0xfff0d5,3.2);sun.position.set(-115,190,115);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-190;sun.shadow.camera.right=190;sun.shadow.camera.top=140;sun.shadow.camera.bottom=-140;sun.shadow.bias=-.00015;scene.add(sun);
     const fill=new T.DirectionalLight(0xb9d5e7,1.05);fill.position.set(100,75,-110);scene.add(fill);
     const ground=new T.Mesh(new T.PlaneGeometry(420,260),new T.MeshStandardMaterial({color:0x394a4a,roughness:.92}));ground.rotation.x=-Math.PI/2;ground.position.y=-.4;ground.receiveShadow=true;groundRef.current=ground;scene.add(ground);
@@ -72,7 +73,6 @@ export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAss
     };draw.current=animate;invalidate.current=requestDraw;controls.addEventListener('change',requestDraw);requestDraw();
     return()=>{pauseDraw();draw.current=()=>{};resize.disconnect();theme.disconnect();controls.dispose();renderer.domElement.removeEventListener('pointerdown',down);renderer.domElement.removeEventListener('pointerup',click);renderer.domElement.removeEventListener('pointermove',hover);renderer.domElement.removeEventListener('pointerleave',leave);scene.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();}});renderer.dispose();renderer.domElement.remove();root.current=null;groundRef.current=null;gridRef.current=null;invalidate.current=()=>{};syncAnchors.current=()=>{};syncAppearance.current=()=>{};emphasis.current.clear();fitCamera.current=()=>{};};
   },[plant,requestDraw,pauseDraw]);
-  const scopeCenter=useRef({x:8,y:0,z:0,distance:180});
   useEffect(()=>{
     state.current.areaAssetIds=new Set(areaModel.coreAssets.map(a=>a.id));
     state.current.areaStreamIds=new Set(areaModel.streams.map(e=>e.id));
@@ -80,7 +80,8 @@ export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAss
     syncAnchors.current();
     const focus=areaModel.coreAssets.length?areaModel.coreAssets:plant.assets;
     const bounds=new T.Box3();
-    for(const asset of focus){const object=assetObjects.current.get(asset.id);if(object)bounds.expandByObject(object);}
+    const equipmentBounds:T.Box3[]=[];
+    for(const asset of focus){const object=assetObjects.current.get(asset.id);if(object){const box=new T.Box3().setFromObject(object);if(!box.isEmpty()){equipmentBounds.push(box);bounds.union(box);}}}
     const minX=bounds.isEmpty()?Math.min(...focus.map(a=>a.position[0]-a.size[0]/2)):bounds.min.x;
     const maxX=bounds.isEmpty()?Math.max(...focus.map(a=>a.position[0]+a.size[0]/2)):bounds.max.x;
     const minY=bounds.isEmpty()?0:bounds.min.y,maxY=bounds.isEmpty()?Math.max(...focus.map(a=>a.size[1])):bounds.max.y;
@@ -91,16 +92,16 @@ export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAss
     const camera=cameraRef.current;
     const framingBounds=bounds.isEmpty()?new T.Box3(new T.Vector3(minX,minY,minZ),new T.Vector3(maxX,maxY,maxZ)):bounds;
     const center=new T.Vector3(centerX,centerY,centerZ);
-    const defaultDirection=new T.Vector3(.72,.56,.72).normalize();
+    const defaultDirection=areaViewDirection(framingBounds);
     const frame=(direction: T.Vector3)=>{
       if(!camera)return;
-      const distance=fitPerspectiveDistance(framingBounds,camera.camera,direction,1.1);
-      scopeCenter.current={x:centerX,y:centerY,z:centerZ,distance};
+      const distance=fitEquipmentDistance(equipmentBounds.length?equipmentBounds:[framingBounds],camera.camera,direction,1.12);
       camera.controls.target.copy(center);
       camera.camera.position.copy(center).addScaledVector(direction.clone().normalize(),distance);
       camera.camera.lookAt(center);
       camera.controls.update();
     };
+    frameView.current=(top)=>frame(top?new T.Vector3(0,1,.001):defaultDirection);
     fitCamera.current=()=>{
       if(!camera)return;
       const direction=camera.camera.position.clone().sub(camera.controls.target);
@@ -114,7 +115,7 @@ export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAss
   },[areaModel,plant,scope]);
   useEffect(()=>{syncAppearance.current();invalidate.current();},[selected,highlight]);
   useEffect(()=>{invalidate.current();},[hovered,playing,trace,step,method,live,now,engines,overlay,lang,scope]);
-  const go=(top=false)=>{const c=cameraRef.current;if(!c)return;const center=scopeCenter.current;c.controls.target.set(center.x,center.y,center.z);if(top)c.camera.position.set(center.x,center.y+center.distance*1.55,center.z+.1);else c.camera.position.set(center.x+center.distance*.72,center.y+center.distance*.56,center.z+center.distance*.72);c.controls.update();};
+  const go=(top=false)=>{frameView.current(top);invalidate.current();};
   async function exportScene(){if(!root.current)return;const result=await new GLTFExporter().parseAsync(root.current,{binary:true});const blob=new Blob([result as ArrayBuffer],{type:'model/gltf-binary'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='orebridge-reference.glb';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   async function importScene(file:File){try{if(file.size>10_000_000)throw Error('10 MB scene budget');const bytes=await file.arrayBuffer();let json:unknown;const dv=new DataView(bytes);if(dv.getUint32(0,true)===0x46546c67){if(dv.getUint32(4,true)!==2||dv.getUint32(16,true)!==0x4e4f534a)throw Error('Invalid GLB');const n=dv.getUint32(12,true);json=JSON.parse(new TextDecoder().decode(bytes.slice(20,20+n)));}else json=JSON.parse(new TextDecoder().decode(bytes));validateGLTF(json,plant);const loaded=await new GLTFLoader().parseAsync(bytes,'');if(root.current){root.current.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();}});root.current.clear();assetObjects.current.clear();for(const child of [...loaded.scene.children])root.current.add(child);root.current.traverse(o=>{if(o.userData.assetId)assetObjects.current.set(o.userData.assetId,o);});}for(const [id,object] of assetObjects.current)object.visible=state.current.areaAssetIds.has(id);emphasis.current=collectSceneEmphasis(assetObjects.current);syncAppearance.current();syncAnchors.current();setImported(true);setError('');}catch(e){setError(String(e));}}
   const boundaries=[...areaModel.incoming.map(stream=>({stream,direction:lang==='es'?'Entrada':'Incoming',neighbor:stream.source})),...areaModel.outgoing.map(stream=>({stream,direction:lang==='es'?'Salida':'Outgoing',neighbor:stream.target}))];
