@@ -150,3 +150,12 @@ and have no surveyed dimensions. Existing process controls update the values.
 Acceptance covers keyboard equipment selection, label clearance, mobile Focus,
 and the conservation and limiting cases in the process unit tests. Run
 `node frontend/scripts/check_copper_route.mjs <base-url>` against the preview.
+
+### Observed flotation reconciliation
+
+The FL1 live workspace projects the three aligned dry-solids flows onto
+feed minus concentrate minus tailings equal to zero. It uses equal absolute
+weights and a steady-state assumption. These weights require site calibration
+before uncertainty or fault claims can be made. Measured values remain visible
+alongside estimates. Missing, stale, skewed or negative projected flows are
+refused. The browser projection is checked against the Python weighted solver.

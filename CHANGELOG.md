@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.046] - 2026-12-16
+
+- Connect bounded equal-weight WLS reconciliation to live flotation observations.
+
 ## [0.02.045] - 2026-12-16
 
 - Record current gateway capacity measurements and browser preflight refusals.

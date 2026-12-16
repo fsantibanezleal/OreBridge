@@ -22,6 +22,10 @@ try {
   const pull = page.getByRole('region', { name: 'Observed mass pull' });
   await pull.getByText('2.58 %', { exact: true }).waitFor({ timeout: 15000 });
   await pull.getByText(/Copper recovery requires assays/).waitFor();
+  const wls = page.getByRole('region', { name: 'WLS reconciliation' });
+  await wls.getByText(/Weights are not site-calibrated/).waitFor();
+  await wls.getByRole('cell', { name: 'FL1.concentrate', exact: true }).waitFor();
+  assert.equal(await wls.getByRole('row').count(), 4);
   await page.getByRole('tab', { name: 'Trends', exact: true }).click();
   let mode = 'empty';
   let badResponses = 0;

@@ -1,5 +1,5 @@
 import { useShellLang } from '@fasl-work/caos-app-shell';
-import { BALANCE_MAX_SKEW_MS, LIVE_BALANCES, flotationMassPull, liveBalance } from '../engine/live-balance';
+import { BALANCE_MAX_SKEW_MS, LIVE_BALANCES, flotationMassPull, flotationReconciliation, liveBalance } from '../engine/live-balance';
 import { formatValue } from './model';
 import type { ViewState } from './views';
 
@@ -21,6 +21,7 @@ export function LiveBalances({ s, assets }: { s: ViewState; assets?: string[] })
     {definitions.map(d => {
       const result = liveBalance(d, s.live!, s.plant, s.now);
       const pull = d.asset === 'FL1' ? flotationMassPull(s.live!, s.plant, s.now) : null;
+      const reconciliation = d.asset === 'FL1' ? flotationReconciliation(s.live!, s.plant, s.now) : null;
       return <article className="ob-evidence" key={d.asset}>
         <h4>{d.asset} · {d.name[lang]}</h4>
         {result.state === 'available' ? <>
@@ -39,6 +40,21 @@ export function LiveBalances({ s, assets }: { s: ViewState; assets?: string[] })
           <p className="ob-note">{lang === 'es'
             ? 'Sólidos de concentrado / sólidos de alimentación × 100. La recuperación de cobre requiere leyes químicas.'
             : 'Concentrate solids / feed solids × 100. Copper recovery requires assays.'}</p>
+        </section>}
+        {reconciliation && <section aria-label={lang === 'es' ? 'Reconciliación WLS' : 'WLS reconciliation'}>
+          <h5>{lang === 'es' ? 'Reconciliación por mínimos cuadrados ponderados' : 'Weighted least-squares reconciliation'}</h5>
+          <p className="ob-note">{lang === 'es'
+            ? 'Referencia estacionaria con igual peso absoluto para los tres caudales. Los valores estimados conservan sólidos secos. Los pesos no están calibrados al sitio.'
+            : 'Steady-state reference with equal absolute weights for the three flows. Estimates conserve dry solids. Weights are not site-calibrated.'}</p>
+          {reconciliation.state === 'available' ? <table className="caos-table">
+            <thead><tr><th>Tag</th><th>{lang === 'es' ? 'Medido' : 'Measured'}</th><th>{lang === 'es' ? 'Estimado WLS' : 'WLS estimate'}</th></tr></thead>
+            <tbody>{[...d.inputs, ...d.outputs].map((id, i) => <tr key={id}>
+              <td>{id}</td><td>{formatValue(reconciliation.measured[i], lang)} {d.unit}</td>
+              <td>{formatValue(reconciliation.estimates[i], lang)} {d.unit}</td>
+            </tr>)}</tbody>
+          </table> : <p>{reconciliation.reason === 'outside-domain'
+            ? (lang === 'es' ? 'La estimación viola el dominio no negativo.' : 'Estimate violates the nonnegative flow domain.')
+            : reasons[reconciliation.reason][lang]}</p>}
         </section>}
         <small>{lang === 'es' ? 'Ventana máxima' : 'Maximum time spread'} · {BALANCE_MAX_SKEW_MS / 1000} s</small>
       </article>;
