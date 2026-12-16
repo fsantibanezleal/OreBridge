@@ -51,7 +51,7 @@ export function EngineEvidenceWorkspace({ records, plant, selected, scope, onSel
         <header>
           <h4>{current.asset_id} · {current.id}</h4>
           <a href={current.source_url} target="_blank" rel="noreferrer">
-            {lang === 'es' ? 'Abrir fuente exacta' : 'Open exact source'} ↗
+            {lang === 'es' ? 'Abrir fuente exacta' : 'Open exact source'} �Unavailable
           </a>
         </header>
         <p>{lang === 'es' && current.provenance_es ? current.provenance_es : current.provenance}</p>
