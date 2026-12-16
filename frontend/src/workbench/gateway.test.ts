@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gatewayConnectionLabel, gatewayConnectionTransition, readGatewayObservations, readGatewaySnapshot, snapshotConnectionEvent } from './gateway';
+import { gatewayConnectionLabel, gatewayConnectionTransition, readGatewayHistory, readGatewayObservations, readGatewaySnapshot, snapshotConnectionEvent } from './gateway';
 import type { Observation } from '../lib/contract.types';
 
 const record = {
@@ -18,6 +18,28 @@ const record = {
 function response(payload: unknown): Response {
   return new Response(JSON.stringify(payload), { status: 200, headers: { 'content-type': 'application/json' } });
 }
+
+it('binds historian samples to the requested graph, tag, unit and time window', async () => {
+  const start = new Date('2026-12-15T00:00:00Z');
+  const end = new Date('2026-12-15T01:00:00Z');
+  const payload = { schema: 'orebridge.history/v1', source: 'site-opc-ua', graph_revision: 'rev-1',
+    tag_id: 'ROM.feed', asset_id: 'ROM', unit: 't/h', freshness_basis: 'source',
+    start: start.toISOString(), end: end.toISOString(), truncated: false,
+    samples: [{ time: start.toISOString(), value: 720, quality: 'good' },
+      { time: '2026-12-15T00:10:00Z', value: null, quality: 'bad' }] };
+  const request = { url: 'https://gateway.example', token: 'test-token', graphRevision: 'rev-1',
+    tagId: 'ROM.feed', assetId: 'ROM', unit: 't/h', start, end };
+  let target = '';
+  await expect(readGatewayHistory({ ...request, fetcher: async input => {target = String(input); return response(payload);} })).resolves.toEqual(payload);
+  expect(new URL(target).pathname).toBe('/api/history/ROM.feed');
+  expect(new URL(target).searchParams.get('limit')).toBe('500');
+  for (const invalid of [{ ...payload, unit: 'kW' }, { ...payload, graph_revision: 'old' },
+    { ...payload, samples: [...payload.samples].reverse() },
+    { ...payload, samples: [{ time: start.toISOString(), quality: 'bad', value: 0 }] }]) {
+    await expect(readGatewayHistory({ ...request, fetcher: async () => response(invalid) })).rejects.toThrow();
+  }
+  await expect(readGatewayHistory({ ...request, url: 'http://gateway.example' })).rejects.toThrow();
+});
 
 describe('read-only gateway snapshot contract', () => {
   it('requests solver work only when analysis is explicitly enabled', async () => {

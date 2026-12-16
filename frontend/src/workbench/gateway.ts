@@ -1,4 +1,5 @@
 import type { LiveHuber, LiveReconciliation, Observation } from '../lib/contract.types';
+import type { paths } from '../lib/contract.gen';
 
 export const GATEWAY_REQUEST_TIMEOUT_MS = 5_000;
 
@@ -54,6 +55,63 @@ type GatewayRequest = {
   timeoutMs?: number; fetcher?: typeof fetch; includeAnalysis?: boolean; huberSigma?: readonly number[];
 };
 
+function gatewayEndpoint(url: string) {
+  const endpoint = new URL(url);
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(endpoint.hostname);
+  if (endpoint.protocol !== 'https:' && !(endpoint.protocol === 'http:' && local)) {
+    throw new Error('HTTPS gateway or local test endpoint required');
+  }
+  if (endpoint.username || endpoint.password || endpoint.search || endpoint.hash) {
+    throw new Error('Gateway URL must not contain credentials, query parameters or a fragment');
+  }
+  return endpoint;
+}
+
+export type HistoryEnvelope = paths['/api/history/{tag_id}']['get']['responses'][200]['content']['application/json'];
+
+export async function readGatewayHistory({ url, token, graphRevision, signal, fetcher = fetch,
+  timeoutMs = GATEWAY_REQUEST_TIMEOUT_MS, tagId, assetId, unit, start, end }: GatewayRequest & {
+  tagId: string; assetId: string; unit: string; start: Date; end: Date;
+}): Promise<HistoryEnvelope> {
+  gatewayEndpoint(url);
+  const duration = end.getTime() - start.getTime();
+  if (!Number.isFinite(duration) || duration <= 0 || duration > 3600000 || !Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+    throw new Error('Invalid history window');
+  }
+  const request = new AbortController();
+  const forwardAbort = () => request.abort(signal?.reason);
+  if (signal?.aborted) forwardAbort();
+  else signal?.addEventListener('abort', forwardAbort, { once: true });
+  const timeout = setTimeout(() => request.abort(new DOMException('History request timed out', 'TimeoutError')), timeoutMs);
+  try {
+    const query = new URLSearchParams({ start: start.toISOString(), end: end.toISOString(), limit: '500' });
+    const response = await fetcher(`${url.replace(/\/$/, '')}/api/history/${encodeURIComponent(tagId)}?${query}`, {
+      headers: { Authorization: `Bearer ${token}` }, signal: request.signal, cache: 'no-store',
+    });
+    if (!response.ok) throw new Error(`Gateway HTTP ${response.status}`);
+    const p = await response.json() as Partial<HistoryEnvelope> | null;
+    if (!p || p.schema !== 'orebridge.history/v1' || p.source !== 'site-opc-ua' || p.graph_revision !== graphRevision
+      || p.tag_id !== tagId || p.asset_id !== assetId || p.unit !== unit || !['source','server'].includes(p.freshness_basis ?? '')
+      || p.start !== start.toISOString().replace(/Z$/, '+00:00') && Date.parse(p.start ?? '') !== start.getTime()
+      || p.end !== end.toISOString().replace(/Z$/, '+00:00') && Date.parse(p.end ?? '') !== end.getTime()
+      || typeof p.truncated !== 'boolean' || !Array.isArray(p.samples) || p.samples.length > 500) {
+      throw new Error('History contract mismatch');
+    }
+    let previous = -Infinity;
+    for (const sample of p.samples) {
+      const time = Date.parse(sample?.time);
+      if (!Number.isFinite(time) || time < start.getTime() || time > end.getTime() || time <= previous
+        || !(sample.quality === 'good' && typeof sample.value === 'number' && Number.isFinite(sample.value)
+          || sample.quality === 'bad' && sample.value === null)) throw new Error('Invalid history sample');
+      previous = time;
+    }
+    return p as HistoryEnvelope;
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener('abort', forwardAbort);
+  }
+}
+
 export async function readGatewaySnapshot({
   url,
   token,
@@ -64,14 +122,7 @@ export async function readGatewaySnapshot({
   includeAnalysis = true,
   huberSigma,
 }: GatewayRequest): Promise<SnapshotEnvelope> {
-  const endpoint = new URL(url);
-  const local = ['localhost', '127.0.0.1', '[::1]'].includes(endpoint.hostname);
-  if (endpoint.protocol !== 'https:' && !(endpoint.protocol === 'http:' && local)) {
-    throw new Error('HTTPS gateway or local test endpoint required');
-  }
-  if (endpoint.username || endpoint.password || endpoint.search || endpoint.hash) {
-    throw new Error('Gateway URL must not contain credentials, query parameters or a fragment');
-  }
+  gatewayEndpoint(url);
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error('Invalid gateway request timeout');
 
   const request = new AbortController();

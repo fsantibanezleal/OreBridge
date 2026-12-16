@@ -7,4 +7,5 @@
 | GW-103 | Serve an old source timestamp from a real local OPC UA server; verify null/bad output. | `tests/test_gateway.py::test_adversarial_real_opc_stale` |
 | GW-104 | Try POST and a traversal artifact path; verify rejection. | `tests/test_gateway.py::test_adversarial_no_writes_or_traversal` |
 | GW-105 | Supply invalid semantic bindings and malformed maps. Verify health refuses readiness and responses contain no site identifiers. | `tests/test_gateway.py::test_adversarial_invalid_configuration_is_not_reported_as_ready` |
+| GW-106 | Reject unknown tags, missing credentials, excessive limits and invalid windows. Read a real loopback historian and exercise truncation. Reject mismatched or unordered browser samples. | `tests/test_gateway_history.py`, `frontend/src/workbench/gateway.test.ts` |
 
