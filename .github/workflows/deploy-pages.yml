@@ -58,6 +58,9 @@ jobs:
         with:
           name: github-pages-${{ github.run_attempt }}
           path: site
+      # The artifact service can lag behind the upload acknowledgement.
+      - name: Allow Pages artifact metadata to become visible
+        run: sleep 15
       - id: deployment
         uses: actions/deploy-pages@v5
         with:
