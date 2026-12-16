@@ -41,6 +41,19 @@ export function liveValue(record: Observation, now: number, plant: Plant): numbe
   return record.quality === 'good' && typeof record.value === 'number' && Number.isFinite(record.value) &&
     record.value >= binding.minimum && age >= -2 && age <= 15 ? record.value : null;
 }
+export function assetReading(plant: Plant, trace: Trace, step: number, method: string, assetId: string, live: Observation[] | null, now: number): { value: number | null; unit: string } | null {
+  if (live !== null) {
+    const tags = plant.tags.filter(t => t.asset_id === assetId);
+    for (const tag of tags) {
+      const record = live.find(r => r.tag_id === tag.tag_id && r.asset_id === assetId);
+      const value = record ? liveValue(record, now, plant) : null;
+      if (value !== null) return { value, unit: tag.unit };
+    }
+    return tags.length ? { value: null, unit: tags[0].unit } : null;
+  }
+  const index = trace.channels.findIndex(c => c.asset_id === assetId);
+  return index < 0 ? null : { value: snapshotValue(trace, step, method, index), unit: trace.channels[index].unit };
+}
 /** Refuse semantic/ordering violations before they can replace accepted connection state. */
 export function acceptSnapshot(plant: Plant, rows: unknown, previous: Map<string, Observation>, now: number): Observation[] {
   if (!Array.isArray(rows) || rows.length > plant.tags.length) throw Error('Invalid observation collection');

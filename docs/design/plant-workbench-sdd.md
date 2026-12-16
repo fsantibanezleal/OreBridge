@@ -12,7 +12,7 @@ The product is an observation and engineering workspace. It does not write setpo
 
 1. **Global overview:** complete mine-to-plant flow, major area boundaries, principal solids/solution/water/energy paths, current summary state, alarms/unavailable status, and clear selectable area targets.
 2. **Area detail:** a distinct layout and bounded asset/stream set per selected area. It includes local recirculation, selected internal assets, important incoming/outgoing boundaries and labeled links to connected areas. It must not be a crop, highlight, or relabel of the same global graph. `?area=<id>&view=overview` opens the selected area's own overview. Selecting another area while in that overview preserves the overview. Activating a target in the global overview opens its detailed schematic. Discrete area and view navigation creates browser history entries; replay scrubbing replaces the current entry.
-3. **Equipment detail:** selected asset identity, description, bound observations, units, status, time/source quality, connected streams, engine contributions and related trends.
+3. **Equipment detail:** selected asset identity, description, bound observations, units, status, time/source quality, connected streams, engine contributions and related trends. Area overview cards use the same source boundary: connected views show only accepted, fresh site observations, while replay uses the aligned and validity-masked evidence. Missing site values never fall back to replay.
 
 Required areas:
 
