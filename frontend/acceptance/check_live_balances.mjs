@@ -60,7 +60,7 @@ try {
   await page.getByRole('tab', { name: 'Plant layout', exact: true }).click();
   const section = page.getByRole('region', { name: 'Observed flow differences' });
   await section.getByText('5 t/h', { exact: true }).waitFor();
-  await section.getByText('FL1.tailings', { exact: true }).waitFor();
+  await section.getByRole('cell', { name: 'FL1.tailings', exact: true }).first().waitFor();
   await section.getByRole('region', { name: 'Gateway WLS' }).getByText(/orebridge.reference.weighted_reconcile/).waitFor();
   const huber = section.getByRole('region', { name: 'Huber reconciliation' });
   await huber.getByText(/Gateway-executed Huber/).waitFor();
@@ -68,7 +68,7 @@ try {
   await huber.getByText(/Gateway-executed Huber/).waitFor();
   if (await huber.getByLabel('FL1.feed σ (t/h)').inputValue() !== '4') throw new Error('Uncertainty control lost');
   missing = true;
-  await section.getByText('Required observation missing', { exact: true }).waitFor();
+  await section.getByText('Required observation missing', { exact: true }).first().waitFor();
   await section.getByRole('region', { name: 'Gateway WLS' }).getByText('Required observations are missing.').waitFor();
   await huber.getByText(/Observations missing, invalid or misaligned/).waitFor();
   console.log('Live balance values, provenance and missing-input refusal: OK');
