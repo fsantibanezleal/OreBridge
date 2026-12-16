@@ -38,6 +38,10 @@ try {
   const water = page.getByRole('region', { name: 'Observed net volume' }).first();
   await water.getByText(/Trapezoidal integral of inflow minus outflow/).waitFor();
   await water.locator('strong').waitFor({ timeout: 15000 });
+  await page.getByLabel('Plant area', { exact: true }).selectOption('thickening-filtration');
+  const thickener = page.getByRole('region', { name: 'Thickener flow ratio' }).first();
+  await thickener.getByText('90 %', { exact: true }).waitFor();
+  await thickener.getByText(/Overflow and accumulation are unmeasured/).waitFor();
   await page.getByLabel('Plant area', { exact: true }).selectOption('flotation');
   await page.getByRole('tab', { name: 'Trends', exact: true }).click();
   let mode = 'empty';

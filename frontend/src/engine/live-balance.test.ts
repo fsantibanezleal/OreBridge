@@ -3,7 +3,7 @@ import graph from '../../../data/derived/plant.json';
 import wlsReference from '../../../tests/fixtures/live_wls.json';
 import huberReference from '../../../tests/fixtures/live_huber.json';
 import type { Observation, Plant } from '../lib/contract.types';
-import { LIVE_BALANCES, flotationHuber, flotationMassPull, flotationReconciliation, liveBalance, waterBoundaryVolume } from './live-balance';
+import { LIVE_BALANCES, flotationHuber, flotationMassPull, flotationReconciliation, liveBalance, thickenerFlowRatio, waterBoundaryVolume } from './live-balance';
 
 const plant = graph as Plant;
 const now = Date.parse('2026-12-16T12:00:00Z');
@@ -129,5 +129,27 @@ describe('observed water boundary volume', () => {
     expect(waterBoundaryVolume([b, b], plant, now).state).toBe('unavailable');
     expect(waterBoundaryVolume([sample(now - 2000, 3700, 100), b], plant, now + 7000).state).toBe('unavailable');
     expect(waterBoundaryVolume([a, { receivedAt: now - 1000, records: [] }, b], plant, now).state).toBe('unavailable');
+  });
+});
+
+describe('observed thickener boundary rates', () => {
+  it('keeps concentrate and tailings rates separate and allows transient ratios above 100%', () => {
+    const rows = [observation('CTH.feed', 20), observation('CTH.underflow', 18),
+      observation('TTH.feed', 700), observation('TTH.underflow', 735)];
+    expect(liveBalance(LIVE_BALANCES[2], rows, plant, now)).toMatchObject({ state: 'available', residual: 2 });
+    expect(thickenerFlowRatio('CTH', rows, plant, now)).toEqual({ state: 'available', percent: 90 });
+    const tailings = thickenerFlowRatio('TTH', rows, plant, now);
+    expect(tailings.state).toBe('available');
+    if (tailings.state === 'available') expect(tailings.percent).toBeCloseTo(105);
+  });
+  it('adversarial: refuses missing, stale, skewed and zero-feed thickener ratios', () => {
+    const feed = observation('CTH.feed', 20), underflow = observation('CTH.underflow', 18);
+    expect(thickenerFlowRatio('CTH', [feed], plant, now)).toEqual({ state: 'unavailable', reason: 'missing' });
+    expect(thickenerFlowRatio('CTH', [feed, underflow], plant, now + 16000)).toEqual({ state: 'unavailable', reason: 'invalid' });
+    expect(thickenerFlowRatio('CTH', [{ ...feed, value: 0 }, underflow], plant, now)).toEqual({ state: 'unavailable', reason: 'zero-feed' });
+    expect(thickenerFlowRatio('CTH', [feed, { ...underflow, freshness_basis: 'source' }], plant, now))
+      .toEqual({ state: 'unavailable', reason: 'invalid' });
+    expect(thickenerFlowRatio('CTH', [feed, { ...underflow, server_time: new Date(now - 6000).toISOString() }], plant, now))
+      .toEqual({ state: 'unavailable', reason: 'skew' });
   });
 });

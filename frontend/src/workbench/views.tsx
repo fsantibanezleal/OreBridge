@@ -53,7 +53,7 @@ function ReplayTrends({s}:{s:ViewState}) {
 }
 export function EvidenceView({s}:{s:ViewState}) {
  const lang=useShellLang(),key=useWorkbenchState()?.stateKey;
- const process=s.scope!=='global' && ['HEP','LCH','PLS','SX1','SX2','EW1','CAT','RAF','ACD','CTH','TTH','TSF','PU2'].includes(s.selected);
+ const process=s.scope!=='global' && ['HEP','LCH','PLS','SX1','SX2','EW1','CAT','RAF','ACD','CTH','TTH'].includes(s.selected);
  const areaAssets=s.scope==='global'?[]:buildAreaModel(s.plant,s.scope).coreAssets.map(asset=>asset.id);
  const areaRecords=scopedRecords(s.engines.records,s.scope,areaAssets);
  const rows=areaRecords.filter(r=>r.asset_id===s.selected);
