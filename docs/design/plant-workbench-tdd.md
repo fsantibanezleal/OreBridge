@@ -88,3 +88,7 @@ The local OPC UA browser journey checks the real read-only adapter and gateway t
 ### Parity reconstruction verification
 
 Verify the preregistered report with `scripts/verify_parity_reconstruction.py` and independently replay held-out counts with `scripts/replay_parity_reconstruction.py`. Unit checks cover projection algebra, causality and invalid input refusal.
+
+### Engine evidence workspace verification
+
+The browser check compares the global table to the shipped engine-evidence contract, exercises each source using the keyboard, and checks the mine area in mobile Focus. The visual review of 0.02.032 is retained under `docs/research/results/production-visual-0.02.032` as the baseline for issue #228.

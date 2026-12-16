@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.034] - 2026-12-16
+
+- Expose complete engine outputs and source provenance in the scoped workspace.
+
 ## [0.02.033] - 2026-12-16
 
 - Record and independently replay the rejected causal parity reconstruction experiment.
