@@ -80,12 +80,18 @@ class GatewayConfig:
         ids = [r["tag_id"] for r in self.bindings]
         if len(set(ids)) != len(ids):
             raise ValueError("duplicate_tag_binding")
+        nodes = [r.get("node_id") for r in self.bindings]
+        if any(not isinstance(node, str) or not node.strip() or node != node.strip() for node in nodes):
+            raise ValueError("invalid_node_binding")
+        if len(set(nodes)) != len(nodes):
+            raise ValueError("duplicate_node_binding")
         if "*" in self.origins:
             raise ValueError("wildcard_gateway_origin_forbidden")
         if not (ROOT / "data/derived/plant.json").is_file():
             raise ValueError("plant_graph_not_available")
         graph = json.loads((ROOT / "data/derived/plant.json").read_text(encoding="utf-8"))
         tags = {t["tag_id"]: t for t in graph["tags"]}
+        validated = []
         for r in self.bindings:
             if not r.get("node_id") or not r.get("unit") or not r.get("asset_id"):
                 raise ValueError("incomplete_tag_binding")
@@ -93,17 +99,23 @@ class GatewayConfig:
             if not tag or any(r[k] != tag[k] for k in ("asset_id", "unit")):
                 raise ValueError("unknown_semantic_tag_binding")
             canonical(1, r.get("source_unit", r["unit"]), tag["unit"])
-            if any(not math.isfinite(r[k]) for k in ("minimum", "maximum") if k in r):
+            if any(isinstance(r[k], bool) or not isinstance(r[k], (int, float)) or not math.isfinite(r[k])
+                   for k in ("minimum", "maximum") if k in r):
                 raise ValueError("nonfinite_engineering_bound")
-            if r.get("minimum", tag["minimum"]) < tag["minimum"]:
+            minimum = r.get("minimum", tag["minimum"])
+            maximum = r.get("maximum", tag.get("maximum"))
+            if (minimum < tag["minimum"] or (maximum is not None and maximum < minimum)
+                    or (tag.get("maximum") is not None and maximum > tag["maximum"])):
                 raise ValueError("bound_outside_plant_domain")
             if r.get("freshness_basis") not in ("source", "server"):
                 raise ValueError("explicit_freshness_policy_required")
+            validated.append({**r, "minimum": minimum, "maximum": maximum})
+        return tuple(validated)
 
 
 class OPCReader:
     def __init__(self, config: GatewayConfig):
-        config.validate()
+        self.bindings = config.validate()
         self.config = config
         self.sequence = 0
         self.previous = {}
@@ -160,14 +172,14 @@ class OPCReader:
                 client = self._client
                 connected = time.perf_counter()
                 self._next_sequence()
-                nodes = [client.get_node(binding["node_id"]) for binding in self.config.bindings]
+                nodes = [client.get_node(binding["node_id"]) for binding in self.bindings]
                 values = await client.read_attributes(nodes)
                 read_finished = time.perf_counter()
             except BaseException:
                 await self._disconnect()
                 raise
             records = []
-            for binding, dv in zip(self.config.bindings, values, strict=True):
+            for binding, dv in zip(self.bindings, values, strict=True):
                 now = datetime.now(UTC).isoformat()
                 source = dv.SourceTimestamp
                 record = {
