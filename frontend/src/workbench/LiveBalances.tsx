@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { useShellLang } from '@fasl-work/caos-app-shell';
-import { BALANCE_MAX_SKEW_MS, LIVE_BALANCES, flotationMassPull, flotationReconciliation, liveBalance } from '../engine/live-balance';
+import { BALANCE_MAX_SKEW_MS, LIVE_BALANCES, flotationHuber, flotationMassPull, flotationReconciliation, liveBalance } from '../engine/live-balance';
 import { formatValue } from './model';
 import type { ViewState } from './views';
 
@@ -56,8 +57,40 @@ export function LiveBalances({ s, assets }: { s: ViewState; assets?: string[] })
             ? (lang === 'es' ? 'La estimación viola el dominio no negativo.' : 'Estimate violates the nonnegative flow domain.')
             : reasons[reconciliation.reason][lang]}</p>}
         </section>}
+        {d.asset === 'FL1' && <LiveHuber s={s} />}
         <small>{lang === 'es' ? 'Ventana máxima' : 'Maximum time spread'} · {BALANCE_MAX_SKEW_MS / 1000} s</small>
       </article>;
     })}
+  </section>;
+}
+
+function LiveHuber({ s }: { s: ViewState }) {
+  const lang = useShellLang();
+  const [sigma, setSigma] = useState(['10', '2', '10']);
+  const ids = ['FL1.feed', 'FL1.concentrate', 'FL1.tailings'];
+  const result = flotationHuber(s.live ?? [], s.plant, s.now, sigma.map(v => v.trim() === '' ? NaN : Number(v)));
+  return <section aria-label={lang === 'es' ? 'Reconciliación Huber' : 'Huber reconciliation'}>
+    <h5>{lang === 'es' ? 'Reconciliación robusta Huber' : 'Robust Huber reconciliation'}</h5>
+    <p className="ob-note">{lang === 'es'
+      ? 'Supuestos editables de desviación estándar en t/h. Valores iniciales ilustrativos, sin calibración de sitio. Umbral Huber 1,5 y balance estacionario.'
+      : 'Editable standard deviations in t/h. Initial values are illustrative and lack site calibration. Huber threshold 1.5 and steady-state balance.'}</p>
+    <div className="ob-huber-inputs">{ids.map((id, i) => <label key={id}>
+      {id} σ (t/h)
+      <input type="number" min="0.000001" max="1000000" step="any" value={sigma[i]}
+        onChange={e => setSigma(old => old.map((v, j) => j === i ? e.target.value : v))} />
+    </label>)}</div>
+    {result.state === 'available' ? <>
+      <table className="caos-table"><thead><tr><th>Tag</th>
+        <th>{lang === 'es' ? 'Medido' : 'Measured'}</th><th>{lang === 'es' ? 'Estimado Huber' : 'Huber estimate'}</th>
+        <th>|Δ|/σ</th></tr></thead><tbody>{ids.map((id, i) => <tr key={id}>
+          <td>{id}</td><td>{formatValue(result.measured[i], lang)} t/h</td>
+          <td>{formatValue(result.estimates[i], lang)} t/h</td><td>{formatValue(result.scores[i], lang, 3)}</td>
+        </tr>)}</tbody></table>
+      <p className="ob-note">{lang === 'es' ? 'Iteraciones' : 'Iterations'} · {result.iterations}
+        {!result.converged && (lang === 'es' ? ' · Límite alcanzado sin convergencia' : ' · Limit reached without convergence')}</p>
+    </> : <p>{result.reason === 'uncertainty'
+      ? (lang === 'es' ? 'Ingrese tres desviaciones positivas válidas.' : 'Enter three valid positive standard deviations.')
+      : result.reason === 'outside-domain' ? (lang === 'es' ? 'Estimación fuera del dominio físico.' : 'Estimate outside the physical domain.')
+        : (lang === 'es' ? 'Observaciones ausentes, inválidas o desalineadas.' : 'Observations missing, invalid or misaligned.')}</p>}
   </section>;
 }
