@@ -34,7 +34,7 @@ def test_history_api_refuses_unbound_and_invalid_requests():
     assert client.get("/api/history/ROM.feed", params=params, headers=headers).json()["graph_revision"]
 
 
-def test_real_opc_historian_values_and_truncation():
+def test_adversarial_real_opc_historian_values_and_truncation():
     async def run():
         from asyncua import Server, ua
 
