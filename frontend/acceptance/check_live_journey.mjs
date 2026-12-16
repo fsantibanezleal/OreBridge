@@ -26,6 +26,13 @@ try {
   await wls.getByText(/Weights are not site-calibrated/).waitFor();
   await wls.getByRole('cell', { name: 'FL1.concentrate', exact: true }).waitFor();
   assert.equal(await wls.getByRole('row').count(), 4);
+  const huber = page.getByRole('region', { name: 'Huber reconciliation' });
+  await huber.getByText(/Initial values are illustrative/).waitFor();
+  assert.equal(await huber.getByRole('row').count(), 4);
+  await huber.getByLabel('FL1.concentrate σ (t/h)').fill('0');
+  await huber.getByText('Enter three valid positive standard deviations.').waitFor();
+  await huber.getByLabel('FL1.concentrate σ (t/h)').fill('2');
+  await huber.getByRole('cell', { name: 'FL1.concentrate', exact: true }).waitFor();
   await page.getByRole('tab', { name: 'Trends', exact: true }).click();
   let mode = 'empty';
   let badResponses = 0;

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import graph from '../../../data/derived/plant.json';
 import wlsReference from '../../../tests/fixtures/live_wls.json';
+import huberReference from '../../../tests/fixtures/live_huber.json';
 import type { Observation, Plant } from '../lib/contract.types';
-import { LIVE_BALANCES, flotationMassPull, flotationReconciliation, liveBalance } from './live-balance';
+import { LIVE_BALANCES, flotationHuber, flotationMassPull, flotationReconciliation, liveBalance } from './live-balance';
 
 const plant = graph as Plant;
 const now = Date.parse('2026-12-16T12:00:00Z');
@@ -78,5 +79,29 @@ describe('observed flotation WLS', () => {
       .toEqual({ state: 'unavailable', reason: 'missing' });
     expect(flotationReconciliation(solids, plant, now + 16000))
       .toEqual({ state: 'unavailable', reason: 'invalid' });
+  });
+});
+
+describe('observed flotation Huber reconciliation', () => {
+  it('matches Python TASC with unequal uncertainties and conserves solids', () => {
+    for (const example of huberReference) {
+      const rows = ['FL1.feed', 'FL1.concentrate', 'FL1.tailings']
+        .map((id, i) => observation(id, example.measured[i]));
+      const result = flotationHuber(rows, plant, now, example.sigma);
+      if (!example.admissible) {
+        expect(result).toEqual({ state: 'unavailable', reason: 'outside-domain' });
+      } else {
+        if (result.state !== 'available') throw Error('Expected Huber estimate');
+        result.estimates.forEach((v, i) => expect(v).toBeCloseTo(example.estimates[i], 7));
+        expect(result.estimates[0] - result.estimates[1] - result.estimates[2]).toBeCloseTo(0, 7);
+      }
+    }
+  });
+  it('adversarial: refuses invalid uncertainties and unavailable observations', () => {
+    for (const sigma of [[], [0, 1, 1], [NaN, 1, 1], [Infinity, 1, 1]]) {
+      expect(flotationHuber(solids, plant, now, sigma)).toEqual({ state: 'unavailable', reason: 'uncertainty' });
+    }
+    expect(flotationHuber(solids.slice(1), plant, now, [1, 1, 1])).toEqual({ state: 'unavailable', reason: 'missing' });
+    expect(flotationHuber(solids, plant, now + 16000, [1, 1, 1])).toEqual({ state: 'unavailable', reason: 'invalid' });
   });
 });
