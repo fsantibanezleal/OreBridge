@@ -35,9 +35,9 @@
     "sha256": "f3f7feebf9929df4f484d0fee5b0008a907a8aae123b74a98a0037541e9707e0"
   },
   "observation": {
-    "version": "2.0.0",
+    "version": "2.1.0",
     "schema": "docs/contracts/schemas/observation.schema.json",
-    "sha256": "52a5fb04f5aa8b1700563fdd03050c33669f7d0889a9164c341963c9eaf32d17"
+    "sha256": "19e3a74a294b862556b232fd4dd21998810420e016d44b896cc896b31475192a"
   },
   "readiness": {
     "version": "2.0.0",
