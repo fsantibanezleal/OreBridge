@@ -147,3 +147,13 @@ updates and do not establish 10 Hz rendering. Source-to-visible p95 was 913,
 These exceed the 20% background ceiling, so the runs do not qualify a capacity
 envelope. The raw diagnostics are in `docs/research/results/orebridge-browser-cab8690-{1,2,10}hz-20261216.json`.
 The larger-scale and controlled-host measurements remain open.
+
+### Configurable polling diagnostic
+
+The source rail offers 2000, 1000, 500 and 100 ms polling intervals. Requests
+are serialized and slow responses reduce the effective rate. History is bounded
+to 1800 samples and at most the configured six-minute sample budget.
+The [500 ms diagnostic](../research/results/orebridge-browser-poll-500ms-ab16520-20261216.json)
+rendered ten responses from a 2 Hz simulated source in five seconds. A 100 ms
+screen timed out under host load and does not establish 10 Hz capacity. The
+measurement harness bounds concurrent observation work and records skipped samples.

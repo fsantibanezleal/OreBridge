@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.056] - 2026-12-16
+
+- Add bounded configurable gateway polling and measure browser delivery at selected intervals.
+
 ## [0.02.055] - 2026-12-16
 
 - Execute bounded, configurable Huber reconciliation on the same gateway snapshot as WLS, with browser evidence checks.
