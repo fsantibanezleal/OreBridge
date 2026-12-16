@@ -64,7 +64,8 @@ def run(root):
                    and aggregate["control"]["recall"] <= .05
                    and all(v["ci95"][0] > 0 for v in paired.values()))
     resources = peak is not None and p95 <= 10 and peak <= 2 * 1024**3 and elapsed <= 300 and max(before, after) <= 20
-    finite = lambda values: [float(v) if np.isfinite(v) else None for v in values]
+    def finite(values):
+        return [float(v) if np.isfinite(v) else None for v in values]
     return {"schema": "orebridge.bayesian-change/v1", "classification": "authored synthetic only",
             "source_sha256": digest(ROOT / "data-pipeline/pipeline/stages/bayesian_change.py"),
             "runner_sha256": digest(__file__), "forecast_sha256": manifest["checkpoint_sha256"],
