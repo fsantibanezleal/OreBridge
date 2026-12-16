@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.078] - 2026-12-16
+
+- Compare optional read-only CR1 power with pinned ChancaDEM G01 evidence after explicit basis confirmation.
+
 ## [0.02.077] - 2026-12-16
 
 - Reject historian responses whose freshness basis differs from the selected live tag.

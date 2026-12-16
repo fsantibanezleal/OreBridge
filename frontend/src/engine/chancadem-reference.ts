@@ -1,0 +1,31 @@
+import type { EngineEvidence, Observation, Plant } from '../lib/contract.types';
+import { liveValue } from '../workbench/model';
+
+const COMMIT = 'f767a1434cbfcf1599374787faf5ef986a802d5b';
+const SHA256 = '63418c158cdfc7d8ebd32ffcb751d3fb8e5d12c1a4d5629f4a31e3ec021cebc2';
+const SOURCE = `https://github.com/fsantibanezleal/CAOS_ChancaDEM/blob/${COMMIT}/data/derived/G01/trace.json`;
+
+/** Compare a confirmed site power measurement with one immutable model case. */
+export function chancademPower(evidence: EngineEvidence, records: Observation[], plant: Plant, now: number, confirmed: boolean) {
+  if (!confirmed) return { state: 'unavailable', reason: 'basis' } as const;
+  const refs = evidence.records.filter(r => r.id === 'CAOS_ChancaDEM' && r.asset_id === 'CR1');
+  const ref = refs[0];
+  if (refs.length !== 1 || ref.lane !== 'upstream_replay' || ref.version !== '0.11.000' ||
+      ref.commit !== COMMIT || ref.source_sha256 !== SHA256 || ref.source_url !== SOURCE) {
+    return { state: 'unavailable', reason: 'reference' } as const;
+  }
+  const metrics = ref.metrics.filter(m => m.path === 'summary.power_kw');
+  if (metrics.length !== 1 || metrics[0].unit !== 'kW' || metrics[0].value !== 145.403) {
+    return { state: 'unavailable', reason: 'reference' } as const;
+  }
+  const matches = records.filter(r => r.tag_id === 'CR1.power');
+  if (matches.length !== 1 || matches[0].asset_id !== 'CR1' || matches[0].unit !== 'kW') {
+    return { state: 'unavailable', reason: 'observation' } as const;
+  }
+  const record = matches[0];
+  const measured = liveValue(record, now, plant);
+  if (measured === null) return { state: 'unavailable', reason: 'observation' } as const;
+  const time = record.freshness_basis === 'server' ? record.server_time! : record.source_time;
+  return { state: 'available', measured, reference: metrics[0].value, delta: measured - metrics[0].value,
+    time, sequence: record.sequence, source: SOURCE, sha256: SHA256 } as const;
+}

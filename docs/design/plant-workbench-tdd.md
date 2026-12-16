@@ -198,3 +198,7 @@ timestamps and sequences. Huber convergence is exposed explicitly.
 Historian windows end at the selected tag’s validated gateway receipt time. This avoids rejecting a request when the browser clock runs ahead of the gateway. Missing, unzoned, stale or excessively future receipts are refused. The displayed window retains its exact start and end. The gateway continues to enforce its own clock and one-hour bound. See `frontend/src/workbench/gateway.test.ts`.
 
 Historian responses must also match the selected live tag’s freshness basis. A source-time window cannot silently become a server-time window after a gateway configuration change.
+
+## Crusher power reference comparison
+
+The optional CR1.power read-only tag uses kW. The comparison requires explicit confirmation of equivalent power definitions and boundaries, a fresh good-quality observation, and the exact pinned ChancaDEM G01 source. It reports the measured-minus-reference difference without interpreting it as a prediction. Tests reject duplicate, stale, mismatched, altered and missing evidence. The synthetic 16-channel replay remains unchanged.
