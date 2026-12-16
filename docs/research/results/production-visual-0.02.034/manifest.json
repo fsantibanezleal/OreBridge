@@ -1,0 +1,552 @@
+{
+  "schema": "orebridge.visual-matrix-capture/v1",
+  "product": "OreBridge",
+  "release": "0.02.034",
+  "build_sha": "928b936a9dbfc6223389b53913ea4656dc499750",
+  "built_at": "2026-12-16T09:35:58.362Z",
+  "base_url": "https://orebridge.fasl-work.com",
+  "captured_at": "2026-12-16T09:41:43.057Z",
+  "browser": "153.0.8010.12",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "device_scale_factor": 1
+  },
+  "theme": "light default",
+  "language": "en",
+  "source": "public synthetic/reference replay; no live source configured",
+  "coverage": {
+    "global": [
+      "overview",
+      "site-plan"
+    ],
+    "area_scopes": [
+      "mine-extraction",
+      "crushing-stockpiling",
+      "grinding",
+      "flotation",
+      "leach-sx-ew",
+      "thickening-filtration",
+      "water-balance",
+      "tailings",
+      "utilities"
+    ],
+    "area_views": [
+      "overview",
+      "site-plan",
+      "schematic",
+      "3d",
+      "trends",
+      "engines"
+    ],
+    "expected": 56,
+    "captured": 56
+  },
+  "page_errors": [],
+  "screenshots": [
+    {
+      "area": "global",
+      "view": "overview",
+      "asset": "SAG",
+      "url": "https://orebridge.fasl-work.com/app?area=global&view=overview&asset=SAG",
+      "file": "global--overview--1440x900--en-light.png",
+      "bytes": 138110,
+      "sha256": "5e8503c47f9ac74753c02e82a786e0f4b1087be65313e9aa8c6e7fa6da918b3f"
+    },
+    {
+      "area": "global",
+      "view": "site-plan",
+      "asset": "SAG",
+      "url": "https://orebridge.fasl-work.com/app?area=global&view=site-plan&asset=SAG",
+      "file": "global--site-plan--1440x900--en-light.png",
+      "bytes": 189898,
+      "sha256": "3c8cacab744908788e524baf55997965717df3bfdb1c8656ea54afba40109ce4"
+    },
+    {
+      "area": "mine-extraction",
+      "view": "overview",
+      "asset": "PIT",
+      "url": "https://orebridge.fasl-work.com/app?area=mine-extraction&view=overview&asset=PIT",
+      "file": "mine-extraction--overview--1440x900--en-light.png",
+      "bytes": 109292,
+      "sha256": "0fdf4030b16475bea353593b9fb8f5654c91121e1d854e0b367acf48fdf61420"
+    },
+    {
+      "area": "mine-extraction",
+      "view": "site-plan",
+      "asset": "PIT",
+      "url": "https://orebridge.fasl-work.com/app?area=mine-extraction&view=site-plan&asset=PIT",
+      "file": "mine-extraction--site-plan--1440x900--en-light.png",
+      "bytes": 123679,
+      "sha256": "9c6efb99c57633f2903a92d419ed959f564549150f13fd0cd3676ab0dfaed840"
+    },
+    {
+      "area": "mine-extraction",
+      "view": "schematic",
+      "asset": "PIT",
+      "url": "https://orebridge.fasl-work.com/app?area=mine-extraction&view=schematic&asset=PIT",
+      "file": "mine-extraction--schematic--1440x900--en-light.png",
+      "bytes": 108361,
+      "sha256": "dd25691de7a5349aab7972ead7f6ea5cb33d466116e71b7d8e3f682ea7504ed1"
+    },
+    {
+      "area": "mine-extraction",
+      "view": "3d",
+      "asset": "PIT",
+      "url": "https://orebridge.fasl-work.com/app?area=mine-extraction&view=3d&asset=PIT",
+      "file": "mine-extraction--3d--1440x900--en-light.png",
+      "bytes": 180639,
+      "sha256": "d0f573cd3f584fb6e954b3674ecca1388bd7df52796b1cace84f21ec752e66c8"
+    },
+    {
+      "area": "mine-extraction",
+      "view": "trends",
+      "asset": "PIT",
+      "url": "https://orebridge.fasl-work.com/app?area=mine-extraction&view=trends&asset=PIT",
+      "file": "mine-extraction--trends--1440x900--en-light.png",
+      "bytes": 168682,
+      "sha256": "736a53ba2467136c79573688dfff37848a94f3127efbaedf6c1dd72eb8d069d8"
+    },
+    {
+      "area": "mine-extraction",
+      "view": "engines",
+      "asset": "PIT",
+      "url": "https://orebridge.fasl-work.com/app?area=mine-extraction&view=engines&asset=PIT",
+      "file": "mine-extraction--engines--1440x900--en-light.png",
+      "bytes": 124116,
+      "sha256": "f56555d458646df7c92a077dcb70b53693ab86378aa1c24066e80518eaee163d"
+    },
+    {
+      "area": "crushing-stockpiling",
+      "view": "overview",
+      "asset": "ROM",
+      "url": "https://orebridge.fasl-work.com/app?area=crushing-stockpiling&view=overview&asset=ROM",
+      "file": "crushing-stockpiling--overview--1440x900--en-light.png",
+      "bytes": 124292,
+      "sha256": "237fdc0673d6b564e1bd41520d94d0a968deae071aa806275cbfa92a7267e21e"
+    },
+    {
+      "area": "crushing-stockpiling",
+      "view": "site-plan",
+      "asset": "ROM",
+      "url": "https://orebridge.fasl-work.com/app?area=crushing-stockpiling&view=site-plan&asset=ROM",
+      "file": "crushing-stockpiling--site-plan--1440x900--en-light.png",
+      "bytes": 146386,
+      "sha256": "d9f7b8f805f6975c745f0883eb08c5b3ee52803202c34151641100e3a7e3e603"
+    },
+    {
+      "area": "crushing-stockpiling",
+      "view": "schematic",
+      "asset": "ROM",
+      "url": "https://orebridge.fasl-work.com/app?area=crushing-stockpiling&view=schematic&asset=ROM",
+      "file": "crushing-stockpiling--schematic--1440x900--en-light.png",
+      "bytes": 141639,
+      "sha256": "4ebaa36f1cb64c8ac35962fedd92d59e93abdfbeaf61bd68391b0d596d0f834c"
+    },
+    {
+      "area": "crushing-stockpiling",
+      "view": "3d",
+      "asset": "ROM",
+      "url": "https://orebridge.fasl-work.com/app?area=crushing-stockpiling&view=3d&asset=ROM",
+      "file": "crushing-stockpiling--3d--1440x900--en-light.png",
+      "bytes": 197433,
+      "sha256": "b77030f132275d8ff6728a036bce8488250fa6cae96aada5e7cc11dcae6df8d8"
+    },
+    {
+      "area": "crushing-stockpiling",
+      "view": "trends",
+      "asset": "ROM",
+      "url": "https://orebridge.fasl-work.com/app?area=crushing-stockpiling&view=trends&asset=ROM",
+      "file": "crushing-stockpiling--trends--1440x900--en-light.png",
+      "bytes": 159231,
+      "sha256": "f3a9dfbc7b4226cea0f8e1b26a37b2cd0946278d4b15fb2f52dbd13a22f4bd2e"
+    },
+    {
+      "area": "crushing-stockpiling",
+      "view": "engines",
+      "asset": "ROM",
+      "url": "https://orebridge.fasl-work.com/app?area=crushing-stockpiling&view=engines&asset=ROM",
+      "file": "crushing-stockpiling--engines--1440x900--en-light.png",
+      "bytes": 125109,
+      "sha256": "35bd53dd00f67fa65ac07416cc7ac21dd53a9fc3d68927d821b3935bbd1c22a2"
+    },
+    {
+      "area": "grinding",
+      "view": "overview",
+      "asset": "SAG",
+      "url": "https://orebridge.fasl-work.com/app?area=grinding&view=overview&asset=SAG",
+      "file": "grinding--overview--1440x900--en-light.png",
+      "bytes": 117179,
+      "sha256": "eebc8440a71891793e6886536679010338c200ebdb3012c9c4b1f7b4a9a89199"
+    },
+    {
+      "area": "grinding",
+      "view": "site-plan",
+      "asset": "SAG",
+      "url": "https://orebridge.fasl-work.com/app?area=grinding&view=site-plan&asset=SAG",
+      "file": "grinding--site-plan--1440x900--en-light.png",
+      "bytes": 127505,
+      "sha256": "a18bfadf951a32c72a7d2393756cd8d47341ffcf07bbeb9b1d4871a1a539d39b"
+    },
+    {
+      "area": "grinding",
+      "view": "schematic",
+      "asset": "SAG",
+      "url": "https://orebridge.fasl-work.com/app?area=grinding&view=schematic&asset=SAG",
+      "file": "grinding--schematic--1440x900--en-light.png",
+      "bytes": 136639,
+      "sha256": "2427f8ada92ea8f31c2b1b053311b4f44b584e8630c77a6ad1e835cc9b861f23"
+    },
+    {
+      "area": "grinding",
+      "view": "3d",
+      "asset": "SAG",
+      "url": "https://orebridge.fasl-work.com/app?area=grinding&view=3d&asset=SAG",
+      "file": "grinding--3d--1440x900--en-light.png",
+      "bytes": 210220,
+      "sha256": "acd0fb2dc6c7d6fea3bb661c628444627afb2d522300406d00d2e64751ddb5e7"
+    },
+    {
+      "area": "grinding",
+      "view": "trends",
+      "asset": "SAG",
+      "url": "https://orebridge.fasl-work.com/app?area=grinding&view=trends&asset=SAG",
+      "file": "grinding--trends--1440x900--en-light.png",
+      "bytes": 157859,
+      "sha256": "cdff83f5af8fff292e8f6822c525b058224cbe4756662bb3ce938d66c91f3a55"
+    },
+    {
+      "area": "grinding",
+      "view": "engines",
+      "asset": "SAG",
+      "url": "https://orebridge.fasl-work.com/app?area=grinding&view=engines&asset=SAG",
+      "file": "grinding--engines--1440x900--en-light.png",
+      "bytes": 100678,
+      "sha256": "5eb50a5a49a86b969de12226383633afe63c69b2b048d7fc512799e7e149ee93"
+    },
+    {
+      "area": "flotation",
+      "view": "overview",
+      "asset": "FL1",
+      "url": "https://orebridge.fasl-work.com/app?area=flotation&view=overview&asset=FL1",
+      "file": "flotation--overview--1440x900--en-light.png",
+      "bytes": 108712,
+      "sha256": "c2a5bf2f51fa540e9de24b21a70e6abc3d2f72d3b41fc5488e672522b42da07a"
+    },
+    {
+      "area": "flotation",
+      "view": "site-plan",
+      "asset": "FL1",
+      "url": "https://orebridge.fasl-work.com/app?area=flotation&view=site-plan&asset=FL1",
+      "file": "flotation--site-plan--1440x900--en-light.png",
+      "bytes": 114885,
+      "sha256": "fce4e79f1af63fe0682eb559c95bafdc0a69371ea94233c03004db2f0fca81ab"
+    },
+    {
+      "area": "flotation",
+      "view": "schematic",
+      "asset": "FL1",
+      "url": "https://orebridge.fasl-work.com/app?area=flotation&view=schematic&asset=FL1",
+      "file": "flotation--schematic--1440x900--en-light.png",
+      "bytes": 135176,
+      "sha256": "84ea9f4359ea53a1e572665f81c8d527b72a8e283f8b8f2bcb360e48c07ee767"
+    },
+    {
+      "area": "flotation",
+      "view": "3d",
+      "asset": "FL1",
+      "url": "https://orebridge.fasl-work.com/app?area=flotation&view=3d&asset=FL1",
+      "file": "flotation--3d--1440x900--en-light.png",
+      "bytes": 216949,
+      "sha256": "014d8b291f3666a9a0aa36f0fe16a83b87cb2058b5bfd293118ced9446ce97a3"
+    },
+    {
+      "area": "flotation",
+      "view": "trends",
+      "asset": "FL1",
+      "url": "https://orebridge.fasl-work.com/app?area=flotation&view=trends&asset=FL1",
+      "file": "flotation--trends--1440x900--en-light.png",
+      "bytes": 156326,
+      "sha256": "f4e53fcc7208ead0845370e4ed559b40e66289d5ac57f8209f162e74bcf84985"
+    },
+    {
+      "area": "flotation",
+      "view": "engines",
+      "asset": "FL1",
+      "url": "https://orebridge.fasl-work.com/app?area=flotation&view=engines&asset=FL1",
+      "file": "flotation--engines--1440x900--en-light.png",
+      "bytes": 114906,
+      "sha256": "01da76038b1dd28fd78dad0d5f6a7fd4e967d32ca20b0b39f2dcd831c49a1a5e"
+    },
+    {
+      "area": "leach-sx-ew",
+      "view": "overview",
+      "asset": "RAF",
+      "url": "https://orebridge.fasl-work.com/app?area=leach-sx-ew&view=overview&asset=RAF",
+      "file": "leach-sx-ew--overview--1440x900--en-light.png",
+      "bytes": 113348,
+      "sha256": "a91290c35c6330ae7f724df48ec7b21f3fe0843b2c74603ea6716356047f7b78"
+    },
+    {
+      "area": "leach-sx-ew",
+      "view": "site-plan",
+      "asset": "RAF",
+      "url": "https://orebridge.fasl-work.com/app?area=leach-sx-ew&view=site-plan&asset=RAF",
+      "file": "leach-sx-ew--site-plan--1440x900--en-light.png",
+      "bytes": 171332,
+      "sha256": "d9a02166a8231c1f40adecebeaaaf9a24f83f390b97a271b2d569783c7dc3898"
+    },
+    {
+      "area": "leach-sx-ew",
+      "view": "schematic",
+      "asset": "RAF",
+      "url": "https://orebridge.fasl-work.com/app?area=leach-sx-ew&view=schematic&asset=RAF",
+      "file": "leach-sx-ew--schematic--1440x900--en-light.png",
+      "bytes": 165093,
+      "sha256": "17c9cb4c6ba343ca3400f2a2f07a2670c884cf6138d5b22417087381942a0e86"
+    },
+    {
+      "area": "leach-sx-ew",
+      "view": "3d",
+      "asset": "RAF",
+      "url": "https://orebridge.fasl-work.com/app?area=leach-sx-ew&view=3d&asset=RAF",
+      "file": "leach-sx-ew--3d--1440x900--en-light.png",
+      "bytes": 184032,
+      "sha256": "f5696d1e5509d4fb914ac89cfae2769b96fc3f4bb246fd4bf8cbdffdc8ff4784"
+    },
+    {
+      "area": "leach-sx-ew",
+      "view": "trends",
+      "asset": "RAF",
+      "url": "https://orebridge.fasl-work.com/app?area=leach-sx-ew&view=trends&asset=RAF",
+      "file": "leach-sx-ew--trends--1440x900--en-light.png",
+      "bytes": 175073,
+      "sha256": "94a552013532e0263ac4405b5c16412c40e5219a523ee0db78f7f1ba2ade52f9"
+    },
+    {
+      "area": "leach-sx-ew",
+      "view": "engines",
+      "asset": "RAF",
+      "url": "https://orebridge.fasl-work.com/app?area=leach-sx-ew&view=engines&asset=RAF",
+      "file": "leach-sx-ew--engines--1440x900--en-light.png",
+      "bytes": 116527,
+      "sha256": "55d2531415b973d1979c291ec84cc2134202ac8ecabdbc5e40268b9425e7e220"
+    },
+    {
+      "area": "thickening-filtration",
+      "view": "overview",
+      "asset": "CTH",
+      "url": "https://orebridge.fasl-work.com/app?area=thickening-filtration&view=overview&asset=CTH",
+      "file": "thickening-filtration--overview--1440x900--en-light.png",
+      "bytes": 117492,
+      "sha256": "7e2bf44a6ea258fc6d76a7f57a672557ba7c44a0347620c563dab518a004532f"
+    },
+    {
+      "area": "thickening-filtration",
+      "view": "site-plan",
+      "asset": "CTH",
+      "url": "https://orebridge.fasl-work.com/app?area=thickening-filtration&view=site-plan&asset=CTH",
+      "file": "thickening-filtration--site-plan--1440x900--en-light.png",
+      "bytes": 132407,
+      "sha256": "c9a30b40961de04a00ac77adc8cd023d5e6fded0686e68fd674cfeddc8c750c3"
+    },
+    {
+      "area": "thickening-filtration",
+      "view": "schematic",
+      "asset": "CTH",
+      "url": "https://orebridge.fasl-work.com/app?area=thickening-filtration&view=schematic&asset=CTH",
+      "file": "thickening-filtration--schematic--1440x900--en-light.png",
+      "bytes": 128530,
+      "sha256": "f1134186157784f506327b2ec3de09d2796b880d5e1e8fbf8835d2d32de0cd38"
+    },
+    {
+      "area": "thickening-filtration",
+      "view": "3d",
+      "asset": "CTH",
+      "url": "https://orebridge.fasl-work.com/app?area=thickening-filtration&view=3d&asset=CTH",
+      "file": "thickening-filtration--3d--1440x900--en-light.png",
+      "bytes": 166104,
+      "sha256": "6e92d3e661edbecf7a79be2892d752beeb86f4bc11b8378d627a021604f29ea4"
+    },
+    {
+      "area": "thickening-filtration",
+      "view": "trends",
+      "asset": "CTH",
+      "url": "https://orebridge.fasl-work.com/app?area=thickening-filtration&view=trends&asset=CTH",
+      "file": "thickening-filtration--trends--1440x900--en-light.png",
+      "bytes": 160324,
+      "sha256": "3dcad1ff5fa760719e9a80d010f6030ad46ec75a8bbe3b1ff2d0cb96914e4216"
+    },
+    {
+      "area": "thickening-filtration",
+      "view": "engines",
+      "asset": "CTH",
+      "url": "https://orebridge.fasl-work.com/app?area=thickening-filtration&view=engines&asset=CTH",
+      "file": "thickening-filtration--engines--1440x900--en-light.png",
+      "bytes": 97931,
+      "sha256": "12393b27c468874310f64d2892ce6f62825d85137070b792c132438c7641348c"
+    },
+    {
+      "area": "water-balance",
+      "view": "overview",
+      "asset": "MWT",
+      "url": "https://orebridge.fasl-work.com/app?area=water-balance&view=overview&asset=MWT",
+      "file": "water-balance--overview--1440x900--en-light.png",
+      "bytes": 116358,
+      "sha256": "de13c1985b058686e118d3f117c3805e608b2fe74090630bbb6142d32f877c0b"
+    },
+    {
+      "area": "water-balance",
+      "view": "site-plan",
+      "asset": "MWT",
+      "url": "https://orebridge.fasl-work.com/app?area=water-balance&view=site-plan&asset=MWT",
+      "file": "water-balance--site-plan--1440x900--en-light.png",
+      "bytes": 166119,
+      "sha256": "e9841abc72f318cb4e43d7e47533f4389ab5d45dc479fbf1dc41181d87b491f2"
+    },
+    {
+      "area": "water-balance",
+      "view": "schematic",
+      "asset": "MWT",
+      "url": "https://orebridge.fasl-work.com/app?area=water-balance&view=schematic&asset=MWT",
+      "file": "water-balance--schematic--1440x900--en-light.png",
+      "bytes": 119819,
+      "sha256": "4eb5399b65ed57ca3dc2e211a2110bf8735fe979860548dbaf73b92aa0b8849e"
+    },
+    {
+      "area": "water-balance",
+      "view": "3d",
+      "asset": "MWT",
+      "url": "https://orebridge.fasl-work.com/app?area=water-balance&view=3d&asset=MWT",
+      "file": "water-balance--3d--1440x900--en-light.png",
+      "bytes": 230610,
+      "sha256": "33a40812e89b24c668bebd81673f33dd1db3d70de246cbf06d6339ceae054d2a"
+    },
+    {
+      "area": "water-balance",
+      "view": "trends",
+      "asset": "MWT",
+      "url": "https://orebridge.fasl-work.com/app?area=water-balance&view=trends&asset=MWT",
+      "file": "water-balance--trends--1440x900--en-light.png",
+      "bytes": 157282,
+      "sha256": "593ece150b243a0bf6c2f5a3f24a7c280277545cf8efdd41ecf3e96671b299ed"
+    },
+    {
+      "area": "water-balance",
+      "view": "engines",
+      "asset": "MWT",
+      "url": "https://orebridge.fasl-work.com/app?area=water-balance&view=engines&asset=MWT",
+      "file": "water-balance--engines--1440x900--en-light.png",
+      "bytes": 106120,
+      "sha256": "ca1ad4b37f8115906ba505d292524a6010a9fdaa9212bcdcd3a0d9936246eb16"
+    },
+    {
+      "area": "tailings",
+      "view": "overview",
+      "asset": "TSF",
+      "url": "https://orebridge.fasl-work.com/app?area=tailings&view=overview&asset=TSF",
+      "file": "tailings--overview--1440x900--en-light.png",
+      "bytes": 111619,
+      "sha256": "bf4815ec23e736d87ce8770b2535265ad4a7a048ff5c5c911843ba52d1499ff7"
+    },
+    {
+      "area": "tailings",
+      "view": "site-plan",
+      "asset": "TSF",
+      "url": "https://orebridge.fasl-work.com/app?area=tailings&view=site-plan&asset=TSF",
+      "file": "tailings--site-plan--1440x900--en-light.png",
+      "bytes": 129423,
+      "sha256": "d133db28dc0d8696a4bad8a98ce4229c649514a9ccce257cdb710ad2b9084c35"
+    },
+    {
+      "area": "tailings",
+      "view": "schematic",
+      "asset": "TSF",
+      "url": "https://orebridge.fasl-work.com/app?area=tailings&view=schematic&asset=TSF",
+      "file": "tailings--schematic--1440x900--en-light.png",
+      "bytes": 133661,
+      "sha256": "d639c8204dad53d55a3aa10b442e17f442c0afc72c5d72693ed7ded11acbd1d0"
+    },
+    {
+      "area": "tailings",
+      "view": "3d",
+      "asset": "TSF",
+      "url": "https://orebridge.fasl-work.com/app?area=tailings&view=3d&asset=TSF",
+      "file": "tailings--3d--1440x900--en-light.png",
+      "bytes": 171733,
+      "sha256": "638de1a31b0ae9a97f6a97560855125a4629d6e59a62891e769355ed13a73999"
+    },
+    {
+      "area": "tailings",
+      "view": "trends",
+      "asset": "TSF",
+      "url": "https://orebridge.fasl-work.com/app?area=tailings&view=trends&asset=TSF",
+      "file": "tailings--trends--1440x900--en-light.png",
+      "bytes": 181138,
+      "sha256": "e89974ed9243abed5af04094964a50f1ab1a36707089b21fce5af37c605bc165"
+    },
+    {
+      "area": "tailings",
+      "view": "engines",
+      "asset": "TSF",
+      "url": "https://orebridge.fasl-work.com/app?area=tailings&view=engines&asset=TSF",
+      "file": "tailings--engines--1440x900--en-light.png",
+      "bytes": 95091,
+      "sha256": "f4a72b5fb6d26b8d5e67c9cc9aed7a2ed38d2bcbbc596675bd2e68b8065a0733"
+    },
+    {
+      "area": "utilities",
+      "view": "overview",
+      "asset": "PWT",
+      "url": "https://orebridge.fasl-work.com/app?area=utilities&view=overview&asset=PWT",
+      "file": "utilities--overview--1440x900--en-light.png",
+      "bytes": 97921,
+      "sha256": "3a0a1487b42c88211bd69e699e9b444c24abf40567135163d7f53e104c4353ee"
+    },
+    {
+      "area": "utilities",
+      "view": "site-plan",
+      "asset": "PWT",
+      "url": "https://orebridge.fasl-work.com/app?area=utilities&view=site-plan&asset=PWT",
+      "file": "utilities--site-plan--1440x900--en-light.png",
+      "bytes": 132051,
+      "sha256": "f50123217e63ac71088b6f95838ef4b9e7b6431be29d9c94452c9d81c9f3b3f4"
+    },
+    {
+      "area": "utilities",
+      "view": "schematic",
+      "asset": "PWT",
+      "url": "https://orebridge.fasl-work.com/app?area=utilities&view=schematic&asset=PWT",
+      "file": "utilities--schematic--1440x900--en-light.png",
+      "bytes": 154223,
+      "sha256": "300ba29cdc2574585366c22d81095ad431cada75bff607c65e78a05883e43978"
+    },
+    {
+      "area": "utilities",
+      "view": "3d",
+      "asset": "PWT",
+      "url": "https://orebridge.fasl-work.com/app?area=utilities&view=3d&asset=PWT",
+      "file": "utilities--3d--1440x900--en-light.png",
+      "bytes": 173668,
+      "sha256": "694ee4d819e7d06069adacf6838359f34612e9caea614bad8d5e34543074a650"
+    },
+    {
+      "area": "utilities",
+      "view": "trends",
+      "asset": "PWT",
+      "url": "https://orebridge.fasl-work.com/app?area=utilities&view=trends&asset=PWT",
+      "file": "utilities--trends--1440x900--en-light.png",
+      "bytes": 157651,
+      "sha256": "96de7aafc37d1e9d05a1b54d518a222b1bb20bbc9a7545b84d794bf45da5fa7b"
+    },
+    {
+      "area": "utilities",
+      "view": "engines",
+      "asset": "PWT",
+      "url": "https://orebridge.fasl-work.com/app?area=utilities&view=engines&asset=PWT",
+      "file": "utilities--engines--1440x900--en-light.png",
+      "bytes": 82081,
+      "sha256": "4b590407e38f2a4fd2bdcdd0c8de676f592da078b8f97a805fb544522a00daed"
+    }
+  ]
+}
