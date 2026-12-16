@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.02.031] - 2026-12-16
+
+- Differentiate top-down equipment drawings for mining, processing and utilities.
+- Preserve the production visual matrix and check equipment kind against each asset.
+
 ## [0.02.030] - 2026-12-16
 
 - Rebuild site plans from authored spatial coordinates with equipment footprints, reference area envelopes and selectable stream overlays.
