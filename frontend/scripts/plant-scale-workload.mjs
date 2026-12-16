@@ -21,4 +21,3 @@ export function workload(reference, count) {
   }
   return plant;
 }
-
