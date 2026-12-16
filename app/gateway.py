@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import hmac
 import json
@@ -102,29 +103,59 @@ class OPCReader:
         self.config = config
         self.sequence = 0
         self.previous = {}
+        self._client = None
+        self._session_lock = asyncio.Lock()
         self.last_timings_ms = {"connect": 0.0, "read": 0.0, "validate": 0.0, "total": 0.0}
 
     async def read(self):
         records, _ = await self.read_profiled()
         return records
 
-    async def read_profiled(self):
-        """Read the configured batch and return stage timings for local qualification."""
+    def _new_client(self):
         from asyncua import Client
+        return Client(url=self.config.endpoint, timeout=5)
 
-        total_started = time.perf_counter()
-        client = Client(url=self.config.endpoint, timeout=5)
-        if self.config.security_string:
-            await client.set_security_string(self.config.security_string)
-        self.sequence += 1
-        records = []
-        connect_started = time.perf_counter()
-        async with client:
-            connected = time.perf_counter()
-            # One read transaction preserves individual status codes and source times.
-            nodes = [client.get_node(binding["node_id"]) for binding in self.config.bindings]
-            values = await client.read_attributes(nodes)
-            read_finished = time.perf_counter()
+    async def _disconnect(self):
+        client, self._client = self._client, None
+        if client is not None:
+            try:
+                await client.disconnect()
+            except Exception:
+                # A lost transport may already be closed.
+                pass
+
+    async def close(self):
+        """Close the session after in-flight reads have finished."""
+        async with self._session_lock:
+            await self._disconnect()
+
+    async def read_profiled(self):
+        """Read one allow-listed batch over a serialized, reusable session."""
+        async with self._session_lock:
+            total_started = time.perf_counter()
+            connect_started = time.perf_counter()
+            try:
+                if self._client is None:
+                    client = self._new_client()
+                    try:
+                        if self.config.security_string:
+                            await client.set_security_string(self.config.security_string)
+                        await client.connect(auto_reconnect=False)
+                    except BaseException:
+                        self._client = client
+                        await self._disconnect()
+                        raise
+                    self._client = client
+                client = self._client
+                connected = time.perf_counter()
+                self.sequence += 1
+                nodes = [client.get_node(binding["node_id"]) for binding in self.config.bindings]
+                values = await client.read_attributes(nodes)
+                read_finished = time.perf_counter()
+            except BaseException:
+                await self._disconnect()
+                raise
+            records = []
             for binding, dv in zip(self.config.bindings, values, strict=True):
                 now = datetime.now(UTC).isoformat()
                 source = dv.SourceTimestamp
@@ -153,16 +184,16 @@ class OPCReader:
                 else:
                     record = {**record, "value": None, "unit": binding["unit"], "quality": "bad"}
                 records.append(record)
+
             mapped = time.perf_counter()
-        finished = time.perf_counter()
-        timings = {
-            "connect": (connected - connect_started) * 1000.0,
-            "read": (read_finished - connected) * 1000.0,
-            "validate": (mapped - read_finished) * 1000.0,
-            "total": (finished - total_started) * 1000.0,
-        }
-        self.last_timings_ms = timings
-        return records, timings
+            timings = {
+                "connect": (connected - connect_started) * 1000.0,
+                "read": (read_finished - connected) * 1000.0,
+                "validate": (mapped - read_finished) * 1000.0,
+                "total": (mapped - total_started) * 1000.0,
+            }
+            self.last_timings_ms = timings
+            return records, timings
 
 
 def token_matches(provided: str | None, expected: str | None):

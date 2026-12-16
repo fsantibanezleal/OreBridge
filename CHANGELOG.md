@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.026] - 2026-12-16
+
+- Reuse read-only OPC UA sessions across polls, reconnect after transport failure and close on gateway shutdown.
+
 ## [0.02.025] - 2026-12-16
 
 - Batch compatible static equipment meshes per asset to reduce 3D draw calls.

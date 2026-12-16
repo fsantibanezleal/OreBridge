@@ -193,7 +193,7 @@ async def measure(rates: list[float], duration_s: float) -> dict:
     app = create_app(config, reader)
     http_port = await reserve_port()
     web = uvicorn.Server(uvicorn.Config(
-        app, host="127.0.0.1", port=http_port, log_level="error", lifespan="off"
+        app, host="127.0.0.1", port=http_port, log_level="error", lifespan="on"
     ))
     web_task = None
     results = []
@@ -213,6 +213,7 @@ async def measure(rates: list[float], duration_s: float) -> dict:
         web.should_exit = True
         if web_task:
             await web_task
+        await reader.close()
 
     import asyncua
     import fastapi
@@ -239,7 +240,7 @@ async def measure(rates: list[float], duration_s: float) -> dict:
             "read_only_client": True, "browser_or_gateway_write_route": False,
             "simulator_writes_performed": True, "source_update_rates_hz": rates,
             "seconds_per_rate": duration_s,
-            "poll_model": "one authenticated HTTP request per period; gateway creates one OPC UA client session and batches all allow-listed tags",
+            "poll_model": "one authenticated HTTP request per period; gateway reuses one OPC UA client session and batches all allow-listed tags",
             "measures": ["OPC session/connect", "batched OPC UA read", "mapping and validation", "HTTP route/JSON/loopback response"],
             "does_not_measure": ["plant telemetry", "remote WAN/OT network", "site gateway hardware", "browser parsing/rendering", "realistic large-plant geometry"],
         },
