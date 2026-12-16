@@ -54,3 +54,8 @@ The bank passed resource limits at p95 7.12 ms, peak 305,823,744 bytes and
 The [raw report](results/fault-likelihood-bank-20261216.json) contains
 768 cases per arm. The independent verifier recomputes counts and paired
 intervals. The test block is exposed and the candidate remains research-only.
+The report records the runner hash at commit `4fad58b`. A subsequent lint
+correction changes only the spelling of its hash helper.
+The committed report uses LF line endings and has SHA-256
+`b16e9cf8e1e987768295c5165cfb12e79f67c2e9256515b308dbe5b801bf0695`.
+The original Windows output used CRLF.

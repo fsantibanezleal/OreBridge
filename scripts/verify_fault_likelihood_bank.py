@@ -38,8 +38,11 @@ def audit(path):
         blocks[arm] = counts
     draws = np.random.default_rng(414).integers(0, 16, (5000, 16))
     sampled = {arm: values[draws].sum(axis=1) for arm, values in blocks.items()}
-    recall = lambda a: a[:, 0] / a[:, :2].sum(axis=1)
-    fpr = lambda a: a[:, 2] / a[:, 2:].sum(axis=1)
+    def recall(a):
+        return a[:, 0] / a[:, :2].sum(axis=1)
+
+    def fpr(a):
+        return a[:, 2] / a[:, 2:].sum(axis=1)
     for arm in ('facd', 'hgb', 'conditional'):
         interval = np.quantile(recall(sampled['bank']) - recall(sampled[arm]), [.025, .975])
         if not np.allclose(interval, report['paired'][arm]['ci95'], rtol=0, atol=1e-12):
@@ -59,7 +62,8 @@ def audit(path):
         raise ValueError('gate mismatch')
     if report['accepted'] != bool(passed and resource_pass):
         raise ValueError('acceptance mismatch')
-    return {'sha256': hashlib.sha256(raw).hexdigest(), 'cases_per_arm': len(expected), 'accepted': report['accepted']}
+    return {'sha256': hashlib.sha256(raw.replace(b'\r\n', b'\n')).hexdigest(),
+            'cases_per_arm': len(expected), 'accepted': report['accepted']}
 
 
 if __name__ == '__main__':

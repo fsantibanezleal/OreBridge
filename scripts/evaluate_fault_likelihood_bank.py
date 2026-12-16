@@ -86,7 +86,8 @@ def run(root, library):
                    and aggregate['bank']['false_positive_rate'] <= .0159102
                    and all(v['ci95'][0] > 0 for v in paired.values()) and fpr['ci95'][1] <= .002)
     resources = peak is not None and peak <= 2*1024**3 and elapsed <= 300 and p95 <= 10
-    sha = lambda path: hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    def sha(path):
+        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
     return {'schema':'orebridge.fault-likelihood-bank/v1', 'fit_seeds':FIT, 'calibration_seeds':CAL,
             'test_seeds':TEST, 'thresholds':thresholds, 'rows':rows, 'aggregate':aggregate, 'paired':paired,
             'fpr_comparison':fpr, 'resources':{'p95_ms':p95, 'peak_bytes':peak, 'elapsed_seconds':elapsed,
