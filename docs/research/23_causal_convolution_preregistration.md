@@ -20,6 +20,9 @@ boosting classifier per supported channel using the existing FACD parameters.
 Sample up to eight positive and eight negative points per scenario per channel,
 then cap each class at 6,000 points with a fixed random seed. Fit normalization
 on healthy training data only. Unsupported channels abstain.
+Use NumPy default_rng seed 8721 for standard-normal kernels and biases, seed
+414 for sampling and seed 41 for classifier fitting. The first four kernels
+per dilation have their weights centered. The remaining four retain their sum.
 
 Training seeds 211000-211015 cover healthy and all fault families at severity
 0.5, 1, 2 and 4. Healthy calibration seeds 212000-212031 set one upper empirical
