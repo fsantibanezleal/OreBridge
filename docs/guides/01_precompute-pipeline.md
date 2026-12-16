@@ -2,7 +2,7 @@
 
 Install the exact requirements into an external environment. Set OMP_NUM_THREADS, OPENBLAS_NUM_THREADS and MKL_NUM_THREADS to 1 before Python starts; set PYTHONUTF8=1 on Windows. Provide external OREBRIDGE_CACHE_ROOT, OREBRIDGE_MODELS_ROOT and CAOS_TEMP_ROOT. Raw downloads, checkpoints and temporary outputs must not live in the repository.
 
-Run `python data-pipeline/run.py sources --cache-root <external-cache>` to execute the four real packages and verify the ten exact public artifacts. The result remains tied to its original source case. Then run `python data-pipeline/run.py all --benchmark --models-root <external-model-root>` for the actual fit, calibration, twelve replay cases and full 768-scenario comparison. Preserve the checkpoint and its SHA-256 manifest together.
+Run `python data-pipeline/run.py sources --cache-root <external-cache>` to execute the five version-pinned CAOS package adapters and verify the ten exact public companion artifacts. The result remains tied to its original source case. Then run `python data-pipeline/run.py all --benchmark --models-root <external-model-root>` for the actual fit, calibration, twelve replay cases and full 768-scenario comparison. Preserve the checkpoint and its SHA-256 manifest together.
 
 For a bounded regeneration, use `infer --no-train --models-root <external-model-root> --output <external-candidate>`. This produces graph, downstream references and case traces from the existing trusted checkpoint. `evaluate --benchmark` recomputes the full matrix; `export` finalizes index/readiness. Validate the candidate before copying its compact outputs into the release tree. The command never creates a fake trained result if the checkpoint is absent.
 
