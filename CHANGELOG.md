@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.02.030] - 2026-12-16
+
+- Rebuild site plans from authored spatial coordinates with equipment footprints, reference area envelopes and selectable stream overlays.
+- Preserve complete area and water-transfer ledgers independently of the drawing.
+
 ## [0.02.029] - 2026-12-16
 
 - Record the rejected causal channel mixture experiment and its independent count audit.

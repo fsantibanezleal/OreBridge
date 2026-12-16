@@ -74,3 +74,7 @@ These are product acceptance tests, not only code checks. A test fails if a diff
 | TDD-27 | Verify transformed bounds, ray hits, material and asset identity after batching. Compare synchronized WebGL draw calls, triangles and image differences on the authored scene. Retain CPU/GPU and startup limits. |
 | TDD-28 | Verify serialized OPC UA session reuse, failed-connect and read recovery, shutdown and timestamp regression refusal. Compare one-shot and reused reads against a real loopback server. |
 | TDD-29 | Screen generated scene scales for sampled selection, WebGL context health, nonuniform canvas output and browser errors. Record functional coverage separately from capacity qualification. |
+
+### Spatial placement regression
+
+Vitest checks deterministic placement, containment and pairwise non-overlap for global and every area, including water scope. Browser geometry checks exercise the optional reference routes, endpoint selection, complete stream ledgers, bilingual navigation and narrow-screen reachability. Run the frontend tests and `npm run check:diagram-geometry -- <base-url>`.
