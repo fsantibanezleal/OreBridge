@@ -46,3 +46,23 @@ whose training set differs, so the comparison cannot isolate feature causality.
 Faults shorter than the receptive field and changing operating regimes may
 defeat the hypothesis. GPU transfer and a browser port are outside this
 bounded offline CPU experiment.
+
+## Held-out result
+
+Rejected. Across 768 cases and 961,344 common supported points, the candidate
+reached recall 0.936844 and FPR 0.015125. Frozen FACD reached recall 0.956813
+and FPR 0.016605. The paired recall difference was -0.019969 with 95% interval
+[-0.030813, -0.008247]. The candidate exceeded HGB recall by 0.108500, but
+failed the stronger FACD comparison. The shuffled-position control reached
+recall 0.929719 and FPR 0.019321. No superiority or novelty follows.
+
+The measured end-to-end scenario p95 was 30.42 ms against the 10 ms gate.
+Feature and scoring p95 were 6.07 and 24.40 ms. Peak working set was
+317,771,776 bytes, training took 10.72 s and evaluation 62.08 s. Both the
+statistical and resource gates failed. These timings describe this host only.
+The [full report](results/causal-convolution-20261216.json) retains all case
+counts, coverage, delays, source hashes and checkpoint digest. The independent
+count and bootstrap audit is `scripts/verify_causal_convolution.py`. It does
+not independently replay every point. The checkpoint remains outside the
+repository. The candidate is excluded from product inference, and the test
+seeds cannot be used for tuning.
