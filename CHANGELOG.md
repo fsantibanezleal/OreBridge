@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.071] - 2026-12-16
+
+- Synchronize retained OPC UA alarm conditions using standard refresh markers.
+
 ## [0.02.070] - 2026-12-16
 
 - Preserve the independently audited negative causal convolution result.

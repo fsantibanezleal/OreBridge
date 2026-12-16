@@ -1021,8 +1021,9 @@ export interface components {
             /** @enum {unknown} */
             state: "unconfigured" | "observing" | "degraded";
             since: string | null;
-            /** @constant */
-            incomplete: true;
+            incomplete: boolean;
+            /** @enum {unknown} */
+            refresh: "unconfigured" | "pending" | "complete" | "unavailable";
             events: {
                 id: string;
                 asset_id: string;

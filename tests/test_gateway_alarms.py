@@ -35,6 +35,32 @@ def test_adversarial_alarm_source_quality_and_order():
     assert monitor.snapshot()["state"] == "degraded"
 
 
+def test_adversarial_refresh_interleaving_and_required():
+    from asyncua import ua
+
+    monitor = AlarmMonitor([{"node_id": "ns=2;s=mill", "asset_id": "SAG"}])
+    now = datetime.now(UTC)
+    def condition(name, stamp, active):
+        event = SimpleNamespace(SourceNode=ua.NodeId("mill", 2), NodeId=ua.NodeId(name, 2), BranchId=ua.NodeId(),
+                                Time=stamp, Severity=500, Message=ua.LocalizedText("condition"), Quality=ua.StatusCode())
+        setattr(event, "ActiveState/Id", active)
+        return event
+    def marker(kind):
+        monitor.event_notification(SimpleNamespace(EventType=ua.NodeId(kind)))
+
+    monitor.event_notification(condition("old", now, True))
+    marker(ua.ObjectIds.RefreshStartEventType)
+    monitor.event_notification(condition("live", now, True))
+    monitor.event_notification(condition("live", now - timedelta(seconds=1), False))
+    marker(ua.ObjectIds.RefreshEndEventType)
+    snapshot = monitor.snapshot()
+    assert not snapshot["incomplete"] and len(snapshot["events"]) == 1 and snapshot["events"][0]["active"]
+    marker(ua.ObjectIds.RefreshRequiredEventType)
+    assert monitor.snapshot()["incomplete"] and monitor.snapshot()["state"] == "degraded"
+    marker(ua.ObjectIds.RefreshEndEventType)
+    assert monitor.snapshot()["incomplete"]
+
+
 def test_adversarial_real_opc_alarm_subscription():
     async def run():
         from asyncua import Server, ua
@@ -43,6 +69,7 @@ def test_adversarial_real_opc_alarm_subscription():
             sock.bind(("127.0.0.1", 0))
             port = sock.getsockname()[1]
         server = Server()
+        server.iserver.bind_condition_methods = True
         await server.init()
         endpoint = f"opc.tcp://127.0.0.1:{port}"
         server.set_endpoint(endpoint)
@@ -67,7 +94,7 @@ def test_adversarial_real_opc_alarm_subscription():
                     if snapshot["events"]:
                         break
                     await asyncio.sleep(0.1)
-                assert snapshot["state"] == "observing" and snapshot["incomplete"]
+                assert snapshot["state"] == "observing"
                 assert snapshot["events"][0]["asset_id"] == "SAG"
                 assert snapshot["events"][0]["active"] and snapshot["events"][0]["severity"] == 800
                 setattr(generator.event, "ActiveState/Id", False)
@@ -80,6 +107,22 @@ def test_adversarial_real_opc_alarm_subscription():
                 assert snapshot["events"][0]["active"] is False
             finally:
                 await reader.close()
+
+            # A retained condition already active before subscription must be recovered.
+            generator.event.Retain = True
+            setattr(generator.event, "ActiveState/Id", True)
+            await generator.trigger(message="Retained load")
+            second = OPCReader(config)
+            try:
+                for _ in range(40):
+                    snapshot = await second.read_alarms()
+                    if not snapshot["incomplete"]:
+                        break
+                    await asyncio.sleep(0.1)
+                assert snapshot["refresh"] == "complete" and not snapshot["incomplete"]
+                assert snapshot["events"][0]["active"]
+            finally:
+                await second.close()
 
     asyncio.run(run())
 
