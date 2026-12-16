@@ -167,3 +167,9 @@ was 43 ms and response-to-visible p95 was 9.20 ms. Host CPU p95 was 33%, above
 the 20% qualification ceiling. This is a short diagnostic, not a qualified
 capacity envelope. The [raw result](../research/results/orebridge-browser-e3b9432-100ms-20261216.json)
 records the exact candidate and harness identities.
+
+### Interaction and topology instrumentation
+
+The v4 screen records raw selection, navigation and frame intervals with p50, p95 and p99, camera pan/zoom timing and canvas-change hashes, and a site-plan stream selection check. It records harness and workload hashes. Generated scales tile isolated copies of the authored process graph, preserving internal stream properties and tag bindings. The final module may be partial. Scoped navigation still uses authored area membership, so the replicated modules are measured in the global scene. These are synthetic stress workloads, not surveyed sites.
+
+The first 0.02.075 interaction run reached navigation but failed on an incorrect rail selector, subsequently corrected. The next preflight refused at 21.06% background CPU against the unchanged 20% ceiling. The [refusal](../research/results/orebridge-capacity-interactions-075-refusal.json) has zero measured scales. The corrected harness has unit-tested distributions and topology, but its full interaction run remains unqualified. No new capacity envelope is claimed.

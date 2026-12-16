@@ -12,6 +12,7 @@ import { chromium } from 'playwright';
 import { attributeBackgroundPercent, cpuPercentFromSeconds } from './cpu-accounting.mjs';
 import { workload } from './plant-scale-workload.mjs';
 import { readPreviewIdentity } from './preview-identity.mjs';
+import { distribution } from './capacity-distribution.mjs';
 
 const baseUrl = process.env.OREBRIDGE_PREVIEW_URL;
 const outputPath = process.env.OREBRIDGE_CAPACITY_OUTPUT;
@@ -20,6 +21,7 @@ const buildCommit = await readPreviewIdentity(baseUrl, process.env.OREBRIDGE_BUI
 
 const referenceBytes = await readFile(new URL('../../data/derived/plant.json', import.meta.url));
 const reference = JSON.parse(referenceBytes.toString('utf8'));
+const hashFile = async url => createHash('sha256').update(await readFile(url)).digest('hex');
 const scales = (process.env.OREBRIDGE_CAPACITY_SCALES ?? '36,100,250,500,1000,2000')
   .split(',').map(Number).filter((value) => Number.isInteger(value) && value >= reference.assets.length);
 assert.ok(scales.length, 'At least one scale must be >= the reference asset count');
@@ -63,10 +65,13 @@ async function sampleHostCpu() {
 
 
 const report = {
-  schema: 'orebridge.capacity-screen/v3',
-  source: 'authored synthetic graph expanded by deterministic cloning',
+  schema: 'orebridge.capacity-screen/v4',
+  source: 'isolated tiled copies of authored process modules, with partial final module; internal streams and tags preserved',
+  scopeBoundary: 'Scoped area navigation uses the authored area membership; replicated modules are measured in the global scene.',
   app_url: baseUrl,
   buildCommit,
+  harnessSha256: await hashFile(new URL(import.meta.url)),
+  workloadSha256: await hashFile(new URL('./plant-scale-workload.mjs', import.meta.url)),
   sourceGraphSha256: createHash('sha256').update(referenceBytes).digest('hex'),
   startedAtUtc: new Date().toISOString(),
   platform: `${process.platform}-${process.arch}`,
@@ -217,6 +222,30 @@ try {
     await page.getByTestId('plant-scene').locator('canvas').waitFor({ timeout: 90000 });
     await page.locator('.ob-scene-caption').waitFor({ timeout: 90000 });
     const loadedMs = performance.now() - started;
+    const canvas = page.getByTestId('plant-scene').locator('canvas');
+    await canvas.scrollIntoViewIfNeeded();
+    const bounds = await canvas.boundingBox();
+    assert.ok(bounds && bounds.width > 20 && bounds.height > 20, 'Visible 3D canvas required');
+    const settle = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const canvasHash = async () => createHash('sha256').update(await canvas.screenshot()).digest('hex');
+    const beforeCamera = await canvasHash();
+    const x = bounds.x + bounds.width / 2, y = bounds.y + bounds.height / 2;
+    await page.mouse.move(x, y);
+    let began = performance.now();
+    await page.mouse.wheel(0, -250);
+    await settle();
+    const zoomMs = performance.now() - began;
+    const afterZoom = await canvasHash();
+    began = performance.now();
+    await page.mouse.move(x, y);
+    await page.mouse.down({button: 'right'});
+    await page.mouse.move(x + Math.min(60, bounds.width / 4), y + 15, {steps: 4});
+    await page.mouse.up({button: 'right'});
+    await settle();
+    const panMs = performance.now() - began;
+    const afterPan = await canvasHash();
+    assert.notEqual(beforeCamera, afterZoom, 'Zoom did not change the rendered canvas');
+    assert.notEqual(afterZoom, afterPan, 'Pan did not change the rendered canvas');
     await page.getByRole('button', { name: 'Overview', exact: true }).click();
     const selector = page.getByLabel('Equipment', { exact: true });
     const interactionMs = [];
@@ -227,7 +256,35 @@ try {
       await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       interactionMs.push(performance.now() - began);
     }
+    await page.getByRole('tab', { name: 'Areas', exact: true }).click();
+    const areaSelector = page.getByLabel('Plant area', {exact:true});
+    await areaSelector.waitFor();
+    const areas = await areaSelector.locator('option').evaluateAll(options => options.map(option => option.value));
+    assert.ok(areas.includes('global') && areas.includes('flotation') && areas.length > 2, 'Area options required');
+    const navigation = [];
+    for (const area of areas) {
+      const began = performance.now();
+      await areaSelector.selectOption(area);
+      await page.locator(`.ob-scene-wrap[data-scope="${area}"]`).waitFor();
+      await settle();
+      navigation.push({area, ms:performance.now() - began});
+    }
+    await areaSelector.selectOption('global');
+    await page.locator('.ob-scene-wrap[data-scope="global"]').waitFor();
+    await areaSelector.selectOption('flotation');
+    await page.locator('.ob-scene-wrap[data-scope="flotation"]').waitFor();
+    await page.getByRole('button', {name:'2D site plan', exact:true}).first().click();
+    const stream = page.locator('[data-stream-id][role="button"]').first();
+    await stream.waitFor();
+    began = performance.now();
+    await stream.press('Enter');
+    await settle();
+    const streamSelectionMs = performance.now() - began;
+    assert.equal(await stream.getAttribute('aria-pressed'), 'true', 'Stream selection did not activate');
+    await page.goto(`${baseUrl.replace(/\/$/, '')}/app?view=3d&area=global`, {waitUntil:'domcontentloaded', timeout:90000});
+    await page.getByTestId('plant-scene').locator('canvas').waitFor({timeout:90000});
     await page.getByRole('tab', { name: 'Controls', exact: true }).click();
+    await page.locator('.ob-scene-wrap[data-scope="global"]').waitFor();
     await page.getByRole('button', { name: 'Play replay', exact: true }).click();
     await page.waitForTimeout(500);
     const frameStart = await page.evaluate(() => window.__orebridgeFrames.length);
@@ -253,7 +310,13 @@ try {
       coldLoadMs: Math.round(loadedMs * 100) / 100,
       selectionAfterTwoFramesMs: interactionMs.map((value) => Math.round(value * 100) / 100),
       selectionP95Ms: Math.round([...interactionMs].sort((a, b) => a - b)[Math.min(interactionMs.length - 1, Math.ceil(interactionMs.length * 0.95) - 1)] * 100) / 100,
+      selectionDistributionMs: distribution(interactionMs),
+      navigation,
+      navigationDistributionMs: distribution(navigation.map(entry => entry.ms)),
+      streamSelectionMs,
+      camera: {zoomMs, panMs, beforeCamera, afterZoom, afterPan},
       animationSamples: frameIntervals.length,
+      frameIntervalDistributionMs: distribution(frameIntervals),
       animationIntervalP50Ms: percentile(frameIntervals, 0.5) === null ? null : Math.round(percentile(frameIntervals, 0.5) * 100) / 100,
       animationIntervalP95Ms: percentile(frameIntervals, 0.95) === null ? null : Math.round(percentile(frameIntervals, 0.95) * 100) / 100,
       animationIntervalsOver50ms: frameIntervals.filter((value) => value > 50).length,
@@ -282,6 +345,11 @@ try {
   }
   report.runStatus = 'complete';
   await writeFile(outputPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+} catch (error) {
+  report.runStatus = 'interaction-failed';
+  report.interactionError = String(error);
+  await writeFile(outputPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+  throw error;
 } finally {
   monitorCpu = false;
   await cpuMonitor;
