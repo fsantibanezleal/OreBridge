@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.027] - 2026-12-16
+
+- Speed up the content standards guard with compiled character matching.
+
 ## [0.02.026] - 2026-12-16
 
 - Reuse read-only OPC UA sessions across polls, reconnect after transport failure and close on gateway shutdown.

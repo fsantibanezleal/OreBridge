@@ -136,3 +136,18 @@ def test_an_unlisted_notice_with_an_em_dash_fails(tree: Path) -> None:
     r = guard(tree, "check_content_standards.py")
     assert r.returncode == 1 and "vendor/NOTICES.txt:1" in r.stdout, r.stdout
 
+
+
+def test_content_character_matcher_preserves_banned_codepoints():
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[2] / "scripts/check_content_standards.py"
+    spec = importlib.util.spec_from_file_location("content_standards_matcher", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    for cp in (0x2013, 0x2014, 0x2015, 0x2016, 0xFE0E, 0xFE0F,
+               0x1EFFF, 0x1F000, 0x1FAFF, 0x1FB00):
+        expected = cp in module.BANNED_DASHES or module.is_emoji(cp)
+        assert bool(module.BANNED_CHAR.fullmatch(chr(cp))) == expected
+    assert [m.start() for m in module.BANNED_CHAR.finditer("a" + chr(0x2014) + "b")] == [1]
