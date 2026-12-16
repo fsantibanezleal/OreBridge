@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.058] - 2026-12-16
+
+- Preserve observation ordering across view changes and discard aborted responses.
+
 ## [0.02.057] - 2026-12-16
 
 - Execute flotation reconciliation only when its evidence view is selected.
