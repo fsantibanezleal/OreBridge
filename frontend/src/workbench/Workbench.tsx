@@ -55,6 +55,7 @@ export function Workbench() {
  const [huberSigma,setHuberSigma]=useState(['10','2','10']),[gatewayHuber,setGatewayHuber]=useState<unknown>(null);
  const [pollMs,setPollMs]=useState(2000);
  const historyLimit=Math.min(1800,360000/pollMs);
+ const requestAnalysis=view==='engines'&&selected==='FL1';
  useEffect(()=>{if(!connected)return;const id=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(id);},[connected]);
  useEffect(()=>{if(!playing)return;const id=setInterval(()=>setStepState(s=>{if(s>=159){setPlaying(false);return 159;}return s+1;}),250);return()=>clearInterval(id);},[playing]);
  useEffect(()=>{
@@ -62,12 +63,12 @@ export function Workbench() {
    async function poll(){if(busy)return;busy=true;try{
      const sigma=huberSigma.map(v=>v.trim()===''?NaN:Number(v));
      const huberParameters=sigma.every(v=>Number.isFinite(v)&&v>=1e-6&&v<=1e6)?sigma:undefined;
-     const incoming=await readGatewaySnapshot({url,token,graphRevision:plant.revision,signal:abort.signal,huberSigma:huberParameters});
+     const incoming=await readGatewaySnapshot({url,token,graphRevision:plant.revision,signal:abort.signal,includeAnalysis:requestAnalysis,huberSigma:requestAnalysis?huberParameters:undefined});
      const records=acceptSnapshot(plant,incoming.records,previous,Date.now());
      if(!abort.signal.aborted){const event=snapshotConnectionEvent(records);setLive(records);setGatewayAnalysis(incoming.analysis??null);setGatewayHuber(huberParameters?incoming.huber??null:null);setSourceState(current=>gatewayConnectionTransition(current,event));setNow(Date.now());setHistory(h=>[...h,{receivedAt:Date.now(),records}].slice(-historyLimit));setSourceError(event==='accepted-snapshot'?'':'no-usable-observations');}
    }catch(e){if(!abort.signal.aborted){setSourceState(current=>gatewayConnectionTransition(current,'request-failed'));setSourceError(String(e));setLive([]);setGatewayAnalysis(null);setGatewayHuber(null);setHistory(h=>[...h,{receivedAt:Date.now(),records:[]}].slice(-historyLimit));}}finally{busy=false;}}
    void poll();const timer=setInterval(()=>void poll(),pollMs);return()=>{abort.abort();clearInterval(timer);};
- },[connected,url,token,graph.state,huberSigma,pollMs,historyLimit]);
+ },[connected,url,token,graph.state,huberSigma,pollMs,historyLimit,requestAnalysis]);
  const data=loaded.state==='ready'&&loaded.data.manifest.case_id===selectedCase?loaded.data:null;
  const highlight=useMemo(()=>graph.state==='ready'&&selected&&view?linked(graph.data,selected,'downstream'):new Set<string>(),[graph,selected,view]);
  const updateQuery=(values:Record<string,string|null>,replace=true)=>setSearch(previous=>{const next=new URLSearchParams(previous);for(const [key,value] of Object.entries(values))value===null?next.delete(key):next.set(key,value);return next;},{replace});
