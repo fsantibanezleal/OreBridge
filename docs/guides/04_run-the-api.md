@@ -17,6 +17,10 @@ GET /api/observations requires Authorization: Bearer with the configured token a
 Add `?analysis=flotation` to execute the reference WLS solver on that same
 snapshot. The response includes its source hash, version, sequence and input
 times. It abstains when the three FL1 flows cannot be aligned or validated.
+The response also includes Huber reconciliation. Use
+`?analysis=flotation&sigma=10,2,10` to set the three absolute standard
+deviations in t/h. Each must be finite and between 0.000001 and 1000000.
+Invalid parameters return 422. Defaults are illustrative, not site-calibrated.
 The gateway requires the pinned NumPy and SciPy dependencies in
 `requirements-api.txt`. The public Pages site does not run this service.
 

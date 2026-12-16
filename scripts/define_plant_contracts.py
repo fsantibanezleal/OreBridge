@@ -377,6 +377,20 @@ def main():
         "unit": {"const": "t/h"}, "tag_ids": arr(S), "sequence": nullable({"type": "integer", "minimum": 0}),
         "times": arr(S), "measured": arr(N), "estimates": arr({"type": "number", "minimum": 0}),
     }))
+    schemas["live-huber"] = ("LiveHuber", obj({
+        "schema": {"const": "orebridge.live-huber/v1"},
+        "engine": obj({"id": {"const": "orebridge.reference.robust_reconcile"}, "version": S,
+                       "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}),
+        "state": {"enum": ["available", "unavailable"]},
+        "reason": {"enum": [None, "missing", "invalid", "skew", "outside-domain", "solver-unavailable"]},
+        "unit": {"const": "t/h"}, "tag_ids": arr(S),
+        "sigma": {"type": "array", "minItems": 3, "maxItems": 3,
+                  "items": {"type": "number", "minimum": 0.000001, "maximum": 1000000}},
+        "delta": {"const": 1.5}, "sequence": nullable({"type": "integer", "minimum": 0}),
+        "times": arr(S), "measured": arr(N), "estimates": arr({"type": "number", "minimum": 0}),
+        "scores": arr({"type": "number", "minimum": 0}),
+        "iterations": {"type": "integer", "minimum": 0, "maximum": 30}, "converged": B,
+    }))
     for file, (title, schema) in schemas.items():
         write(
             f"docs/contracts/schemas/{file}.schema.json",
@@ -419,7 +433,9 @@ def main():
         "/api/observations": {
             "get": {
                 "parameters": [{"name": "analysis", "in": "query", "required": False,
-                                "schema": {"type": "string", "enum": ["flotation"]}}],
+                                "schema": {"type": "string", "enum": ["flotation"]}},
+                               {"name": "sigma", "in": "query", "required": False,
+                                "schema": {"type": "string", "description": "Three comma-separated absolute uncertainties in t/h"}}],
                 "responses": {
                     "200": {
                         "description": "Authenticated read-only observation snapshot",
@@ -432,6 +448,7 @@ def main():
                                         "graph_revision": S,
                                         "records": arr({"$ref": "#/components/schemas/Observation"}),
                                         "analysis": {"$ref": "#/components/schemas/LiveReconciliation"},
+                                        "huber": {"$ref": "#/components/schemas/LiveHuber"},
                                     }, required=["schema", "source", "graph_revision", "records"]
                                 )
                             }
@@ -448,7 +465,7 @@ def main():
             "openapi": "3.1.0",
             "info": {
                 "title": "OreBridge read-only local gateway",
-                "version": "3.3.0",
+                "version": "3.4.0",
                 "description": "Local site adapter and static replay documents; no write or control operations.",
             },
             "paths": paths,

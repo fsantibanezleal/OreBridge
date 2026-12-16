@@ -180,3 +180,10 @@ failure and a real loopback OPC UA read with a stale-source refusal.
 agreement. `frontend/acceptance/check_live_balances.mjs` covers the displayed
 provenance and missing-input state in a browser. Loopback evidence does not
 establish operating-site commissioning.
+
+### Gateway Huber acceptance
+
+The loopback OPC test checks WLS and Huber against the same read and refuses
+stale data. API tests cover custom uncertainty, invalid parameters and solver
+failure. Gateway evidence tests reject altered estimates, scores, parameters,
+timestamps and sequences. Huber convergence is exposed explicitly.

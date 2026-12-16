@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useShellLang } from '@fasl-work/caos-app-shell';
 import { BALANCE_MAX_SKEW_MS, LIVE_BALANCES, flotationHuber, flotationMassPull, flotationReconciliation, liveBalance, thickenerFlowRatio, waterBoundaryVolume } from '../engine/live-balance';
 import { formatValue } from './model';
-import { admitGatewayWls } from '../engine/gateway-wls';
+import { admitGatewayHuber, admitGatewayWls } from '../engine/gateway-wls';
 import type { ViewState } from './views';
 
 export function LiveBalances({ s, assets }: { s: ViewState; assets?: string[] }) {
@@ -130,9 +130,14 @@ function LiveWaterWindow({ s }: { s: ViewState }) {
 
 function LiveHuber({ s }: { s: ViewState }) {
   const lang = useShellLang();
-  const [sigma, setSigma] = useState(['10', '2', '10']);
+  const [localSigma, setLocalSigma] = useState(['10', '2', '10']);
+  const sigma = s.huberSigma ?? localSigma;
+  const setSigma = s.onHuberSigma ?? setLocalSigma;
   const ids = ['FL1.feed', 'FL1.concentrate', 'FL1.tailings'];
-  const result = flotationHuber(s.live ?? [], s.plant, s.now, sigma.map(v => v.trim() === '' ? NaN : Number(v)));
+  const uncertainty = sigma.map(v => v.trim() === '' ? NaN : Number(v));
+  const local = flotationHuber(s.live ?? [], s.plant, s.now, uncertainty);
+  const gateway = admitGatewayHuber(s.gatewayHuber, uncertainty, s.live ?? [], s.plant, s.now);
+  const result = gateway?.state === 'available' ? { ...gateway, state: 'available' as const } : local;
   return <section aria-label={lang === 'es' ? 'Reconciliación Huber' : 'Huber reconciliation'}>
     <h5>{lang === 'es' ? 'Reconciliación robusta Huber' : 'Robust Huber reconciliation'}</h5>
     <p className="ob-note">{lang === 'es'
@@ -141,8 +146,15 @@ function LiveHuber({ s }: { s: ViewState }) {
     <div className="ob-huber-inputs">{ids.map((id, i) => <label key={id}>
       {id} σ (t/h)
       <input type="number" min="0.000001" max="1000000" step="any" value={sigma[i]}
-        onChange={e => setSigma(old => old.map((v, j) => j === i ? e.target.value : v))} />
+        onChange={e => setSigma(sigma.map((v, j) => j === i ? e.target.value : v))} />
     </label>)}</div>
+    {gateway?.state === 'available' ? <>
+      <p className="ob-note">{lang === 'es' ? 'Ejecución Huber en pasarela' : 'Gateway-executed Huber'} · {gateway.engine.id} · {gateway.engine.version} · #{gateway.sequence}</p>
+      <p className="ob-note">SHA-256 <code>{gateway.engine.source_sha256}</code></p>
+      <p className="ob-note">{gateway.times.join(' · ')}</p>
+    </> : <p className="ob-note">{lang === 'es'
+      ? 'Comprobación del navegador. No hay ejecución Huber válida de pasarela para esta muestra y estos parámetros.'
+      : 'Browser cross-check. No valid gateway Huber execution for this snapshot and these parameters.'}</p>}
     {result.state === 'available' ? <>
       <table className="caos-table"><thead><tr><th>Tag</th>
         <th>{lang === 'es' ? 'Medido' : 'Measured'}</th><th>{lang === 'es' ? 'Estimado Huber' : 'Huber estimate'}</th>

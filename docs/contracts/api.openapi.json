@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "OreBridge read-only local gateway",
-    "version": "3.3.0",
+    "version": "3.4.0",
     "description": "Local site adapter and static replay documents; no write or control operations."
   },
   "paths": {
@@ -123,6 +123,15 @@
                 "flotation"
               ]
             }
+          },
+          {
+            "name": "sigma",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Three comma-separated absolute uncertainties in t/h"
+            }
           }
         ],
         "responses": {
@@ -159,6 +168,9 @@
                     },
                     "analysis": {
                       "$ref": "#/components/schemas/LiveReconciliation"
+                    },
+                    "huber": {
+                      "$ref": "#/components/schemas/LiveHuber"
                     }
                   }
                 }
@@ -209,6 +221,9 @@
       },
       "LiveReconciliation": {
         "$ref": "schemas/live-reconciliation.schema.json"
+      },
+      "LiveHuber": {
+        "$ref": "schemas/live-huber.schema.json"
       },
       "Readiness": {
         "$ref": "schemas/readiness.schema.json"

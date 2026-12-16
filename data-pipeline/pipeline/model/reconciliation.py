@@ -59,12 +59,14 @@ def robust_reconcile(y, sigma, A, b, delta=1.5, max_iter=25):
         raise ValueError("invalid robust solver configuration")
     y, sigma, A, b = _inputs(y, sigma, A, b)
     x = weighted_reconcile(y, sigma, A, b)["state"]
+    converged = False
     for iteration in range(max_iter):
         r = np.abs((x - y) / sigma)
         weights = np.minimum(1.0, delta / np.maximum(r, 1e-12))
         nxt = weighted_reconcile(y, sigma / np.sqrt(weights), A, b)["state"]
         if np.max(np.abs(nxt - x)) < 1e-8:
             x = nxt
+            converged = True
             break
         x = nxt
     return {
@@ -72,6 +74,7 @@ def robust_reconcile(y, sigma, A, b, delta=1.5, max_iter=25):
         "score": np.abs((y - x) / sigma),
         "balance_residual": A @ x - b,
         "iterations": iteration + 1,
+        "converged": converged,
         "objective": float(np.sum(huber((y - x) / sigma, delta))),
     }
 
