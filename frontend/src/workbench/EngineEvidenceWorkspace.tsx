@@ -51,7 +51,7 @@ export function EngineEvidenceWorkspace({ records, plant, selected, scope, onSel
         <header>
           <h4>{current.asset_id} · {current.id}</h4>
           <a href={current.source_url} target="_blank" rel="noreferrer">
-            {lang === 'es' ? 'Abrir fuente exacta' : 'Open exact source'} �Unavailable
+            {lang === 'es' ? 'Abrir fuente exacta' : 'Open exact source'} 
           </a>
         </header>
         <p>{lang === 'es' && current.provenance_es ? current.provenance_es : current.provenance}</p>
@@ -60,7 +60,7 @@ export function EngineEvidenceWorkspace({ records, plant, selected, scope, onSel
           <div><dt>{lang === 'es' ? 'Licencia' : 'License'}</dt><dd>{current.license}</dd></div>
         </dl>
         <ul>{current.metrics.map((m, i) => <li key={i}>
-          {lang === 'es' && m.label_es ? m.label_es : m.label} <code>{m.path ?? '—'}</code>
+          {lang === 'es' && m.label_es ? m.label_es : m.label} <code>{m.path ?? 'Unavailable'}</code>
         </li>)}</ul>
       </article> : <p className="ob-note">{lang === 'es'
         ? 'Seleccione un motor para inspeccionar su fuente.'
