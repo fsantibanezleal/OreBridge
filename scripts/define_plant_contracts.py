@@ -510,7 +510,7 @@ def main():
             "openapi": "3.1.0",
             "info": {
                 "title": "OreBridge read-only local gateway",
-                "version": "3.7.0",
+                "version": "4.0.0",
                 "description": "Local site adapter and static replay documents; no write or control operations.",
             },
             "paths": paths,
