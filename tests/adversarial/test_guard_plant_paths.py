@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 
 import pytest
+from adversarial_fixtures import sandbox_ignore
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
@@ -53,3 +54,9 @@ def test_workflow_delegates_path_selection_to_tested_helper() -> None:
 
 def test_unresolvable_base_fails_closed() -> None:
     assert changed_paths("missing-base-commit-for-guard-path-test", "HEAD") is None
+
+
+def test_sandbox_omits_only_production_capture_images() -> None:
+    names = ["capture.png", "manifest.json", "REVIEW.md", "__pycache__"]
+    assert sandbox_ignore("docs/research/results/production-visual-example", names) == {"capture.png", "__pycache__"}
+    assert sandbox_ignore("docs/design", names) == {"__pycache__"}

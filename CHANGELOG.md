@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.042] - 2026-12-16
+
+- Exclude production screenshot bytes from adversarial guard sandboxes.
+
 ## [0.02.041] - 2026-12-16
 
 - Retain the verified production visual matrix and avoid reinstalling the CI schema validator.
