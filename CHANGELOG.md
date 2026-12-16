@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.045] - 2026-12-16
+
+- Record current gateway capacity measurements and browser preflight refusals.
+
 ## [0.02.044] - 2026-12-16
 
 - Scope Pages artifacts to each deployment attempt for reliable retries.

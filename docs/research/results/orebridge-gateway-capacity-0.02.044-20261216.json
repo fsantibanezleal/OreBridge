@@ -1,0 +1,184 @@
+{
+  "schema": "orebridge.gateway-capacity-screen/v1",
+  "classification": "local OPC UA simulator; not mine telemetry or field capacity acceptance",
+  "source_graph": {
+    "revision": "2.0.0",
+    "assets": 36,
+    "streams": 47,
+    "tags": 16,
+    "provenance": "authored_synthetic"
+  },
+  "environment": {
+    "python": "3.12.15",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "logical_cpus": 32,
+    "asyncua": "2.1.0",
+    "fastapi": "0.162.0",
+    "httpx": "0.28.1",
+    "uvicorn": "0.54.0",
+    "transport": "loopback OPC UA TCP + loopback HTTP TCP",
+    "gateway_build": "cc80cf29c38f6e001d155876616cd1e7568a33f9"
+  },
+  "protocol": {
+    "read_only_client": true,
+    "browser_or_gateway_write_route": false,
+    "simulator_writes_performed": true,
+    "source_update_rates_hz": [
+      1.0,
+      2.0,
+      10.0
+    ],
+    "seconds_per_rate": 10.0,
+    "poll_model": "one authenticated HTTP request per period; gateway reuses one OPC UA client session and batches all allow-listed tags",
+    "measures": [
+      "OPC session/connect",
+      "batched OPC UA read",
+      "mapping and validation",
+      "HTTP route/JSON/loopback response"
+    ],
+    "does_not_measure": [
+      "plant telemetry",
+      "remote WAN/OT network",
+      "site gateway hardware",
+      "browser parsing/rendering",
+      "realistic large-plant geometry"
+    ]
+  },
+  "runs": [
+    {
+      "target_hz": 1.0,
+      "duration_s": 10.031000000002678,
+      "tags_per_poll": 16,
+      "polls": 11,
+      "polls_per_second": 1.0966005383308806,
+      "source_tag_writes": 208,
+      "source_updates_per_second": 1.2959824543910408,
+      "accepted_records": 176,
+      "refused_or_partial_polls": 0,
+      "missed_poll_deadlines": 0,
+      "latency_ms": {
+        "opc_connect_ms": {
+          "p50": 0.000300002284348011,
+          "p95": 5.740350003179628,
+          "p99": 10.332150002068378,
+          "max": 11.48010000179056
+        },
+        "opc_read_ms": {
+          "p50": 1.197300007333979,
+          "p95": 2.6687999998102896,
+          "p99": 2.8214400037541054,
+          "max": 2.8596000047400594
+        },
+        "opc_validate_ms": {
+          "p50": 0.23890000011306256,
+          "p95": 0.2487500023562461,
+          "p99": 0.2512700099032372,
+          "max": 0.251900011789985
+        },
+        "opc_total_ms": {
+          "p50": 1.4334000006783754,
+          "p95": 8.652999997138977,
+          "p99": 13.399159989785407,
+          "max": 14.58569998794701
+        },
+        "gateway_http_ms": {
+          "p50": 9.822199994232506,
+          "p95": 38.67410001112148,
+          "p99": 59.18706001248213,
+          "max": 64.31530001282226
+        }
+      },
+      "mean_http_payload_bytes": 4681.909090909091
+    },
+    {
+      "target_hz": 2.0,
+      "duration_s": 10.0,
+      "tags_per_poll": 16,
+      "polls": 21,
+      "polls_per_second": 2.1,
+      "source_tag_writes": 368,
+      "source_updates_per_second": 2.3,
+      "accepted_records": 336,
+      "refused_or_partial_polls": 0,
+      "missed_poll_deadlines": 0,
+      "latency_ms": {
+        "opc_connect_ms": {
+          "p50": 0.000200001522898674,
+          "p95": 0.000300002284348011,
+          "p99": 0.000300002284348011,
+          "max": 0.000300002284348011
+        },
+        "opc_read_ms": {
+          "p50": 1.176100005977787,
+          "p95": 2.2367000055965036,
+          "p99": 2.3368599999230355,
+          "max": 2.3618999985046685
+        },
+        "opc_validate_ms": {
+          "p50": 0.24330000451300293,
+          "p95": 0.2640000020619482,
+          "p99": 0.31655999482609337,
+          "max": 0.3296999930171296
+        },
+        "opc_total_ms": {
+          "p50": 1.4060999965295196,
+          "p95": 2.4923000019043684,
+          "p99": 2.58894000435248,
+          "max": 2.613100004964508
+        },
+        "gateway_http_ms": {
+          "p50": 9.869200002867728,
+          "p95": 12.548999991849996,
+          "p99": 13.56995998939965,
+          "max": 13.825199988787062
+        }
+      },
+      "mean_http_payload_bytes": 4682.047619047619
+    },
+    {
+      "target_hz": 10.0,
+      "duration_s": 10.0,
+      "tags_per_poll": 16,
+      "polls": 101,
+      "polls_per_second": 10.1,
+      "source_tag_writes": 1648,
+      "source_updates_per_second": 10.3,
+      "accepted_records": 1616,
+      "refused_or_partial_polls": 0,
+      "missed_poll_deadlines": 0,
+      "latency_ms": {
+        "opc_connect_ms": {
+          "p50": 0.000200001522898674,
+          "p95": 0.000300002284348011,
+          "p99": 0.000400003045797348,
+          "max": 0.000400003045797348
+        },
+        "opc_read_ms": {
+          "p50": 1.1857999925268814,
+          "p95": 1.7408999992767349,
+          "p99": 4.6790000051259995,
+          "max": 5.044700010330416
+        },
+        "opc_validate_ms": {
+          "p50": 0.2373000024817884,
+          "p95": 0.3598999901441857,
+          "p99": 0.48149999929592013,
+          "max": 0.5398999928729609
+        },
+        "opc_total_ms": {
+          "p50": 1.4422999956877902,
+          "p95": 2.078100005746819,
+          "p99": 5.012400011764839,
+          "max": 5.303300000377931
+        },
+        "gateway_http_ms": {
+          "p50": 9.201699998811819,
+          "p95": 10.996099998010322,
+          "p99": 15.235200000461191,
+          "max": 22.200799998245202
+        }
+      },
+      "mean_http_payload_bytes": 4681.881188118812
+    }
+  ]
+}
