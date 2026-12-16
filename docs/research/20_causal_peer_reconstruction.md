@@ -51,3 +51,24 @@ A plain mean is cheaper but sensitive to contaminated peers. GPU transfer and
 startup costs are unlikely to pay off at this scale and must be measured before
 any acceleration claim. Test peer contamination, timing errors, missingness
 and balanced changes. Synthetic success cannot establish site validity.
+
+## Result
+
+Rejected on the frozen test block. Peer recall was 0.79684 at FPR 0.01841.
+FACD reached 0.96103 at FPR 0.02146 and HGB reached 0.82778 at FPR 0.01716
+on the same 874,368 supported points. The peer-minus-FACD paired 95% interval
+was [-0.17931, -0.14644]. The shifted control reached 0.23125 recall, above
+the 0.05 gate. The candidate failed recall, FPR and control criteria.
+
+Scenario p95 was 7.35 ms, peak working set 197.5 MiB and elapsed time
+52.36 s. Host CPU was 10.8% before and 13.2% after. The resource gate passed
+on this host. An independent array oracle reproduced fit statistics,
+calibration thresholds and all peer/control held-out point and event counts.
+The report's aggregate counts, paired intervals, hashes and gate decisions were
+also checked. The [full report](results/orebridge-peer-reconstruction-20261216.json)
+retains all four arms and coverage. No candidate is integrated. Issue #35
+remains open, and these exposed test seeds cannot be used for tuning.
+
+Run `python scripts/evaluate_peer_reconstruction.py --models-root <verified-model-root> --output <external-report>`
+with the pinned offline environment and one numerical thread. Run
+`python scripts/replay_peer_reconstruction.py <report>` for independent replay.
