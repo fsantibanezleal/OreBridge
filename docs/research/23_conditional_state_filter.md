@@ -52,3 +52,19 @@ Visual Studio developer shell with its working directory outside the checkout.
 On Windows direct compiler intermediates and temporary files to external
 storage as well. Set `OREBRIDGE_FACD_LIBRARY` to run the native parity test.
 The evaluator accepts `--native-library <library>` and records its digest.
+
+## Held-out result
+
+The conditional filter reached recall 0.969375 and FPR 0.014356 against
+FACD 0.955469 and 0.018336. Its paired recall gain was 0.013906 with a
+95% seed-block interval of [0.006780, 0.022188]. The native replay reached
+7.04 ms p95 and passed the predeclared numerical gates. The independent-
+emission ablation was stronger at recall 0.971031 and FPR 0.013679.
+Consequently the experiment does not establish a benefit from conditioning
+emissions on the preceding score. No novelty or field benefit is claimed.
+
+All three reports contain identical aggregate counts. The native report is
+`results/conditional-state-filter-native-20261216.json` with SHA-256
+`133405d9b281cd0d2014c9efea8c69eefae21b09af58bbe65700686fdedb60b8`.
+Counts and all 768 cases per arm were recomputed from each report. The
+exposed test block cannot serve as confirmation for a revised method.
