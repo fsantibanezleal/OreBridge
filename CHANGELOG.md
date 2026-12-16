@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.02.017] - 2026-12-16
+
+### Fixed
+
+- Keep 3D hover and selection details in the docked equipment inspector so the scene canvas stays unobstructed.
+- Remove the first-frame startup duration that was mislabeled as per-render performance.
+- Avoid running the Python guard-plant suite when only the frontend browser acceptance matrix changes.
+
 ## [0.02.016] - 2026-12-16
 
 ### Changed
