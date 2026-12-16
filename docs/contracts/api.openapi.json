@@ -2,10 +2,169 @@
   "openapi": "3.1.0",
   "info": {
     "title": "OreBridge read-only local gateway",
-    "version": "3.4.0",
+    "version": "3.5.0",
     "description": "Local site adapter and static replay documents; no write or control operations."
   },
   "paths": {
+    "/api/history/{tag_id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "tag_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 500
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bounded authenticated OPC UA raw history",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "schema",
+                    "source",
+                    "graph_revision",
+                    "tag_id",
+                    "asset_id",
+                    "unit",
+                    "freshness_basis",
+                    "start",
+                    "end",
+                    "truncated",
+                    "samples"
+                  ],
+                  "properties": {
+                    "schema": {
+                      "const": "orebridge.history/v1"
+                    },
+                    "source": {
+                      "const": "site-opc-ua"
+                    },
+                    "graph_revision": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "tag_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "asset_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "unit": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "freshness_basis": {
+                      "enum": [
+                        "source",
+                        "server"
+                      ]
+                    },
+                    "start": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "end": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "truncated": {
+                      "type": "boolean"
+                    },
+                    "samples": {
+                      "type": "array",
+                      "minItems": 0,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "time",
+                          "value",
+                          "quality"
+                        ],
+                        "properties": {
+                          "time": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "value": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "quality": {
+                            "enum": [
+                              "good",
+                              "bad"
+                            ]
+                          }
+                        }
+                      },
+                      "maxItems": 500
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Unknown bound tag"
+          },
+          "422": {
+            "description": "Invalid window or limit"
+          },
+          "503": {
+            "description": "Historian unavailable"
+          }
+        }
+      }
+    },
     "/api/index": {
       "get": {
         "responses": {

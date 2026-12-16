@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.068] - 2026-12-16
+
+- Add bounded read-only OPC UA historian queries and selected-tag trends.
+
 ## [0.02.067] - 2026-12-16
 
 - Show rejected causal-stack results with independently audited evidence.

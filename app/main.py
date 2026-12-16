@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime, timedelta
 from typing import Literal
 
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
@@ -85,6 +86,28 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
     @app.get("/api/engines")
     def engines():
         return document("engine-evidence.json")
+
+    @app.get("/api/history/{tag_id}")
+    async def history(tag_id: str, start: datetime, end: datetime,
+                      limit: int = Query(default=500, ge=1, le=500),
+                      authorization: str | None = Header(default=None)):
+        token = authorization[7:] if authorization and authorization.startswith("Bearer ") else None
+        if not token_matches(token, config.token):
+            raise HTTPException(401, detail="bearer_token_required", headers={"WWW-Authenticate": "Bearer"})
+        if configuration_error is not None or source_reader is None:
+            raise HTTPException(503, detail="history_source_unavailable")
+        bindings = config.validate()
+        if not any(binding["tag_id"] == tag_id for binding in bindings):
+            raise HTTPException(404, detail="unknown_history_tag")
+        if (start.tzinfo is None or end.tzinfo is None or not timedelta(0) < end - start <= timedelta(hours=1)
+                or end > datetime.now(UTC)):
+            raise HTTPException(422, detail="invalid_history_window")
+        try:
+            async with lock:
+                result = await source_reader.read_history(tag_id, start.astimezone(UTC), end.astimezone(UTC), limit)
+            return {**result, "graph_revision": document("plant.json")["revision"]}
+        except Exception as exc:
+            raise HTTPException(503, detail="history_source_unavailable") from exc
 
     @app.get("/api/observations")
     async def observations(authorization: str | None = Header(default=None), analysis: Literal["flotation"] | None = None,

@@ -9,4 +9,5 @@ The site-local gateway accepts no browser-supplied node IDs. A configured allow-
 | GW-103 | WHEN source values are stale, invalid or have bad quality the gateway SHALL return an explicit absent value. | `tests/test_gateway.py` |
 | GW-104 | The gateway SHALL expose no write route or arbitrary filesystem artifact access. | `tests/test_gateway.py` |
 | GW-105 | Health SHALL distinguish absent, invalid and configured sources without exposing site secrets or claiming connectivity. | `tests/test_gateway.py::test_adversarial_invalid_configuration_is_not_reported_as_ready` |
+| GW-106 | WHEN an authenticated user requests history for a bound tag, the gateway SHALL read at most 500 raw OPC UA samples over at most one hour, preserve the declared timestamp basis and quality, release continuation points and report truncation. | `tests/test_gateway_history.py` |
 
