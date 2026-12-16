@@ -185,7 +185,9 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    analysis?: "flotation";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -205,6 +207,7 @@ export interface paths {
                             source: "site-opc-ua";
                             graph_revision: string;
                             records: components["schemas"]["Observation"][];
+                            analysis?: components["schemas"]["LiveReconciliation"];
                         };
                     };
                 };
@@ -678,6 +681,28 @@ export interface components {
                 cases: number;
             }[];
             conclusion: string;
+        };
+        /** LiveReconciliation */
+        LiveReconciliation: {
+            /** @constant */
+            schema: "orebridge.live-wls/v1";
+            engine: {
+                /** @constant */
+                id: "orebridge.reference.weighted_reconcile";
+                version: string;
+                source_sha256: string;
+            };
+            /** @enum {unknown} */
+            state: "available" | "unavailable";
+            /** @enum {unknown} */
+            reason: null | "missing" | "invalid" | "skew" | "outside-domain" | "solver-unavailable";
+            /** @constant */
+            unit: "t/h";
+            tag_ids: string[];
+            sequence: number | null;
+            times: string[];
+            measured: number[];
+            estimates: number[];
         };
         /**
          * Readiness

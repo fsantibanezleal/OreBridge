@@ -9,7 +9,7 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 page.setDefaultTimeout(10000);
 let sequence = 0, bad = false;
 try {
-  await page.route('**/qa-gateway/api/observations', async route => {
+  await page.route('**/qa-gateway/api/observations*', async route => {
     const time = new Date().toISOString();
     const records = ['FL1.feed', 'FL1.concentrate', 'FL1.tailings'].map((id, i) => ({
       tag_id: id, asset_id: 'FL1', unit: 't/h', value: bad && i === 2 ? null : [720, 20, 700][i],

@@ -14,6 +14,12 @@ The tag/asset/canonical-unit tuple must match plant.json. A source-unit conversi
 
 GET /api/observations requires Authorization: Bearer with the configured token and returns the graph revision plus quality-marked records. The reader performs one allow-listed batch read; a missing node stays bad without destroying other node status. No requested query parameter can expand the allow-list. No write, method, control or setpoint endpoint exists. Cross-origin calls use only explicit configured origins.
 
+Add `?analysis=flotation` to execute the reference WLS solver on that same
+snapshot. The response includes its source hash, version, sequence and input
+times. It abstains when the three FL1 flows cannot be aligned or validated.
+The gateway requires the pinned NumPy and SciPy dependencies in
+`requirements-api.txt`. The public Pages site does not run this service.
+
 Open the workbench Source rail, enter gateway origin and token, then connect read-only. The token stays in browser memory; disconnect clears token and history. Poll errors and rejected snapshots cannot replace newer accepted state with stale healthy values. Tests include an actual local OPC server/client, authentication/origin refusal and separate browser transport interactions. No operating site connection is claimed by those local tests.
 
 The gateway reuses one OPC UA session across serialized polls. A failed read discards the session and returns unavailable; the next poll attempts a fresh connection. Shutdown closes the session. The session is local to each gateway process.

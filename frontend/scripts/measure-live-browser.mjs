@@ -16,7 +16,7 @@ const errors = [], samples = [], pending = new Set();
 let measuring = false, responses = 0, unrendered = 0, repeated = 0, lastSourceTime = null;
 page.on('pageerror', e => errors.push(String(e)));
 page.on('response', response => {
-  if (!measuring || response.url() !== gateway + '/api/observations') return;
+  if (!measuring || new URL(response.url()).origin + new URL(response.url()).pathname !== gateway + '/api/observations') return;
   const task = (async () => {
     const received = performance.now();
     responses++;

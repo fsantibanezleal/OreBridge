@@ -9,7 +9,7 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 page.setDefaultTimeout(8000);
 let stale = false;
 try {
-  await page.route('**/qa-gateway/api/observations', async route => {
+  await page.route('**/qa-gateway/api/observations*', async route => {
     const now = new Date().toISOString();
     const time = stale ? new Date(Date.now() - 30000).toISOString() : now;
     const record = { tag_id: 'ROM.feed', asset_id: 'ROM', unit: 't/h', value: 12345,
