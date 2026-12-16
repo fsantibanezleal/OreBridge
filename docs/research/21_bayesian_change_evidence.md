@@ -45,9 +45,12 @@ Rejected on the frozen test block. The candidate reached recall 0.61706 and
 FPR 0.01843 on 710,976 supported points. FACD reached 0.96109 and 0.01503;
 HGB reached 0.84616 and 0.01999 on the same points. The paired recall
 interval against FACD was [-0.35419, -0.33209]. The shifted control reached
-0.25781 recall. Scenario p95 was 13.85 ms, above the 10 ms limit. Peak
-working set was 206.2 MB and elapsed time 71.46 s. Host CPU was 8.2% before
-and 11.4% after. The statistical and resource gates both failed.
+0.25781 recall. The lint-corrected repeat had scenario p95 21.06 ms, above
+the 10 ms limit. Peak working set was 206.0 MB and elapsed time 85.24 s.
+Host CPU was 5.7% before and 8.1% after. The statistical and resource gates
+both failed. The first run, preserved in commit `e34ee57`, had identical
+counts and intervals, p95 13.85 ms and elapsed time 71.46 s. The repeat
+changed only a lint-invalid lambda assignment to a function definition.
 
 The [report](results/orebridge-bayesian-change-20261216.json) preserves seed
 counts and thresholds. The independent audit recomputed aggregate counts and
