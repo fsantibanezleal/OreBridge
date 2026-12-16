@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from check_engine_reproduction import compare_record  # noqa: E402
+from reproduce_engine_evidence import compare_record  # noqa: E402
 
 
 def record():
