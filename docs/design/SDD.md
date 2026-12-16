@@ -261,3 +261,5 @@ The cardinality correction in `docs/research/31_cardinality_filter_preregistrati
 The prospective confirmation in `docs/research/32_cardinality_confirmation.md` failed the absolute FPR gate. The frozen model remains research-only.
 
 The fault-aware calibration in `docs/research/33_fault_aware_calibration.md` failed the absolute FPR gate on its fresh test block. Its independently checked evidence is research-only.
+
+The seed-block risk calibration in `docs/research/34_seed_block_risk_calibration.md` reduced false alarms but failed the paired FACD recall gate. Its evidence remains research-only.

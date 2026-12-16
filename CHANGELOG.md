@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.084] - 2026-12-16
+
+- Preserve seed-block risk calibration evidence.
+
 ## [0.02.083] - 2026-12-16
 
 - Preserve fault-aware calibration evidence and align the plant contract version.
