@@ -80,3 +80,7 @@ These are product acceptance tests, not only code checks. A test fails if a diff
 Vitest checks deterministic placement, containment and pairwise non-overlap for global and every area, including water scope. Browser geometry checks exercise the optional reference routes, endpoint selection, complete stream ledgers, bilingual navigation and narrow-screen reachability. Run the frontend tests and `npm run check:diagram-geometry -- <base-url>`.
 
 The browser geometry gate checks each displayed equipment drawing against the asset kind in the plant contract. The 0.02.030 production capture and hashes are preserved as historical evidence for the redesign.
+
+### Local live-source journey
+
+The local OPC UA browser journey checks the real read-only adapter and gateway through the workbench, including observed trend history, Focus wording and token clearing on disconnect. Run `python scripts/check_live_browser_journey.py` after building the frontend. It uses a loopback simulator and does not establish site commissioning.

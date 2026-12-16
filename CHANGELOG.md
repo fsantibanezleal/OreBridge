@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.02.032] - 2026-12-16
+
+- Label live Focus readings as valid observations without asserting a replay threshold.
+- Add a local OPC UA, gateway and browser journey check.
+
 ## [0.02.031] - 2026-12-16
 
 - Differentiate top-down equipment drawings for mining, processing and utilities.
