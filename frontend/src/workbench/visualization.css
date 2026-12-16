@@ -475,6 +475,10 @@
 .ob-view-layout.ob-focus-layout .ob-global-flowsheet.schematic .ob-global-flowsheet-svg{min-width:0;aspect-ratio:1500/1020}
 @media(max-width:900px){.ob-case-stage .ob-global-flowsheet.schematic>.ob-diagram-scroll{align-items:flex-start;overflow:auto}.ob-case-stage .ob-global-flowsheet.schematic .ob-global-flowsheet-svg{width:1100px;min-width:1100px;height:auto;aspect-ratio:1500/1020}}
 
+/* Keep the full water circuit reachable in the fixed-height case tab. The SVG is taller than
+   the remaining viewport at common laptop sizes, so the diagram itself owns both scroll axes. */
+@media(min-width:901px){.ob-case-stage .ob-water-balance>.ob-diagram-scroll{max-height:max(180px,calc(100dvh - 410px));overflow:auto;overscroll-behavior:contain}.ob-case-stage .ob-water-balance>.ob-diagram-scroll>.ob-water-schematic{min-height:0}}
+
 /* Focus gives detailed area circuits the stage height and keeps area guidance in the docked panel. */
 .ob-focus-water-summary{display:grid;gap:.4rem;padding-top:.55rem;border-top:1px solid var(--color-border)}
 .ob-focus-water-summary h3{margin:0;font-size:.74rem;line-height:1.3}

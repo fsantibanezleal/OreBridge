@@ -187,6 +187,27 @@ try {
       }
     }
   }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${baseUrl}/app?area=water-balance&asset=MWT&view=schematic`, { waitUntil: 'networkidle' });
+  const waterScroll = page.locator('.ob-water-balance>.ob-diagram-scroll');
+  await waterScroll.waitFor({ state: 'visible', timeout: 15000 });
+  const scrollBounds = await waterScroll.evaluate((region) => ({
+    clientHeight: region.clientHeight,
+    scrollHeight: region.scrollHeight,
+    overflowY: getComputedStyle(region).overflowY,
+    tabIndex: region.tabIndex,
+  }));
+  if (scrollBounds.scrollHeight <= scrollBounds.clientHeight || scrollBounds.overflowY !== 'auto' || scrollBounds.tabIndex < 0) {
+    errors.push(`water-balance/desktop: lower schematic is not vertically reachable in its focused scroll region (${JSON.stringify(scrollBounds)})`);
+  } else {
+    const box = await waterScroll.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(0, 800);
+    await page.waitForTimeout(100);
+    const wheelTop = await waterScroll.evaluate((region) => region.scrollTop);
+    if (wheelTop <= 0) errors.push('water-balance/desktop: scrolling over the diagram did not reveal its lower area');
+  }
+  console.log(`water-balance/desktop-scroll: ${scrollBounds.scrollHeight > scrollBounds.clientHeight ? 'lower schematic reached by wheel inside the diagram' : 'FAILED'}`);
   await page.close();
   await browser.close();
   browser = await chromium.launch({ headless: true });
