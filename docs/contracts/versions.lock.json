@@ -45,9 +45,9 @@
     "sha256": "5aa90783357f665332e12c59384f481e30cbd14e70ab5ea7e35242b311440f7e"
   },
   "api": {
-    "version": "3.6.0",
+    "version": "3.7.0",
     "schema": "docs/contracts/api.openapi.json",
-    "sha256": "ee8c4d985e9375c2ec4adcb827d3a6fe609fffc07d7c11130a0259752c13a891"
+    "sha256": "8d456a67c81b7543c2b1b1319d5c86a518f5d41da82f79dfdbfa5c741b2db2e2"
   },
   "benchmark": {
     "version": "2.0.0",

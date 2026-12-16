@@ -16,7 +16,9 @@ export function AlarmPanel({ s, assetId, assetIds }: { s: ViewState; assetId?: s
     <p className="ob-note">{!alarms ? (lang === 'es' ? 'Fuente de alarmas no disponible.' : 'Alarm source unavailable.') :
       alarms.state === 'unconfigured' ? (lang === 'es' ? 'Suscripción sin configurar.' : 'Alarm subscription not configured.') :
       alarms.state === 'degraded' ? (lang === 'es' ? 'Cobertura degradada. Estado inicial desconocido.' : 'Coverage degraded. Initial state unknown.') :
-      (lang === 'es' ? 'Solo eventos recibidos desde la suscripción. Estado inicial desconocido.' : 'Events received since subscription only. Initial state unknown.')}</p>
+      alarms.refresh === 'complete' && !alarms.incomplete ? (lang === 'es' ? 'Condiciones retenidas sincronizadas por OPC UA.' : 'Retained conditions synchronized by OPC UA.') :
+      alarms.refresh === 'pending' ? (lang === 'es' ? 'Sincronización pendiente. Estado inicial desconocido.' : 'Synchronization pending. Initial state unknown.') :
+      (lang === 'es' ? 'Sincronización no disponible. Solo eventos observados.' : 'Synchronization unavailable. Observed events only.')}</p>
     {events.length === 0 && <p>{lang === 'es' ? 'Sin eventos observados en este alcance.' : 'No events observed in this scope.'}</p>}
     {events.slice(0,5).map(renderEvent)}
     {events.length > 5 && <details><summary>{lang === 'es' ? 'Más eventos' : 'More events'} ({events.length - 5})</summary>{events.slice(5).map(renderEvent)}</details>}

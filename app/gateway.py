@@ -242,6 +242,8 @@ class OPCReader:
             client = await self._connected_client()
             if self._alarm_monitor is None:
                 self._alarm_monitor = await AlarmMonitor.start(client, self.config.alarm_sources)
+            self._alarm_monitor = await self._alarm_monitor.recover_if_lost(client)
+            await self._alarm_monitor.refresh_if_needed(client)
             return self._alarm_monitor.snapshot()
 
     async def read_profiled(self):

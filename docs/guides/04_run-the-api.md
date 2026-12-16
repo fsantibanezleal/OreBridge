@@ -29,7 +29,15 @@ Open the workbench Source rail, enter gateway origin and token, then connect rea
 
 In Trends, select an observed variable and load the last hour from the OPC UA historian. The server must historize that bound node and grant the gateway identity read-history access. The authenticated `GET /api/history/{tag_id}` accepts timezone-aware `start` and `end` values and a `limit` from 1 to 500. Windows cannot exceed one hour or end in the future. The response reports truncation and preserves bad-quality samples as gaps. An unavailable historian returns 503. Historical timestamps follow the binding's declared source or server policy. The connection-history chart remains separate from server history.
 
-To observe alarms, set `OREBRIDGE_ALARM_MAP` to a local JSON file such as `[{"node_id":"ns=2;s=site-mill","asset_id":"SAG"}]`. Map each OPC UA `SourceNode` to its actual plant asset. The gateway subscribes to alarm conditions at the server notifier and exposes authenticated `GET /api/alarms`. The server must support subscriptions and grant the gateway access. The display retains at most 256 last-reported conditions since subscription start. Initial state is unknown and no condition refresh or acknowledgement is issued. An empty list does not establish that the plant has no active alarms. Reconnection loses prior coverage. Do not commit site maps.
+To observe alarms, set `OREBRIDGE_ALARM_MAP` to a local JSON file such as
+`[{"node_id":"ns=2;s=site-mill","asset_id":"SAG"}]`. Map each OPC UA `SourceNode` to its actual plant asset. The
+gateway subscribes at the server notifier and exposes authenticated `GET /api/alarms`. The server must support
+subscriptions and grant the gateway access. The gateway requests the standard
+[ConditionRefresh](https://reference.opcfoundation.org/specs/OPC-10000-9/5.5.7) server service to recover retained
+conditions. Coverage remains incomplete until both refresh markers arrive and if the server refuses, loses events
+or exceeds the 256-condition budget. The gateway exposes no acknowledgement or control operation. An empty
+incomplete list does not establish that the plant has no active alarms. Reconnection loses prior coverage.
+Do not commit site maps.
 
 The gateway reuses one OPC UA session across serialized polls. A failed read discards the session and returns unavailable; the next poll attempts a fresh connection. Shutdown closes the session. The session is local to each gateway process.
 
