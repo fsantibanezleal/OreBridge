@@ -12,14 +12,16 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from app.gateway import GatewayConfig, OPCReader  # noqa: E402
+from pipeline.model.observations import validate_observation  # noqa: E402
 
 
 async def collect(config: GatewayConfig, reader, samples: int, interval: float) -> dict:
     """Read configured nodes only. Omit values, credentials and source addresses."""
     if not 1 <= samples <= 30 or not 0.2 <= interval <= 10:
         raise ValueError("invalid_collection_bounds")
-    config.validate()
-    expected = {b["tag_id"] for b in config.bindings}
+    bindings = {b["tag_id"]: b for b in config.validate()}
+    expected = set(bindings)
+    previous = {}
     graph_hash = hashlib.sha256((ROOT / "data/derived/plant.json").read_bytes()).hexdigest()
     report = {"schema": "orebridge.gateway-commissioning/v1", "started_at": datetime.now(UTC).isoformat(),
               "plant_graph_sha256": graph_hash, "expected_tags": sorted(expected), "samples": [], "state": "passed"}
@@ -30,15 +32,29 @@ async def collect(config: GatewayConfig, reader, samples: int, interval: float) 
             except Exception:
                 report["state"] = "source_unavailable"
                 break  # Do not include exception text, which can contain site details.
-            rows = [{"tag_id": r["tag_id"], "quality": r["quality"],
-                     "rejection_reason": r.get("rejection_reason"), "sequence": r["sequence"],
-                     "source_time": r["source_time"], "server_time": r["server_time"]} for r in records]
+            now = datetime.now(UTC).isoformat()
+            rows = []
+            for record in records:
+                tag = record.get("tag_id")
+                verdict = (validate_observation(record, bindings[tag], now, previous.get(tag),
+                                                max_age_s=config.max_age_s) if tag in bindings else None)
+                accepted = bool(verdict and verdict.accepted and not record.get("rejection_reason")
+                                and record.get("freshness_basis") == bindings[tag]["freshness_basis"])
+                if accepted:
+                    previous[tag] = record
+                rows.append({"tag_id": tag, "asset_id": record.get("asset_id"), "unit": record.get("unit"),
+                             "quality": record.get("quality"), "sequence": record.get("sequence"),
+                             "source_time": record.get("source_time"), "server_time": record.get("server_time"),
+                             "freshness_basis": record.get("freshness_basis"), "accepted": accepted,
+                             "validation_state": verdict.state if verdict else "unmapped",
+                             "rejection_reason": record.get("rejection_reason")})
             ids = [r["tag_id"] for r in rows]
             complete = len(ids) == len(expected) and set(ids) == expected
-            valid = complete and all(r["quality"] == "good" and r["rejection_reason"] is None for r in rows)
+            coherent = complete and len({r["sequence"] for r in rows}) == 1
+            valid = coherent and all(r["accepted"] for r in rows)
             if not valid:
                 report["state"] = "observations_rejected"
-            report["samples"].append({"index": index, "complete": complete, "valid": valid,
+            report["samples"].append({"index": index, "complete": complete, "coherent": coherent, "valid": valid,
                                       "timings_ms": timings, "tags": rows})
             if index + 1 < samples:
                 await asyncio.sleep(interval)
