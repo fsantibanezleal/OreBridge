@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.079] - 2026-12-16
+
+- Preserve the independently verified negative result for the explicit-duration fault filter.
+
 ## [0.02.078] - 2026-12-16
 
 - Compare optional read-only CR1 power with pinned ChancaDEM G01 evidence after explicit basis confirmation.
