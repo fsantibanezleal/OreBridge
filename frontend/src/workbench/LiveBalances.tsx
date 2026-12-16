@@ -1,5 +1,5 @@
 import { useShellLang } from '@fasl-work/caos-app-shell';
-import { BALANCE_MAX_SKEW_MS, LIVE_BALANCES, liveBalance } from '../engine/live-balance';
+import { BALANCE_MAX_SKEW_MS, LIVE_BALANCES, flotationMassPull, liveBalance } from '../engine/live-balance';
 import { formatValue } from './model';
 import type { ViewState } from './views';
 
@@ -20,6 +20,7 @@ export function LiveBalances({ s, assets }: { s: ViewState; assets?: string[] })
       : 'Input minus output, excluding accumulation and unmeasured flows. This does not establish closure or diagnose faults.'}</p>
     {definitions.map(d => {
       const result = liveBalance(d, s.live!, s.plant, s.now);
+      const pull = d.asset === 'FL1' ? flotationMassPull(s.live!, s.plant, s.now) : null;
       return <article className="ob-evidence" key={d.asset}>
         <h4>{d.asset} · {d.name[lang]}</h4>
         {result.state === 'available' ? <>
@@ -28,6 +29,17 @@ export function LiveBalances({ s, assets }: { s: ViewState; assets?: string[] })
             <tbody>{[...d.inputs, ...d.outputs].map((id, i) => <tr key={id}><td>{id}</td><td>{formatValue(result.values[i], lang)} {d.unit}</td><td>{new Date(result.times[i]).toISOString()}</td></tr>)}</tbody>
           </table>
         </> : <p>{reasons[result.reason][lang]}</p>}
+        {pull && <section aria-label={lang === 'es' ? 'Extracción másica observada' : 'Observed mass pull'}>
+          <h5>{lang === 'es' ? 'Extracción másica de sólidos secos' : 'Dry-solids mass pull'}</h5>
+          {pull.state === 'available'
+            ? <strong>{formatValue(pull.percent, lang, 2)} %</strong>
+            : <p>{pull.reason === 'zero-feed' ? (lang === 'es' ? 'La alimentación debe ser positiva.' : 'Feed must be positive.')
+              : pull.reason === 'outside-range' ? (lang === 'es' ? 'Relación fuera del intervalo 0–100 %.' : 'Ratio outside the 0–100% display range.')
+                : reasons[pull.reason][lang]}</p>}
+          <p className="ob-note">{lang === 'es'
+            ? 'Sólidos de concentrado / sólidos de alimentación × 100. La recuperación de cobre requiere leyes químicas.'
+            : 'Concentrate solids / feed solids × 100. Copper recovery requires assays.'}</p>
+        </section>}
         <small>{lang === 'es' ? 'Ventana máxima' : 'Maximum time spread'} · {BALANCE_MAX_SKEW_MS / 1000} s</small>
       </article>;
     })}
