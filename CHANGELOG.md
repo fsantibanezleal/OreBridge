@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.087] - 2026-12-16
+
+- Preserve independently verified negative fault-likelihood evidence.
+
 ## [0.02.086] - 2026-12-16
 
 - Add authenticated, validated operator-supplied site geometry overlays with explicit provenance.

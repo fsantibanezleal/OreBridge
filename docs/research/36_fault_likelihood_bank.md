@@ -40,3 +40,17 @@ linear algebra. A tree model is the established comparator, while a GPU
 would add transfer and deployment costs for this small feature dimension.
 Missing or poorly represented regimes can invalidate the Gaussian assumption.
 The experiment does not establish a novel method without further review.
+
+## Held-out result
+
+Rejected. Bank recall was 0.9576875 and FPR 0.01024958. FACD recall
+was 0.96934375 and conditional HMM recall was 0.96525. The paired recall
+intervals against FACD and conditional HMM were [-0.01696875, -0.00540547]
+and [-0.01065625, -0.004625]. The FPR difference against conditional HMM
+was -0.00638415 with interval [-0.01153946, -0.00267161].
+The bank passed resource limits at p95 7.12 ms, peak 305,823,744 bytes and
+21.64 seconds elapsed. These results do not satisfy the recall gate.
+
+The [raw report](results/fault-likelihood-bank-20261216.json) contains
+768 cases per arm. The independent verifier recomputes counts and paired
+intervals. The test block is exposed and the candidate remains research-only.
