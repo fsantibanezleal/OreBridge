@@ -86,7 +86,10 @@ export async function readGatewayAlarms({url, token, graphRevision, signal, fetc
     if (!response.ok) throw new Error(`Gateway HTTP ${response.status}`);
     const p = await response.json() as Partial<AlarmSnapshot> | null;
     if (!p || p.schema !== 'orebridge.alarms/v1' || p.source !== 'site-opc-ua' || p.graph_revision !== graphRevision
-      || !['unconfigured','observing','degraded'].includes(p.state ?? '') || p.incomplete !== true
+      || !['unconfigured','observing','degraded'].includes(p.state ?? '') || typeof p.incomplete !== 'boolean'
+      || !['unconfigured','pending','complete','unavailable'].includes(p.refresh ?? '')
+      || (!p.incomplete && (p.refresh !== 'complete' || p.state !== 'observing'))
+      || (p.state === 'unconfigured' && (p.refresh !== 'unconfigured' || !p.incomplete))
       || (p.state === 'unconfigured' ? p.since !== null : !Number.isFinite(Date.parse(p.since ?? '')))
       || !Array.isArray(p.events) || p.events.length > 256 || (p.state === 'unconfigured' && p.events.length > 0)) {
       throw new Error('Alarm contract mismatch');

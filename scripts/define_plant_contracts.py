@@ -409,7 +409,8 @@ def main():
     components["AlarmSnapshot"] = obj({
         "schema": {"const": "orebridge.alarms/v1"}, "source": {"const": "site-opc-ua"}, "graph_revision": S,
         "state": {"enum": ["unconfigured", "observing", "degraded"]},
-        "since": nullable({"type": "string", "format": "date-time"}), "incomplete": {"const": True},
+        "since": nullable({"type": "string", "format": "date-time"}), "incomplete": B,
+        "refresh": {"enum": ["unconfigured", "pending", "complete", "unavailable"]},
         "events": {**arr(obj({"id": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "asset_id": S,
                               "time": {"type": "string", "format": "date-time"}, "active": B,
                               "severity": {"type": "integer", "minimum": 0, "maximum": 1000},
@@ -509,7 +510,7 @@ def main():
             "openapi": "3.1.0",
             "info": {
                 "title": "OreBridge read-only local gateway",
-                "version": "3.6.0",
+                "version": "3.7.0",
                 "description": "Local site adapter and static replay documents; no write or control operations.",
             },
             "paths": paths,

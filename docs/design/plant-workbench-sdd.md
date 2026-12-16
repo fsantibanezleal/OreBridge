@@ -14,6 +14,12 @@ Offer a separate on-demand raw historian query for the selected bound tag. Restr
 
 Subscribe to read-only OPC UA alarm conditions from configured source-to-asset mappings. Show last reported active/inactive state, severity, quality, message and event time in global, area and equipment views. Initial condition coverage is unknown until events arrive. Never interpret an empty subscription as an alarm-free plant. Bound retained conditions and disclose degraded coverage.
 
+Request the standard OPC UA ConditionRefresh service for the subscription. Mark
+retained-condition coverage synchronized only after the start and end events.
+Reject regressing interleaved events. Refresh failure, overflow and communication
+loss leave coverage incomplete. The gateway invokes only this fixed server
+service and exposes no arbitrary method, acknowledgement or control operation.
+
 The product is an observation and engineering workspace. It does not write setpoints or control equipment. Public data is synthetic; a live-site claim is allowed only after a real read-only source is configured and validated.
 
 ## 2. Required view hierarchy
