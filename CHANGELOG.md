@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.067] - 2026-12-16
+
+- Show rejected causal-stack results with independently audited evidence.
+
 ## [0.02.066] - 2026-12-16
 
 - Reuse verified identical-tree develop builds for main releases.
