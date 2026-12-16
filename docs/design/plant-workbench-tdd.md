@@ -99,3 +99,9 @@ The local browser check exercises all three selectable units, verifies label
 clearance and checks the mobile Focus scroll container. Existing process tests
 compare the browser calculation against the independent Python bake and check
 the conservation and limiting cases.
+
+Gateway acceptance includes a real encrypted loopback OPC UA session with
+the correct server certificate and a rejected wrong certificate. Sequence
+regression and browser-safe integer tests cover restart ordering. Run
+`PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest tests/test_gateway.py tests/test_gateway_secure.py`
+with the API environment, plus the local browser journey after building.

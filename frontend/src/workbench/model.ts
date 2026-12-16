@@ -36,7 +36,7 @@ export function liveValue(record: Observation, now: number, plant: Plant): numbe
   if (!Number.isFinite(receipt) || !Number.isFinite(source) || (server !== null && !Number.isFinite(server)) ||
       fresh === null || !Number.isFinite(fresh) || receipt > now + 2000 || now - receipt > 15000 ||
       source > receipt + 2000 || (server !== null && server > receipt + 2000) ||
-      !Number.isInteger(record.sequence) || record.sequence < 0) return null;
+      !Number.isSafeInteger(record.sequence) || record.sequence < 0) return null;
   const age = (now - fresh) / 1000;
   return record.quality === 'good' && typeof record.value === 'number' && Number.isFinite(record.value) &&
     record.value >= binding.minimum && age >= -2 && age <= 15 ? record.value : null;
@@ -62,7 +62,7 @@ export function acceptSnapshot(plant: Plant, rows: unknown, previous: Map<string
     const tag = r && plant.tags.find(t => t.tag_id === r.tag_id);
     if (!tag || tag.asset_id !== r.asset_id || tag.unit !== r.unit || ids.has(r.tag_id) ||
         typeof r.receipt_time !== 'string' || !Number.isFinite(Date.parse(r.receipt_time)) ||
-        !Number.isInteger(r.sequence) || r.sequence < 0 || !['good','bad','uncertain'].includes(r.quality) ||
+        !Number.isSafeInteger(r.sequence) || r.sequence < 0 || !['good','bad','uncertain'].includes(r.quality) ||
         !['source','server'].includes(r.freshness_basis) ||
         (r.source_time !== null && (typeof r.source_time !== 'string' || !Number.isFinite(Date.parse(r.source_time)))) ||
         (r.server_time !== null && (typeof r.server_time !== 'string' || !Number.isFinite(Date.parse(r.server_time)))) ||

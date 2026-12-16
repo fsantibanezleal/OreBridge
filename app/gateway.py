@@ -57,16 +57,20 @@ class GatewayConfig:
         if urlparse(self.endpoint).scheme != "opc.tcp":
             raise ValueError("unsupported_opc_transport")
         local = host in ("localhost", "127.0.0.1", "::1")
+        security = [part.strip() for part in (self.security_string or "").split(",")]
         secure = (
-            self.security_string
-            and len(self.security_string.split(",")) >= 5
-            and self.security_string.split(",")[:2]
-            in [
+            len(security) == 5
+            and all(security)
+            and security[:2] in [
                 ["Basic256Sha256", "SignAndEncrypt"],
                 ["Aes128Sha256RsaOaep", "SignAndEncrypt"],
                 ["Aes256Sha256RsaPss", "SignAndEncrypt"],
             ]
         )
+        # asyncua discovers the server certificate over an unsecured connection
+        # when the fifth field is missing. Never allow that for a configured policy.
+        if self.security_string and not secure:
+            raise ValueError("explicit_server_certificate_required")
         if not secure and not (local and self.allow_local_test):
             raise ValueError("signed_encrypted_source_required")
         if len(self.bindings) > 2000:
@@ -106,6 +110,13 @@ class OPCReader:
         self._client = None
         self._session_lock = asyncio.Lock()
         self.last_timings_ms = {"connect": 0.0, "read": 0.0, "validate": 0.0, "total": 0.0}
+
+    def _next_sequence(self):
+        """UTC microseconds preserve ordering across normal gateway restarts."""
+        sequence = max(self.sequence + 1, time.time_ns() // 1_000)
+        if not 0 < sequence < 2**53:
+            raise ValueError("sequence_outside_browser_integer_range")
+        self.sequence = sequence
 
     async def read(self):
         records, _ = await self.read_profiled()
@@ -148,7 +159,7 @@ class OPCReader:
                     self._client = client
                 client = self._client
                 connected = time.perf_counter()
-                self.sequence += 1
+                self._next_sequence()
                 nodes = [client.get_node(binding["node_id"]) for binding in self.config.bindings]
                 values = await client.read_attributes(nodes)
                 read_finished = time.perf_counter()
