@@ -38,7 +38,7 @@ def checkout_sha() -> str:
                           capture_output=True, text=True).stdout.strip()
 
 
-async def measure(base: str, rate: float, seconds: float, expected_build: str) -> dict:
+async def measure(base: str, rate: float, seconds: float, expected_build: str, poll_ms: int = 2000) -> dict:
     from asyncua import Server, ua
     import psutil
     import uvicorn
@@ -48,6 +48,8 @@ async def measure(base: str, rate: float, seconds: float, expected_build: str) -
         raise ValueError("Use a loopback HTTP preview")
     if not 0 < rate <= 10 or not 5 <= seconds <= 300:
         raise ValueError("Rate must be in (0, 10] and duration in [5, 300]")
+    if poll_ms not in (2000, 1000, 500, 100):
+        raise ValueError("Unsupported polling interval")
     with urlopen(base.rstrip("/") + "/build.json", timeout=5) as response:
         preview_build = json.load(response)
     require_preview_identity(preview_build, expected_build)
@@ -117,7 +119,8 @@ async def measure(base: str, rate: float, seconds: float, expected_build: str) -
             monitor_task = asyncio.create_task(monitor())
             env = {**os.environ, "OREBRIDGE_PREVIEW_URL": base.rstrip("/"),
                    "OREBRIDGE_LOCAL_GATEWAY": f"http://127.0.0.1:{http_port}",
-                   "OREBRIDGE_LOCAL_TOKEN": token, "OREBRIDGE_MEASURE_SECONDS": str(seconds)}
+                   "OREBRIDGE_LOCAL_TOKEN": token, "OREBRIDGE_MEASURE_SECONDS": str(seconds),
+                   "OREBRIDGE_POLL_MS": str(poll_ms)}
             process = await asyncio.create_subprocess_exec(
                 "node", "scripts/measure-live-browser.mjs", cwd=ROOT / "frontend", env=env,
                 stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
@@ -163,10 +166,11 @@ def main():
     parser.add_argument("--preview", default="http://127.0.0.1:4174")
     parser.add_argument("--rate", type=float, default=2)
     parser.add_argument("--seconds", type=float, default=20)
+    parser.add_argument("--poll-ms", type=int, choices=(2000, 1000, 500, 100), default=2000)
     parser.add_argument("--expected-build", help="Full preview release SHA; defaults to checkout HEAD")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    report = asyncio.run(measure(args.preview, args.rate, args.seconds, args.expected_build or checkout_sha()))
+    report = asyncio.run(measure(args.preview, args.rate, args.seconds, args.expected_build or checkout_sha(), args.poll_ms))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"output": str(args.output), "browser": report["browser"]["sourceToVisibleMs"],

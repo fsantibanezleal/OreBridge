@@ -7,19 +7,23 @@ import { setTimeout as delay } from 'node:timers/promises';
 const { OREBRIDGE_PREVIEW_URL: base, OREBRIDGE_LOCAL_GATEWAY: gateway,
   OREBRIDGE_LOCAL_TOKEN: token } = process.env;
 const seconds = Number(process.env.OREBRIDGE_MEASURE_SECONDS ?? 20);
+const pollMs = Number(process.env.OREBRIDGE_POLL_MS ?? 2000);
+if (![2000, 1000, 500, 100].includes(pollMs)) throw Error('Unsupported polling interval');
 if (!base || !gateway || !token || !Number.isFinite(seconds) || seconds < 5) {
   throw new Error('Local preview, gateway, token and duration of at least five seconds are required');
 }
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = [], samples = [], pending = new Set();
-let measuring = false, responses = 0, unrendered = 0, repeated = 0, lastSourceTime = null;
+let measuring = false, responses = 0, unrendered = 0, repeated = 0, skipped = 0, lastSourceTime = null;
 page.on('pageerror', e => errors.push(String(e)));
 page.on('response', response => {
   if (!measuring || new URL(response.url()).origin + new URL(response.url()).pathname !== gateway + '/api/observations') return;
+  responses++;
+  // Bound observer overhead when the source outpaces the browser.
+  if (pending.size) { skipped++; return; }
   const task = (async () => {
     const received = performance.now();
-    responses++;
     try {
       if (!response.ok()) throw Error('gateway response failed');
       const record = (await response.json()).records.find(r => r.tag_id === 'FL1.feed');
@@ -48,6 +52,7 @@ try {
   await page.getByRole('tab', { name: 'Source', exact: true }).click();
   await page.getByLabel('Gateway URL', { exact: true }).fill(gateway);
   await page.getByLabel('Access token', { exact: true }).fill(token);
+  await page.getByLabel('Gateway polling interval', { exact: true }).selectOption(String(pollMs));
   await page.getByRole('button', { name: 'Connect read-only', exact: true }).click();
   await page.getByText('Read-only plant source', { exact: true }).waitFor();
   await page.getByRole('tab', { name: 'Plant layout', exact: true }).click();
@@ -62,7 +67,7 @@ try {
     classification: 'local simulator diagnostic, not field capacity acceptance',
     browser: browser.version(), node: process.version, os: version(), logicalCpus: cpus().length,
     memoryBytes: totalmem(), viewport: [1440, 900], jsHeapBytes: memory, durationSeconds: seconds,
-    appPollSeconds: 2, responses, rendered: samples.length, repeated, unrendered, errors, samples,
+    appPollSeconds: pollMs / 1000, responses, rendered: samples.length, repeated, skipped, unrendered, errors, samples,
     sourceToVisibleMs: summary(samples.map(s => s.sourceToVisibleMs)),
     responseToVisibleMs: summary(samples.map(s => s.responseToVisibleMs)) }));
 } finally {
