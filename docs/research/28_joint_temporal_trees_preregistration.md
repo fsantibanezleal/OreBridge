@@ -39,3 +39,18 @@ reduce separate model dispatch but multioutput probability arrays and tree
 depth add cost. Full valid-history admission reduces coverage. No GPU or new
 runtime dependency is required. A passing experiment still needs separate
 product review before adoption.
+
+## Held-out result
+
+Rejected. Candidate recall was 0.961875 versus FACD 0.961594, with paired
+95% difference interval [-0.010031, 0.011407]. Candidate FPR was 0.033607
+versus the 0.0159102 limit. Event F1 fell to 0.573412 from FACD 0.688516.
+The complete-history restriction left 844,416 supported points. Scenario p95
+was 11.57 ms, peak working set 209,412,096 bytes and evaluation 29.24 s.
+The false-alert, uncertainty and latency gates failed.
+
+The [raw report](results/joint-temporal-trees-20261216.json) contains all
+case counts and hashes. `scripts/verify_joint_temporal_trees.py` independently
+checks counts, intervals and gates. The checkpoint is stored outside the
+repository. The exposed test block is unavailable for tuning. The candidate
+remains excluded from production inference.
