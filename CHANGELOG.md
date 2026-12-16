@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.080] - 2026-12-16
+
+- Preserve the independently audited peer-context filter result.
+
 ## [0.02.079] - 2026-12-16
 
 - Preserve the independently verified negative result for the explicit-duration fault filter.

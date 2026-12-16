@@ -34,3 +34,16 @@ peak working set at most 2 GiB and elapsed time at most 300 s.
 Report coverage, event scores and resource measurements. Independently
 verify counts, intervals, causal behavior and missing-data resets.
 Preserve failed gates and never tune on exposed test seeds.
+
+## Held-out result
+
+Rejected. Peer-context recall was 0.96946875 and FPR 0.00703631.
+The conditional HMM reached 0.97153125 recall and FPR 0.00688128.
+The paired recall difference was -0.0020625, with 95% interval
+[-0.00359375, -0.000375]. The resource gate passed at p95 4.37 ms,
+peak 191,651,840 bytes and elapsed 12.81 s. The conditional comparison
+and FPR comparison failed. The candidate remains research-only.
+
+The [raw report](results/peer-context-filter-20261216.json) retains all
+768 cases per arm. Independent count and interval verification is provided
+by `scripts/verify_peer_context_filter.py`. The test block is exposed.
