@@ -1,4 +1,6 @@
+import asyncio
 from datetime import UTC, datetime, timedelta
+import socket
 
 from fastapi.testclient import TestClient
 
@@ -69,3 +71,45 @@ def test_authenticated_opt_in_uses_the_same_read():
     assert result["analysis"]["state"] == "available"
     assert result["analysis"]["engine"]["id"] == "orebridge.reference.weighted_reconcile"
     assert client.get("/api/observations?analysis=unknown", headers=headers).status_code == 422
+
+
+def test_real_opc_snapshot_executes_wls_and_refuses_stale_source():
+    from asyncua import Server, ua
+
+    async def run():
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            port = sock.getsockname()[1]
+        server = Server()
+        await server.init()
+        endpoint = f"opc.tcp://127.0.0.1:{port}"
+        server.set_endpoint(endpoint)
+        ns = await server.register_namespace("urn:orebridge:wls-test")
+        nodes, bindings = [], []
+        for tag, value in zip(TAGS, (723.0, 20.0, 700.0), strict=True):
+            node = await server.nodes.objects.add_variable(ua.NodeId(tag, ns), tag, value)
+            nodes.append(node)
+            bindings.append({"tag_id": tag, "asset_id": "FL1", "unit": "t/h",
+                             "node_id": node.nodeid.to_string(), "freshness_basis": "source"})
+        token = "test-token-123456789012345678"
+        config = GatewayConfig(endpoint=endpoint, token=token, bindings=tuple(bindings), allow_local_test=True)
+
+        def request_snapshot():
+            with TestClient(create_app(config)) as client:
+                headers = {"Authorization": f"Bearer {token}"}
+                return client.get("/api/observations?analysis=flotation", headers=headers).json()
+
+        async with server:
+            first = await asyncio.to_thread(request_snapshot)
+            assert all(row["quality"] == "good" for row in first["records"])
+            assert first["analysis"]["state"] == "available"
+            assert first["analysis"]["sequence"] == first["records"][0]["sequence"]
+            assert all(abs(a - b) < 1e-8 for a, b in zip(first["analysis"]["estimates"], (722, 21, 701), strict=True))
+            dv = ua.DataValue(ua.Variant(723.0, ua.VariantType.Double))
+            dv.SourceTimestamp = datetime.now(UTC) - timedelta(minutes=2)
+            await nodes[0].write_value(dv)
+            second = await asyncio.to_thread(request_snapshot)
+            assert second["records"][0]["quality"] == "bad"
+            assert second["analysis"]["state"] == "unavailable"
+
+    asyncio.run(run())
