@@ -31,6 +31,20 @@ describe('observed flow differences', () => {
     expect(liveBalance(LIVE_BALANCES[0], [{ ...solids[0], server_time: earlier }, ...solids.slice(1)], plant, now))
       .toEqual({ state: 'unavailable', reason: 'skew' });
   });
+  it('rejects mixed snapshots even when their timestamps coincide', () => {
+    const mixed = [{ ...solids[0], sequence: 2 }, ...solids.slice(1)];
+    expect(liveBalance(LIVE_BALANCES[0], mixed, plant, now)).toEqual({ state: 'unavailable', reason: 'invalid' });
+    expect(flotationMassPull(mixed, plant, now)).toEqual({ state: 'unavailable', reason: 'invalid' });
+    expect(flotationReconciliation(mixed, plant, now)).toEqual({ state: 'unavailable', reason: 'invalid' });
+    expect(flotationHuber(mixed, plant, now, [10, 2, 10])).toEqual({ state: 'unavailable', reason: 'invalid' });
+    const water = [observation('PWT.in', 410), { ...observation('PWT.out', 420), sequence: 2 }];
+    expect(liveBalance(LIVE_BALANCES[1], water, plant, now)).toEqual({ state: 'unavailable', reason: 'invalid' });
+    for (const [asset, def] of [['CTH', LIVE_BALANCES[2]], ['TTH', LIVE_BALANCES[3]]] as const) {
+      const rows = [observation(`${asset}.feed`, 100), { ...observation(`${asset}.underflow`, 50), sequence: 2 }];
+      expect(liveBalance(def, rows, plant, now)).toEqual({ state: 'unavailable', reason: 'invalid' });
+      expect(thickenerFlowRatio(asset, rows, plant, now)).toEqual({ state: 'unavailable', reason: 'invalid' });
+    }
+  });
 });
 
 describe('observed flotation mass pull', () => {
