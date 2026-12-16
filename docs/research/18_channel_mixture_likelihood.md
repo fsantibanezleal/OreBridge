@@ -20,7 +20,7 @@ Fit separate two-component, full-covariance Gaussian mixtures for positive
 and negative points of each channel. Normalize using healthy fit scenarios.
 Features are current standardized value, one- and four-step changes, a
 four-step mean, signed conservation projection and fraction of available
-conservation factors. Use only complete own-channel windows; omit incomplete
+conservation factors. Channels with fewer than 100 points in either fit class abstain, matching the comparator support policy. Use only complete own-channel windows; omit incomplete
 factors. Use 0.01 covariance regularization, 60 EM iterations, one
 initialization and fixed random seeds. Sample at most 3,000 points per class
 per channel. Score log p(x|fault) minus log p(x|unaffected).
