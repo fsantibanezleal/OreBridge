@@ -132,3 +132,16 @@ The browser uses the single-equation equal-weight projection of
 `python scripts/verify_live_wls_parity.py` in the pipeline environment.
 Frontend tests verify conservation, nonnegative-domain refusal and parity.
 The loopback OPC UA journey checks the measured and estimated table.
+
+### Observed flotation Huber reconciliation
+
+The live FL1 workspace runs the all-valid, no-engine branch of TASC with
+editable standard deviations and a fixed Huber threshold of 1.5. Initial
+uncertainties are illustrative. The solver reports measured values, estimates,
+normalized adjustments and convergence. Missing or skewed observations and
+negative estimates are refused. A nonconverged result is labeled.
+
+Run `python scripts/verify_live_huber.py` in the pipeline environment to
+verify the reference cases. Frontend tests compare the browser calculation
+with those cases. The loopback browser journey exercises uncertainty editing
+and refusal. No engine pseudo-observations or site calibration are implied.

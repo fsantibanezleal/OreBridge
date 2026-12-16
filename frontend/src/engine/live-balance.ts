@@ -72,3 +72,31 @@ export function flotationReconciliation(records: Observation[], plant: Plant, no
   }
   return { state: 'available', estimates, measured: balance.values, residual: balance.residual, times: balance.times };
 }
+
+/** Huber IRLS for FL1, matching the all-valid, no-engine Python TASC branch. */
+export function flotationHuber(records: Observation[], plant: Plant, now: number, sigma: readonly number[])
+  : { state: 'available'; estimates: number[]; measured: number[]; scores: number[]; times: number[]; iterations: number; converged: boolean }
+  | { state: 'unavailable'; reason: 'missing' | 'invalid' | 'skew' | 'outside-domain' | 'uncertainty' } {
+  if (sigma.length !== 3 || sigma.some(v => !Number.isFinite(v) || v < 1e-6 || v > 1e6)) {
+    return { state: 'unavailable', reason: 'uncertainty' };
+  }
+  const balance = liveBalance(LIVE_BALANCES[0], records, plant, now);
+  if (balance.state !== 'available') return balance;
+  const measured = balance.values;
+  const signs = [1, -1, -1];
+  let estimates = [...measured];
+  let iterations = 0;
+  let converged = false;
+  for (; iterations < 30; iterations++) {
+    const variance = sigma.map((s, i) => s * s / Math.min(1, 1.5 / Math.max(Math.abs(estimates[i] - measured[i]) / s, 1e-12)));
+    const denominator = variance.reduce((a, b) => a + b, 0);
+    const next = measured.map((v, i) => v - variance[i] * signs[i] * balance.residual / denominator);
+    if (next.some(v => !Number.isFinite(v))) return { state: 'unavailable', reason: 'outside-domain' };
+    const change = Math.max(...next.map((v, i) => Math.abs(v - estimates[i])));
+    estimates = next;
+    if (change < 1e-8) { iterations++; converged = true; break; }
+  }
+  if (estimates.some(v => v < 0)) return { state: 'unavailable', reason: 'outside-domain' };
+  return { state: 'available', estimates, measured, times: balance.times, iterations, converged,
+    scores: estimates.map((v, i) => Math.abs(v - measured[i]) / sigma[i]) };
+}

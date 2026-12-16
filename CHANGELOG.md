@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.049] - 2026-12-16
+
+- Connect Huber reconciliation with editable uncertainty to observed flotation flows.
+
 ## [0.02.048] - 2026-12-16
 
 - Report invalid gateway configuration without claiming source connectivity.

@@ -53,6 +53,7 @@ async def main():
     preview = await asyncio.create_subprocess_exec(
         node, str(ROOT / "frontend/node_modules/vite/bin/vite.js"), "preview",
         "--host", "127.0.0.1", "--port", str(web_port), "--strictPort",
+        *(["--outDir", os.environ["OREBRIDGE_BUILD_DIR"]] if os.environ.get("OREBRIDGE_BUILD_DIR") else []),
         cwd=ROOT / "frontend",
     )
     api_task = asyncio.create_task(api.serve(sockets=[api_sock]))
