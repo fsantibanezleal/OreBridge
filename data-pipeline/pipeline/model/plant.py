@@ -565,7 +565,7 @@ def reference_plant() -> dict:
     graph = {
         "schema": "orebridge.plant/v1",
         "id": "copper-complex",
-        "revision": "2.0.0",
+        "revision": "2.1.0",
         "provenance": "authored_synthetic",
         "coordinate_unit": "m",
         "assets": assets,
@@ -573,6 +573,9 @@ def reference_plant() -> dict:
         "tags": [
             {"tag_id": i, "asset_id": a, "label": {"en": en, "es": es}, "unit": u, "minimum": 0}
             for i, a, en, es, u, _, _ in CHANNELS
+        ] + [
+            {"tag_id": "CR1.power", "asset_id": "CR1", "label": {"en": "Crusher power", "es": "Potencia del chancador"}, "unit": "kW", "minimum": 0}
+
         ],
     }
     validate_graph(graph)
