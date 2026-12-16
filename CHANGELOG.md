@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.072] - 2026-12-16
+
+- Preserve the independently audited negative healthy-subsequence experiment.
+
 ## [0.02.071] - 2026-12-16
 
 - Synchronize retained OPC UA alarm conditions using standard refresh markers.
