@@ -39,6 +39,15 @@ or exceeds the 256-condition budget. The gateway exposes no acknowledgement or c
 incomplete list does not establish that the plant has no active alarms. Reconnection loses prior coverage.
 Do not commit site maps.
 
+For optional site geometry, set `OREBRIDGE_SITE_LAYOUT` to a local file
+conforming to `docs/contracts/schemas/site-layout.schema.json`. Use the
+canonical graph ID and revision and supply every asset once. Coordinates and
+dimensions are metres in a common frame, with Y vertical. The gateway refuses
+incomplete or invalid layouts at startup. The authenticated workbench applies
+the layout on connection and restores the authored layout on disconnect.
+Operator-supplied geometry remains unverified until independently surveyed.
+Process topology, stream rates and replay remain synthetic.
+
 The gateway reuses one OPC UA session across serialized polls. A failed read discards the session and returns unavailable; the next poll attempts a fresh connection. Shutdown closes the session. The session is local to each gateway process.
 
 ## Local end-to-end journey

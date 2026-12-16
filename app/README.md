@@ -13,6 +13,7 @@ OreBridge's public app is static GitHub Pages with authored synthetic reference 
 | `GET /api/artifacts/{path}` | Public | Only an artifact named by an indexed case manifest under `data/derived`; traversal and unknown paths are refused. |
 | `GET /api/readiness` | Public | The committed product readiness record. |
 | `GET /api/observations` | Bearer token required | One snapshot from configured allow-listed OPC UA nodes, with asset identity, units, quality and source/server/receipt times. |
+| `GET /api/site-layout` | Bearer token required | Validated operator-supplied geometry, or 404 when unconfigured. |
 
 All routes are read-only. There are no write, method, setpoint, dispatch or control endpoints. `/api/observations` returns unavailable when no valid site source is configured; it never substitutes replay values for live observations.
 
@@ -32,6 +33,16 @@ Keep the service on loopback unless the site operator has configured an authenti
 For the binding schema, timestamp and quality rules, CORS requirements, and connection steps, follow [Configure the read-only source gateway](../docs/guides/04_run-the-api.md). The public app remains synthetic until a real source has been separately commissioned; local simulator tests do not establish a connection to an operating mine.
 
 The gateway reuses a serialized OPC UA session across reads and closes it on application shutdown. A failed connection or read discards the session; the next request reconnects.
+
+Optionally set `OREBRIDGE_SITE_LAYOUT` to a local JSON file matching
+`docs/contracts/schemas/site-layout.schema.json`. Supply every canonical asset
+exactly once with its position and size in metres, using Y as vertical.
+The graph ID and revision must match `data/derived/plant.json`. The workbench
+applies the geometry after authentication and restores the reference layout on
+disconnect. The file is loaded at startup and is never published to Pages.
+The operator remains responsible for surveying, coordinate transformation and
+mapping verification. This overlay supports the canonical asset identities only;
+process topology, nominal rates and replay remain synthetic.
 
 ## Certificate pinning and restart ordering
 

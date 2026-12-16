@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "OreBridge read-only local gateway",
-    "version": "4.0.0",
+    "version": "4.1.0",
     "description": "Local site adapter and static replay documents; no write or control operations."
   },
   "paths": {
@@ -24,6 +24,32 @@
           },
           "503": {
             "description": "Alarm source unavailable"
+          }
+        }
+      }
+    },
+    "/api/engines": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Validated read-only document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngineEvidence"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Explicit unavailable state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableBody"
+                }
+              }
+            }
           }
         }
       }
@@ -213,84 +239,6 @@
         }
       }
     },
-    "/api/plant": {
-      "get": {
-        "responses": {
-          "200": {
-            "description": "Validated read-only document",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PlantGraph"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Explicit unavailable state",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UnavailableBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/engines": {
-      "get": {
-        "responses": {
-          "200": {
-            "description": "Validated read-only document",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EngineEvidence"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Explicit unavailable state",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UnavailableBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/readiness": {
-      "get": {
-        "responses": {
-          "200": {
-            "description": "Validated read-only document",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Readiness"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Explicit unavailable state",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UnavailableBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/observations": {
       "get": {
         "parameters": [
@@ -360,6 +308,83 @@
           },
           "401": {
             "description": "Authentication required"
+          }
+        }
+      }
+    },
+    "/api/plant": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Validated read-only document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantGraph"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Explicit unavailable state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/readiness": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Validated read-only document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Readiness"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Explicit unavailable state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/site-layout": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Validated operator-supplied geometry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteLayout"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Layout not configured"
+          },
+          "503": {
+            "description": "Invalid site configuration"
           }
         }
       }
@@ -558,6 +583,78 @@
               }
             },
             "maxItems": 256
+          }
+        }
+      },
+      "SiteLayout": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "graph_id",
+          "graph_revision",
+          "site_label",
+          "provenance",
+          "assets"
+        ],
+        "properties": {
+          "schema": {
+            "const": "orebridge.site-layout/v1"
+          },
+          "graph_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "graph_revision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "site_label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "provenance": {
+            "const": "operator_supplied_unverified"
+          },
+          "assets": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "position",
+                "size"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "position": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number",
+                    "minimum": -1000000,
+                    "maximum": 1000000
+                  }
+                },
+                "size": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000
+                  }
+                }
+              }
+            }
           }
         }
       }

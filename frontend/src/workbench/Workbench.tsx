@@ -9,7 +9,7 @@ import { AssetInspector } from './AssetInspector';
 import { AreaFocusMetrics, AreaInformation, AreaPreview, AreaProcessGuide, PlantOverviewView, ProcessSchematicView, SitePlanView, WaterBalanceFocusSummary } from './AreaVisuals';
 import type { AreaId, PlantScope } from './areas';
 import { buildAreaModel, PLANT_AREAS } from './areas';
-import { gatewayConnectionLabel, gatewayConnectionTransition, historyWindowFromReceipt, readGatewayAlarms, readGatewayHistory, readGatewaySnapshot, snapshotConnectionEvent, type AlarmSnapshot, type GatewayConnectionState } from './gateway';
+import { applySiteLayout, readGatewayLayout, type SiteLayout, gatewayConnectionLabel, gatewayConnectionTransition, historyWindowFromReceipt, readGatewayAlarms, readGatewayHistory, readGatewaySnapshot, snapshotConnectionEvent, type AlarmSnapshot, type GatewayConnectionState } from './gateway';
 import { ProcessRail, type ProcessControls } from './ProcessView';
 import './plant.css';
 import './visualization.css';
@@ -31,7 +31,9 @@ const defaultViewForGroup: Record<string, PlantView> = { 'plant-layout': 'overvi
 export function Workbench() {
  const lang=useShellLang(), t=(en:string,es:string)=>lang==='es'?es:en;
  const [search,setSearch]=useSearchParams();
- const index=useArtifact(s=>loadIndex(s),[]),graph=useArtifact(s=>getJSON<Plant>('plant.json',s),[]),engines=useArtifact(s=>getJSON<EngineEvidence>('engine-evidence.json',s),[]);
+ const index=useArtifact(s=>loadIndex(s),[]),baseGraph=useArtifact(s=>getJSON<Plant>('plant.json',s),[]),engines=useArtifact(s=>getJSON<EngineEvidence>('engine-evidence.json',s),[]);
+ const [siteLayout,setSiteLayout]=useState<SiteLayout|null>(null);
+ const graph=useMemo(()=>baseGraph.state==='ready'&&siteLayout?{state:'ready' as const,data:applySiteLayout(baseGraph.data,siteLayout)}:baseGraph,[baseGraph,siteLayout]);
  const [caseId,setCaseId]=useState(()=>search.get('case')??'');
  const selectedCase=caseId||(index.state==='ready'?index.data.default_case:'');
  const loaded=useArtifact(s=>selectedCase?loadCase(selectedCase,s):new Promise<CaseData>(()=>undefined),[selectedCase]);
@@ -52,6 +54,13 @@ export function Workbench() {
  const [overlay,setOverlay]=useState<'observations'|'engines'>('observations');
  const [processControls,setProcessControls]=useState<ProcessControls>({tau:6,current:400,acid:700});
  const [url,setUrl]=useState(''),[token,setToken]=useState(''),[live,setLive]=useState<Observation[]|null>(null),[gatewayAnalysis,setGatewayAnalysis]=useState<unknown>(null),[history,setHistory]=useState<SiteSample[]>([]),[connected,setConnected]=useState(false),[sourceState,setSourceState]=useState<GatewayConnectionState>('disconnected'),[sourceError,setSourceError]=useState(''),[now,setNow]=useState(Date.now());
+ const connectSource=async()=>{
+   if(baseGraph.state!=='ready')return;
+   setPlaying(false);setLive([]);setGatewayAnalysis(null);setGatewayHuber(null);setHistory([]);setSourceError('');
+   setSourceState(current=>gatewayConnectionTransition(current,'connect'));
+   try {const layout=await readGatewayLayout({url,token},baseGraph.data);setSiteLayout(layout);setConnected(true);}
+   catch(error){setSourceError(String(error));setSourceState(current=>gatewayConnectionTransition(current,'request-failed'));}
+ };
  const [huberSigma,setHuberSigma]=useState(['10','2','10']),[gatewayHuber,setGatewayHuber]=useState<unknown>(null);
  const [alarms,setAlarms]=useState<AlarmSnapshot|null>(null);
  const [pollMs,setPollMs]=useState(2000);
@@ -167,6 +176,7 @@ export function Workbench() {
       label: { en: 'Source', es: 'Fuente' },
       content: <div className="ob-case-rail-section">
         {liveState}
+        <p className="ob-note">{siteLayout?t('Operator-supplied geometry (unverified): ','Geometría aportada por el operador (sin verificar): ')+siteLayout.site_label:t('Geometry: authored reference layout.','Geometría: plano de referencia elaborado.')}</p>
         <p className="ob-note">{t('Credentials stay in memory. Observations are read through the HTTPS gateway and never run synthetic replay models.','Las credenciales permanecen en memoria. Las observaciones se leen mediante el gateway HTTPS y nunca ejecutan modelos de reproducción sintética.')}</p>
         <label className="ob-control">{t('Gateway URL','URL del gateway')}<input type="url" value={url} disabled={connected} onChange={event=>setUrl(event.target.value)} placeholder="https://gateway.example"/></label>
         <label className="ob-control">{t('Access token','Token de acceso')}<input type="password" autoComplete="off" value={token} disabled={connected} onChange={event=>setToken(event.target.value)}/></label>
@@ -174,7 +184,7 @@ export function Workbench() {
           {[2000,1000,500,100].map(ms=><option key={ms} value={ms}>{ms} ms · {1000/ms} Hz</option>)}
         </select></label>
         <p className="ob-note">{t('One request at a time. Slow responses reduce the effective rate. Higher rates increase gateway load.','Una solicitud a la vez. Las respuestas lentas reducen la frecuencia efectiva. Una frecuencia mayor aumenta la carga del gateway.')}</p>
-        <button type="button" disabled={!connected&&(!url||!token)} onClick={()=>{previousObservations.current=new Map<string,Observation>();if(connected){setConnected(false);setSourceState(current=>gatewayConnectionTransition(current,'disconnect'));setLive(null);setGatewayAnalysis(null);setGatewayHuber(null);setHistory([]);setToken('');setSourceError('');}else{setPlaying(false);setLive([]);setGatewayAnalysis(null);setGatewayHuber(null);setHistory([]);setSourceError('');setSourceState(current=>gatewayConnectionTransition(current,'connect'));setConnected(true);}}}>{connected?t('Disconnect','Desconectar'):t('Connect read-only','Conectar solo lectura')}</button>
+        <button type="button" disabled={!connected&&(!url||!token||sourceState==='connecting'||baseGraph.state!=='ready')} onClick={()=>{previousObservations.current=new Map<string,Observation>();if(connected){setSiteLayout(null);setConnected(false);setSourceState(current=>gatewayConnectionTransition(current,'disconnect'));setLive(null);setGatewayAnalysis(null);setGatewayHuber(null);setHistory([]);setToken('');setSourceError('');}else{void connectSource();}}}>{connected?t('Disconnect','Desconectar'):t('Connect read-only','Conectar solo lectura')}</button>
         {sourceError&&sourceState==='unavailable'&&<p role="alert">{sourceError==='no-usable-observations'?t('The gateway responded without fresh, valid observations. Check the source quality, timestamps and tag mapping.','El gateway respondió sin observaciones recientes y válidas. Revise la calidad, las marcas de tiempo y el mapa de tags.'):sourceError}</p>}
       </div>,
     },
@@ -216,6 +226,7 @@ export function Workbench() {
       label: { en: 'Plant and data context', es: 'Contexto de planta y datos' },
       content: <section className="ob-case-context">
         <h2>{scopeName}</h2>
+        {siteLayout&&<p>{t('Operator-supplied geometry (unverified): ','Geometría aportada por el operador (sin verificar): ')}{siteLayout.site_label}. {t('Process topology and reference rates remain synthetic.','La topología y tasas de referencia siguen siendo sintéticas.')}</p>}
         <p>{selectedScope?.purpose[lang] ?? t('A connected mine-to-plant reference model with area-specific plans, process circuits, spatial scenes, trends and engine evidence.','Un modelo de referencia conectado mina-planta con planos por área, circuitos de proceso, escenas espaciales, tendencias y evidencia de motores.')}</p>
         <p>{t('The published plant model and replay are synthetic reference data. Configured source values remain read-only and retain their source, time, unit and quality. No control or setpoint writes are available.','El modelo de planta y la reproducción publicados son datos sintéticos de referencia. Los valores de una fuente configurada son de solo lectura y conservan origen, hora, unidad y calidad. No se permiten escrituras de control ni consignas.')}</p>
         <dl><div><dt>{t('Selected replay','Reproducción seleccionada')}</dt><dd>{selectedCase}</dd></div><div><dt>{t('Selected area','Área seleccionada')}</dt><dd>{scopeName}</dd></div><div><dt>{t('Replay time','Tiempo de reproducción')}</dt><dd>{step} s</dd></div><div><dt>{t('Data source','Fuente de datos')}</dt><dd>{live===null?t('Synthetic reference','Referencia sintética'):t('Read-only gateway','Gateway de solo lectura')}</dd></div></dl>
