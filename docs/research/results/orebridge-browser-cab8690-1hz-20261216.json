@@ -1,0 +1,96 @@
+{
+  "schema": "orebridge.gateway-browser-screen/v1",
+  "harness_sha": "cab86907ccc88d92155a244afe999a01f4c8d664",
+  "build": "cab86907ccc88d92155a244afe999a01f4c8d664",
+  "preview_build": {
+    "version": "0.02.055",
+    "sha": "cab86907ccc88d92155a244afe999a01f4c8d664",
+    "built": "2026-12-16T15:52:12.353Z"
+  },
+  "harness_sha256": {
+    "scripts/measure_live_browser.py": "e83f5cd0279d6dcf185b891f75a514b4f74c3b6390611da5bf991725ac4be078",
+    "frontend/scripts/measure-live-browser.mjs": "a57d1b397a2035536c3a05d5dfae0375efc6a54f54820e7dd9ba29fafa68ffb5"
+  },
+  "classification": "local synthetic diagnostic only",
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "logical_cpus": 32,
+    "host_cpu_percent": {
+      "p50": 35.9,
+      "p95": 54.055,
+      "p99": 60.18299999999999,
+      "max": 61.8
+    }
+  },
+  "protocol": {
+    "source_hz": 1.0,
+    "source_ticks": 22,
+    "tags": 16,
+    "assets": 36,
+    "streams": 47,
+    "transport": "loopback OPC UA and authenticated HTTP",
+    "source_data": "synthetic",
+    "site_capacity_qualified": false
+  },
+  "browser": {
+    "schema": "orebridge.live-browser-screen/v1",
+    "classification": "local simulator diagnostic, not field capacity acceptance",
+    "browser": "153.0.8010.12",
+    "node": "v24.14.1",
+    "os": "Windows 11 Pro",
+    "logicalCpus": 32,
+    "memoryBytes": 51250061312,
+    "viewport": [
+      1440,
+      900
+    ],
+    "jsHeapBytes": 11900000,
+    "durationSeconds": 10,
+    "appPollSeconds": 2,
+    "responses": 5,
+    "rendered": 5,
+    "repeated": 0,
+    "unrendered": 0,
+    "errors": [],
+    "samples": [
+      {
+        "sequence": 1797436386435319,
+        "sourceToVisibleMs": 613,
+        "responseToVisibleMs": 44.98369999999977
+      },
+      {
+        "sequence": 1797436388430623,
+        "sourceToVisibleMs": 612,
+        "responseToVisibleMs": 7.621999999999389
+      },
+      {
+        "sequence": 1797436390432130,
+        "sourceToVisibleMs": 627,
+        "responseToVisibleMs": 9.356200000000172
+      },
+      {
+        "sequence": 1797436392434266,
+        "sourceToVisibleMs": 607,
+        "responseToVisibleMs": 8.777000000000044
+      },
+      {
+        "sequence": 1797436394425982,
+        "sourceToVisibleMs": 913,
+        "responseToVisibleMs": 307.91280000000006
+      }
+    ],
+    "sourceToVisibleMs": {
+      "p50": 613,
+      "p95": 913,
+      "p99": 913,
+      "max": 913
+    },
+    "responseToVisibleMs": {
+      "p50": 9.356200000000172,
+      "p95": 307.91280000000006,
+      "p99": 307.91280000000006,
+      "max": 307.91280000000006
+    }
+  }
+}
