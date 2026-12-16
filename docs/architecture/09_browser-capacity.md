@@ -96,3 +96,17 @@ A fresh single-scale attempt against the current workflow deployment `00f6ef4c6e
 ### Current deployment preflight refusal (0.02.016)
 
 On 2026-12-16, a one-scale browser-capacity attempt against exact production SHA `7c02fc27385fde9531d98bd900f23f4d3912ea71` used the 36-asset authored graph, Chrome high-performance GPU request, and this Windows 11 Pro / Intel Core i9-14900HX / 32-logical-CPU / RTX 4070 Laptop GPU host. The unchanged one-second preflight attributed 25.89% CPU to external/background work, above the existing 20% admission ceiling. The harness correctly refused before launching Chrome: zero scales, no renderer or capacity metrics. Raw report: [orebridge-capacity-release-0.02.016-20261216-refusal.json](../research/results/orebridge-capacity-release-0.02.016-20261216-refusal.json). This refusal is not a capacity result and establishes no supported asset or update-rate envelope. Issue #51 remains open.
+
+
+### Production 0.02.036 RTX attempt
+
+The exact deployed build `fdd1b9730541a5533a596b773aa7151c6e91c588` passed
+the preflight at 16.94% estimated background CPU. During the 36-asset,
+47-stream Chrome run on the RTX 4070 Laptop GPU, estimated background CPU
+reached 29.44%, exceeding the unchanged 20% ceiling. The harness invalidated
+the run after one scale. No browser errors were reported. Selection p95
+61.43 ms and animation interval p95 4.3 ms are diagnostics only. No qualified
+capacity envelope follows from this run.
+
+Raw report: [orebridge-capacity-0.02.036-invalid-20261216.json](../research/results/orebridge-capacity-0.02.036-invalid-20261216.json).
+SHA-256: `46bce470d9f3438a6005761236709a0cfce8e18bfaa3772b3dbd080e203ab4f5`. Issue #51 remains open.

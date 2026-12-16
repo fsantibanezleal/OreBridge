@@ -25,7 +25,7 @@ try {
     const payload = await response.json();
     if (mode === 'bad') badResponses++;
     payload.records = mode === 'empty' ? [] : payload.records.map(record => ({
-      ...record, value: null, quality: 'bad',
+      ...record, value: null, quality: 'bad', rejection_reason: 'stale',
     }));
     await route.fulfill({ response, json: payload });
   };
@@ -36,9 +36,10 @@ try {
   for (let i = 0; i < 100 && !badResponses; i++) await page.waitForTimeout(100);
   assert.ok(badResponses > 0, 'bad snapshot was not exercised');
   assert.equal(await page.locator('[data-source-state="connected"]').count(), 0);
-  await page.unroute('**/api/observations', intercept);
-  await page.locator('[data-source-state="connected"]').waitFor({ timeout: 15000 });
   await page.getByRole('button', { name: /Open this case in focus mode/ }).click();
+  await page.locator('.ob-focus-inspector').getByText('Source observation is stale').first().waitFor();
+  await page.unroute('**/api/observations', intercept);
+  await page.locator('.ob-focus-inspector').getByText('FL1 · Valid observation').waitFor({ timeout: 15000 });
   await page.locator('.ob-focus-inspector').getByText('FL1 · Valid observation').waitFor();
   assert.equal(await page.locator('.ob-focus-inspector').getByText('Within replay threshold').count(), 0);
   await page.getByRole('button', { name: /^Controls$/ }).click();

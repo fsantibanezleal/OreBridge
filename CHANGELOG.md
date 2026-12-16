@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.037] - 2026-12-16
+
+- Explain per-tag live observation refusals in English and Spanish.
+
 ## [0.02.036] - 2026-12-16
 
 - Require an explicit OPC server certificate and preserve observation ordering across normal gateway restarts.

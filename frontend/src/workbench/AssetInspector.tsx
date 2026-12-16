@@ -1,7 +1,7 @@
 import { useShellLang } from '@fasl-work/caos-app-shell';
 import { areaForAsset, PLANT_AREAS } from './areas';
 import type { ViewState } from './views';
-import { assetState, evidenceStep, formatValue, liveValue, snapshotValue } from './model';
+import { assetState, evidenceStep, formatValue, liveValue, refusalLabel, snapshotValue } from './model';
 import { streamMaterialLabel } from './stream-material';
 
 const SIGNAL_SLOTS: Record<string, { en: string[]; es: string[] }> = {
@@ -100,7 +100,7 @@ export function AssetInspector({ s, assetId = s.selected, focus = false }: { s: 
         const sourceTime = record?.source_time ?? record?.server_time;
         const replayTime = channel >= 0 ? s.trace.time_s[evidenceStep(s.trace, s.step, s.method, channel)] : undefined;
         const age = ageSeconds(sourceTime, s.now);
-        return <article key={tag.tag_id} className={`ob-inspector-signal ${valid ? 'valid' : 'missing'}`}><div><strong>{tag.label[lang]}</strong><small><code>{tag.tag_id}</code></small></div><b>{formatValue(value, lang)} <small>{tag.unit}</small></b><span>{s.live === null ? (channel >= 0 ? `${lang === 'es' ? 'evidencia replay' : 'replay evidence'} · ${replayTime === undefined ? (lang === 'es' ? 'no disponible' : 'unavailable') : `${replayTime} s`}` : (lang === 'es' ? 'sin canal de replay' : 'no replay channel')) : record ? `${record.quality} · ${fmtTime(sourceTime, lang)}${age === null ? '' : ` · ${age} s`}` : (lang === 'es' ? 'sin lectura de la fuente' : 'no reading from source')}</span></article>;
+        return <article key={tag.tag_id} className={`ob-inspector-signal ${valid ? 'valid' : 'missing'}`}><div><strong>{tag.label[lang]}</strong><small><code>{tag.tag_id}</code></small></div><b>{formatValue(value, lang)} <small>{tag.unit}</small></b><span>{s.live === null ? (channel >= 0 ? `${lang === 'es' ? 'evidencia replay' : 'replay evidence'} · ${replayTime === undefined ? (lang === 'es' ? 'no disponible' : 'unavailable') : `${replayTime} s`}` : (lang === 'es' ? 'sin canal de replay' : 'no replay channel')) : record ? `${record.quality} · ${fmtTime(sourceTime, lang)}${age === null ? '' : ` · ${age} s`}` : (lang === 'es' ? 'sin lectura de la fuente' : 'no reading from source')}</span>{record && !valid && refusalLabel(record, lang) && <small className="ob-inspector-note">{refusalLabel(record, lang)}</small>}</article>;
       })}</div> : <p className="ob-inspector-empty">{lang === 'es' ? 'Este equipo no tiene tags de planta enlazados en el contrato actual.' : 'No plant tags are bound to this equipment in the current contract.'}</p>}
       {s.live !== null && liveRecords.length === 0 && <p className="ob-inspector-empty">{lang === 'es' ? 'La conexión está configurada, pero no entregó observaciones para este equipo.' : 'A source is configured, but it returned no observations for this equipment.'}</p>}
     </section>
