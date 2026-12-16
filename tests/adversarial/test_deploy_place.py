@@ -7,6 +7,14 @@ import pytest
 from planting import guard, make_tree
 
 
+def test_pages_artifact_is_scoped_to_each_attempt() -> None:
+    root = Path(__file__).resolve().parents[2]
+    workflow = (root / ".github/workflows/deploy-pages.yml").read_text(encoding="utf-8")
+    name = "github-pages-${{ github.run_attempt }}"
+    assert f"name: {name}" in workflow
+    assert f"artifact_name: {name}" in workflow
+
+
 def deployment(
     root: Path,
     target: str,
