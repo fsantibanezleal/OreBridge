@@ -1,0 +1,154 @@
+{
+  "product": "OreBridge",
+  "evidence": "local preview build; not a production deployment",
+  "build": {
+    "version": "0.02.013",
+    "sha": "30cfa6d768a078c0da732084e6aa621046105f8c",
+    "built": "2026-12-16T00:36:06.724Z"
+  },
+  "viewport": {
+    "width": 1440,
+    "height": 1000,
+    "deviceScaleFactor": 1
+  },
+  "routes": 17,
+  "errors": [],
+  "images": [
+    {
+      "area": "mine-extraction",
+      "view": "site-plan",
+      "state": "drawing top",
+      "file": "mine-extraction-plan.png",
+      "bytes": 121923,
+      "sha256": "c7390af5e22d010dc5b845f8b577e006374eefa81b3ab3429e5584137b09eb5a"
+    },
+    {
+      "area": "mine-extraction",
+      "view": "site-plan",
+      "state": "stream detail",
+      "file": "mine-extraction-flows.png",
+      "bytes": 125399,
+      "sha256": "a22629016126119e066eb4328ea54178cb866c3b7f7b3d2ce69d5d7b8ac1b27c"
+    },
+    {
+      "area": "crushing-stockpiling",
+      "view": "site-plan",
+      "state": "drawing top",
+      "file": "crushing-stockpiling-plan.png",
+      "bytes": 138468,
+      "sha256": "685961b396ef2bcea4977d4c56e2e3a52515e16e1d5269dfe8debab023f822ea"
+    },
+    {
+      "area": "crushing-stockpiling",
+      "view": "site-plan",
+      "state": "stream detail",
+      "file": "crushing-stockpiling-flows.png",
+      "bytes": 151912,
+      "sha256": "5e38ba4de0afe92180b9834916096f221d03f519444e2e1df2c91b3195c7596c"
+    },
+    {
+      "area": "grinding",
+      "view": "site-plan",
+      "state": "drawing top",
+      "file": "grinding-plan.png",
+      "bytes": 132891,
+      "sha256": "b9ebd331eb7d8059c71f07be3e8d62cf1d623034c18ef9ad7ad2f6d7a60992a9"
+    },
+    {
+      "area": "grinding",
+      "view": "site-plan",
+      "state": "stream detail",
+      "file": "grinding-flows.png",
+      "bytes": 143270,
+      "sha256": "d0ccf484e445ca978d210f7038d9ddf503943a6b8f24b0d13bd5928ec20e7c4f"
+    },
+    {
+      "area": "flotation",
+      "view": "site-plan",
+      "state": "drawing top",
+      "file": "flotation-plan.png",
+      "bytes": 123455,
+      "sha256": "7473cbb43f31aad3bfd1c4184fc17e606b118714ab372cbb369ec7c652be91c2"
+    },
+    {
+      "area": "flotation",
+      "view": "site-plan",
+      "state": "stream detail",
+      "file": "flotation-flows.png",
+      "bytes": 138293,
+      "sha256": "e20f67fa8b1602c316ac51abb3c0c31ca34ff284e55f92c04c48c38cec718850"
+    },
+    {
+      "area": "leach-sx-ew",
+      "view": "site-plan",
+      "state": "drawing top",
+      "file": "leach-sx-ew-plan.png",
+      "bytes": 153922,
+      "sha256": "dbcff53cfec284ea61607f5ee92f8479cea4da3f7f93c92dc7dd0e129e24ed25"
+    },
+    {
+      "area": "leach-sx-ew",
+      "view": "site-plan",
+      "state": "stream detail",
+      "file": "leach-sx-ew-flows.png",
+      "bytes": 161345,
+      "sha256": "8d1176498d29d95cfa5320d84b724352062b9e4da60108704b138b23542676a8"
+    },
+    {
+      "area": "thickening-filtration",
+      "view": "site-plan",
+      "state": "drawing top",
+      "file": "thickening-filtration-plan.png",
+      "bytes": 122899,
+      "sha256": "12b45f6bea04da19c061c4b074ab268a39db46de74b483cbea9ebbe21b0f3371"
+    },
+    {
+      "area": "thickening-filtration",
+      "view": "site-plan",
+      "state": "stream detail",
+      "file": "thickening-filtration-flows.png",
+      "bytes": 132896,
+      "sha256": "27e8b81ec5db34717cb8f0e4897e131de4e310c3935ba01780cb832ce5493815"
+    },
+    {
+      "area": "water-balance",
+      "view": "site-plan",
+      "state": "drawing top",
+      "file": "water-balance-plan.png",
+      "bytes": 190028,
+      "sha256": "91380e618e18958e35829394396102e258c908477203bcd4d7e4e9311bf00970"
+    },
+    {
+      "area": "tailings",
+      "view": "site-plan",
+      "state": "drawing top",
+      "file": "tailings-plan.png",
+      "bytes": 119431,
+      "sha256": "02ebe172d930649910494a5d41ce0396766070978b4bd50c30e2ec4e1859e59e"
+    },
+    {
+      "area": "tailings",
+      "view": "site-plan",
+      "state": "stream detail",
+      "file": "tailings-flows.png",
+      "bytes": 133459,
+      "sha256": "23620fb33db667421fc8b2a1c59ca91079b25e24a71a05b4112aeda74be151fc"
+    },
+    {
+      "area": "utilities",
+      "view": "site-plan",
+      "state": "drawing top",
+      "file": "utilities-plan.png",
+      "bytes": 136479,
+      "sha256": "7544cdde36a6d8acc91285ef1e587aff66761301cea0ae43979a7f2777866678"
+    },
+    {
+      "area": "utilities",
+      "view": "site-plan",
+      "state": "stream detail",
+      "file": "utilities-flows.png",
+      "bytes": 136538,
+      "sha256": "941e0391a586f82fc97978c9b60cbb930abbfa8c4e1371a6cefa1920150a433b"
+    }
+  ]
+}
