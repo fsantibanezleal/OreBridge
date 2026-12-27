@@ -213,6 +213,9 @@
           },
           "minimum": {
             "type": "number"
+          },
+          "maximum": {
+            "type": "number"
           }
         }
       }

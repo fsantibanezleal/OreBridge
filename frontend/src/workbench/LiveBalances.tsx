@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useShellLang } from '@fasl-work/caos-app-shell';
-import { BALANCE_MAX_SKEW_MS, LIVE_BALANCES, flotationHuber, flotationMassPull, flotationReconciliation, liveBalance, thickenerFlowRatio, waterBoundaryVolume } from '../engine/live-balance';
+import { BALANCE_MAX_SKEW_MS, LIVE_BALANCES, flotationCopperRecovery, flotationHuber, flotationMassPull, flotationReconciliation, liveBalance, thickenerFlowRatio, waterBoundaryVolume } from '../engine/live-balance';
 import { formatValue } from './model';
 import { admitGatewayHuber, admitGatewayWls } from '../engine/gateway-wls';
-import { oreflowReference, OREFLOW_VERSION } from '../engine/oreflow-reference';
+import { oreflowRecoveryReference, oreflowReference, OREFLOW_VERSION } from '../engine/oreflow-reference';
 import { chancademPower, chancademP80 } from '../engine/chancadem-reference';
 import type { ViewState } from './views';
 
@@ -64,11 +64,47 @@ export function LiveBalances({ s, assets }: { s: ViewState; assets?: string[] })
             : reasons[reconciliation.reason][lang]}</p>}
         </section>}
         {d.asset === 'FL1' && <><LiveHuber s={s} /><OreflowComparison s={s} /></>}
+        {(d.asset === 'FL1' || d.asset === 'FL2') && <CopperRecovery key={d.asset} s={s} asset={d.asset} />}
         {d.asset === 'PWT' && <LiveWaterWindow s={s} />}
         {(d.asset === 'CTH' || d.asset === 'TTH') && <ThickenerRatio s={s} asset={d.asset} />}
         <small>{lang === 'es' ? 'Ventana máxima' : 'Maximum time spread'} · {BALANCE_MAX_SKEW_MS / 1000} s</small>
       </article>;
     })}
+  </section>;
+}
+
+function CopperRecovery({ s, asset }: { s: ViewState; asset: 'FL1' | 'FL2' }) {
+  const lang = useShellLang();
+  const [basis, setBasis] = useState(false);
+  const [compare, setCompare] = useState(false);
+  const observed = flotationCopperRecovery(asset, s.live ?? [], s.plant, s.now);
+  const reference = asset === 'FL1' && basis && compare
+    ? oreflowRecoveryReference(s.engines, s.live ?? [], s.plant, s.now, true) : null;
+  const t = (en: string, es: string) => lang === 'es' ? es : en;
+  return <section aria-label={t('Observed copper rate ratio', 'Relación de cobre observada')}>
+    <h5>{t('Apparent copper recovery', 'Recuperación aparente de cobre')}</h5>
+    <p className="ob-note">{t('Concentrate copper rate / feed copper rate. This instantaneous ratio excludes inventory changes and does not establish reconciled recovery.',
+      'Caudal de cobre en concentrado / caudal de cobre en alimentación. Esta relación instantánea excluye cambios de inventario y no establece recuperación reconciliada.')}</p>
+    <label><input type="checkbox" checked={basis} onChange={e => { setBasis(e.target.checked); if (!e.target.checked) setCompare(false); }} />{' '}
+      {t('I confirm both flows are dry solids and both assays are copper mass percent on that basis.',
+        'Confirmo que ambos caudales son sólidos secos y ambas leyes son porcentaje másico de cobre en esa base.')}</label>
+    {!basis ? <p>{t('Confirm the measurement basis to calculate.', 'Confirme la base de medición para calcular.')}</p>
+      : observed.state === 'available' ? <>
+        <strong>{formatValue(observed.percent, lang, 2)} %</strong>
+        <table className="caos-table"><thead><tr><th>Tag</th><th>{t('Observed', 'Observado')}</th></tr></thead>
+          <tbody>{observed.ids.map((id, i) => <tr key={id}><td>{id}</td><td>{formatValue(observed.values[i], lang, 3)} {i < 2 ? 't/h' : '%'}</td></tr>)}</tbody></table>
+        <p className="ob-note">{observed.times.map(v => new Date(v).toISOString()).join(' · ')}</p>
+      </> : <p>{observed.reason === 'zero-feed' ? t('Feed rate and grade must be positive.', 'El caudal y la ley de alimentación deben ser positivos.')
+        : observed.reason === 'outside-range' ? t('Ratio outside 0–100%. Check timing, inventory and measurement basis.', 'Relación fuera de 0–100%. Revise tiempos, inventario y base de medición.')
+          : t('Aligned, fresh and valid flows and assays are required.', 'Se requieren caudales y leyes válidos, vigentes y alineados.')}</p>}
+    {asset === 'FL1' && basis && <><label><input type="checkbox" checked={compare} onChange={e => setCompare(e.target.checked)} />{' '}
+      {t('I confirm the OreFlow reference uses equivalent copper and dry-solids boundaries.',
+        'Confirmo que la referencia OreFlow usa límites equivalentes de cobre y sólidos secos.')}</label>
+      {reference && (reference.state === 'available' ? <>
+        <p>{t('OreFlow reference', 'Referencia OreFlow')} · {formatValue(reference.reference, lang, 3)} % · Δ {formatValue(reference.delta, lang, 3)} {t('percentage points', 'puntos porcentuales')}</p>
+        <a href={reference.source} target="_blank" rel="noreferrer">{t('Pinned source case', 'Caso fuente fijado')}</a>
+        <p className="ob-note"><code>SHA-256 {reference.sha256}</code></p>
+      </> : <p>{t('A valid pinned reference and aligned observations are required.', 'Se requieren una referencia fijada válida y observaciones alineadas.')}</p>)}</>}
   </section>;
 }
 

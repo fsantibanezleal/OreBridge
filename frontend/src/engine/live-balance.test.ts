@@ -3,7 +3,7 @@ import graph from '../../../data/derived/plant.json';
 import wlsReference from '../../../tests/fixtures/live_wls.json';
 import huberReference from '../../../tests/fixtures/live_huber.json';
 import type { Observation, Plant } from '../lib/contract.types';
-import { LIVE_BALANCES, flotationHuber, flotationMassPull, flotationReconciliation, liveBalance, thickenerFlowRatio, waterBoundaryVolume } from './live-balance';
+import { LIVE_BALANCES, flotationCopperRecovery, flotationHuber, flotationMassPull, flotationReconciliation, liveBalance, thickenerFlowRatio, waterBoundaryVolume } from './live-balance';
 
 const plant = graph as Plant;
 const now = Date.parse('2026-12-16T12:00:00Z');
@@ -14,6 +14,32 @@ const observation = (tag_id: string, value: number): Observation => {
     source_time: time, server_time: time, receipt_time: time, freshness_basis: 'server' };
 };
 const solids = [observation('FL1.feed', 720), observation('FL1.concentrate', 20), observation('FL1.tailings', 700)];
+
+describe('observed copper rate ratio', () => {
+  it('uses aligned dry-solids rates and copper mass assays for each bank', () => {
+    for (const asset of ['FL1', 'FL2'] as const) {
+      const rows = [observation(`${asset}.feed`, 100), observation(`${asset}.concentrate`, 4),
+        observation(`${asset}.feed_grade`, 1), observation(`${asset}.concentrate_grade`, 20)];
+      expect(flotationCopperRecovery(asset, rows, plant, now)).toMatchObject({ state: 'available', percent: 80 });
+    }
+    expect(liveBalance(LIVE_BALANCES[4], [observation('FL2.feed', 100),
+      observation('FL2.concentrate', 4), observation('FL2.tailings', 96)], plant, now))
+      .toMatchObject({ state: 'available', residual: 0 });
+  });
+  it('adversarial: refuses missing, skewed, zero-grade and impossible copper ratios', () => {
+    const rows = [observation('FL1.feed', 100), observation('FL1.concentrate', 4),
+      observation('FL1.feed_grade', 1), observation('FL1.concentrate_grade', 20)];
+    expect(flotationCopperRecovery('FL1', rows.slice(0, 3), plant, now).state).toBe('unavailable');
+    expect(flotationCopperRecovery('FL1', rows.map((r, i) => i === 2 ? { ...r, sequence: 2 } : r), plant, now))
+      .toEqual({ state: 'unavailable', reason: 'invalid' });
+    expect(flotationCopperRecovery('FL1', rows.map((r, i) => i === 2 ? { ...r, value: 0 } : r), plant, now))
+      .toEqual({ state: 'unavailable', reason: 'zero-feed' });
+    expect(flotationCopperRecovery('FL1', rows.map((r, i) => i === 3 ? { ...r, value: 50 } : r), plant, now))
+      .toEqual({ state: 'unavailable', reason: 'outside-range' });
+    expect(flotationCopperRecovery('FL1', rows.map((r, i) => i === 3 ? { ...r, value: 101 } : r), plant, now).state)
+      .toBe('unavailable');
+  });
+});
 describe('observed flow differences', () => {
   it('computes signed differences from matching accepted observations', () => {
     expect(liveBalance(LIVE_BALANCES[0], solids, plant, now)).toMatchObject({ state: 'available', residual: 0 });

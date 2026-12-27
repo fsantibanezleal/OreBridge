@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.107] - 2026-12-27
+
+- Enable optional site bindings across all plant assets and compare aligned copper rate ratios for flotation.
+
 ## [0.02.106] - 2026-12-27
 
 - Visualize MillDEM charge angles and distinguish mill section drawings.

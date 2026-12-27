@@ -91,7 +91,8 @@ def main():
             "coordinate_unit": {"const": "m"},
             "assets": arr(asset, 35),
             "streams": arr(stream, 40),
-            "tags": arr(obj({"tag_id": S, "asset_id": S, "label": T, "unit": S, "minimum": N}), 16),
+            "tags": arr(obj({"tag_id": S, "asset_id": S, "label": T, "unit": S, "minimum": N, "maximum": N},
+                            required=["tag_id", "asset_id", "label", "unit", "minimum"]), 16),
         }
     )
     params = obj(

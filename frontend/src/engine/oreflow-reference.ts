@@ -1,5 +1,5 @@
 import type { EngineEvidence, Observation, Plant } from '../lib/contract.types';
-import { flotationMassPull } from './live-balance';
+import { flotationCopperRecovery, flotationMassPull } from './live-balance';
 import lock from '../../../data/sources/engines.lock.json';
 
 const COMMIT = 'f5cc0ed6c0545f28df6ff1a110fc79285989bc5d';
@@ -33,4 +33,20 @@ export function oreflowReference(evidence: EngineEvidence, records: Observation[
   if (!Number.isFinite(referencePull) || referencePull > 100) return { state: 'unavailable', reason: 'reference' } as const;
   return { state: 'available', measured: observed.values, reference, times: observed.times, sequence: sequences[0]!,
     measuredPull: observed.percent, referencePull, source: ref.source_url, commit: COMMIT, sha256: SHA256 } as const;
+}
+
+/** Compare the observed copper-rate ratio with the pinned OreFlow case. */
+export function oreflowRecoveryReference(evidence: EngineEvidence, records: Observation[], plant: Plant, now: number, confirmed: boolean) {
+  const reference = oreflowReference(evidence, records, plant, now, confirmed);
+  if (reference.state !== 'available') return reference;
+  const record = evidence.records.find(r => r.id === 'CAOS_OreFlow' && r.asset_id === 'FL1')!;
+  const metrics = record.metrics.filter(m => m.path === 'variants.0.trace.metrics.recovery_pct');
+  if (metrics.length !== 1 || metrics[0].unit !== '%' || metrics[0].value !== 92.2126193) {
+    return { state: 'unavailable', reason: 'reference' } as const;
+  }
+  const observed = flotationCopperRecovery('FL1', records, plant, now);
+  if (observed.state !== 'available') return { state: 'unavailable', reason: 'observations' } as const;
+  return { state: 'available', measured: observed.percent, reference: metrics[0].value,
+    delta: observed.percent - metrics[0].value, times: observed.times, source: reference.source,
+    sha256: reference.sha256 } as const;
 }
