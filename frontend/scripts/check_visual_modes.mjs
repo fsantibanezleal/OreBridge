@@ -1,9 +1,9 @@
-import { chromium } from 'playwright';
+import { launchAcceptanceBrowser } from '../acceptance/browser.mjs';
 const base=(process.argv[2]??'http://127.0.0.1:5173').replace(/\/+$/,'');
 const areas=['mine-extraction','crushing-stockpiling','grinding','flotation','leach-sx-ew','thickening-filtration','water-balance','tailings','utilities'];
 const representativeAsset={'mine-extraction':'PIT','crushing-stockpiling':'ROM',grinding:'SAG',flotation:'FL1','leach-sx-ew':'RAF','thickening-filtration':'CTH','water-balance':'MWT',tailings:'TSF',utilities:'PWT'};
 const views=['overview','site-plan','schematic','3d','trends','engines'];
-const errors=[];const browser=await chromium.launch({headless:true});
+const errors=[];const browser=await launchAcceptanceBrowser();
 const page=await browser.newPage({viewport:{width:1440,height:900}});
 await page.goto(`${base}/app?area=global&view=schematic`,{waitUntil:'networkidle'});
 await page.locator('.ob-global-flowsheet-svg').waitFor({state:'visible',timeout:15000});

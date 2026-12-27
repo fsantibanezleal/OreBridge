@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+import { launchAcceptanceBrowser } from './browser.mjs';
 import { readFile } from 'node:fs/promises';
 
 const baseUrl = process.argv[2] ?? 'http://127.0.0.1:4199';
@@ -29,7 +29,7 @@ const areaAssetIds = {
   utilities: ['PU2', 'PWT', 'MWT', 'ACD', 'SUB'],
 };
 const referencePlant = JSON.parse(await readFile(new URL('../../data/derived/plant.json', import.meta.url), 'utf8'));
-let browser = await chromium.launch({ headless: true });
+let browser = await launchAcceptanceBrowser();
 const page = await browser.newPage({ viewport: { width: 1600, height: 1200 }, deviceScaleFactor: 1 });
 const errors = [];
 try {
@@ -219,7 +219,7 @@ try {
   console.log(`water-balance/desktop-scroll: ${scrollBounds.scrollHeight > scrollBounds.clientHeight ? 'lower schematic reached by wheel inside the diagram' : 'FAILED'}`);
   await page.close();
   await browser.close();
-  browser = await chromium.launch({ headless: true });
+  browser = await launchAcceptanceBrowser();
   for (const language of ['EN', 'ES']) {
     const selectionPage = await browser.newPage({ viewport: { width: 1600, height: 1200 } });
     await selectionPage.goto(`${baseUrl}/app?view=overview`, { waitUntil: 'domcontentloaded' });
@@ -319,7 +319,7 @@ try {
     }
     await selectionPage.close();
     await browser.close();
-    browser = await chromium.launch({ headless: true });
+    browser = await launchAcceptanceBrowser();
   }
   for (const language of ['EN', 'ES']) {
     const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -352,7 +352,7 @@ try {
     }
     await mobile.close();
     await browser.close();
-    browser = await chromium.launch({ headless: true });
+    browser = await launchAcceptanceBrowser();
   }
   for (const focus of [false, true]) {
     for (const width of [1440, 390]) {
