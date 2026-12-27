@@ -16,7 +16,7 @@ def source_matches(path, expected):
     return expected in {hashlib.sha256(v).hexdigest() for v in (raw, lf, lf.replace(b"\n", b"\r\n"))}
 
 
-def audit(path):
+def audit(path, test_start=1803000):
     raw = path.read_bytes()
     report = json.loads(raw)
     root = Path(__file__).resolve().parents[1]
@@ -24,7 +24,9 @@ def audit(path):
                         ("model_sha256", "data-pipeline/pipeline/stages/joint_fault_patterns.py")):
         if not source_matches(root / source, report[key]):
             raise ValueError(f"source digest mismatch: {source}")
-    seeds = list(range(1803000, 1803016))
+    if test_start not in (1803000, 1903000):
+        raise ValueError("unapproved test block")
+    seeds = list(range(test_start, test_start + 16))
     if (report["schema"] != "orebridge.joint-fault-patterns/v1" or report["test"] != seeds
             or report["fit"] != list(range(1801000, 1801016))
             or report["calibration"] != list(range(1802000, 1802024))

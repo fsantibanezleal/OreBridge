@@ -39,3 +39,21 @@ independent likelihood ratios. New fault combinations and common-mode
 disturbances can violate both assumptions. A pass requires fresh independent
 confirmation before adoption. Use bounded CPU arrays, with no GPU or new
 runtime dependency.
+
+## Exploratory result and frozen confirmation
+
+The exploratory candidate passed the joint gate. Recall was 0.96721875
+against conditional HMM 0.96590625, with paired 95% interval
+[0.00059375, 0.00231328]. FPR was 0.01056997 and the paired FPR increase
+upper bound was 0.00146865. Scenario p95 was 8.43 ms, peak 277753856 bytes
+and elapsed 34.91 s. The independent count audit passed for 768 cases per arm.
+The [exploratory report](results/joint-fault-patterns-20261227.json) has SHA-256
+67f18ef1b3bcbd2e464f565b1041f9e7abc2975556007f6037d64a4a96d14dd7.
+
+Before inspecting new test outcomes, freeze an independent confirmation on
+1903000–1903015 with the identical training, stack, calibration, coefficients,
+thresholds and source hashes. The confirmation runner checks equality with
+the frozen report and refuses any changed fit. Use the same gates and all
+families and severities. This is confirmation on new synthetic seeds only.
+A pass still requires product integration and independent acceptance. Failure
+leaves the candidate research-only.
