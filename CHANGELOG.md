@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.112] - 2026-12-27
+
+- Add a basis-confirmed live Faraday balance for electrowinning.
+
 ## [0.02.111] - 2026-12-27
 
 - Retain the rejected causal-shapelet experiment and independent gate audit.
