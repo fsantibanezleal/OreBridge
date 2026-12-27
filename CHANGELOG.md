@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.116] - 2026-12-27
+
+- Retain the rejected source-anchored likelihood experiment and independently audited results.
+
 ## [0.02.115] - 2026-12-27
 
 - Execute and inspect separate cleaner flotation WLS and Huber balances on the same read-only snapshot.
