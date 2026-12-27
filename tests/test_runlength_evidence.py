@@ -30,3 +30,14 @@ def test_adversarial_missing_and_invalid_inputs():
         run.run_evidence(prior, p, valid)
     valid[1, 0] = False
     assert np.isfinite(run.run_evidence(prior, p, valid)).all()
+
+def test_adversarial_predictive_surprise_matches_two_step_update():
+    p = np.array([[.7], [.7]])
+    valid = np.ones_like(p, dtype=bool)
+    prior = run.fit_prior([(p, valid)])
+    result = run.run_evidence(prior, p, valid)
+    index = np.searchsorted(run.base.BOUNDARIES, .7)
+    alpha = prior[0, index]
+    predictive = run.HAZARD * alpha / run.CONCENTRATION + (1-run.HAZARD) * (alpha+1) / (run.CONCENTRATION+1)
+    assert result[1, 0, 2] == pytest.approx(-np.log(predictive))
+    assert result[1, 0, 0] == pytest.approx(1)
