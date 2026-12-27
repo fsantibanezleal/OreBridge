@@ -1,0 +1,482 @@
+{
+  "schema": "orebridge.gateway-browser-screen/v1",
+  "harness_sha": "721bbc5850545578513bc5bd5f6a45a60077eb7e",
+  "build": "66f98f3e342718cbd39c3012e78049dac705d061",
+  "preview_build": {
+    "version": "0.02.126",
+    "sha": "66f98f3e342718cbd39c3012e78049dac705d061",
+    "built": "2026-12-27T23:08:14.322Z",
+    "built_from": "721bbc5850545578513bc5bd5f6a45a60077eb7e"
+  },
+  "harness_sha256": {
+    "scripts/measure_live_browser.py": "6d151cd5ae7c399331d719869218090f82f91c4cb1aa39b42cb521618941336b",
+    "frontend/scripts/measure-live-browser.mjs": "d27996172bbee47f0e9540c8a9790932a64d946d16ef8a7ced672b80cdf5d436",
+    "frontend/scripts/live-browser-timing.mjs": "663c90647c1af90ae5439d6f92f81b8be22a843615e49bc94387b0a7af40dcd5",
+    "frontend/scripts/live-browser-instrumentation.mjs": "b903a56ae9897b5841dac7afa5403bd174770cb7398c639603948e8976a3a68c",
+    "frontend/acceptance/browser.mjs": "abbc9b272dace4c94ca3d387cab99def664ee7c1e496d118d4e9bf634b0e2d44"
+  },
+  "classification": "local synthetic diagnostic only",
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "logical_cpus": 32,
+    "host_cpu_percent": {
+      "p50": 43.45,
+      "p95": 51.75,
+      "p99": 53.825,
+      "max": 54.4
+    }
+  },
+  "protocol": {
+    "source_hz": 1.0,
+    "source_ticks": 26,
+    "completed_publishes": 26,
+    "missed_publish_deadlines": 0,
+    "observed_publish_hz": 1.0,
+    "publish_interval_ms": {
+      "p50": 1000.0,
+      "p95": 1015.9999999887077,
+      "p99": 1015.9999999887077,
+      "max": 1015.9999999887077
+    },
+    "tags": 105,
+    "assets": 36,
+    "streams": 47,
+    "transport": "loopback OPC UA and authenticated HTTP",
+    "source_data": "synthetic",
+    "site_capacity_qualified": false
+  },
+  "browser": {
+    "schema": "orebridge.live-browser-screen/v2",
+    "classification": "local simulator diagnostic, not field capacity acceptance",
+    "browser": "160.0.8195.19",
+    "node": "v24.14.1",
+    "os": "Windows 11 Pro",
+    "logicalCpus": 32,
+    "memoryBytes": 51250061312,
+    "viewport": [
+      1440,
+      900
+    ],
+    "jsHeapBytes": 18200000,
+    "durationSeconds": 20,
+    "appPollSeconds": 1,
+    "responses": 20,
+    "rendered": 20,
+    "repeated": 0,
+    "skipped": 0,
+    "unrendered": 0,
+    "errors": [],
+    "samples": [
+      {
+        "sequence": 1798413585606091,
+        "sourceToVisibleMs": 133,
+        "responseToVisibleMs": 52.99189999999999,
+        "postParseVisibleWaitMs": 43.39339999999993
+      },
+      {
+        "sequence": 1798413586616172,
+        "sourceToVisibleMs": 110,
+        "responseToVisibleMs": 16.47699999999986,
+        "postParseVisibleWaitMs": 6.855099999999766
+      },
+      {
+        "sequence": 1798413587612706,
+        "sourceToVisibleMs": 93,
+        "responseToVisibleMs": 12.125500000000102,
+        "postParseVisibleWaitMs": 3.3221999999996115
+      },
+      {
+        "sequence": 1798413588611056,
+        "sourceToVisibleMs": 125,
+        "responseToVisibleMs": 12.780000000000655,
+        "postParseVisibleWaitMs": 4.323200000000725
+      },
+      {
+        "sequence": 1798413589624403,
+        "sourceToVisibleMs": 145,
+        "responseToVisibleMs": 21.419200000000274,
+        "postParseVisibleWaitMs": 11.405399999999645
+      },
+      {
+        "sequence": 1798413590617901,
+        "sourceToVisibleMs": 173,
+        "responseToVisibleMs": 15.86030000000028,
+        "postParseVisibleWaitMs": 7.60109999999986
+      },
+      {
+        "sequence": 1798413591622063,
+        "sourceToVisibleMs": 122,
+        "responseToVisibleMs": 13.015900000000329,
+        "postParseVisibleWaitMs": 5.381900000000314
+      },
+      {
+        "sequence": 1798413592612403,
+        "sourceToVisibleMs": 107,
+        "responseToVisibleMs": 10.389800000000832,
+        "postParseVisibleWaitMs": 3.073500000000422
+      },
+      {
+        "sequence": 1798413593611134,
+        "sourceToVisibleMs": 121,
+        "responseToVisibleMs": 20.940300000000207,
+        "postParseVisibleWaitMs": 12.653000000000247
+      },
+      {
+        "sequence": 1798413594613036,
+        "sourceToVisibleMs": 125,
+        "responseToVisibleMs": 13.524699999999939,
+        "postParseVisibleWaitMs": 5.993299999998271
+      },
+      {
+        "sequence": 1798413595614299,
+        "sourceToVisibleMs": 117,
+        "responseToVisibleMs": 11.814399999999296,
+        "postParseVisibleWaitMs": 5.179000000000087
+      },
+      {
+        "sequence": 1798413596612185,
+        "sourceToVisibleMs": 98,
+        "responseToVisibleMs": 9.164300000000367,
+        "postParseVisibleWaitMs": 2.567800000000716
+      },
+      {
+        "sequence": 1798413597610507,
+        "sourceToVisibleMs": 118,
+        "responseToVisibleMs": 11.519400000001042,
+        "postParseVisibleWaitMs": 4.054000000000087
+      },
+      {
+        "sequence": 1798413598612237,
+        "sourceToVisibleMs": 105,
+        "responseToVisibleMs": 12.717499999998836,
+        "postParseVisibleWaitMs": 4.331899999997404
+      },
+      {
+        "sequence": 1798413599624863,
+        "sourceToVisibleMs": 108,
+        "responseToVisibleMs": 13.075400000001537,
+        "postParseVisibleWaitMs": 5.525499999999738
+      },
+      {
+        "sequence": 1798413600609267,
+        "sourceToVisibleMs": 115,
+        "responseToVisibleMs": 11.625,
+        "postParseVisibleWaitMs": 4.963799999997718
+      },
+      {
+        "sequence": 1798413601605413,
+        "sourceToVisibleMs": 102,
+        "responseToVisibleMs": 12.652699999998731,
+        "postParseVisibleWaitMs": 5.558899999999994
+      },
+      {
+        "sequence": 1798413602610008,
+        "sourceToVisibleMs": 135,
+        "responseToVisibleMs": 17.882700000001932,
+        "postParseVisibleWaitMs": 9.540600000000268
+      },
+      {
+        "sequence": 1798413603609299,
+        "sourceToVisibleMs": 104,
+        "responseToVisibleMs": 12.238900000000285,
+        "postParseVisibleWaitMs": 3.654999999998836
+      },
+      {
+        "sequence": 1798413604623257,
+        "sourceToVisibleMs": 127,
+        "responseToVisibleMs": 16.70430000000124,
+        "postParseVisibleWaitMs": 6.990200000000186
+      }
+    ],
+    "requestSamples": [
+      {
+        "requestMs": 23.807,
+        "waitForResponseMs": 21.083,
+        "responseTransferMs": 2.724,
+        "observerParseMs": 0.28840000000036525,
+        "bodyBytes": 32810
+      },
+      {
+        "requestMs": 26.653000000000002,
+        "waitForResponseMs": 23.752000000000002,
+        "responseTransferMs": 2.901,
+        "observerParseMs": 0.20430000000033033,
+        "bodyBytes": 32764
+      },
+      {
+        "requestMs": 24.087999999999997,
+        "waitForResponseMs": 21.543,
+        "responseTransferMs": 2.544999999999998,
+        "observerParseMs": 0.19310000000041327,
+        "bodyBytes": 32749
+      },
+      {
+        "requestMs": 27.532999999999998,
+        "waitForResponseMs": 23.721999999999998,
+        "responseTransferMs": 3.811,
+        "observerParseMs": 0.18499999999949068,
+        "bodyBytes": 32806
+      },
+      {
+        "requestMs": 41.07899999999999,
+        "waitForResponseMs": 36.172,
+        "responseTransferMs": 4.9069999999999965,
+        "observerParseMs": 0.23320000000057917,
+        "bodyBytes": 32770
+      },
+      {
+        "requestMs": 71.07600000000001,
+        "waitForResponseMs": 67.18900000000001,
+        "responseTransferMs": 3.8870000000000005,
+        "observerParseMs": 0.20089999999981956,
+        "bodyBytes": 32755
+      },
+      {
+        "requestMs": 27.115000000000002,
+        "waitForResponseMs": 21.704,
+        "responseTransferMs": 5.411000000000001,
+        "observerParseMs": 0.23279999999977008,
+        "bodyBytes": 32798
+      },
+      {
+        "requestMs": 24.006999999999998,
+        "waitForResponseMs": 21.301,
+        "responseTransferMs": 2.7059999999999995,
+        "observerParseMs": 0.2194999999992433,
+        "bodyBytes": 32759
+      },
+      {
+        "requestMs": 33.663,
+        "waitForResponseMs": 30.191,
+        "responseTransferMs": 3.4719999999999978,
+        "observerParseMs": 0.341100000001461,
+        "bodyBytes": 32770
+      },
+      {
+        "requestMs": 29.317,
+        "waitForResponseMs": 25.747,
+        "responseTransferMs": 3.5700000000000003,
+        "observerParseMs": 0.22140000000035798,
+        "bodyBytes": 32811
+      },
+      {
+        "requestMs": 24.344,
+        "waitForResponseMs": 21.385,
+        "responseTransferMs": 2.9589999999999996,
+        "observerParseMs": 0.2168999999994412,
+        "bodyBytes": 32781
+      },
+      {
+        "requestMs": 22.787,
+        "waitForResponseMs": 19.897000000000002,
+        "responseTransferMs": 2.889999999999997,
+        "observerParseMs": 0.1893000000000029,
+        "bodyBytes": 32777
+      },
+      {
+        "requestMs": 25.729,
+        "waitForResponseMs": 22.794999999999998,
+        "responseTransferMs": 2.934000000000001,
+        "observerParseMs": 0.24070000000028813,
+        "bodyBytes": 32802
+      },
+      {
+        "requestMs": 25.784,
+        "waitForResponseMs": 22.323999999999998,
+        "responseTransferMs": 3.460000000000001,
+        "observerParseMs": 0.17620000000169966,
+        "bodyBytes": 32767
+      },
+      {
+        "requestMs": 29.857999999999997,
+        "waitForResponseMs": 25.319,
+        "responseTransferMs": 4.538999999999998,
+        "observerParseMs": 0.19510000000082073,
+        "bodyBytes": 32765
+      },
+      {
+        "requestMs": 23.117,
+        "waitForResponseMs": 20.452,
+        "responseTransferMs": 2.664999999999999,
+        "observerParseMs": 0.1808000000019092,
+        "bodyBytes": 32803
+      },
+      {
+        "requestMs": 22.573,
+        "waitForResponseMs": 20.045,
+        "responseTransferMs": 2.5279999999999987,
+        "observerParseMs": 0.18229999999675783,
+        "bodyBytes": 32771
+      },
+      {
+        "requestMs": 35.942,
+        "waitForResponseMs": 33.107,
+        "responseTransferMs": 2.835000000000001,
+        "observerParseMs": 0.19880000000193832,
+        "bodyBytes": 32767
+      },
+      {
+        "requestMs": 25.576,
+        "waitForResponseMs": 22.437,
+        "responseTransferMs": 3.1389999999999993,
+        "observerParseMs": 0.234599999999773,
+        "bodyBytes": 32808
+      },
+      {
+        "requestMs": 28.146,
+        "waitForResponseMs": 23.505,
+        "responseTransferMs": 4.641000000000002,
+        "observerParseMs": 0.23280000000158907,
+        "bodyBytes": 32769
+      }
+    ],
+    "applicationTimingSamples": [
+      {
+        "jsonAwaitMs": 0.5,
+        "commitAfterJsonMs": 7.5999999940395355
+      },
+      {
+        "jsonAwaitMs": 0.8999999910593033,
+        "commitAfterJsonMs": 8.400000005960464
+      },
+      {
+        "jsonAwaitMs": 0.7000000029802322,
+        "commitAfterJsonMs": 7.5
+      },
+      {
+        "jsonAwaitMs": 1.1000000089406967,
+        "commitAfterJsonMs": 7.0999999940395355
+      },
+      {
+        "jsonAwaitMs": 0.7000000029802322,
+        "commitAfterJsonMs": 8.100000008940697
+      },
+      {
+        "jsonAwaitMs": 0.9000000059604645,
+        "commitAfterJsonMs": 6.699999988079071
+      },
+      {
+        "jsonAwaitMs": 0.6000000089406967,
+        "commitAfterJsonMs": 6.199999988079071
+      },
+      {
+        "jsonAwaitMs": 0.5,
+        "commitAfterJsonMs": 6.200000002980232
+      },
+      {
+        "jsonAwaitMs": 0.7999999970197678,
+        "commitAfterJsonMs": 7.700000002980232
+      },
+      {
+        "jsonAwaitMs": 0.7000000029802322,
+        "commitAfterJsonMs": 5.5
+      },
+      {
+        "jsonAwaitMs": 0.5999999940395355,
+        "commitAfterJsonMs": 5.300000011920929
+      },
+      {
+        "jsonAwaitMs": 0.5,
+        "commitAfterJsonMs": 5.5999999940395355
+      },
+      {
+        "jsonAwaitMs": 0.9000000059604645,
+        "commitAfterJsonMs": 6.299999997019768
+      },
+      {
+        "jsonAwaitMs": 0.7000000029802322,
+        "commitAfterJsonMs": 7
+      },
+      {
+        "jsonAwaitMs": 0.5,
+        "commitAfterJsonMs": 6.299999997019768
+      },
+      {
+        "jsonAwaitMs": 0.6000000089406967,
+        "commitAfterJsonMs": 5.5999999940395355
+      },
+      {
+        "jsonAwaitMs": 0.7999999970197678,
+        "commitAfterJsonMs": 5.5
+      },
+      {
+        "jsonAwaitMs": 0.5,
+        "commitAfterJsonMs": 6
+      },
+      {
+        "jsonAwaitMs": 0.5999999940395355,
+        "commitAfterJsonMs": 6.799999997019768
+      },
+      {
+        "jsonAwaitMs": 0.5,
+        "commitAfterJsonMs": 7.899999991059303
+      }
+    ],
+    "applicationTimingDropped": 0,
+    "applicationJsonAwaitMs": {
+      "count": 20,
+      "p50": 0.6000000089406967,
+      "p95": 0.9000000059604645,
+      "p99": 1.1000000089406967,
+      "max": 1.1000000089406967
+    },
+    "applicationCommitAfterJsonMs": {
+      "count": 20,
+      "p50": 6.299999997019768,
+      "p95": 8.100000008940697,
+      "p99": 8.400000005960464,
+      "max": 8.400000005960464
+    },
+    "timingBoundary": "Request wait includes server and network time. Observer parse is UTF-8 decoding and JSON parsing. Application JSON await includes body transfer and native decoding. Commit-after-JSON includes validation, React scheduling and DOM mutation observation. Post-parse visibility wait includes automation overhead.",
+    "requestTimingMs": {
+      "count": 20,
+      "p50": 25.784,
+      "p95": 41.07899999999999,
+      "p99": 71.07600000000001,
+      "max": 71.07600000000001
+    },
+    "waitForResponseMs": {
+      "count": 20,
+      "p50": 22.437,
+      "p95": 36.172,
+      "p99": 67.18900000000001,
+      "max": 67.18900000000001
+    },
+    "responseTransferMs": {
+      "count": 20,
+      "p50": 2.9589999999999996,
+      "p95": 4.9069999999999965,
+      "p99": 5.411000000000001,
+      "max": 5.411000000000001
+    },
+    "observerParseMs": {
+      "count": 20,
+      "p50": 0.20430000000033033,
+      "p95": 0.28840000000036525,
+      "p99": 0.341100000001461,
+      "max": 0.341100000001461
+    },
+    "postParseVisibleWaitMs": {
+      "count": 20,
+      "p50": 5.381900000000314,
+      "p95": 12.653000000000247,
+      "p99": 43.39339999999993,
+      "max": 43.39339999999993
+    },
+    "sourceToVisibleMs": {
+      "count": 20,
+      "p50": 117,
+      "p95": 145,
+      "p99": 173,
+      "max": 173
+    },
+    "responseToVisibleMs": {
+      "count": 20,
+      "p50": 12.780000000000655,
+      "p95": 21.419200000000274,
+      "p99": 52.99189999999999,
+      "max": 52.99189999999999
+    }
+  }
+}
