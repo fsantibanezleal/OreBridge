@@ -16,6 +16,8 @@ The [Spanish tree](../es/README.md) has matching paths and computations with its
 | 01 Plant state | 4 · Proposed methods | [Dense precision residual refutation](01-plant-state/08-dense-shrinkage-precision-refutation.ipynb) | Reproduce all covariance arms and preserve the false-alarm gate failure. |
 | 01 Plant state | 4 · Proposed methods | [Mode-conditioned residual limits](01-plant-state/09-mode-conditioned-residual-envelope.ipynb) | Refit causal regimes and healthy limits, then reproduce the full negative held-out comparison. |
 | 01 Plant state | 4 · Proposed methods | [Supervised diagnosis and causal temporal modeling](01-plant-state/10-fault-assisted-channel-diagnosis.ipynb) | Compare measured FACD results with the unmeasured, preregistered CCTF temporal candidate; test causal structure and inspect the refusal boundary. |
+| 02 Crusher contact | 1 · Fundamentals | [Contact rebound](02-crusher-contact/01-contact-rebound.ipynb) | Run an equal-mass collision and compare requested and computed restitution. |
+| 02 Crusher contact | 2 · Sensitivity | [Time-step sensitivity](02-crusher-contact/02-time-step-sensitivity.ipynb) | Compare contact speed and energy across time steps. No level 3: a matched published crusher comparator is unavailable. |
 
 The fitting example uses scikit-learn's actual maintained estimator. GDN is cited as sensor-relationship prior work and is
 not represented as an implemented comparator. The complete matrix is a committed synthetic benchmark; lesson 04 executes
