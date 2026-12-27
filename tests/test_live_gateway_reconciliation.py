@@ -52,6 +52,50 @@ def test_adversarial_reconciliation_validates_the_same_clock_used_for_alignment(
             assert solve(unknown_basis, now=stamp, asset=asset)["reason"] == "invalid"
 
 
+def test_adversarial_flotation_analysis_does_not_block_other_observations(monkeypatch):
+    import httpx
+    import threading
+    from app.services import live_reconciliation
+
+    token = "test-token-123456789012345678"
+    binding = {"tag_id": "FL1.feed", "asset_id": "FL1", "unit": "t/h",
+               "node_id": "ns=2;s=feed", "freshness_basis": "source"}
+    config = GatewayConfig(endpoint="opc.tcp://127.0.0.1:12345", token=token,
+                           bindings=(binding,), allow_local_test=True)
+    started, release = threading.Event(), threading.Event()
+    original = live_reconciliation.flotation_wls
+
+    def slow_wls(rows, **kwargs):
+        if not kwargs:
+            started.set()
+            if not release.wait(5):
+                raise RuntimeError("test timed out")
+        return original(rows, **kwargs)
+
+    monkeypatch.setattr(live_reconciliation, "flotation_wls", slow_wls)
+
+    class Reader:
+        async def read(self):
+            return records(datetime.now(UTC).isoformat())
+
+    async def run():
+        headers = {"Authorization": f"Bearer {token}"}
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app(config, Reader())),
+                                     base_url="http://test") as client:
+            analysis = asyncio.create_task(client.get("/api/observations?analysis=flotation", headers=headers))
+            try:
+                assert await asyncio.to_thread(started.wait, 2)
+                response = await asyncio.wait_for(client.get("/api/observations", headers=headers), 1)
+                assert response.status_code == 200
+            finally:
+                release.set()
+                result = await asyncio.wait_for(analysis, 3)
+            assert result.status_code == 200
+            assert result.json()["analysis"]["state"] == "available"
+
+    asyncio.run(run())
+
+
 def test_solver_failure_keeps_observations_available(monkeypatch):
     from pipeline.model import reconciliation
 

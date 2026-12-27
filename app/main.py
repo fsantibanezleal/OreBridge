@@ -38,6 +38,8 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
     app.include_router(content.router)
     lock = asyncio.Lock()
     model_lock = asyncio.Lock()
+    analysis_lock = asyncio.Lock()
+    bedblend_lock = asyncio.Lock()
     source_reader = reader
     configuration_error = None
     site_layout = None
@@ -143,7 +145,7 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
 
     @app.get("/api/models/bedblend/rom")
     async def live_bedblend(authorization: str | None = Header(default=None)):
-        from .services.live_bedblend import TAGS, execute, load_config
+        from .services.live_bedblend import TAGS, compare, load_config, read_histories
 
         token = authorization[7:] if authorization and authorization.startswith("Bearer ") else None
         if not token_matches(token, config.token):
@@ -159,9 +161,14 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
         bindings = {b["tag_id"]: b for b in config.bindings}
         if any(tag not in bindings or bindings[tag].get("freshness_basis") != "source" for tag in TAGS):
             raise HTTPException(422, detail="parcel_bindings_required")
-        try:
+        async def run_comparison():
             async with lock:
-                result = await asyncio.wait_for(execute(source_reader, settings), timeout=20)
+                histories, start, end = await read_histories(source_reader)
+            return await asyncio.to_thread(compare, histories, settings, start, end)
+
+        try:
+            async with bedblend_lock:
+                result = await asyncio.wait_for(run_comparison(), timeout=20)
                 return {**result, "graph_revision": document("plant.json")["revision"]}
         except asyncio.TimeoutError:
             raise HTTPException(504, detail="history_timeout") from None
@@ -233,18 +240,20 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
                 raise ValueError("source_not_configured")
             async with lock:
                 records = await source_reader.read()
-                snapshot = {
-                    "schema": "orebridge.observations/v1",
-                    "source": "site-opc-ua",
-                    "graph_revision": document("plant.json")["revision"],
-                    "records": records,
-                }
-                if analysis == "flotation":
+            snapshot = {
+                "schema": "orebridge.observations/v1",
+                "source": "site-opc-ua",
+                "graph_revision": document("plant.json")["revision"],
+                "records": records,
+            }
+            if analysis == "flotation":
+                # Bound solver concurrency independently of the source read lock.
+                async with analysis_lock:
                     snapshot["analysis"] = await asyncio.to_thread(flotation_wls, records)
                     snapshot["huber"] = await asyncio.to_thread(flotation_huber, records, uncertainties)
                     snapshot["cleaner_analysis"] = await asyncio.to_thread(flotation_wls, records, asset="FL2")
                     snapshot["cleaner_huber"] = await asyncio.to_thread(flotation_huber, records, cleaner_uncertainties, asset="FL2")
-                return snapshot
+            return snapshot
         except Exception as exc:
             # Source addresses, certificate paths and server errors stay local.
             raise HTTPException(
