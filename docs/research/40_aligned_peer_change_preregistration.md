@@ -30,3 +30,19 @@ stacking is established. The hypothesis concerns whether physically aligned
 peer evidence improves this synthetic benchmark. Common-mode changes,
 incorrect delays and correlated noise can invalidate the estimate. No
 novelty or field superiority is claimed.
+
+## Held-out result
+
+Rejected. The peer model reached recall 0.976125 and FPR 0.01227118.
+Conditional HMM reached recall 0.97621875 and FPR 0.01216265. The
+paired recall interval against it was [-0.00053125, 0.0003125], crossing
+zero. The FPR difference upper bound was 0.00068213. The candidate
+passed the paired recall comparisons against FACD and HGB, but failed the
+conditional comparison and the 10 ms latency limit at 11.09 ms p95.
+Peak working set was 286,412,800 bytes and elapsed time 30.24 seconds.
+
+The independent verifier recomputed the counts, intervals and gates for
+768 paired cases per arm in the [raw report](results/aligned-peer-change-20261227.json).
+Its SHA-256 is
+`bf7ecde2247ad56770d762048e39b02b42360c57d2241625603686fcc27b4c67`.
+The test block is exposed. The model remains research-only.
