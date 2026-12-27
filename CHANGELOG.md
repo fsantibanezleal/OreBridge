@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.125] - 2026-12-27
+
+- Align the visual acceptance check with the displayed inter-area water transfer count.
+
 ## [0.02.124] - 2026-12-27
 
 - Preserve the water schematic drawing size in Focus mode and move the complete transfer details to its inspector.
