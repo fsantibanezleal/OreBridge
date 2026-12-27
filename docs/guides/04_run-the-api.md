@@ -43,7 +43,7 @@ The canonical optional `CR1.p80` tag uses millimetres. Bind it to an authorized
 product particle-size measurement with the appropriate source unit. The
 ChancaDEM comparison requires explicit confirmation of the same sizing basis
 and product boundary. Its pinned synthetic case is a reference, not a live
-prediction. Existing sites must update the layout graph revision to 2.2.0
+prediction. Existing sites must update the layout graph revision to 2.3.0
 after checking the unchanged asset identities.
 
 For optional site geometry, set `OREBRIDGE_SITE_LAYOUT` to a local file
@@ -99,3 +99,5 @@ Set `OREBRIDGE_JOURNEY_BASE` to a deployed HTTPS origin to test that release
 instead of the local preview. The test grants the browser's normal local-network
 permission to that origin in its isolated test context. The loopback OPC UA
 server uses synthetic values and does not establish operating-site acceptance.
+
+The graph contains optional site-bindable variables for every asset. Enumerate tags in data/derived/plant.json. Each mapping must identify the actual measurement boundary, units, freshness policy and authorized node. Grade percentages refer to copper mass in dry solids; confirm this basis before calculating apparent flotation recovery. The instantaneous ratio excludes inventory changes. Unmapped variables have no site reading. Replay channels remain a separate fixed synthetic dataset.

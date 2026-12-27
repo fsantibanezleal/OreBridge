@@ -10,6 +10,8 @@ export const LIVE_BALANCES = [
     name: { en: 'Concentrate thickener', es: 'Espesador de concentrado' } },
   { asset: 'TTH', unit: 't/h', inputs: ['TTH.feed'], outputs: ['TTH.underflow'],
     name: { en: 'Tailings thickener', es: 'Espesador de relaves' } },
+  { asset: 'FL2', unit: 't/h', inputs: ['FL2.feed'], outputs: ['FL2.concentrate', 'FL2.tailings'],
+    name: { en: 'Cleaner dry solids', es: 'Sólidos secos de limpieza' } },
 ] as const;
 
 export const BALANCE_MAX_SKEW_MS = 5000;
@@ -19,11 +21,11 @@ export type BalanceResult = { state: 'available'; residual: number; times: numbe
 type AlignedResult = { state: 'available'; times: number[]; values: number[] }
   | { state: 'unavailable'; reason: 'missing' | 'invalid' | 'skew' };
 
-function alignedFlows(ids: readonly string[], asset: string, unit: string, records: Observation[], plant: Plant, now: number): AlignedResult {
+function alignedFlows(ids: readonly string[], asset: string, unit: string | readonly string[], records: Observation[], plant: Plant, now: number): AlignedResult {
   const values: number[] = [], times: number[] = [];
   let basis: string | undefined;
   let sequence: number | undefined;
-  for (const id of ids) {
+  for (const [index, id] of ids.entries()) {
     const matches = records.filter(r => r.tag_id === id);
     if (!matches.length) return { state: 'unavailable', reason: 'missing' };
     if (matches.length !== 1) return { state: 'unavailable', reason: 'invalid' };
@@ -34,7 +36,7 @@ function alignedFlows(ids: readonly string[], asset: string, unit: string, recor
     sequence = record.sequence;
     const value = liveValue(record, now, plant);
     const time = Date.parse((record.freshness_basis === 'server' ? record.server_time : record.source_time) ?? '');
-    if (record.asset_id !== asset || record.unit !== unit || value === null || !Number.isFinite(time)) {
+    if (record.asset_id !== asset || record.unit !== (typeof unit === 'string' ? unit : unit[index]) || value === null || !Number.isFinite(time)) {
       return { state: 'unavailable', reason: 'invalid' };
     }
     values.push(value);
@@ -42,6 +44,20 @@ function alignedFlows(ids: readonly string[], asset: string, unit: string, recor
   }
   if (Math.max(...times) - Math.min(...times) > BALANCE_MAX_SKEW_MS) return { state: 'unavailable', reason: 'skew' };
   return { state: 'available', values, times };
+}
+
+/** Instantaneous copper rate ratio. Assays must be dry-solids mass percentages.
+ * This does not account for inventory changes or establish a reconciled recovery.
+ */
+export function flotationCopperRecovery(asset: 'FL1' | 'FL2', records: Observation[], plant: Plant, now: number) {
+  const ids = [`${asset}.feed`, `${asset}.concentrate`, `${asset}.feed_grade`, `${asset}.concentrate_grade`];
+  const aligned = alignedFlows(ids, asset, ['t/h', 't/h', '%', '%'], records, plant, now);
+  if (aligned.state !== 'available') return aligned;
+  const [feed, concentrate, feedGrade, concentrateGrade] = aligned.values;
+  if (feed <= 0 || feedGrade <= 0) return { state: 'unavailable', reason: 'zero-feed' } as const;
+  const percent = 100 * (concentrate / feed) * (concentrateGrade / feedGrade);
+  if (!Number.isFinite(percent) || percent > 100) return { state: 'unavailable', reason: 'outside-range' } as const;
+  return { state: 'available', percent, values: aligned.values, times: aligned.times, ids } as const;
 }
 
 /** Observed underflow/feed mass-rate ratio on a common site-confirmed basis.

@@ -11,6 +11,7 @@ from dataclasses import asdict, dataclass
 from math import isfinite
 
 from .tags import CHANNELS
+from .site_tags import site_tag_catalog
 
 
 @dataclass(frozen=True)
@@ -565,7 +566,7 @@ def reference_plant() -> dict:
     graph = {
         "schema": "orebridge.plant/v1",
         "id": "copper-complex",
-        "revision": "2.2.0",
+        "revision": "2.3.0",
         "provenance": "authored_synthetic",
         "coordinate_unit": "m",
         "assets": assets,
@@ -577,7 +578,7 @@ def reference_plant() -> dict:
             {"tag_id": "CR1.power", "asset_id": "CR1", "label": {"en": "Crusher power", "es": "Potencia del chancador"}, "unit": "kW", "minimum": 0},
             {"tag_id": "CR1.p80", "asset_id": "CR1", "label": {"en": "Crusher product P80", "es": "P80 del producto del chancador"}, "unit": "mm", "minimum": 0}
 
-        ],
+        ] + site_tag_catalog(),
     }
     validate_graph(graph)
     return graph
@@ -625,7 +626,8 @@ def validate_graph(graph: dict) -> None:
     if len({t["tag_id"] for t in tags}) != len(tags):
         raise ValueError("duplicate tag identity")
     for tag in tags:
-        if tag["asset_id"] not in ids or tag["unit"] not in UNITS or not isfinite(tag["minimum"]):
+        if (tag["asset_id"] not in ids or tag["unit"] not in UNITS or not isfinite(tag["minimum"])
+                or ("maximum" in tag and (not isfinite(tag["maximum"]) or tag["maximum"] < tag["minimum"]))):
             raise ValueError("invalid semantic tag binding")
 
 

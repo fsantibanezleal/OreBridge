@@ -51,7 +51,8 @@ export function liveValue(record: Observation, now: number, plant: Plant): numbe
       !Number.isSafeInteger(record.sequence) || record.sequence < 0) return null;
   const age = (now - fresh) / 1000;
   return record.quality === 'good' && typeof record.value === 'number' && Number.isFinite(record.value) &&
-    record.value >= binding.minimum && age >= -2 && age <= 15 ? record.value : null;
+    record.value >= binding.minimum && (binding.maximum === undefined || record.value <= binding.maximum)
+    && age >= -2 && age <= 15 ? record.value : null;
 }
 export function assetReading(plant: Plant, trace: Trace, step: number, method: string, assetId: string, live: Observation[] | null, now: number): { value: number | null; unit: string } | null {
   if (live !== null) {
