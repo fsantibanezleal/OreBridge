@@ -566,7 +566,7 @@ def reference_plant() -> dict:
     graph = {
         "schema": "orebridge.plant/v1",
         "id": "copper-complex",
-        "revision": "2.5.0",
+        "revision": "2.6.0",
         "provenance": "authored_synthetic",
         "coordinate_unit": "m",
         "assets": assets,

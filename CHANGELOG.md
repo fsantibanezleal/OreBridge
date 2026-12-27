@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.113] - 2026-12-27
+
+- Compare site-confirmed equal-mass stockpile assay histories with pinned BedBlend.
+
 ## [0.02.112] - 2026-12-27
 
 - Add a basis-confirmed live Faraday balance for electrowinning.

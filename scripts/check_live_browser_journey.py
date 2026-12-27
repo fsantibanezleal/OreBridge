@@ -42,6 +42,7 @@ async def main():
     ns = await server.register_namespace("urn:orebridge:browser-journey")
     milldem = "--milldem" in sys.argv[1:]
     faraday = "--faraday" in sys.argv[1:]
+    bedblend = "--bedblend" in sys.argv[1:]
     specs = [("FL1.feed", 720.0), ("FL1.concentrate", 18.6), ("FL1.tailings", 701.4),
              ("PWT.in", 420.0), ("PWT.out", 410.0), ("CTH.feed", 20.0), ("CTH.underflow", 18.0)]
     if milldem:
@@ -53,18 +54,24 @@ async def main():
         fixture = json.loads((ROOT / "tests/fixtures/observed_faraday.json").read_text(encoding="utf-8"))
         specs = [("EW1.current", float(fixture["current_a"])), ("EW1.voltage", fixture["voltage_v"]),
                  ("CAT.production", fixture["production_tph"])]
+    if bedblend:
+        specs = [("ROM.stack_grade", 1.0), ("ROM.reclaim_grade", 1.0)]
     nodes, bindings = [], []
     for tag, value in specs:
         node = await server.nodes.objects.add_variable(ua.NodeId(tag, ns), tag, value)
         nodes.append(node)
+        if bedblend:
+            from datetime import timedelta
+            await server.historize_node_data_change(node, period=timedelta(hours=1))
         unit = {"EW1.current": "A", "EW1.voltage": "V", "CAT.production": "t/h",
                 "SAG.speed": "rpm", "SAG.fill": "%", "SAG.power": "kW",
-                "SAG.dry_feed": "t/h"}.get(tag, "m3/h" if tag.startswith("PWT.") else "t/h")
+                "SAG.dry_feed": "t/h", "ROM.stack_grade": "%", "ROM.reclaim_grade": "%"}.get(tag, "m3/h" if tag.startswith("PWT.") else "t/h")
         bindings.append({"tag_id": tag, "asset_id": tag.split(".")[0], "unit": unit,
                          "node_id": node.nodeid.to_string(), "minimum": 0, "freshness_basis": "source"})
     config = GatewayConfig(endpoint=f"opc.tcp://127.0.0.1:{opc_port}", token=TOKEN,
                            bindings=tuple(bindings), origins=(origin,), allow_local_test=True,
-                           milldem_config_path=str(ROOT / "docs/contracts/examples/milldem-geometry.json") if milldem else None)
+                           milldem_config_path=str(ROOT / "docs/contracts/examples/milldem-geometry.json") if milldem else None,
+                           bedblend_config_path=str(ROOT / "docs/contracts/examples/bedblend-site-config.json") if bedblend else None)
     api = uvicorn.Server(uvicorn.Config(create_app(config), log_level="error", lifespan="on"))
     node = "node"
     preview = None if external else await asyncio.create_subprocess_exec(
@@ -76,7 +83,22 @@ async def main():
     api_task = asyncio.create_task(api.serve(sockets=[api_sock]))
     try:
         async with server:
+            if bedblend:
+                from datetime import UTC, datetime, timedelta
+                for i in range(10):
+                    for n, node_ref in enumerate(nodes):
+                        dv = ua.DataValue(ua.Variant(1+i*(.1 if n == 0 else .05), ua.VariantType.Double))
+                        dv.SourceTimestamp = datetime.now(UTC)-timedelta(minutes=10-i)
+                        await node_ref.write_value(dv)
+                    await asyncio.sleep(.1)
+                # A current parcel is also needed for the gateway connection's live snapshot.
+                for n, node_ref in enumerate(nodes):
+                    dv = ua.DataValue(ua.Variant(1+10*(.1 if n == 0 else .05), ua.VariantType.Double))
+                    dv.SourceTimestamp = datetime.now(UTC)
+                    await node_ref.write_value(dv)
             async def publish():
+                if bedblend:
+                    return
                 while True:
                     from datetime import UTC, datetime
                     stamp = datetime.now(UTC)
@@ -105,7 +127,7 @@ async def main():
                 else:
                     raise TimeoutError("Local services did not start")
                 browser = await asyncio.create_subprocess_exec(
-                    node, ("acceptance/check_live_faraday.mjs" if faraday else
+                    node, ("acceptance/check_live_bedblend.mjs" if bedblend else "acceptance/check_live_faraday.mjs" if faraday else
                            "acceptance/check_live_milldem.mjs" if milldem else "acceptance/check_live_journey.mjs"),
                     origin, f"http://127.0.0.1:{api_port}",
                     cwd=ROOT / "frontend", env={**os.environ, "OREBRIDGE_TEST_TOKEN": TOKEN},

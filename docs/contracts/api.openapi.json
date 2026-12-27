@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "OreBridge read-only local gateway",
-    "version": "4.2.0",
+    "version": "4.3.0",
     "description": "Local site adapter and static replay documents; no write or control operations."
   },
   "paths": {
@@ -423,6 +423,35 @@
           }
         }
       }
+    },
+    "/api/models/bedblend/rom": {
+      "get": {
+        "description": "Compare site-confirmed equal-mass parcel assay windows using pinned BedBlend.",
+        "responses": {
+          "200": {
+            "description": "Observed window comparison",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveBedblend"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Not configured"
+          },
+          "422": {
+            "description": "Incomparable histories"
+          },
+          "503": {
+            "description": "Source or engine unavailable"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -695,6 +724,9 @@
       },
       "LiveMilldem": {
         "$ref": "schemas/live-milldem.schema.json"
+      },
+      "LiveBedblend": {
+        "$ref": "schemas/live-bedblend.schema.json"
       }
     }
   }
