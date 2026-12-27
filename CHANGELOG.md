@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.121] - 2026-12-27
+
+- Validate the configured freshness clock consistently in live flotation WLS and Huber admission.
+
 ## [0.02.120] - 2026-12-27
 
 - Inspect individual water transfers on the spatial site plan, with equipment endpoints, reference rates and collision-avoiding illustrative routes.
