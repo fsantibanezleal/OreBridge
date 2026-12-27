@@ -37,3 +37,20 @@ field could model global dependencies but would need a separate causal
 inference contract. The filter may double-count temporal evidence already
 present in FACD probabilities, or miss nonlinear interactions. Either can
 refute the hypothesis. No field validity is inferred.
+
+## Held-out result
+
+Rejected. Transition recall was 0.93896875 and FPR 0.01554542.
+Conditional HMM recall was 0.96925 and FACD recall was 0.966375.
+The paired recall interval against conditional HMM was
+[-0.03528125, -0.025625], and against FACD [-0.03259375, -0.02137422].
+The candidate reduced FPR relative to conditional HMM on this block,
+but failed the required recall comparisons. The HGB recall was 0.8175.
+The measured p95 was 4.70 ms, peak working set 318,029,824 bytes and
+elapsed time 30.69 seconds. Resource bounds passed.
+
+The [raw report](results/discriminative-transition-20261227.json) retains
+768 paired cases per arm, thresholds, hashes and resource evidence.
+The independent verifier recomputed counts and paired intervals. Its
+SHA-256 is `166b30070389c65f7a8181e0b97ecdd1120ddb984b25dcda2c141edd5840529d`.
+The test block is exposed. The candidate remains research-only.
