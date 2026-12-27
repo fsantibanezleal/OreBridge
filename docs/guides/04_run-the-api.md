@@ -39,6 +39,13 @@ or exceeds the 256-condition budget. The gateway exposes no acknowledgement or c
 incomplete list does not establish that the plant has no active alarms. Reconnection loses prior coverage.
 Do not commit site maps.
 
+The canonical optional `CR1.p80` tag uses millimetres. Bind it to an authorized
+product particle-size measurement with the appropriate source unit. The
+ChancaDEM comparison requires explicit confirmation of the same sizing basis
+and product boundary. Its pinned synthetic case is a reference, not a live
+prediction. Existing sites must update the layout graph revision to 2.2.0
+after checking the unchanged asset identities.
+
 For optional site geometry, set `OREBRIDGE_SITE_LAYOUT` to a local file
 conforming to `docs/contracts/schemas/site-layout.schema.json`. Use the
 canonical graph ID and revision and supply every asset once. Coordinates and
