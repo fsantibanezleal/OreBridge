@@ -28,7 +28,7 @@ export function collectSceneEmphasis(assets: ReadonlyMap<string, T.Object3D>): S
     };
     const visit = (object: T.Object3D) => {
       if (object !== root && object.userData.assetId && object.userData.assetId !== id) return;
-      if (object instanceof T.Mesh) {
+      if (object instanceof T.Mesh && !object.userData.renderInstanced) {
         object.material = Array.isArray(object.material) ? object.material.map(isolate) : isolate(object.material);
       }
       for (const child of object.children) visit(child);
