@@ -22,6 +22,15 @@ try {
   assert.equal(await channel.inputValue(), '2');
   assert.ok(await page.locator('.uplot').count() > 0);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  const formulas = await page.locator('annotation[encoding="application/x-tex"]').allTextContents();
+  assert.ok(formulas.some(tex => tex.includes('p_{\\mathrm{patterns}}') && !tex.includes('\\\\')));
+  await page.goto((process.env.OREBRIDGE_BROWSER_URL || 'https://orebridge.fasl-work.com').replace(/\/$/, '') +
+    '/app/?asset=MWT&view=schematic&area=water-balance', {waitUntil: 'networkidle'});
+  await page.getByRole('heading', {name: 'Streams by equipment'}).waitFor();
+  const firstRoute = page.locator('.ob-water-route-details details').first();
+  assert.ok(await firstRoute.locator('li').count() > 0);
+  await firstRoute.locator('button').first().click();
+  await page.waitForURL(url => url.searchParams.get('area') !== 'water-balance');
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({url: page.url(), scenario: 'drift', channel: 2, viewport: '390x800', errors}));
 } finally {

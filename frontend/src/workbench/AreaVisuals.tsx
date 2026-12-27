@@ -795,6 +795,28 @@ function WaterBalanceDiagram({ s, model }: { s: ViewState; model: AreaModel }) {
       })}
     </svg></div>
     <p className="ob-water-note">{lang === 'es' ? 'Transferencias brutas agregadas desde el aporte water_m3_h. No representan cierre de balance ni telemetría de sitio.' : 'Gross transfers aggregated from water_m3_h. They do not establish balance closure or represent site telemetry.'}</p>
+    <div className="ob-water-route-details">
+      <h3>{lang === 'es' ? 'Corrientes por equipo' : 'Streams by equipment'}</h3>
+      <p>{lang === 'es' ? 'Abra una transferencia para inspeccionar las corrientes que aportan agua y navegar a sus equipos.' :
+        'Expand a transfer to inspect its water-bearing streams and navigate to their equipment.'}</p>
+      {[...transfers, ...internalRoutes].map((route, index) => <details key={route.id} open={index === 0 || undefined}>
+        <summary>{label(route.sourceArea)} → {label(route.targetArea)} <strong>{formatValue(route.water_m3_h, lang, 1)} m³/h</strong>
+          <small>{route.streamIds.length} {lang === 'es' ? 'corrientes' : 'streams'}</small></summary>
+        <ul>{route.streamIds.map(id => {
+          const stream = s.plant.streams.find(item => item.id === id);
+          if (!stream) return null;
+          const from = s.plant.assets.find(asset => asset.id === stream.source);
+          const to = s.plant.assets.find(asset => asset.id === stream.target);
+          return <li key={id}><code>{id}</code>
+            <button type="button" onClick={() => s.onScopeChange(route.sourceArea, stream.source)}>
+              {stream.source} · {from?.name[lang] ?? stream.source}</button><span aria-hidden="true">→</span>
+            <button type="button" onClick={() => s.onScopeChange(route.targetArea, stream.target)}>
+              {stream.target} · {to?.name[lang] ?? stream.target}</button>
+            <strong>{formatValue(stream.water_m3_h ?? 0, lang, 1)} m³/h</strong>
+            <span>{streamMaterialLabel(stream.material, lang)}</span></li>;
+        })}</ul>
+      </details>)}
+    </div>
   </section>;
 }
 

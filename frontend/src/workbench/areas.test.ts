@@ -83,6 +83,12 @@ describe('plant area model', () => {
     expect(freshToGrinding?.water_m3_h).toBe(265);
     expect(freshToGrinding?.streamIds).toContain('S30');
     expect(routes.some((route) => route.sourceArea === 'flotation' && route.targetArea === 'thickening-filtration')).toBe(true);
+    const ids = routes.flatMap(route => route.streamIds);
+    const water = typedPlant.streams.filter(stream => (stream.water_m3_h ?? 0) > 0);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect([...ids].sort()).toEqual(water.map(stream => stream.id).sort());
+    expect(routes.reduce((sum, route) => sum + route.water_m3_h, 0))
+      .toBeCloseTo(water.reduce((sum, stream) => sum + (stream.water_m3_h ?? 0), 0));
   });
 
   it('keeps global and water area scopes semantically different', () => {

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.119] - 2026-12-27
+
+- Add equipment-level water transfer inspection and repair joint inference equation rendering.
+
 ## [0.02.118] - 2026-12-27
 
 - Give joint replay controls concise accessible names, responsive layout and explicit unavailable states.
