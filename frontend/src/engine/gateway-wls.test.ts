@@ -17,6 +17,23 @@ const result: LiveReconciliation = { schema: 'orebridge.live-wls/v1', engine: {
   times: [time, time, time], measured: [723, 20, 700], estimates: [722, 21, 701] };
 
 describe('gateway WLS evidence', () => {
+  it('adversarial: keeps cleaner and rougher evidence isolated', () => {
+    const cleaner = rows.map(row => ({ ...row, tag_id: row.tag_id.replace('FL1', 'FL2'), asset_id: 'FL2' }));
+    const evidence = { ...result, tag_ids: ids.map(id => id.replace('FL1', 'FL2')) };
+    expect(admitGatewayWls(evidence, [...rows, ...cleaner], plant, now, 'FL2')).toEqual(evidence);
+    expect(admitGatewayWls(evidence, [...rows, ...cleaner], plant, now)).toBeNull();
+    expect(admitGatewayWls(evidence, rows, plant, now, 'FL2')).toBeNull();
+    const sigma = [10, 2, 3];
+    const local = flotationHuber(cleaner, plant, now, sigma, 'FL2');
+    if (local.state !== 'available') throw new Error('Expected cleaner reference');
+    const huber: LiveHuber = { schema: 'orebridge.live-huber/v1', engine: {
+      id: 'orebridge.reference.robust_reconcile', version: 'test', source_sha256: 'a'.repeat(64) },
+      state: 'available', reason: null, unit: 't/h', tag_ids: evidence.tag_ids, sequence: 42,
+      times: [time, time, time], sigma, delta: 1.5, measured: local.measured,
+      estimates: local.estimates, scores: local.scores, iterations: local.iterations, converged: local.converged };
+    expect(admitGatewayHuber(huber, sigma, cleaner, plant, now, 'FL2')).toEqual(huber);
+    expect(admitGatewayHuber(huber, sigma, cleaner, plant, now)).toBeNull();
+  });
   it('admits a matching execution and rejects stale, mismatched or altered evidence', () => {
     expect(admitGatewayWls(result, rows, plant, now)).toEqual(result);
     for (const changed of [{ sequence: 41 }, { measured: [724, 20, 700] }, { times: [time, time, 'bad'] },

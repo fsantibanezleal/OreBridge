@@ -492,7 +492,9 @@ def main():
                 "parameters": [{"name": "analysis", "in": "query", "required": False,
                                 "schema": {"type": "string", "enum": ["flotation"]}},
                                {"name": "sigma", "in": "query", "required": False,
-                                "schema": {"type": "string", "description": "Three comma-separated absolute uncertainties in t/h"}}],
+                                "schema": {"type": "string", "description": "Three comma-separated absolute uncertainties in t/h"}},
+                               {"name": "cleaner_sigma", "in": "query", "required": False,
+                                "schema": {"type": "string", "description": "Cleaner absolute uncertainties in t/h"}}],
                 "responses": {
                     "200": {
                         "description": "Authenticated read-only observation snapshot",
@@ -506,6 +508,8 @@ def main():
                                         "records": arr({"$ref": "#/components/schemas/Observation"}),
                                         "analysis": {"$ref": "#/components/schemas/LiveReconciliation"},
                                         "huber": {"$ref": "#/components/schemas/LiveHuber"},
+                                        "cleaner_analysis": {"$ref": "#/components/schemas/LiveReconciliation"},
+                                        "cleaner_huber": {"$ref": "#/components/schemas/LiveHuber"},
                                     }, required=["schema", "source", "graph_revision", "records"]
                                 )
                             }
@@ -522,7 +526,7 @@ def main():
             "openapi": "3.1.0",
             "info": {
                 "title": "OreBridge read-only local gateway",
-                "version": "4.0.0",
+                "version": "4.4.0",
                 "description": "Local site adapter and static replay documents; no write or control operations.",
             },
             "paths": paths,

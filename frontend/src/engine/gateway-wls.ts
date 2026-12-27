@@ -1,10 +1,11 @@
 import type { LiveHuber, LiveReconciliation, Observation, Plant } from '../lib/contract.types';
 import { flotationHuber, flotationReconciliation } from './live-balance';
 
-const TAGS = ['FL1.feed', 'FL1.concentrate', 'FL1.tailings'];
+const tags = (asset: 'FL1' | 'FL2') => [`${asset}.feed`, `${asset}.concentrate`, `${asset}.tailings`];
 
 /** Admit server evidence only when it belongs to the currently usable snapshot. */
-export function admitGatewayWls(value: unknown, records: Observation[], plant: Plant, now: number): LiveReconciliation | null {
+export function admitGatewayWls(value: unknown, records: Observation[], plant: Plant, now: number, asset: 'FL1' | 'FL2' = 'FL1'): LiveReconciliation | null {
+  const TAGS = tags(asset);
   if (!value || typeof value !== 'object') return null;
   const a = value as LiveReconciliation;
   if (a.schema !== 'orebridge.live-wls/v1' || !a.engine ||
@@ -19,7 +20,7 @@ export function admitGatewayWls(value: unknown, records: Observation[], plant: P
   }
   if (a.state !== 'available' || a.reason !== null || !Number.isSafeInteger(a.sequence) ||
       a.times.length !== 3 || a.measured.length !== 3 || a.estimates.length !== 3) return null;
-  const local = flotationReconciliation(records, plant, now);
+  const local = flotationReconciliation(records, plant, now, asset);
   if (local.state !== 'available') return null;
   for (let i = 0; i < TAGS.length; i++) {
     const row = records.find(r => r.tag_id === TAGS[i]);
@@ -31,7 +32,8 @@ export function admitGatewayWls(value: unknown, records: Observation[], plant: P
   return a;
 }
 
-export function admitGatewayHuber(value: unknown, sigma: readonly number[], records: Observation[], plant: Plant, now: number): LiveHuber | null {
+export function admitGatewayHuber(value: unknown, sigma: readonly number[], records: Observation[], plant: Plant, now: number, asset: 'FL1' | 'FL2' = 'FL1'): LiveHuber | null {
+  const TAGS = tags(asset);
   if (!value || typeof value !== 'object' || sigma.length !== 3 ||
       sigma.some(v => !Number.isFinite(v) || v < 1e-6 || v > 1e6)) return null;
   const a = value as LiveHuber;
@@ -49,7 +51,7 @@ export function admitGatewayHuber(value: unknown, sigma: readonly number[], reco
   }
   if (a.state !== 'available' || a.reason !== null || !a.converged || !Number.isSafeInteger(a.sequence) || a.iterations < 1 ||
       a.times.length !== 3 || a.measured.length !== 3 || a.estimates.length !== 3 || a.scores.length !== 3) return null;
-  const local = flotationHuber(records, plant, now, sigma);
+  const local = flotationHuber(records, plant, now, sigma, asset);
   if (local.state !== 'available') return null;
   for (let i = 0; i < 3; i++) {
     const row = records.find(r => r.tag_id === TAGS[i]);

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.115] - 2026-12-27
+
+- Execute and inspect separate cleaner flotation WLS and Huber balances on the same read-only snapshot.
+
 ## [0.02.114] - 2026-12-27
 
 - Route global overview transfers around selectable area content and separate their labels.

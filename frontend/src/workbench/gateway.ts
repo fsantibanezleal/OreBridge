@@ -57,6 +57,8 @@ type SnapshotEnvelope = {
   records: Observation[];
   analysis?: LiveReconciliation;
   huber?: LiveHuber;
+  cleaner_analysis?: LiveReconciliation;
+  cleaner_huber?: LiveHuber;
 };
 
 function isEnvelope(value: unknown): value is SnapshotEnvelope {
@@ -70,7 +72,7 @@ function isEnvelope(value: unknown): value is SnapshotEnvelope {
 
 type GatewayRequest = {
   url: string; token: string; graphRevision: string; signal?: AbortSignal;
-  timeoutMs?: number; fetcher?: typeof fetch; includeAnalysis?: boolean; huberSigma?: readonly number[];
+  timeoutMs?: number; fetcher?: typeof fetch; includeAnalysis?: boolean; huberSigma?: readonly number[]; cleanerSigma?: readonly number[];
 };
 
 function gatewayEndpoint(url: string) {
@@ -251,7 +253,7 @@ export async function readGatewaySnapshot({
   timeoutMs = GATEWAY_REQUEST_TIMEOUT_MS,
   fetcher = fetch,
   includeAnalysis = true,
-  huberSigma,
+  huberSigma, cleanerSigma,
 }: GatewayRequest): Promise<SnapshotEnvelope> {
   gatewayEndpoint(url);
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error('Invalid gateway request timeout');
@@ -268,10 +270,12 @@ export async function readGatewaySnapshot({
     if (huberSigma && (huberSigma.length !== 3 || huberSigma.some(v => !Number.isFinite(v) || v < 1e-6 || v > 1e6))) {
       throw new Error('Invalid Huber uncertainty');
     }
+    if (cleanerSigma && (cleanerSigma.length !== 3 || cleanerSigma.some(v => !Number.isFinite(v) || v < 1e-6 || v > 1e6))) throw new Error('Invalid cleaner uncertainty');
     const query = new URLSearchParams();
     if (includeAnalysis) {
       query.set('analysis', 'flotation');
       if (huberSigma) query.set('sigma', huberSigma.join(','));
+      if (cleanerSigma) query.set('cleaner_sigma', cleanerSigma.join(','));
     }
     const response = await fetcher(`${url.replace(/\/$/, '')}/api/observations${query.size ? `?${query}` : ''}`, {
       headers: { Authorization: `Bearer ${token}` },

@@ -131,10 +131,10 @@ export function liveBalance(def: typeof LIVE_BALANCES[number], records: Observat
 }
 
 /** Dry concentrate mass / dry feed mass. Assays are needed for metal recovery. */
-export function flotationMassPull(records: Observation[], plant: Plant, now: number):
+export function flotationMassPull(records: Observation[], plant: Plant, now: number, asset: 'FL1' | 'FL2' = 'FL1'):
   | { state: 'available'; percent: number; times: number[]; values: number[] }
   | { state: 'unavailable'; reason: 'missing' | 'invalid' | 'skew' | 'zero-feed' | 'outside-range' } {
-  const aligned = alignedFlows(['FL1.feed', 'FL1.concentrate'], 'FL1', 't/h', records, plant, now);
+  const aligned = alignedFlows([`${asset}.feed`, `${asset}.concentrate`], asset, 't/h', records, plant, now);
   if (aligned.state !== 'available') return aligned;
   const [feed, concentrate] = aligned.values;
   if (feed <= 0) return { state: 'unavailable', reason: 'zero-feed' };
@@ -147,10 +147,10 @@ export function flotationMassPull(records: Observation[], plant: Plant, now: num
  * This steady-state reference assumes equal absolute uncertainty for the three
  * dry-solids flows. Reject negative estimates instead of clipping them.
  */
-export function flotationReconciliation(records: Observation[], plant: Plant, now: number):
+export function flotationReconciliation(records: Observation[], plant: Plant, now: number, asset: 'FL1' | 'FL2' = 'FL1'):
   | { state: 'available'; estimates: number[]; measured: number[]; residual: number; times: number[] }
   | { state: 'unavailable'; reason: 'missing' | 'invalid' | 'skew' | 'outside-domain' } {
-  const balance = liveBalance(LIVE_BALANCES[0], records, plant, now);
+  const balance = liveBalance(LIVE_BALANCES[asset === 'FL1' ? 0 : 4], records, plant, now);
   if (balance.state !== 'available') return balance;
   const correction = balance.residual / 3;
   const [feed, concentrate, tailings] = balance.values;
@@ -161,14 +161,14 @@ export function flotationReconciliation(records: Observation[], plant: Plant, no
   return { state: 'available', estimates, measured: balance.values, residual: balance.residual, times: balance.times };
 }
 
-/** Huber IRLS for FL1, matching the all-valid, no-engine Python TASC branch. */
-export function flotationHuber(records: Observation[], plant: Plant, now: number, sigma: readonly number[])
+/** Huber IRLS for either flotation bank, matching the Python reconciliation. */
+export function flotationHuber(records: Observation[], plant: Plant, now: number, sigma: readonly number[], asset: 'FL1' | 'FL2' = 'FL1')
   : { state: 'available'; estimates: number[]; measured: number[]; scores: number[]; times: number[]; iterations: number; converged: boolean }
   | { state: 'unavailable'; reason: 'missing' | 'invalid' | 'skew' | 'outside-domain' | 'uncertainty' | 'solver-unavailable' } {
   if (sigma.length !== 3 || sigma.some(v => !Number.isFinite(v) || v < 1e-6 || v > 1e6)) {
     return { state: 'unavailable', reason: 'uncertainty' };
   }
-  const balance = liveBalance(LIVE_BALANCES[0], records, plant, now);
+  const balance = liveBalance(LIVE_BALANCES[asset === 'FL1' ? 0 : 4], records, plant, now);
   if (balance.state !== 'available') return balance;
   const measured = balance.values;
   const signs = [1, -1, -1];
