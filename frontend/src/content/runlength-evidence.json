@@ -1,0 +1,37 @@
+{
+  "report": "https://github.com/fsantibanezleal/OreBridge/blob/2c315b492aac1fd609561a24e124c24de3826bab/docs/research/results/runlength-evidence-20261227.json",
+  "sha256": "c102c9212cc5fb688303b176b4298b230f368851b822edc06bbb1e7ad2a11b9e",
+  "accepted": false,
+  "cases": 768,
+  "rows": [
+    {
+      "id": "runlength",
+      "recall": 0.9693125,
+      "fpr": 0.02113581492260881,
+      "eventF1": 0.6363827549947424
+    },
+    {
+      "id": "conditional",
+      "recall": 0.96990625,
+      "fpr": 0.021398333112845613,
+      "eventF1": 0.6302790503956684
+    },
+    {
+      "id": "facd",
+      "recall": 0.9495625,
+      "fpr": 0.02352431703929091,
+      "eventF1": 0.5853175781327317
+    },
+    {
+      "id": "hgb",
+      "recall": 0.85825,
+      "fpr": 0.018281187987829076,
+      "eventF1": 0.7253639124515656
+    }
+  ],
+  "recallCI": [
+    -0.0013437499999999797,
+    0.00015624999999996891
+  ],
+  "p95": 22.09693499826244
+}

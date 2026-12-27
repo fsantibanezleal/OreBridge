@@ -8,6 +8,7 @@ import temporal from '../content/temporal-detector-evidence.json';
 import transition from '../content/discriminative-transition.json';
 import peer from '../content/aligned-peer-change.json';
 import structured from '../content/structured-innovation.json';
+import runlength from '../content/runlength-evidence.json';
 import tree from '../content/tree-coupled-faults.json';
 
 export function StateFilterEvidence() {
@@ -50,6 +51,21 @@ export function StateFilterEvidence() {
         <td>{percent(row.fpr)}</td><td>{format(row.eventF1, { decimals: 3 })}</td></tr>)}</tbody></table>
     <p>p95 · {format(stacked.p95, { decimals: 2 })} ms · {t('Paired recall difference', 'Diferencia pareada de sensibilidad')} · [{stacked.independentCI.map(v => format(v, { decimals: 5 })).join(' / ')}]</p>
     <p><a href={stacked.report}>{t('Stack per-case report', 'Informe del ensamblado por escenario')}</a> · SHA-256 <code>{stacked.sha256}</code></p>
+    <section>
+      <h3>{t('Run-length evidence experiment', 'Experimento de duración de segmento')}</h3>
+      <P en="A bounded Bayesian run-length model tracked changes in score distributions. The candidate failed paired recall, false-positive and latency limits. It remains research-only."
+        es="Un modelo bayesiano acotado de duración siguió cambios en la distribución de puntajes. El candidato falló los límites de sensibilidad pareada, falsos positivos y latencia. Sigue siendo solo investigación." />
+      <p>{t(`${runlength.cases} paired scenarios per arm`, `${runlength.cases} escenarios pareados por método`)}</p>
+      <table className="caos-table"><thead><tr><th>{t('Method', 'Método')}</th><th>{t('Recall', 'Sensibilidad')}</th>
+        <th>FPR</th><th>F1 {t('event', 'evento')}</th></tr></thead>
+        <tbody>{runlength.rows.map(row => <tr key={row.id}>
+          <td>{row.id === 'runlength' ? t('Run-length evidence', 'Evidencia de duración') : labels[row.id]}</td>
+          <td>{percent(row.recall)}</td><td>{percent(row.fpr)}</td><td>{format(row.eventF1, { decimals: 3 })}</td>
+        </tr>)}</tbody></table>
+      <p>p95 · {format(runlength.p95, { decimals: 2 })} ms · {t('Paired 95% recall difference vs conditional HMM', 'Diferencia pareada de sensibilidad al 95 % frente al HMM condicional')}
+        {' '}· [{runlength.recallCI.map(v => format(v, { decimals: 5 })).join(' / ')}]</p>
+      <p><a href={runlength.report}>{t('Per-case report', 'Informe por escenario')}</a> · SHA-256 <code>{runlength.sha256}</code></p>
+    </section>
     <section>
       <h3>{t('Structured innovation experiment', 'Experimento de innovación estructurada')}</h3>
       <P en="A healthy-trained transition model projects causal sensor-offset signatures. The candidate failed the paired recall comparison against conditional HMM despite meeting the resource limit. It remains research-only."

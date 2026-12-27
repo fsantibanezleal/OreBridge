@@ -10,6 +10,7 @@ import temporal from '../content/temporal-detector-evidence.json';
 import transition from '../content/discriminative-transition.json';
 import peer from '../content/aligned-peer-change.json';
 import structured from '../content/structured-innovation.json';
+import runlength from '../content/runlength-evidence.json';
 import tree from '../content/tree-coupled-faults.json';
 import { StateFilterEvidence } from './StateFilterEvidence';
 
@@ -32,6 +33,9 @@ describe('fault-state evidence', () => {
     expect(html).toContain('Discriminative transition experiment');
     expect(html).toContain(transition.report);
     expect(html).toContain(transition.sha256);
+    expect(html).toContain('Run-length evidence experiment');
+    expect(html).toContain(runlength.report);
+    expect(html).toContain(runlength.sha256);
     expect(html).toContain('Structured innovation experiment');
     expect(html).toContain(structured.report);
     expect(html).toContain(structured.sha256);
