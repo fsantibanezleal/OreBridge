@@ -1,0 +1,22 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"joint-runtime-replay.schema.json",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["schema","provenance","cases"],
+  "properties":{
+    "schema":{"const":"orebridge.joint-replay/v1"},
+    "provenance":{"const":"authored_synthetic_only"},
+    "cases":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,
+      "required":["family","seed","observed","valid","fault","scores"],
+      "properties":{
+        "family":{"type":"string","minLength":1},"seed":{"type":"integer"},
+        "observed":{"$ref":"#/$defs/numbers"},"scores":{"$ref":"#/$defs/numbers"},
+        "valid":{"$ref":"#/$defs/mask"},"fault":{"$ref":"#/$defs/mask"}
+      }}}
+  },
+  "$defs":{
+    "numbers":{"type":"array","minItems":1,"items":{"type":"array","minItems":16,"maxItems":16,"items":{"type":["number","null"]}}},
+    "mask":{"type":"array","minItems":1,"items":{"type":"array","minItems":16,"maxItems":16,"items":{"type":"boolean"}}}
+  }
+}
