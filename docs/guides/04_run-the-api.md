@@ -104,7 +104,7 @@ The graph contains optional site-bindable variables for every asset. Enumerate t
 
 ## On-demand SAG MillDEM
 
-Install the pinned `milldem==0.3.1` dependency from `data-pipeline/requirements.txt`.
+The gateway requirements include the pinned `milldem==0.3.1` dependency.
 An operator may set `OREBRIDGE_MILLDEM_CONFIG` to a local JSON file with
 `diameter_m` (inside-liner diameter), `ball_diameter_m`, `length_m`,
 `n_lifters`, `lifter_height_m` and `rho_ball` in SI units. The example
@@ -132,3 +132,5 @@ and regime are uncalibrated simulated quantities. They are not measured
 plant power or a validated prediction. The response includes the input
 snapshot, geometry, timestamps and source and input hashes. The simulation
 does not run on each polling cycle.
+
+For observed specific energy, map drive power in kW and dry-solids feed in t/h for CR2, SAG, BAL or RGM. SAG uses `SAG.dry_feed` for the equipment boundary. The inspector requires explicit confirmation that the two readings share the same equipment boundary and that feed is dry mass. It refuses unaligned, stale or zero-feed readings. The displayed ratio is instantaneous kWh/t.

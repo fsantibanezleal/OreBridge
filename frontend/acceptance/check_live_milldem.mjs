@@ -19,6 +19,10 @@ try {
   await page.getByText('Read-only plant source',{exact:true}).waitFor({timeout:15000});
   await page.getByRole('tab',{name:'Areas',exact:true}).click();
   await page.getByLabel('Equipment',{exact:true}).selectOption('SAG');
+  const energy = page.getByRole('region',{name:'Observed specific energy'});
+  await energy.getByText('Confirm the measurement basis to calculate.').waitFor();
+  await energy.getByRole('checkbox').check();
+  await energy.getByText('4 kWh/t',{exact:true}).waitFor();
   const panel = page.getByRole('region',{name:'Live MillDEM simulation'});
   await panel.getByRole('button',{name:'Run MillDEM on snapshot'}).click();
   await panel.getByText('Simulation snapshot',{exact:true}).waitFor({timeout:125000});

@@ -45,12 +45,14 @@ async def main():
              ("PWT.in", 420.0), ("PWT.out", 410.0), ("CTH.feed", 20.0), ("CTH.underflow", 18.0)]
     if milldem:
         import math
-        specs = [("SAG.speed", .75 * 42.3 / math.sqrt(2.7)), ("SAG.fill", 30.0)]
+        specs = [("SAG.speed", .75 * 42.3 / math.sqrt(2.7)), ("SAG.fill", 30.0),
+                 ("SAG.power", 2400.0), ("SAG.dry_feed", 600.0)]
     nodes, bindings = [], []
     for tag, value in specs:
         node = await server.nodes.objects.add_variable(ua.NodeId(tag, ns), tag, value)
         nodes.append(node)
-        unit = {"SAG.speed": "rpm", "SAG.fill": "%"}.get(tag, "m3/h" if tag.startswith("PWT.") else "t/h")
+        unit = {"SAG.speed": "rpm", "SAG.fill": "%", "SAG.power": "kW",
+                "SAG.dry_feed": "t/h"}.get(tag, "m3/h" if tag.startswith("PWT.") else "t/h")
         bindings.append({"tag_id": tag, "asset_id": tag.split(".")[0], "unit": unit,
                          "node_id": node.nodeid.to_string(), "minimum": 0, "freshness_basis": "source"})
     config = GatewayConfig(endpoint=f"opc.tcp://127.0.0.1:{opc_port}", token=TOKEN,

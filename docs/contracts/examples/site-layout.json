@@ -1,7 +1,7 @@
 {
   "schema": "orebridge.site-layout/v1",
   "graph_id": "copper-complex",
-  "graph_revision": "2.4.0",
+  "graph_revision": "2.5.0",
   "site_label": "Synthetic commissioning example",
   "provenance": "operator_supplied_unverified",
   "assets": [

@@ -3,7 +3,7 @@ import graph from '../../../data/derived/plant.json';
 import wlsReference from '../../../tests/fixtures/live_wls.json';
 import huberReference from '../../../tests/fixtures/live_huber.json';
 import type { Observation, Plant } from '../lib/contract.types';
-import { LIVE_BALANCES, flotationCopperRecovery, flotationHuber, flotationMassPull, flotationReconciliation, liveBalance, thickenerFlowRatio, waterBoundaryVolume } from './live-balance';
+import { LIVE_BALANCES, flotationCopperRecovery, flotationHuber, flotationMassPull, flotationReconciliation, liveBalance, observedSpecificEnergy, SPECIFIC_ENERGY_ASSETS, specificEnergyFeedTag, thickenerFlowRatio, waterBoundaryVolume } from './live-balance';
 
 const plant = graph as Plant;
 const now = Date.parse('2026-12-16T12:00:00Z');
@@ -14,6 +14,27 @@ const observation = (tag_id: string, value: number): Observation => {
     source_time: time, server_time: time, receipt_time: time, freshness_basis: 'server' };
 };
 const solids = [observation('FL1.feed', 720), observation('FL1.concentrate', 20), observation('FL1.tailings', 700)];
+
+describe('observed drive specific energy', () => {
+  it('calculates kWh per dry tonne for each supported equipment boundary', () => {
+    for (const asset of SPECIFIC_ENERGY_ASSETS) {
+      const rows = [observation(`${asset}.power`, 2400), observation(specificEnergyFeedTag(asset), 600)];
+      expect(observedSpecificEnergy(asset, rows, plant, now, false)).toEqual({ state: 'unavailable', reason: 'basis' });
+      expect(observedSpecificEnergy(asset, rows, plant, now, true))
+        .toMatchObject({ state: 'available', kwhPerTonne: 4, powerKw: 2400, feedTph: 600 });
+    }
+  });
+  it('adversarial: refuses unconfirmed, stale, skewed, mismatched and zero-feed energy inputs', () => {
+    const rows = [observation('SAG.power', 2400), observation('SAG.dry_feed', 600)];
+    for (const bad of [
+      rows.slice(0, 1), [...rows, rows[0]], [rows[0], { ...rows[1], unit: 'm3/h' }],
+      [rows[0], { ...rows[1], sequence: 2 }], [rows[0], { ...rows[1], quality: 'bad' as const }],
+      [rows[0], { ...rows[1], value: 0 }],
+      [rows[0], { ...rows[1], server_time: new Date(now - 6000).toISOString() }],
+    ]) expect(observedSpecificEnergy('SAG', bad, plant, now, true).state).toBe('unavailable');
+    expect(observedSpecificEnergy('SAG', rows, plant, now + 16000, true).state).toBe('unavailable');
+  });
+});
 
 describe('observed copper rate ratio', () => {
   it('uses aligned dry-solids rates and copper mass assays for each bank', () => {
