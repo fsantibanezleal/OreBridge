@@ -48,3 +48,19 @@ missing-data submatrix handling. A static residual omits the transition
 signature. GPU transfers and model startup are unjustified at 16 channels
 without measured end-to-end benefit. Common-mode faults, model mismatch,
 and non-additive faults can invalidate the signature.
+
+## Held-out result
+
+Rejected. Structured innovation achieved recall 0.96596875 and FPR
+0.01505035. Conditional HMM achieved recall 0.96690625 and FPR 0.01548444.
+The paired recall interval was [-0.00153125, -0.000375], failing the
+required positive lower bound. The candidate passed recall comparisons with
+FACD and HGB and the FPR and resource limits. Scenario p95 was 8.12 ms,
+peak working set 278220800 bytes and elapsed time 25.01 seconds.
+
+The independent count and interval verifier checked 768 paired scenarios
+per arm in the [raw report](results/structured-innovation-20261227.json).
+The report SHA-256 is
+`a73cc48ea0816bdf3d0fe4fc1f5d716253e4d73407a8b32814af2c3a8989e096`.
+The test block is now exposed. Do not tune against it or deploy this
+candidate as an accepted detector. R-B1 remains open.
