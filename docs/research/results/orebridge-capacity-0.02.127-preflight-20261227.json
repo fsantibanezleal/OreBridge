@@ -1,0 +1,44 @@
+{
+  "schema": "orebridge.capacity-screen/v4",
+  "source": "isolated tiled copies of authored process modules, with partial final module; internal streams and tags preserved",
+  "scopeBoundary": "Scoped area navigation uses the authored area membership; replicated modules are measured in the global scene.",
+  "app_url": "https://orebridge.fasl-work.com",
+  "buildCommit": "b46a66008d3749546ce3a0dcf64eebcf14a48280",
+  "harnessSha256": "4b4f5dd5dc4712a4f0927c3ea67626ec8b7d5cac96a2de3eaa6f8b78b65074ef",
+  "workloadSha256": "606c9710ab88c680a5c4d9c3aa4b947e6042ed5b82de95ca54303f34335c8a7d",
+  "sourceGraphSha256": "89640260fbe107978b92405c9479abfc59198c2848d7b66bf6643390ad97c001",
+  "startedAtUtc": "2026-12-27T23:30:36.760Z",
+  "platform": "win32-x64",
+  "host": {
+    "osVersion": "Windows 11 Pro",
+    "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+    "logicalCpus": 32,
+    "physicalMemoryBytes": 51250061312
+  },
+  "browser": null,
+  "browserChannel": "chrome",
+  "forceHighPerformanceGpu": false,
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "update_rate": "paused reference replay; no site connector or network telemetry",
+  "runStatus": "refused-host-load",
+  "hostCpuLoad": {
+    "accounting": "estimated external/background CPU = total host CPU minus Chrome process-family CPU and Node harness CPU",
+    "maxPercent": 20,
+    "sampleWindowMs": 1000,
+    "preflightPercent": 42.53,
+    "preflightTotalHostPercent": 42.53,
+    "preflightHarnessProcessPercent": 0,
+    "samplesPercent": [],
+    "samples": [],
+    "maximumObservedPercent": 42.53,
+    "maximumTotalHostPercent": 42.53,
+    "maximumBrowserProcessPercent": null,
+    "maximumHarnessProcessPercent": null,
+    "measurementError": null,
+    "passed": false
+  },
+  "scales": []
+}
