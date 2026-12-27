@@ -24,6 +24,7 @@ SITE_TAGS = {
     "BIN": [("inventory", "Mill feed bin inventory", "Inventario de tolva de molienda", "t")],
     "SAG": [("power", "SAG drive power", "Potencia del molino SAG", "kW"),
             ("speed", "SAG rotational speed", "Velocidad de giro SAG", "rpm"),
+              ("fill", "SAG charge solid-area filling", "Llenado de área sólida de carga SAG", "%"),
             ("p80", "SAG product P80", "P80 del producto SAG", "mm")],
     "BAL": [("feed", "Ball mill feed", "Alimentación al molino de bolas", "t/h"),
             ("power", "Ball mill drive power", "Potencia del molino de bolas", "kW"),

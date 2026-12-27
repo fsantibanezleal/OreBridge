@@ -33,6 +33,7 @@ class GatewayConfig:
     alarm_sources: tuple[dict, ...] = ()
     site_layout_path: str | None = None
     configuration_invalid: bool = False
+    milldem_config_path: str | None = None
 
     @classmethod
     def from_env(cls):
@@ -71,6 +72,7 @@ class GatewayConfig:
             alarm_sources=alarms,
             site_layout_path=os.environ.get("OREBRIDGE_SITE_LAYOUT"),
             configuration_invalid=invalid,
+            milldem_config_path=os.environ.get("OREBRIDGE_MILLDEM_CONFIG"),
         )
 
     def load_layout(self, graph):
