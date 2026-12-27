@@ -4,6 +4,7 @@ import type { ViewState } from './views';
 import { assetState, evidenceStep, formatValue, liveValue, refusalLabel, snapshotValue } from './model';
 import { streamMaterialLabel } from './stream-material';
 import { AlarmPanel } from './AlarmPanel';
+import { CrusherContactPlot } from './CrusherContactPlot';
 
 const SIGNAL_SLOTS: Record<string, { en: string[]; es: string[] }> = {
   PIT: { en: ['Ore production / loading rate', 'Ore grade and hardness'], es: ['Producción / tasa de carguío', 'Ley y dureza del mineral'] },
@@ -114,7 +115,19 @@ export function AssetInspector({ s, assetId = s.selected, focus = false }: { s: 
       {relatedStreams.length ? <div className="ob-inspector-streams">{relatedStreams.map((stream) => <div key={stream.id} className={stream.source === asset.id ? 'outgoing' : 'incoming'}><span>{stream.source === asset.id ? 'OUT' : 'IN'}</span><strong>{stream.source === asset.id ? stream.target : stream.source} · {streamMaterialLabel(stream.material, lang)}</strong><b>{formatValue(stream.nominal, lang, 1)} <small>{stream.unit}</small></b><em>{lang === 'es' ? 'Tasa de referencia' : 'Reference rate'}{stream.water_m3_h > 0 ? ` · ${formatValue(stream.water_m3_h, lang, 1)} m³/h ${lang === 'es' ? 'aporte de agua' : 'water contribution'}` : ''}</em></div>)}</div> : <p className="ob-inspector-empty">{lang === 'es' ? 'No hay corrientes enlazadas en el grafo.' : 'No streams are linked in the graph.'}</p>}
     </section>
 
-    <section className="ob-inspector-section"><h3>{lang === 'es' ? 'Evidencia CAOS vinculada' : 'Linked CAOS evidence'} <small>{linkedEngines.length}</small></h3>{linkedEngines.length ? linkedEngines.map((record) => <article className="ob-inspector-engine" key={record.id}><strong>{record.id}</strong><span>{record.version} · {lang === 'es' && record.provenance_es ? record.provenance_es : record.provenance}</span>{record.metrics.map((metric, index) => <small key={`${record.id}-${metric.path ?? metric.label}-${index}`}>{lang === 'es' && metric.label_es ? metric.label_es : metric.label}: {formatValue(metric.value, lang)} {metric.unit}</small>)}<a href={record.source_url} target="_blank" rel="noreferrer">{lang === 'es' ? 'Abrir fuente' : 'Open source'}</a></article>) : <p className="ob-inspector-empty">{lang === 'es' ? 'No hay artefactos CAOS vinculados directamente a este equipo.' : 'No CAOS artifacts are directly linked to this equipment.'}</p>}</section>
+    <section className="ob-inspector-section">
+      <h3>{lang === 'es' ? 'Evidencia CAOS vinculada' : 'Linked CAOS evidence'} <small>{linkedEngines.length}</small></h3>
+      {linkedEngines.length ? linkedEngines.map(record => <article className="ob-inspector-engine" key={record.id}>
+        <strong>{record.id}</strong>
+        <span>{record.version} · {lang === 'es' && record.provenance_es ? record.provenance_es : record.provenance}</span>
+        {record.metrics.filter(metric => !metric.path?.startsWith('contact_sweep.')).map((metric, index) =>
+          <small key={`${record.id}-${metric.path ?? metric.label}-${index}`}>
+            {lang === 'es' && metric.label_es ? metric.label_es : metric.label}: {formatValue(metric.value, lang)} {metric.unit}
+          </small>)}
+        {record.id === 'crushdem' && <CrusherContactPlot record={record} />}
+        <a href={record.source_url} target="_blank" rel="noreferrer">{lang === 'es' ? 'Abrir fuente' : 'Open source'}</a>
+      </article>) : <p className="ob-inspector-empty">{lang === 'es' ? 'No hay artefactos CAOS vinculados directamente a este equipo.' : 'No CAOS artifacts are directly linked to this equipment.'}</p>}
+    </section>
     <footer>{s.live === null ? (lang === 'es' ? 'El replay y las tasas de referencia son datos sintéticos; no son mediciones de la planta.' : 'Replay and reference rates are synthetic data; they are not plant measurements.') : (lang === 'es' ? 'Fuente de solo lectura. Calidad, unidad y antigüedad se validan por observación.' : 'Read-only source. Quality, unit and freshness are validated per observation.')}</footer>
   </aside>;
 }

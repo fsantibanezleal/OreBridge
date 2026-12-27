@@ -14,7 +14,11 @@ describe('equipment inspector evidence', () => {
     const reference = state.engines.records.find(r => r.id === 'crushdem')!;
     expect(html).toContain(reference.provenance);
     expect(html).toContain(reference.source_url);
-    for (const metric of reference.metrics) expect(html).toContain(metric.label);
+    for (const metric of reference.metrics.filter(m => !m.path?.startsWith('contact_sweep.'))) {
+      expect(html).toContain(metric.label);
+    }
+    expect(html).toContain('Normal contact');
+    expect(html).toContain('Select an engine run');
   });
   it('shows every linked output and the declared freshness clock', () => {
     const now = Date.parse('2026-12-16T12:00:00Z');

@@ -1,0 +1,22 @@
+.ob-contact-plot {
+  display: grid;
+  gap: .45rem;
+  min-width: 0;
+  padding: .65rem;
+  border: 1px solid var(--color-border);
+  border-radius: .5rem;
+}
+.ob-contact-plot h4, .ob-contact-plot p { margin: 0; }
+.ob-contact-plot h4 { font-size: .8rem; }
+.ob-contact-plot p, .ob-contact-plot label { font-size: .68rem; line-height: 1.45; }
+.ob-contact-plot p { color: var(--color-fg-subtle); }
+.ob-contact-plot svg { width: 100%; max-width: 25rem; overflow: visible; }
+.ob-contact-plot svg text { fill: currentColor; font-size: 9px; }
+.ob-contact-grid { stroke: var(--color-border); stroke-width: 1; }
+.ob-contact-ideal { stroke: currentColor; opacity: .5; stroke-dasharray: 4 3; fill: none; }
+.ob-contact-line { stroke: #168b9a; stroke-width: 2; fill: none; }
+.ob-contact-dot { fill: #168b9a; }
+.ob-contact-active { fill: #168b9a; stroke: currentColor; stroke-width: 1.5; }
+.ob-contact-plot label { display: grid; gap: .25rem; }
+.ob-contact-plot input { width: 100%; accent-color: #168b9a; }
+.ob-contact-plot output { font: 600 .72rem var(--font-mono, monospace); overflow-wrap: anywhere; }

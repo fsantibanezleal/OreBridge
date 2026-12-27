@@ -106,6 +106,7 @@ def execute_crushdem_reference() -> dict:
     version = _version("crushdem")
     start = time.perf_counter()
     contact = crushdem_contact_check()
+    sweep = [(e, crushdem_contact_check(e) if e != .5 else contact) for e in (.2, .35, .5, .7, .9)]
     jaw = jaw_barrios2020()
     wheel = PINNED_WHEELS["crushdem"]
     row = {
@@ -125,6 +126,9 @@ def execute_crushdem_reference() -> dict:
              "value": contact["rebound_ratio"], "unit": "fraction"},
             {"label": "Laboratory jaw period", "label_es": "Período de mandíbula de laboratorio",
              "value": float(jaw.period_s), "unit": "s"},
+            *[{"path": f"contact_sweep.{e:.2f}", "label": f"Rebound at e={e:.2f}",
+               "label_es": f"Rebote con e={e:.2f}", "value": result["rebound_ratio"], "unit": "fraction"}
+              for e, result in sweep],
         ],
         "elapsed_ms": (time.perf_counter() - start) * 1000,
     }
