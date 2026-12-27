@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.109] - 2026-12-27
+
+- Run pinned MillDEM on demand from aligned SAG observations and operator geometry.
+
 ## [0.02.108] - 2026-12-27
 
 - Validate historian samples against canonical engineering bounds before plotting.

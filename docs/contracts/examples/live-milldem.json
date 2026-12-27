@@ -1,0 +1,67 @@
+{
+  "schema": "orebridge.live-milldem/v1",
+  "source": "site-opc-ua",
+  "asset_id": "SAG",
+  "evaluated_at": "2026-12-27T12:00:00Z",
+  "completed_at": "2026-12-27T12:00:00Z",
+  "graph_revision": "2.4.0",
+  "inputs": {
+    "geometry": {
+      "diameter_m": 3,
+      "ball_diameter_m": 0.3,
+      "length_m": 6,
+      "n_lifters": 8,
+      "lifter_height_m": 0.06,
+      "rho_ball": 7800
+    },
+    "phi_c": 0.75,
+    "fill": 0.3
+  },
+  "observations": [
+    {
+      "tag_id": "SAG.speed",
+      "asset_id": "SAG",
+      "value": 19.307220152057102,
+      "unit": "rpm",
+      "source_time": "2026-12-27T12:00:00Z",
+      "server_time": "2026-12-27T12:00:00Z",
+      "freshness_basis": "source",
+      "receipt_time": "2026-12-27T12:00:00Z",
+      "sequence": 5,
+      "quality": "good"
+    },
+    {
+      "tag_id": "SAG.fill",
+      "asset_id": "SAG",
+      "value": 30,
+      "unit": "%",
+      "source_time": "2026-12-27T12:00:00Z",
+      "server_time": "2026-12-27T12:00:00Z",
+      "freshness_basis": "source",
+      "receipt_time": "2026-12-27T12:00:00Z",
+      "sequence": 5,
+      "quality": "good"
+    }
+  ],
+  "input_sha256": "6416c53ab9ec879c22a1753fc499ec068f5a3306188cb37569127fa0f3df2617",
+  "engine": {
+    "id": "milldem",
+    "version": "0.3.1",
+    "source_sha256": "566345c84d206f62f19a8354abf79b371279cf9e488ba7c14f5ff68c38366cf4",
+    "seed": 7,
+    "sim_time_s": 0.75
+  },
+  "metrics": {
+    "net_power_kw": 35,
+    "torque_per_len_nm_m": -9000,
+    "toe_deg": -60,
+    "shoulder_deg": 40,
+    "frac_cataracting": 0,
+    "frac_centrifuging": 0,
+    "mean_speed_ms": 0.5,
+    "regime": "cascading",
+    "n_particles": 30,
+    "steps": 15263
+  },
+  "interpretation": "uncalibrated_reduced_2d_simulation"
+}
