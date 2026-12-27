@@ -53,6 +53,12 @@ def test_adversarial_crushdem_runs_bounded_contact_reference_without_plant_claim
     assert row["wheel_sha256"] == PINNED_WHEELS["crushdem"]["sha256"]
     assert row["metrics"][0]["value"] == pytest.approx(.5, abs=.001)
     assert row["metrics"][1]["value"] == pytest.approx(1/6)
+    sweep = row["metrics"][2:]
+    assert [m["path"] for m in sweep] == [f"contact_sweep.{e:.2f}" for e in (.2, .35, .5, .7, .9)]
+    for metric in sweep:
+        requested = float(metric["path"].removeprefix("contact_sweep."))
+        assert metric["unit"] == "fraction"
+        assert abs(metric["value"] - requested) < .003
     assert "No crusher throughput" in row["provenance"]
     expected = hashlib.sha256(json.dumps(
         {k: v for k, v in row.items() if k not in {"elapsed_ms", "result_sha256"}},
