@@ -1,0 +1,30 @@
+{
+  "sha256": "43c27bb461804dc742c0fae3cfa858f5acdc830f3d60da0ee2390bdd4b70573d",
+  "report": "https://github.com/fsantibanezleal/OreBridge/blob/main/docs/research/results/joint-confirmation-20261227.json",
+  "rows": [
+    {
+      "id": "joint",
+      "recall": 0.9725,
+      "fpr": 0.00988163943643339,
+      "eventF1": 0.7613425111792193
+    },
+    {
+      "id": "conditional",
+      "recall": 0.9715,
+      "fpr": 0.009616020637650482,
+      "eventF1": 0.7738485158648926
+    },
+    {
+      "id": "facd",
+      "recall": 0.96103125,
+      "fpr": 0.018716306720465672,
+      "eventF1": 0.6472135955831608
+    },
+    {
+      "id": "hgb",
+      "recall": 0.84371875,
+      "fpr": 0.019453218018256384,
+      "eventF1": 0.7025725510074768
+    }
+  ]
+}

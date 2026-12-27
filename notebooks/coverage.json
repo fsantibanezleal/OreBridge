@@ -41,6 +41,9 @@
     ],
     "BS-7": [
       "01-plant-state/10-fault-assisted-channel-diagnosis.ipynb"
+    ],
+    "BS-8": [
+      "01-plant-state/11-joint-fault-patterns.ipynb"
     ]
   },
   "contracts": {

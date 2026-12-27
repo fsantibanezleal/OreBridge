@@ -1,4 +1,14 @@
 {
+  "joint-runtime-model": {
+    "version": "1.0.0",
+    "schema": "docs/contracts/schemas/joint-runtime-model.schema.json",
+    "sha256": "cab33e620043d0838ac38efb702e2a53a6b1ac594e2744380349f2ae2175c157"
+  },
+  "joint-runtime-replay": {
+    "version": "1.0.0",
+    "schema": "docs/contracts/schemas/joint-runtime-replay.schema.json",
+    "sha256": "0b25079892aef44ace872af66083546c3c34f8fdf066bbe7d80fdaae119351d1"
+  },
   "params-record": {
     "version": "2.0.0",
     "schema": "docs/contracts/schemas/params-record.schema.json",
