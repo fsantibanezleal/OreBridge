@@ -149,5 +149,10 @@
       "01-plant-state/10-fault-assisted-channel-diagnosis.ipynb"
     ]
   },
-  "packages": {}
+  "packages": {
+    "crushdem": [
+      "02-crusher-contact/01-contact-rebound.ipynb",
+      "02-crusher-contact/02-time-step-sensitivity.ipynb"
+    ]
+  }
 }

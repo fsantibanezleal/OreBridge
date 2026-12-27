@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.092] - 2026-12-27
+
+- Add executed bilingual crusher contact and time-step lessons with bounded input validation.
+
 ## [0.02.091] - 2026-12-27
 
 - Execute the released CrushDEM contact reference for the crusher with explicit validation limits.

@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 import pytest
+from pipeline.model.crusher_contact import crushdem_contact_check
 from pipeline.io.engines import (
     PINNED_WHEELS, consume_artifact, execute_blastfrag_reference, execute_crushdem_reference, select,
 )
@@ -61,6 +62,22 @@ def test_adversarial_crushdem_runs_bounded_contact_reference_without_plant_claim
     monkeypatch.setattr("pipeline.io.engines.importlib.metadata.version", lambda _: "0.0.0")
     with pytest.raises(ValueError, match="expected 0.12.0"):
         execute_crushdem_reference()
+
+
+@pytest.mark.parametrize("restitution,step", [(0, .05), (1.01, .05), (float("nan"), .05),
+                                             (.5, 0), (.5, float("inf")), (True, .05), (.5, True)])
+def test_crusher_contact_rejects_invalid_inputs(restitution, step):
+    with pytest.raises(ValueError):
+        crushdem_contact_check(restitution, step)
+
+
+def test_crusher_contact_custom_setting_preserves_momentum():
+    coarse = crushdem_contact_check(.65, .04)
+    fine = crushdem_contact_check(.65, .02)
+    assert coarse["dt_s"] == pytest.approx(2 * fine["dt_s"])
+    for result in (coarse, fine):
+        assert result["rebound_ratio"] == pytest.approx(.65, abs=.002)
+        assert result["velocity_sum_m_s"] == pytest.approx(0, abs=1e-12)
 
 
 def test_blastfrag_runs_one_clean_external_reference_and_preserves_provenance():
