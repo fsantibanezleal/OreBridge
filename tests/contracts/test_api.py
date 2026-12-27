@@ -26,4 +26,5 @@ def test_replay_api_serves_real_graph_and_index():
         "milldem",
         "oreblocks",
         "blastfrag",
+        "crushdem",
     }
