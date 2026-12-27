@@ -505,6 +505,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/models/bedblend/rom": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Compare site-confirmed equal-mass parcel assay windows using pinned BedBlend. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Observed window comparison */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LiveBedblend"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not configured */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Incomparable histories */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Source or engine unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1259,6 +1323,62 @@ export interface components {
             };
             /** @constant */
             interpretation: "uncalibrated_reduced_2d_simulation";
+        };
+        /** LiveBedblend */
+        LiveBedblend: {
+            /** @constant */
+            schema: "orebridge.live-bedblend/v1";
+            /** @constant */
+            source: "site-opc-ua";
+            /** @constant */
+            asset_id: "ROM";
+            /** Format: date-time */
+            evaluated_at: string;
+            graph_revision: string;
+            parcel_tonnes: number;
+            histories: {
+                /** @constant */
+                schema: "orebridge.history/v1";
+                /** @constant */
+                source: "site-opc-ua";
+                /** @enum {unknown} */
+                tag_id: "ROM.stack_grade" | "ROM.reclaim_grade";
+                /** @constant */
+                asset_id: "ROM";
+                /** @constant */
+                unit: "%";
+                /** @constant */
+                freshness_basis: "source";
+                /** Format: date-time */
+                start: string;
+                /** Format: date-time */
+                end: string;
+                /** @constant */
+                truncated: false;
+                samples: {
+                    /** Format: date-time */
+                    time: string;
+                    value: number;
+                    /** @constant */
+                    quality: "good";
+                }[];
+            }[];
+            stats: {
+                mean_percent: number;
+                variance_percent2: number;
+                count: number;
+            }[];
+            variance_ratio: number;
+            mixing_effect: number | null;
+            engine: {
+                /** @constant */
+                id: "bedblend";
+                /** @constant */
+                version: "0.7.3";
+                source_sha256: string;
+            };
+            /** @constant */
+            interpretation: "observed_window_comparison";
         };
         entry: {
             /** @description The catalog row id. */

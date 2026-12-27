@@ -20,7 +20,7 @@
     "sha256": "9d251971defd3c86639066034874c1c4b160f64b4bf2e7a8136ac95c345cc402"
   },
   "plant-graph": {
-    "version": "2.5.0",
+    "version": "2.6.0",
     "schema": "docs/contracts/schemas/plant-graph.schema.json",
     "sha256": "b5ee0aaa685e69139ad23c2b116457ad8c2e746fc249c363703047de2ae12874"
   },
@@ -45,9 +45,9 @@
     "sha256": "5aa90783357f665332e12c59384f481e30cbd14e70ab5ea7e35242b311440f7e"
   },
   "api": {
-    "version": "4.2.0",
+    "version": "4.3.0",
     "schema": "docs/contracts/api.openapi.json",
-    "sha256": "9fc5c5e49ab80224d61624da9105daf011c4cb663d2d7062c67302c51a4b289d"
+    "sha256": "2eee1d256dec366206dbdb2154953a8e0b0f34e7c7197214148f90846c4be2c5"
   },
   "benchmark": {
     "version": "2.0.0",
@@ -88,5 +88,10 @@
     "version": "1.0.0",
     "schema": "docs/contracts/schemas/live-milldem.schema.json",
     "sha256": "9b864cc2b89fe2882f0e33beccb3dd0e1be9360811cc15c44c75334c9bb7cb75"
+  },
+  "live-bedblend": {
+    "version": "1.0.0",
+    "schema": "docs/contracts/schemas/live-bedblend.schema.json",
+    "sha256": "550c015db3f76771d507ec9dc83589211bf1728efedc15f6612f77ce71b132fd"
   }
 }

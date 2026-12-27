@@ -141,6 +141,37 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
         except Exception as exc:
             raise HTTPException(503, detail="alarm_source_unavailable") from exc
 
+    @app.get("/api/models/bedblend/rom")
+    async def live_bedblend(authorization: str | None = Header(default=None)):
+        from .services.live_bedblend import TAGS, execute, load_config
+
+        token = authorization[7:] if authorization and authorization.startswith("Bearer ") else None
+        if not token_matches(token, config.token):
+            raise HTTPException(401, detail="bearer_token_required", headers={"WWW-Authenticate": "Bearer"})
+        if configuration_error is not None or source_reader is None:
+            raise HTTPException(503, detail="model_source_unavailable")
+        if not config.bedblend_config_path:
+            raise HTTPException(404, detail="model_not_configured")
+        try:
+            settings = load_config(config.bedblend_config_path)
+        except (OSError, ValueError, TypeError):
+            raise HTTPException(503, detail="model_configuration_invalid") from None
+        bindings = {b["tag_id"]: b for b in config.bindings}
+        if any(tag not in bindings or bindings[tag].get("freshness_basis") != "source" for tag in TAGS):
+            raise HTTPException(422, detail="parcel_bindings_required")
+        try:
+            async with lock:
+                result = await asyncio.wait_for(execute(source_reader, settings), timeout=20)
+                return {**result, "graph_revision": document("plant.json")["revision"]}
+        except asyncio.TimeoutError:
+            raise HTTPException(504, detail="history_timeout") from None
+        except ValueError as exc:
+            allowed = {"invalid_history", "incomparable_history", "zero_input_variance"}
+            reason = str(exc) if str(exc) in allowed else "model_unavailable"
+            raise HTTPException(422 if reason in allowed else 503, detail=reason) from None
+        except Exception:
+            raise HTTPException(503, detail="model_source_unavailable") from None
+
     @app.get("/api/models/milldem/sag")
     async def live_milldem(authorization: str | None = Header(default=None)):
         from .services.live_milldem import execute, load_geometry
