@@ -134,3 +134,5 @@ snapshot, geometry, timestamps and source and input hashes. The simulation
 does not run on each polling cycle.
 
 For observed specific energy, map drive power in kW and dry-solids feed in t/h for CR2, SAG, BAL or RGM. SAG uses `SAG.dry_feed` for the equipment boundary. The inspector requires explicit confirmation that the two readings share the same equipment boundary and that feed is dry mass. It refuses unaligned, stale or zero-feed readings. The displayed ratio is instantaneous kWh/t.
+
+For the live electrowinning balance, map `EW1.current` in A, `EW1.voltage` in V per cell and `CAT.production` in t/h of deposited copper. Select EW1 or CAT, enter the energized series-cell count and confirm the common measurement boundary. The calculation assumes one series string and aligned continuous deposition data. Batch harvests and shipments do not establish an instantaneous deposition rate. Cell power excludes auxiliary and rectifier losses. An apparent efficiency above 100% is refused.

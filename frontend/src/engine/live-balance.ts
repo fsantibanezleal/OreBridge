@@ -32,7 +32,7 @@ export type BalanceResult = { state: 'available'; residual: number; times: numbe
 type AlignedResult = { state: 'available'; times: number[]; values: number[] }
   | { state: 'unavailable'; reason: 'missing' | 'invalid' | 'skew' };
 
-function alignedFlows(ids: readonly string[], asset: string, unit: string | readonly string[], records: Observation[], plant: Plant, now: number): AlignedResult {
+function alignedFlows(ids: readonly string[], asset: string | readonly string[], unit: string | readonly string[], records: Observation[], plant: Plant, now: number): AlignedResult {
   const values: number[] = [], times: number[] = [];
   let basis: string | undefined;
   let sequence: number | undefined;
@@ -47,7 +47,7 @@ function alignedFlows(ids: readonly string[], asset: string, unit: string | read
     sequence = record.sequence;
     const value = liveValue(record, now, plant);
     const time = Date.parse((record.freshness_basis === 'server' ? record.server_time : record.source_time) ?? '');
-    if (record.asset_id !== asset || record.unit !== (typeof unit === 'string' ? unit : unit[index]) || value === null || !Number.isFinite(time)) {
+    if (record.asset_id !== (typeof asset === 'string' ? asset : asset[index]) || record.unit !== (typeof unit === 'string' ? unit : unit[index]) || value === null || !Number.isFinite(time)) {
       return { state: 'unavailable', reason: 'invalid' };
     }
     values.push(value);
@@ -55,6 +55,30 @@ function alignedFlows(ids: readonly string[], asset: string, unit: string | read
   }
   if (Math.max(...times) - Math.min(...times) > BALANCE_MAX_SKEW_MS) return { state: 'unavailable', reason: 'skew' };
   return { state: 'available', values, times };
+}
+
+/** Faraday balance for a confirmed series-cell boundary and observed deposited copper.
+ * Current is per series string, voltage is mean per cell, and production is deposited t/h.
+ */
+export function observedFaraday(records: Observation[], plant: Plant, now: number, cells: number, confirmed: boolean)
+  : { state: 'available'; faradayKgH: number; depositedKgH: number; efficiency: number; powerKw: number; kwhPerKg: number | null; times: number[] }
+  | { state: 'unavailable'; reason: 'basis' | 'cells' | 'missing' | 'invalid' | 'skew' | 'zero-current' | 'outside-range' } {
+  if (!confirmed) return { state: 'unavailable', reason: 'basis' };
+  if (!Number.isInteger(cells) || cells < 1 || cells > 10000) return { state: 'unavailable', reason: 'cells' };
+  const aligned = alignedFlows(['EW1.current', 'EW1.voltage', 'CAT.production'], ['EW1', 'EW1', 'CAT'],
+    ['A', 'V', 't/h'], records, plant, now);
+  if (aligned.state !== 'available') return aligned;
+  const [currentA, voltageV, productionTph] = aligned.values;
+  if (currentA <= 0) return { state: 'unavailable', reason: 'zero-current' };
+  const faradayKgH = currentA * 3600 * 0.063546 / (2 * 96485.33212) * cells;
+  const depositedKgH = productionTph * 1000;
+  const efficiency = depositedKgH / faradayKgH;
+  const powerKw = currentA * voltageV * cells / 1000;
+  const kwhPerKg = depositedKgH > 0 ? powerKw / depositedKgH : null;
+  if (voltageV < 0 || depositedKgH < 0 || ![faradayKgH, depositedKgH, efficiency, powerKw, kwhPerKg ?? 0].every(Number.isFinite))
+    return { state: 'unavailable', reason: 'invalid' };
+  if (efficiency > 1) return { state: 'unavailable', reason: 'outside-range' };
+  return { state: 'available', faradayKgH, depositedKgH, efficiency, powerKw, kwhPerKg, times: aligned.times };
 }
 
 /** Measured drive energy per dry tonne. The operator must confirm the mass and power boundaries. */
