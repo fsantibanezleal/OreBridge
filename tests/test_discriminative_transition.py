@@ -1,5 +1,8 @@
 import numpy as np
 import pytest
+import hashlib
+import json
+from pathlib import Path
 from scipy.special import expit
 
 from pipeline.stages import discriminative_transition as dt
@@ -41,3 +44,16 @@ def test_adversarial_transition_rejects_invalid_probability_and_empty_fit():
         dt.score((np.zeros(39), 0), p, valid)
     with pytest.raises(ValueError, match="no adjacent"):
         dt.fit([], np.ones(16, bool))
+
+
+def test_adversarial_transition_browser_summary_matches_frozen_report():
+    root = Path(__file__).resolve().parents[1]
+    raw = (root / "docs/research/results/discriminative-transition-20261227.json").read_bytes()
+    report = json.loads(raw)
+    summary = json.loads((root / "frontend/src/content/discriminative-transition.json").read_text(encoding="utf-8"))
+    assert summary["sha256"] == hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
+    assert summary["accepted"] is report["accepted"] is False
+    for row in summary["rows"]:
+        source = report["aggregate"][row["id"]]
+        assert (row["recall"], row["fpr"], row["eventF1"]) == (
+            source["recall"], source["false_positive_rate"], source["event_f1"])

@@ -272,3 +272,5 @@ The fault-aware calibration in `docs/research/33_fault_aware_calibration.md` fai
 The seed-block risk calibration in `docs/research/34_seed_block_risk_calibration.md` reduced false alarms but failed the paired FACD recall gate. Its evidence remains research-only.
 
 The independently risk-validated cardinality experiment in `docs/research/35_validated_risk_calibration.md` failed paired recall bounds against FACD and conditional HMM. Its result remains research-only.
+
+The causal discriminative transition experiment in `docs/research/38_discriminative_transition_preregistration.md` failed the paired recall gate against conditional HMM and FACD on fresh synthetic seeds. Resource limits passed. The candidate remains research-only.
