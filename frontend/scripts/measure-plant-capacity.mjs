@@ -25,6 +25,8 @@ const hashFile = async url => createHash('sha256').update(await readFile(url)).d
 const scales = (process.env.OREBRIDGE_CAPACITY_SCALES ?? '36,100,250,500,1000,2000')
   .split(',').map(Number).filter((value) => Number.isInteger(value) && value >= reference.assets.length);
 assert.ok(scales.length, 'At least one scale must be >= the reference asset count');
+const topology = process.env.OREBRIDGE_CAPACITY_TOPOLOGY ?? 'shared-trains';
+assert.ok(['shared-trains', 'isolated'].includes(topology), 'Unknown capacity topology');
 const browserChannel = process.env.OREBRIDGE_BROWSER ?? 'chromium';
 const forceHighPerformanceGpu = browserChannel === 'chrome'
   && process.env.OREBRIDGE_FORCE_HIGH_PERFORMANCE_GPU === 'true';
@@ -65,9 +67,12 @@ async function sampleHostCpu() {
 
 
 const report = {
-  schema: 'orebridge.capacity-screen/v4',
-  source: 'isolated tiled copies of authored process modules, with partial final module; internal streams and tags preserved',
-  scopeBoundary: 'Scoped area navigation uses the authored area membership; replicated modules are measured in the global scene.',
+  schema: 'orebridge.capacity-screen/v5',
+  source: topology === 'shared-trains'
+    ? 'synthetic parallel processing trains with shared authored ROM, water and tailings boundaries'
+    : 'isolated tiled copies of authored process modules, with partial final module',
+  topology,
+  scopeBoundary: 'Scoped area navigation uses authored area membership; generated trains or modules are measured in the global scene. No surveyed geometry or balanced rates are implied.',
   app_url: baseUrl,
   buildCommit,
   harnessSha256: await hashFile(new URL(import.meta.url)),
@@ -206,7 +211,7 @@ const cpuMonitor = (async () => {
 try {
   for (const assetCount of scales) {
     const sampleStart = report.hostCpuLoad.samplesPercent.length;
-    const plant = workload(reference, assetCount);
+    const plant = workload(reference, assetCount, topology);
     const page = await browser.newPage({ viewport: report.viewport });
     const errors = [];
     page.on('pageerror', (error) => errors.push(String(error)));

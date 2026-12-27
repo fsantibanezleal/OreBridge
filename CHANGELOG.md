@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.128] - 2026-12-27
+
+- Add connected synthetic processing-train workloads and a browser rendering check for capacity screening.
+
 ## [0.02.127] - 2026-12-27
 
 - Measure gateway request phases, application JSON waits and DOM commit delays in the loopback browser capacity screen. Record achieved source cadence.
