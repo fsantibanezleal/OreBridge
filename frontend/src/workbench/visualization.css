@@ -285,6 +285,10 @@
 
 /* Open area groupings keep the global maps spatial and process-led rather than a card-and-connector board. */
 .ob-global-area-boundary,.ob-flowsheet-band{display:none}
+.ob-global-flowsheet.overview .ob-global-area-boundary{display:block;fill:var(--color-surface);stroke:color-mix(in srgb,var(--area-color) 55%,var(--color-border));stroke-width:1.5;stroke-dasharray:none}
+.ob-global-flowsheet.overview .ob-global-area-name{font-size:18px}
+.ob-global-flowsheet.overview .ob-global-area-kicker,.ob-global-flowsheet.overview .ob-global-area-assets text{font-size:12px}
+.ob-global-flowsheet.overview .ob-global-route-label,.ob-global-flowsheet.overview .ob-global-route-value{font-size:15px}
 .ob-atlas-view[data-scope=global] .ob-site-plan .ob-area-zone{display:none}
 .ob-global-area-accent{stroke-width:3}
 .ob-overview-flowsheet .ob-global-flowsheet-svg{min-height:0}
