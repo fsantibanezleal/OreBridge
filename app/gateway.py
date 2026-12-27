@@ -32,12 +32,31 @@ class GatewayConfig:
     max_age_s: float = 15
     alarm_sources: tuple[dict, ...] = ()
     site_layout_path: str | None = None
+    configuration_invalid: bool = False
 
     @classmethod
     def from_env(cls):
         binding_file = os.environ.get("OREBRIDGE_TAG_MAP")
         alarm_file = os.environ.get("OREBRIDGE_ALARM_MAP")
-        bindings = tuple(json.loads(Path(binding_file).read_text(encoding="utf-8"))) if binding_file else ()
+        def read_map(path):
+            if not path:
+                return ()
+            with Path(path).open("rb") as source:
+                raw = source.read(4 * 1024 * 1024 + 1)
+            if len(raw) > 4 * 1024 * 1024:
+                raise ValueError("map_too_large")
+            rows = json.loads(raw.decode("utf-8"))
+            if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+                raise ValueError("invalid_map")
+            return tuple(rows)
+
+        try:
+            bindings, alarms = read_map(binding_file), read_map(alarm_file)
+            invalid = False
+        except (OSError, ValueError):
+            # Keep health and authenticated refusal routes available without
+            # disclosing paths, node identifiers or file contents.
+            bindings, alarms, invalid = (), (), True
         return cls(
             endpoint=os.environ.get("OREBRIDGE_OPC_ENDPOINT"),
             token=os.environ.get("OREBRIDGE_GATEWAY_TOKEN"),
@@ -49,8 +68,9 @@ class GatewayConfig:
             ),
             security_string=os.environ.get("OREBRIDGE_OPC_SECURITY"),
             allow_local_test=os.environ.get("OREBRIDGE_ALLOW_LOCAL_TEST") == "1",
-            alarm_sources=tuple(json.loads(Path(alarm_file).read_text(encoding="utf-8"))) if alarm_file else (),
+            alarm_sources=alarms,
             site_layout_path=os.environ.get("OREBRIDGE_SITE_LAYOUT"),
+            configuration_invalid=invalid,
         )
 
     def load_layout(self, graph):
@@ -60,6 +80,8 @@ class GatewayConfig:
         return load_site_layout(self.site_layout_path, graph)
 
     def validate(self):
+        if self.configuration_invalid:
+            raise ValueError("invalid_site_map")
         if not self.endpoint or not self.bindings:
             raise ValueError("source_not_configured")
         if not self.token or len(self.token) < 24:

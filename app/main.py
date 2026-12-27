@@ -49,7 +49,7 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
             site_layout = config.load_layout(graph)
     except (ValueError, KeyError, TypeError, OSError):
         # Configuration may contain site-specific addresses and file paths.
-        configuration_error = "invalid" if config.endpoint or config.bindings else "absent"
+        configuration_error = "invalid" if config.configuration_invalid or config.endpoint or config.bindings else "absent"
     if source_reader is None and configuration_error is None:
         try:
             source_reader = OPCReader(config)
