@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.100] - 2026-12-27
+
+- Measure read-only gateway response cadence, duration, usable tag coverage and source age in the browser.
+
 ## [0.02.099] - 2026-12-27
 
 - Preserve the active visualization when switching between the whole plant and individual areas.

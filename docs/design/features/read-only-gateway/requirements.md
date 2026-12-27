@@ -15,3 +15,5 @@ The site-local gateway accepts no browser-supplied node IDs. A configured allow-
 | GW-109 | WHEN an operator supplies a site layout, the gateway and workbench SHALL require complete, finite geometry for the matching canonical graph and disclose its unverified provenance. Reference topology and rates SHALL remain synthetic. | `tests/test_site_layout.py`, `frontend/src/workbench/site-layout.test.ts` |
 | GW-110 | WHEN a configured tag or alarm map is missing, unreadable, oversized or malformed, the gateway SHALL remain available for health checks, report invalid configuration and refuse observations without revealing site paths. | `tests/test_gateway_environment.py` |
 
+
+| GW-111 | WHEN connected, the workbench SHALL report bounded browser-observed accepted snapshot cadence, request duration, failed requests, usable tag coverage and source age without retaining credentials or implying sensor sampling frequency. | `frontend/src/workbench/connection-health.test.ts` |
