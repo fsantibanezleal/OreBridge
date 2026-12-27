@@ -30,3 +30,19 @@ HMM. Use 5,000 seed-block resamples. Require p95 at most 10 ms per
 scenario, peak at most 2 GiB and elapsed at most 300 seconds. Preserve all
 counts and failures. Exact enumeration is a small-test oracle, not a
 production backend. No tuning on the held-out block.
+
+## Held-out result
+
+Rejected. Tree recall was 0.9694375 with FPR 0.01389486, compared with
+conditional HMM recall 0.96934375 and FPR 0.01283549. The paired recall
+interval against conditional HMM was [0, 0.0001875], so its lower bound
+did not exceed zero. The FPR upper increase was 0.00147488, within the
+declared 0.002 bound. The candidate passed the paired FACD and HGB recall
+comparisons. Its p95 was 7.23 ms, peak working set 317,030,400 bytes and
+elapsed time 26.97 seconds. Resource limits passed.
+
+The [raw report](results/tree-coupled-faults-20261227.json) retains
+768 paired cases per arm. The independent verifier recomputed counts and
+intervals. Its SHA-256 is
+`ce65e00803863167c649d854e7ff5444783589b951f98171d351e689f843fa7d`.
+The test block is exposed. The candidate remains research-only.
