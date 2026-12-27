@@ -2,6 +2,10 @@
 
 The public site is static replay. The implemented FastAPI application can also serve local compact artifacts and an authenticated OPC UA observation snapshot. Install requirements-api.txt in the local external environment and start `python -m uvicorn app.main:app --host 127.0.0.1 --port 8000`. Exposing a gateway requires a separately configured authenticated HTTPS reverse proxy and explicit origin policy.
 
+Install with `python -m pip install -r requirements-api.txt` and verify the environment with
+`python -m pip check`. The requirements include the pinned BedBlend and MillDEM live runtimes.
+Their endpoints also require valid site configuration and source bindings.
+
 Set OREBRIDGE_OPC_ENDPOINT, OREBRIDGE_GATEWAY_TOKEN (at least 24 characters), OREBRIDGE_TAG_MAP (local JSON file) and OREBRIDGE_ORIGINS. For remote OPC, OREBRIDGE_OPC_SECURITY must name a supported policy, SignAndEncrypt, client certificate/private key and server certificate. Do not commit secrets or node maps. OREBRIDGE_ALLOW_LOCAL_TEST=1 admits unencrypted OPC only on loopback for explicit local testing.
 
 A binding has this shape; choose actual authorized node identifiers locally:
