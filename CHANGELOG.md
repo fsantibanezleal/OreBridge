@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.091] - 2026-12-27
+
+- Execute the released CrushDEM contact reference for the crusher with explicit validation limits.
+
 ## [0.02.090] - 2026-12-27
 
 - Preserve the independently verified negative local-neighborhood experiment.

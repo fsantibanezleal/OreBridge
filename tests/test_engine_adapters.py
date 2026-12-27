@@ -3,7 +3,9 @@ import json
 from pathlib import Path
 
 import pytest
-from pipeline.io.engines import PINNED_WHEELS, consume_artifact, execute_blastfrag_reference, select
+from pipeline.io.engines import (
+    PINNED_WHEELS, consume_artifact, execute_blastfrag_reference, execute_crushdem_reference, select,
+)
 
 
 def test_immutable_artifact_adapter_and_metric_path():
@@ -38,9 +40,27 @@ def test_source_lock_is_public_immutable_and_asset_bound():
         assert source["url"].startswith("https://raw.githubusercontent.com/fsantibanezleal/")
         assert source["asset_id"] and source["metrics"]
     deferred = {row["id"]: row for row in lock["deferred"]}
-    assert "CAOS_CrushDEM" in deferred
+    assert "CAOS_CrushDEM" not in deferred
     assert "CAOS_CrushDEM" not in {row["id"] for row in lock["unavailable"]}
-    assert len(deferred["CAOS_CrushDEM"]["wheel_sha256"]) == 64
+    assert len(PINNED_WHEELS["crushdem"]["sha256"]) == 64
+
+
+def test_adversarial_crushdem_runs_bounded_contact_reference_without_plant_claims(monkeypatch):
+    row = execute_crushdem_reference()
+    assert row["id"] == "crushdem" and row["asset_id"] == "CR1"
+    assert row["version"] == "0.12.0" and row["lane"] == "executed_model"
+    assert row["wheel_sha256"] == PINNED_WHEELS["crushdem"]["sha256"]
+    assert row["metrics"][0]["value"] == pytest.approx(.5, abs=.001)
+    assert row["metrics"][1]["value"] == pytest.approx(1/6)
+    assert "No crusher throughput" in row["provenance"]
+    expected = hashlib.sha256(json.dumps(
+        {k: v for k, v in row.items() if k not in {"elapsed_ms", "result_sha256"}},
+        sort_keys=True, allow_nan=False,
+    ).encode()).hexdigest()
+    assert row["result_sha256"] == expected
+    monkeypatch.setattr("pipeline.io.engines.importlib.metadata.version", lambda _: "0.0.0")
+    with pytest.raises(ValueError, match="expected 0.12.0"):
+        execute_crushdem_reference()
 
 
 def test_blastfrag_runs_one_clean_external_reference_and_preserves_provenance():
