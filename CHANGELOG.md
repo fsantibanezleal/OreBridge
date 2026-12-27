@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.111] - 2026-12-27
+
+- Retain the rejected causal-shapelet experiment and independent gate audit.
+
 ## [0.02.110] - 2026-12-27
 
 - Show basis-confirmed measured drive specific energy for secondary crushing and grinding.
