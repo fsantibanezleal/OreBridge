@@ -1,0 +1,37 @@
+{
+  "report": "https://github.com/fsantibanezleal/OreBridge/blob/f836717bcf43abbb3566cd72fb24757553d14f9d/docs/research/results/tree-coupled-faults-20261227.json",
+  "sha256": "ce65e00803863167c649d854e7ff5444783589b951f98171d351e689f843fa7d",
+  "accepted": false,
+  "cases": 768,
+  "rows": [
+    {
+      "id": "tree",
+      "recall": 0.9694375,
+      "fpr": 0.013894860431273979,
+      "eventF1": 0.7814115385614463
+    },
+    {
+      "id": "conditional",
+      "recall": 0.96934375,
+      "fpr": 0.01283548584468845,
+      "eventF1": 0.7767020370226938
+    },
+    {
+      "id": "facd",
+      "recall": 0.96534375,
+      "fpr": 0.017406816377827754,
+      "eventF1": 0.6595307789768011
+    },
+    {
+      "id": "hgb",
+      "recall": 0.82865625,
+      "fpr": 0.017869840587379282,
+      "eventF1": 0.7229833763929121
+    }
+  ],
+  "recallCI": [
+    0.0,
+    0.0001875000000000071
+  ],
+  "p95": 7.225189991731895
+}

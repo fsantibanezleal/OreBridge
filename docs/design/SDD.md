@@ -274,3 +274,5 @@ The seed-block risk calibration in `docs/research/34_seed_block_risk_calibration
 The independently risk-validated cardinality experiment in `docs/research/35_validated_risk_calibration.md` failed paired recall bounds against FACD and conditional HMM. Its result remains research-only.
 
 The causal discriminative transition experiment in `docs/research/38_discriminative_transition_preregistration.md` failed the paired recall gate against conditional HMM and FACD on fresh synthetic seeds. Resource limits passed. The candidate remains research-only.
+
+The tree-coupled experiment in `docs/research/39_tree_coupled_state_preregistration.md` failed the positive paired recall lower bound against conditional HMM. It passed the resource bounds and remains research-only.

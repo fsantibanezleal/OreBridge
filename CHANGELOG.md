@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.096] - 2026-12-27
+
+- Preserve the audited tree-coupled fault experiment and its failed acceptance gate.
+
 ## [0.02.095] - 2026-12-27
 
 - Preserve and display the independently verified discriminative transition rejection.
