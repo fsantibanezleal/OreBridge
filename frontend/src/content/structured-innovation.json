@@ -1,0 +1,37 @@
+{
+  "report": "https://github.com/fsantibanezleal/OreBridge/blob/04e1889678bfa6555c4d8289f983dae5e4df490e/docs/research/results/structured-innovation-20261227.json",
+  "sha256": "a73cc48ea0816bdf3d0fe4fc1f5d716253e4d73407a8b32814af2c3a8989e096",
+  "accepted": false,
+  "cases": 768,
+  "rows": [
+    {
+      "id": "structured",
+      "recall": 0.96596875,
+      "fpr": 0.015050353882788728,
+      "eventF1": 0.6851376146788991
+    },
+    {
+      "id": "conditional",
+      "recall": 0.96690625,
+      "fpr": 0.015484439079243286,
+      "eventF1": 0.6805763898359016
+    },
+    {
+      "id": "facd",
+      "recall": 0.9545625,
+      "fpr": 0.01971883681703929,
+      "eventF1": 0.6362682315649697
+    },
+    {
+      "id": "hgb",
+      "recall": 0.83590625,
+      "fpr": 0.017790258301362615,
+      "eventF1": 0.7274967880647106
+    }
+  ],
+  "recallCI": [
+    -0.001531250000000095,
+    -0.0003750000000000142
+  ],
+  "p95": 8.119899998564506
+}

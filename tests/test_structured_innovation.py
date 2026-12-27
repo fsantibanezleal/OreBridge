@@ -35,3 +35,13 @@ def test_adversarial_invalid_training_and_inference_are_refused():
         si.projections(model, bad, case.valid)
     with pytest.raises(ValueError):
         si.projections({**model, "variance": np.zeros(16)}, case.observed, case.valid)
+
+def test_adversarial_onset_projection_matches_known_weighted_residual():
+    c = len(si.NOMINAL)
+    model = {"center": np.zeros(c), "transition": np.eye(c) * .5, "variance": np.ones(c)}
+    observed = np.zeros((3, c))
+    observed[2, 4] = 2 * si.NOMINAL[4]
+    score, support = si.projections(model, observed, np.ones_like(observed, dtype=bool))
+    assert score[2, 4] == pytest.approx(4.)
+    assert np.count_nonzero(score[2]) == 1
+    assert support[2, 4] == pytest.approx(1 / 12)

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.103] - 2026-12-27
+
+- Publish audited structured innovation research and its failed paired recall gate.
+
 ## [0.02.102] - 2026-12-27
 
 - Explain gateway network and timeout failures and verify deployed browser journeys against a local OPC UA source.
