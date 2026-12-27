@@ -1,0 +1,14 @@
+{
+  "source": "synthetic analytical reference from pipeline.model.hydromet.electrowinning",
+  "current_a": 40000,
+  "voltage_v": 2.1,
+  "cells": 200,
+  "production_tph": 8.725237188933251,
+  "expected": {
+    "faradayKgH": 9483.953466231796,
+    "depositedKgH": 8725.237188933252,
+    "efficiency": 0.92,
+    "powerKw": 16800.0,
+    "kwhPerKg": 1.9254490893735772
+  }
+}

@@ -41,17 +41,24 @@ async def main():
     server.set_endpoint(f"opc.tcp://127.0.0.1:{opc_port}")
     ns = await server.register_namespace("urn:orebridge:browser-journey")
     milldem = "--milldem" in sys.argv[1:]
+    faraday = "--faraday" in sys.argv[1:]
     specs = [("FL1.feed", 720.0), ("FL1.concentrate", 18.6), ("FL1.tailings", 701.4),
              ("PWT.in", 420.0), ("PWT.out", 410.0), ("CTH.feed", 20.0), ("CTH.underflow", 18.0)]
     if milldem:
         import math
         specs = [("SAG.speed", .75 * 42.3 / math.sqrt(2.7)), ("SAG.fill", 30.0),
                  ("SAG.power", 2400.0), ("SAG.dry_feed", 600.0)]
+    if faraday:
+        import json
+        fixture = json.loads((ROOT / "tests/fixtures/observed_faraday.json").read_text(encoding="utf-8"))
+        specs = [("EW1.current", float(fixture["current_a"])), ("EW1.voltage", fixture["voltage_v"]),
+                 ("CAT.production", fixture["production_tph"])]
     nodes, bindings = [], []
     for tag, value in specs:
         node = await server.nodes.objects.add_variable(ua.NodeId(tag, ns), tag, value)
         nodes.append(node)
-        unit = {"SAG.speed": "rpm", "SAG.fill": "%", "SAG.power": "kW",
+        unit = {"EW1.current": "A", "EW1.voltage": "V", "CAT.production": "t/h",
+                "SAG.speed": "rpm", "SAG.fill": "%", "SAG.power": "kW",
                 "SAG.dry_feed": "t/h"}.get(tag, "m3/h" if tag.startswith("PWT.") else "t/h")
         bindings.append({"tag_id": tag, "asset_id": tag.split(".")[0], "unit": unit,
                          "node_id": node.nodeid.to_string(), "minimum": 0, "freshness_basis": "source"})
@@ -98,7 +105,8 @@ async def main():
                 else:
                     raise TimeoutError("Local services did not start")
                 browser = await asyncio.create_subprocess_exec(
-                    node, "acceptance/check_live_milldem.mjs" if milldem else "acceptance/check_live_journey.mjs",
+                    node, ("acceptance/check_live_faraday.mjs" if faraday else
+                           "acceptance/check_live_milldem.mjs" if milldem else "acceptance/check_live_journey.mjs"),
                     origin, f"http://127.0.0.1:{api_port}",
                     cwd=ROOT / "frontend", env={**os.environ, "OREBRIDGE_TEST_TOKEN": TOKEN},
                 )

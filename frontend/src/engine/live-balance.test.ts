@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import graph from '../../../data/derived/plant.json';
 import wlsReference from '../../../tests/fixtures/live_wls.json';
 import huberReference from '../../../tests/fixtures/live_huber.json';
+import faradayReference from '../../../tests/fixtures/observed_faraday.json';
 import type { Observation, Plant } from '../lib/contract.types';
-import { LIVE_BALANCES, flotationCopperRecovery, flotationHuber, flotationMassPull, flotationReconciliation, liveBalance, observedSpecificEnergy, SPECIFIC_ENERGY_ASSETS, specificEnergyFeedTag, thickenerFlowRatio, waterBoundaryVolume } from './live-balance';
+import { LIVE_BALANCES, flotationCopperRecovery, flotationHuber, flotationMassPull, flotationReconciliation, liveBalance, observedFaraday, observedSpecificEnergy, SPECIFIC_ENERGY_ASSETS, specificEnergyFeedTag, thickenerFlowRatio, waterBoundaryVolume } from './live-balance';
 
 const plant = graph as Plant;
 const now = Date.parse('2026-12-16T12:00:00Z');
@@ -14,6 +15,35 @@ const observation = (tag_id: string, value: number): Observation => {
     source_time: time, server_time: time, receipt_time: time, freshness_basis: 'server' };
 };
 const solids = [observation('FL1.feed', 720), observation('FL1.concentrate', 20), observation('FL1.tailings', 700)];
+
+describe('observed Faraday balance', () => {
+  const ref = faradayReference;
+  const rows = [observation('EW1.current', ref.current_a), observation('EW1.voltage', ref.voltage_v),
+    observation('CAT.production', ref.production_tph)];
+  it('matches the Python hydromet reference for a confirmed series string', () => {
+    const result = observedFaraday(rows, plant, now, ref.cells, true);
+    expect(result.state).toBe('available');
+    if (result.state !== 'available') throw Error(result.reason);
+    for (const key of ['faradayKgH','depositedKgH','efficiency','powerKw','kwhPerKg'] as const)
+      expect(result[key]).toBeCloseTo(ref.expected[key], 8);
+    expect(observedFaraday([rows[0], rows[1], {...rows[2],value:0}], plant, now, ref.cells, true))
+      .toMatchObject({state:'available',depositedKgH:0,kwhPerKg:null});
+  });
+  it('adversarial: refuses unconfirmed, invalid, skewed and impossible Faraday inputs', () => {
+    expect(observedFaraday(rows, plant, now, ref.cells, false).state).toBe('unavailable');
+    for (const cells of [0, -1, 1.5, 10001, NaN])
+      expect(observedFaraday(rows, plant, now, cells, true).state).toBe('unavailable');
+    for (const bad of [rows.slice(0,2), [...rows,rows[0]],
+      [rows[0],rows[1],{...rows[2],asset_id:'EW1'}],
+      [rows[0],rows[1],{...rows[2],unit:'kg/h'}],
+      [rows[0],rows[1],{...rows[2],sequence:2}],
+      [rows[0],rows[1],{...rows[2],server_time:new Date(now-6000).toISOString()}],
+      [{...rows[0],value:0},rows[1],rows[2]],
+      [rows[0],rows[1],{...rows[2],value:1000}]])
+      expect(observedFaraday(bad, plant, now, ref.cells, true).state).toBe('unavailable');
+    expect(observedFaraday(rows, plant, now+16000, ref.cells, true).state).toBe('unavailable');
+  });
+});
 
 describe('observed drive specific energy', () => {
   it('calculates kWh per dry tonne for each supported equipment boundary', () => {
