@@ -44,6 +44,9 @@ def test_source_lock_is_public_immutable_and_asset_bound():
     assert "CAOS_CrushDEM" not in deferred
     assert "CAOS_CrushDEM" not in {row["id"] for row in lock["unavailable"]}
     assert len(PINNED_WHEELS["crushdem"]["sha256"]) == 64
+    evidence = json.loads((Path(__file__).resolve().parents[1] / "data/derived/engine-evidence.json").read_text())
+    assert evidence["deferred"] == lock["deferred"]
+    assert evidence["unavailable"] == lock["unavailable"]
 
 
 def test_adversarial_crushdem_runs_bounded_contact_reference_without_plant_claims(monkeypatch):
