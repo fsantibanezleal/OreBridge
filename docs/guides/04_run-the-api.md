@@ -76,3 +76,26 @@ rejected observations or an unavailable source, and 2 means invalid configuratio
 Use a trusted encrypted remote connection for site commissioning. A passing
 sample does not establish physical sensor health, semantic mapping correctness,
 surveyed geometry or operator acceptance.
+
+## Browser access and connection evidence
+
+Configure OREBRIDGE_ORIGINS with the exact browser origin, such as
+`https://orebridge.fasl-work.com`, without a path or wildcard. Serve the
+gateway through the site's approved HTTPS boundary. Keep the OPC UA endpoint
+inside the site network. A browser may require a separate local-network
+permission when a public HTTPS page accesses a local gateway. Grant it only
+for a trusted site and gateway under the site's policy. A browser fetch failure
+does not identify whether TLS, CORS, network reachability or permission caused
+the failure.
+
+The Source panel measures accepted snapshot cadence, request duration, usable
+tag coverage and the age of accepted observations. The browser retains at most
+30 seconds of connection measurements. Snapshot cadence does not measure the
+physical sensor sampling rate.
+
+For a real loopback OPC UA and browser acceptance run, use
+`python scripts/check_live_browser_journey.py` after building the frontend.
+Set `OREBRIDGE_JOURNEY_BASE` to a deployed HTTPS origin to test that release
+instead of the local preview. The test grants the browser's normal local-network
+permission to that origin in its isolated test context. The loopback OPC UA
+server uses synthetic values and does not establish operating-site acceptance.

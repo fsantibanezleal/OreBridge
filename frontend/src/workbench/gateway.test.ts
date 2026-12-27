@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gatewayConnectionLabel, gatewayConnectionTransition, historyWindowFromReceipt, readGatewayAlarms, readGatewayHistory, readGatewayObservations, readGatewaySnapshot, snapshotConnectionEvent } from './gateway';
+import { gatewayErrorCode, gatewayErrorLabel, gatewayConnectionLabel, gatewayConnectionTransition, historyWindowFromReceipt, readGatewayAlarms, readGatewayHistory, readGatewayObservations, readGatewaySnapshot, snapshotConnectionEvent } from './gateway';
 import type { Observation } from '../lib/contract.types';
 
 const record = {
@@ -149,4 +149,13 @@ describe('read-only gateway snapshot contract', () => {
       url, token: 'test-token', graphRevision: 'rev-1', fetcher: async () => response({}),
     })).rejects.toThrow();
   });
+});
+
+it('adversarial: explains opaque network failures without claiming a specific cause', () => {
+  const code = gatewayErrorCode(new TypeError('Failed to fetch'));
+  expect(code).toBe('network-unavailable');
+  expect(gatewayErrorLabel(code,'en')).toContain('local-network');
+  expect(gatewayErrorLabel(code,'es')).toContain('red local');
+  expect(gatewayErrorCode(new TypeError('Invalid URL'))).toContain('Invalid URL');
+  expect(gatewayErrorLabel('request-timeout','en')).toContain('timed out');
 });
