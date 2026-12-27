@@ -1,4 +1,5 @@
 """Export the frozen synthetic detector for portable, causal replay inference."""
+# ruff: noqa: E402
 import argparse
 import hashlib
 import json
