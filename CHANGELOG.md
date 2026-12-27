@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.106] - 2026-12-27
+
+- Visualize MillDEM charge angles and distinguish mill section drawings.
+
 ## [0.02.105] - 2026-12-27
 
 - Inspect the pinned BedBlend terrain as an interactive elevation plan and projected surface.

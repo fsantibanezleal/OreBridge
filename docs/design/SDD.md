@@ -282,3 +282,5 @@ The aligned peer change experiment in [protocol 40](../research/40_aligned_peer_
 For scenes above 100 assets, repeated equipment uses spatial instances, streams use spatial geometry batches, and flow markers use shared instances. Asset identity, scope, selection and geometry remain available. The [capacity diagnostic](../architecture/09_browser-capacity.md) records visual differences and timing limits.
 
 The selected BedBlend ROM evidence includes a synthetic regular elevation grid. The engine workspace renders its plan and an orthographic surface with vertical exaggeration. Pointer and keyboard controls inspect original cell-centre samples using row-major indexing. The surface is a separate model reference and does not replace surveyed plant geometry. Invalid or mismatched evidence is refused.
+
+The MillDEM SAG reference exposes signed toe and shoulder angles from downward vertical toward positive x. The angular view displays directions from the released synthetic run, without reconstructing particle positions or surveyed charge geometry. Ball and regrind sections use separate illustrative longitudinal drawings and do not inherit the SAG model result.
