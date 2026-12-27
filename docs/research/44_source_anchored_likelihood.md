@@ -42,3 +42,19 @@ falsification of the common-load assumption. A pass requires a fresh independent
 confirmation before any product adoption. The bounded CPU implementation uses
 prefix sums and does not require a GPU. A full state-space filter would model
 temporal covariance more faithfully at greater implementation cost.
+
+## Held-out result
+
+Rejected. Anchored recall was 0.96925 and FPR 0.01048316. Conditional HMM
+recall was 0.96921875 and FPR 0.01048109. The paired recall interval against
+conditional HMM was [-0.00071875, 0.0006875], including zero. The paired
+FPR increase interval was [-0.00057467, 0.00047749]. Recall comparisons
+against FACD and HGB passed. Scenario p95 was 9.75 ms, peak working set
+281161728 bytes and elapsed 41.67 s. Host load was not controlled, so the
+timing is a single observation.
+
+The independent verifier recomputed counts, paired intervals and gates for
+768 cases per arm in the [raw report](results/source-likelihood-20261227.json).
+Its SHA-256 is `4ee850dd9392e0580ce819873b57661d84a10a061de82f3290869eec385eec1a`. This is an aggregate audit, not independent
+pointwise replay. The exposed test block cannot be reused for tuning.
+The candidate remains research-only and R-B1 stays open.

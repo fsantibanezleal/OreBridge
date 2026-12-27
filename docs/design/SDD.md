@@ -302,3 +302,5 @@ The site-local ROM inspector can request a pinned BedBlend comparison of confirm
 The global overview routes aggregated transfers outside area footprints and places their labels clear of transfer strokes and other labels. The detailed process schematic retains its separate routing.
 
 Both flotation banks now expose separate read-only WLS and Huber gateway evidence from the same snapshot. Each bank uses its own bounded uncertainty controls and refuses mismatched identities, times and sequences. The browser cross-checks the numerical result.
+
+The [source-anchored likelihood experiment](../research/44_source_anchored_likelihood.md) failed the paired conditional-HMM recall gate. It is excluded from production inference and R-B1 remains open.
