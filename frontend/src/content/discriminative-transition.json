@@ -1,0 +1,37 @@
+{
+  "report": "https://github.com/fsantibanezleal/OreBridge/blob/6b4d901959beb732fd64cdae3e748485f97b3972/docs/research/results/discriminative-transition-20261227.json",
+  "sha256": "166b30070389c65f7a8181e0b97ecdd1120ddb984b25dcda2c141edd5840529d",
+  "accepted": false,
+  "cases": 768,
+  "rows": [
+    {
+      "id": "transition",
+      "recall": 0.93896875,
+      "fpr": 0.015545417713983331,
+      "eventF1": 0.7425630792658913
+    },
+    {
+      "id": "conditional",
+      "recall": 0.96925,
+      "fpr": 0.02257759789654716,
+      "eventF1": 0.6754101295852823
+    },
+    {
+      "id": "facd",
+      "recall": 0.966375,
+      "fpr": 0.026509169533007013,
+      "eventF1": 0.5733518416398866
+    },
+    {
+      "id": "hgb",
+      "recall": 0.8175,
+      "fpr": 0.014733058274904088,
+      "eventF1": 0.7444435529166332
+    }
+  ],
+  "recallCI": [
+    -0.03528125000000004,
+    -0.02562500000000001
+  ],
+  "p95": 4.702044997975463
+}

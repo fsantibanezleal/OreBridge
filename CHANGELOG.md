@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.095] - 2026-12-27
+
+- Preserve and display the independently verified discriminative transition rejection.
+
 ## [0.02.094] - 2026-12-27
 
 - Synchronize published engine availability with the authoritative source lock.
