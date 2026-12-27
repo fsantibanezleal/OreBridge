@@ -102,8 +102,13 @@ def compare(histories, config, start, end):
             "interpretation": "observed_window_comparison"}
 
 
-async def execute(reader, config):
+async def read_histories(reader):
     end = datetime.now(UTC)
     start = end - timedelta(hours=1)
     histories = [await reader.read_history(tag, start, end, LIMIT, strict=True) for tag in TAGS]
+    return histories, start, end
+
+
+async def execute(reader, config):
+    histories, start, end = await read_histories(reader)
     return compare(histories, config, start, end)

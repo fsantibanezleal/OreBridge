@@ -87,6 +87,51 @@ def test_adversarial_model_endpoint_authentication_configuration_and_snapshot(tm
     assert client.get("/api/models/milldem/sag", headers=headers).json()["detail"] == "model_configuration_invalid"
 
 
+def test_adversarial_model_execution_does_not_block_observation_reads(monkeypatch):
+    import httpx
+
+    bindings = tuple({"tag_id": t, "asset_id": "SAG", "unit": u, "node_id": t,
+                      "freshness_basis": "server"} for t, u in (("SAG.speed", "rpm"), ("SAG.fill", "%")))
+    config = GatewayConfig(endpoint="opc.tcp://127.0.0.1:12345", token=TOKEN, bindings=bindings,
+                           allow_local_test=True, milldem_config_path="test-geometry")
+    monkeypatch.setattr(model, "load_geometry", lambda _: GEOMETRY)
+
+    async def run():
+        started, release = asyncio.Event(), asyncio.Event()
+
+        class Reader:
+            calls = 0
+
+            async def read(self):
+                self.calls += 1
+                return records(datetime.now(UTC).isoformat())
+
+        async def slow_model(snapshot, geometry):
+            assert len(snapshot) == 2 and geometry == GEOMETRY
+            started.set()
+            await release.wait()
+            return {"state": "available"}
+
+        monkeypatch.setattr(model, "execute", slow_model)
+        reader = Reader()
+        app = create_app(config, reader)
+        headers = {"Authorization": f"Bearer {TOKEN}"}
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+            simulation = asyncio.create_task(client.get("/api/models/milldem/sag", headers=headers))
+            try:
+                await asyncio.wait_for(started.wait(), 2)
+                observation = await asyncio.wait_for(client.get("/api/observations", headers=headers), 1)
+                assert observation.status_code == 200 and len(observation.json()["records"]) == 2
+                busy = await asyncio.wait_for(client.get("/api/models/milldem/sag", headers=headers), 1)
+                assert busy.status_code == 409 and busy.json()["detail"] == "model_busy"
+            finally:
+                release.set()
+                result = await asyncio.wait_for(simulation, 2)
+            assert result.status_code == 200 and reader.calls == 2
+
+    asyncio.run(run())
+
+
 @pytest.mark.skipif(os.environ.get("OREBRIDGE_TEST_REAL_MILLDEM") != "1", reason="opt-in pinned simulation")
 def test_real_opc_to_pinned_milldem_worker(tmp_path):
     import socket
