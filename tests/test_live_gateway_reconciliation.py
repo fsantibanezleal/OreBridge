@@ -34,6 +34,24 @@ def test_solver_uses_one_snapshot_and_refuses_invalid_inputs():
     assert flotation_wls(negative, now.isoformat())["reason"] == "outside-domain"
 
 
+def test_adversarial_reconciliation_validates_the_same_clock_used_for_alignment():
+    now = datetime.now(UTC)
+    stamp = now.isoformat()
+    old = (now - timedelta(seconds=30)).isoformat()
+    for asset in ("FL1", "FL2"):
+        base = [{**r, "tag_id": r["tag_id"].replace("FL1", asset), "asset_id": asset}
+                for r in records(stamp)]
+        for solve in (flotation_wls, flotation_huber):
+            server_stale = [{**r, "freshness_basis": "server", "server_time": old} for r in base]
+            assert solve(server_stale, now=stamp, asset=asset)["reason"] == "invalid"
+            server_fresh = [{**r, "freshness_basis": "server", "source_time": old} for r in base]
+            assert solve(server_fresh, now=stamp, asset=asset)["state"] == "available"
+            missing_basis = [{k: v for k, v in r.items() if k != "freshness_basis"} for r in base]
+            assert solve(missing_basis, now=stamp, asset=asset)["reason"] == "invalid"
+            unknown_basis = [{**r, "freshness_basis": "unknown"} for r in base]
+            assert solve(unknown_basis, now=stamp, asset=asset)["reason"] == "invalid"
+
+
 def test_solver_failure_keeps_observations_available(monkeypatch):
     from pipeline.model import reconciliation
 

@@ -38,7 +38,11 @@ def flotation_inputs(records, now, asset="FL1"):
         if len(matches) != 1:
             return "invalid", [], []
         row = matches[0]
-        binding = {"tag_id": tag, "asset_id": asset, "unit": "t/h", "minimum": 0}
+        basis = row.get("freshness_basis")
+        if basis not in ("source", "server"):
+            return "invalid", [], []
+        binding = {"tag_id": tag, "asset_id": asset, "unit": "t/h", "minimum": 0,
+                   "freshness_basis": basis}
         if not validate_observation(row, binding, now).accepted or row.get("unit") != "t/h":
             return "invalid", [], []
         selected.append(row)
