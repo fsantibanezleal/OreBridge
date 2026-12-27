@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
+import { launchAcceptanceBrowser } from './browser.mjs';
 
 const [base, gateway] = process.argv.slice(2);
 if (!base || !gateway || !process.env.OREBRIDGE_TEST_TOKEN) throw Error('Missing local journey settings');
-const browser = await chromium.launch();
+const browser = await launchAcceptanceBrowser();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 // The deployed origin requires the browser's normal local-network permission.
 if (new URL(base).protocol === 'https:' && new URL(gateway).hostname === '127.0.0.1') {
