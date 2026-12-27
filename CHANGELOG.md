@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.093] - 2026-12-27
+
+- Add an interactive, source-bound crusher contact sensitivity plot.
+
 ## [0.02.092] - 2026-12-27
 
 - Add executed bilingual crusher contact and time-step lessons with bounded input validation.

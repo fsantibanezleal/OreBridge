@@ -9,4 +9,5 @@ The graph, scene and diagram share one selected asset and replay position. Sourc
 | WB-103 | WHEN a glTF scene is imported it SHALL reject external resources, unknown asset identities and excessive geometry before binding. | `frontend/src/workbench/scene.test.ts` |
 | WB-104 | The app SHALL provide language, keyboard asset selection, timeline and Focus controls on desktop and phone. | `frontend/scripts/check-plant-ui.mjs` |
 | WB-105 | WHEN the released CrushDEM reference is shown for the crusher, the app SHALL distinguish the synthetic contact check and laboratory jaw period from plant measurements and disclose the failed upstream jaw validation. | `tests/test_engine_adapters.py::test_adversarial_crushdem_runs_bounded_contact_reference_without_plant_claims` |
+| WB-106 | WHEN CR1 has a valid executed CrushDEM sweep, the inspector SHALL allow keyboard selection of an actual run and show requested restitution, computed rebound and their difference against the ideal reference. It SHALL refuse malformed or duplicate sweep records. | `frontend/src/workbench/CrusherContactPlot.test.tsx` |
 
