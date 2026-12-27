@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.099] - 2026-12-27
+
+- Preserve the active visualization when switching between the whole plant and individual areas.
+
 ## [0.02.098] - 2026-12-27
 
 - Spatially batch repeated equipment, streams and flow markers for larger authored scenes while retaining selection and scope.
