@@ -31,6 +31,21 @@ try {
   assert.ok(await firstRoute.locator('li').count() > 0);
   await firstRoute.locator('button').first().click();
   await page.waitForURL(url => url.searchParams.get('area') !== 'water-balance');
+  await page.goto((process.env.OREBRIDGE_BROWSER_URL || 'https://orebridge.fasl-work.com').replace(/\/$/, '') +
+    '/app/?asset=MWT&view=site-plan&area=water-balance', {waitUntil: 'networkidle'});
+  const waterStream = page.getByLabel('Water stream', {exact: true});
+  await waterStream.waitFor();
+  const options = await waterStream.locator('option').evaluateAll(items => items.map(item => item.value));
+  assert.ok(options.length > 1);
+  for (const id of options) {
+    await waterStream.selectOption(id);
+    const route = page.locator('[data-water-stream]');
+    await route.waitFor();
+    assert.equal(await route.getAttribute('data-water-stream'), id);
+    assert.equal(await page.locator('.water-endpoint').count(), 2);
+    assert.equal(await page.getByText('A clear route around equipment could not be drawn.').count(), 0);
+  }
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({url: page.url(), scenario: 'drift', channel: 2, viewport: '390x800', errors}));
 } finally {
