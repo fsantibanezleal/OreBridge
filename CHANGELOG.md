@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.126] - 2026-12-27
+
+- Use the configured installed browser for full visual and geometry acceptance checks.
+
 ## [0.02.125] - 2026-12-27
 
 - Align the visual acceptance check with the displayed inter-area water transfer count.
