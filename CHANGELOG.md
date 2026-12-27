@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.088] - 2026-12-21
+
+- Compare optional measured crusher P80 with the pinned ChancaDEM reference.
+
 ## [0.02.087] - 2026-12-16
 
 - Preserve independently verified negative fault-likelihood evidence.
