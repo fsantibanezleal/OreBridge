@@ -298,3 +298,5 @@ The causal score shapelet candidate failed the paired recall, paired false-posit
 The live EW and cathode inspectors compare aligned current, mean cell voltage and deposited copper rate against the Faraday limit. The operator supplies the energized series-cell count and confirms the current, voltage and production share the same cell and time boundary. The ratio is an apparent current efficiency, and electrical energy covers cell power only. Values exceeding the Faraday limit are refused. The calculation matches the hydromet reference with total cell current represented as current per string times the series-cell count.
 
 The site-local ROM inspector can request a pinned BedBlend comparison of confirmed equal-mass parcel assay histories. The bounded comparison reports observed window statistics with source timestamps and explicit comparability limits. See [the design and validation contract](features/read-only-gateway/bedblend.md).
+
+The global overview routes aggregated transfers outside area footprints and places their labels clear of transfer strokes and other labels. The detailed process schematic retains its separate routing.

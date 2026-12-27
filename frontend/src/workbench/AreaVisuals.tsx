@@ -12,6 +12,7 @@ import { streamMaterialLabel } from './stream-material';
 import { AREA_GUIDE } from './area-content';
 import { LiveBalances } from './LiveBalances';
 import { AlarmPanel } from './AlarmPanel';
+import { routeGlobalOverview } from './global-overview-routing';
 
 const W = 1480;
 const H = 760;
@@ -836,14 +837,34 @@ export function GlobalProcessMap({ s, overview = false, onPreview, linkedSelecti
     route.streams.push(stream); route.nominal += stream.nominal; route.water += water; routeGroups.set(key, route);
   }
   const routes = [...routeGroups.values()];
+  const overviewRoutes = useMemo(() => overview ? routeGlobalOverview(GLOBAL_OVERVIEW_POS, routes) : [],
+    // Route geometry depends on the graph and mode, not selection or hover state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [s.plant, overview]);
   return <section className={`ob-global-flowsheet ${overview ? 'overview' : 'schematic'}`} aria-label={lang === 'es' ? 'Flujograma global mina a producto' : 'Global mine-to-product flowsheet'}>
     {!overview && <span className="ob-diagram-scroll-hint">{lang === 'es' ? 'Seleccione un área para abrir su circuito detallado.' : 'Select an area to inspect its detailed process circuit.'}</span>}
     <div className="ob-diagram-scroll" role="region" tabIndex={0} aria-label={lang === 'es' ? 'Flujograma global por área' : 'Global area process flowsheet'}><svg className="ob-global-flowsheet-svg" viewBox={overview ? '0 0 1500 950' : '0 0 1500 1020'} role="img" aria-description={lang === 'es' ? 'Elija una de las nueve áreas para abrir su flujograma detallado. Los caudales son tasas de referencia sintéticas; el balance no está calculado.' : 'Select any of the nine areas to open its detailed flowsheet. Rates are synthetic references; no balance is calculated.'} aria-label={lang === 'es' ? 'Circuito global mina a producto con rutas de proceso y servicio' : 'Global mine-to-product process and service flowsheet'}>
-      <defs><marker id="ob-global-flow-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="context-stroke"/></marker></defs>
+      <defs><marker id="ob-global-flow-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="context-stroke"/></marker>
+        <marker id="ob-overview-flow-arrow" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="11" refY="6.5" orient="auto"><path d="M0 0 13 6.5 0 13z" fill="context-stroke"/></marker></defs>
+      {!overview && <>
       <text className="ob-flowsheet-lane-title" x="140" y={overview ? 32 : 18}>{lang === 'es' ? '01 · EXTRACCIÓN Y CONCENTRACIÓN' : '01 · EXTRACTION AND CONCENTRATION'}</text>
       <text className="ob-flowsheet-lane-title" x="140" y={overview ? 295 : 300}>{lang === 'es' ? '02 · FLOTACIÓN, LIXIVIACIÓN Y ESPESAMIENTO' : '02 · FLOTATION, LEACHING AND THICKENING'}</text>
       <text className="ob-flowsheet-lane-title water" x="140" y={overview ? 650 : 690}>{lang === 'es' ? '03 · AGUA, RELAVES Y SERVICIOS' : '03 · WATER, TAILINGS AND UTILITIES'}</text>
+      </>}
       {routes.map((route, index) => {
+        if (overview) {
+          const geometry=overviewRoutes[index];
+          const water=route.material === 'water' || route.material === 'solution';
+          const color=water ? '#39a8c8' : streamColor(route.streams[0]);
+          const d=geometry.points.map((p,i)=>`${i?'L':'M'}${p.x} ${p.y}`).join(' ');
+          const value=`${formatValue(route.nominal,lang,1)} ${route.unit}`;
+          return <g key={`${route.source}-${route.target}-${route.material}-${route.unit}`} className={`ob-global-route ${water?'water':'material'}`}>
+            <path d={d} fill="none" stroke={color} strokeWidth={3} strokeDasharray={water?'8 6':undefined} markerEnd="url(#ob-overview-flow-arrow)"/>
+            <text x={geometry.label.x} y={geometry.label.y-4} textAnchor="middle" className="ob-global-route-label overview">{streamMaterialLabel(route.streams[0].material,lang)}</text>
+            <text x={geometry.label.x} y={geometry.label.y+14} textAnchor="middle" className="ob-global-route-value overview">{value}</text>
+            <title>{route.source} → {route.target} · {route.streams.map(stream=>stream.id).join(', ')} · {value}</title>
+          </g>;
+        }
         const a = positions[route.source], b = positions[route.target];
         const dx = b.x - a.x, dy = b.y - a.y;
         const horizontal = Math.abs(dx) >= Math.abs(dy);
@@ -892,7 +913,7 @@ export function GlobalProcessMap({ s, overview = false, onPreview, linkedSelecti
           <path className="ob-global-area-accent" d={`M${point.x - 114} ${point.y - 76}H${point.x + 114}`} style={{ '--area-color': area.color } as CSSProperties}/>
           <text className="ob-global-area-kicker" x={point.x - 100} y={point.y - 49}>{`AREA ${String(PLANT_AREAS.indexOf(area) + 1).padStart(2, '0')}`} · {model.coreAssets.length} {lang === 'es' ? 'equipos' : 'assets'}</text>
           <text className="ob-global-area-name" x={point.x - 100} y={point.y - 23}>{area.name[lang]}</text>
-          <g className="ob-global-area-assets">{reps.map((asset, assetIndex) => <g key={asset.id} transform={`translate(${point.x - 69 + assetIndex * 67} ${point.y + 9})`}><EquipmentGlyph asset={asset} compact/><text x="28" y="54" textAnchor="middle">{asset.id}</text></g>)}</g>
+          <g className="ob-global-area-assets">{reps.map((asset, assetIndex) => <g key={asset.id} transform={`translate(${point.x - 82 + assetIndex * 61} ${point.y + 9})`}><EquipmentGlyph asset={asset} compact/><text x="28" y="54" textAnchor="middle">{asset.id}</text></g>)}</g>
           <title>{area.name[lang]} · {area.purpose[lang]} · {model.coreAssets.length} assets · {areaEvidenceCount(s, model)} CAOS links · {lang === 'es' ? 'Seleccione para abrir el flujograma detallado.' : 'Select to open the detailed flowsheet.'}</title>
         </g>;
       })}

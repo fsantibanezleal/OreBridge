@@ -73,6 +73,7 @@ export function routeOrthogonalPath(
   obstacles: readonly DiagramRect[],
   bounds: DiagramRect,
   occupied: readonly DiagramPoint[][] = [],
+  protectEndpoints = false,
 ): RoutedDiagramPath | null {
   const clearance = 18;
   const ports = (rect: DiagramRect) => [
@@ -82,6 +83,7 @@ export function routeOrthogonalPath(
     { edge: { x: rect.x, y: rect.y + rect.height / 2 }, outside: { x: rect.x - clearance, y: rect.y + rect.height / 2 } },
   ];
   const blocked = obstacles.filter((item) => item !== source && item !== target).map((item) => expand(item, clearance));
+  if (protectEndpoints) blocked.push(source, target);
   const lanesX = laneCoordinates(bounds.x + clearance, bounds.x + bounds.width - clearance, blocked.map((item) => [item.x - clearance, item.x + item.width + clearance]));
   const lanesY = laneCoordinates(bounds.y + clearance, bounds.y + bounds.height - clearance, blocked.map((item) => [item.y - clearance, item.y + item.height + clearance]));
   let best: RoutedDiagramPath | null = null;
