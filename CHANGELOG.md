@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.129] - 2026-12-27
+
+- Wait for the committed equipment selection in the capacity workload browser check.
+
 ## [0.02.128] - 2026-12-27
 
 - Add connected synthetic processing-train workloads and a browser rendering check for capacity screening.

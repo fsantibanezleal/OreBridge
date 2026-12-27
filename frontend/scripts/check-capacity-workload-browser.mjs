@@ -24,6 +24,7 @@ try {
   await page.getByRole('button', { name: 'Overview', exact: true }).click();
   const equipment = page.getByLabel('Equipment', { exact: true });
   await equipment.selectOption('TRAIN-001-SAG');
+  await page.locator('select:has(option[value="TRAIN-001-SAG"]:checked)').waitFor();
   assert.equal(await equipment.inputValue(), 'TRAIN-001-SAG');
   assert.deepEqual(errors, []);
   console.log(`Connected synthetic 100-asset scene and train selection passed; ${plant.streams.length} streams`);
