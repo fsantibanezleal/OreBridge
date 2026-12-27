@@ -4,4 +4,5 @@ httpx==0.28.1
 asyncua==2.1.0
 numpy==2.2.6
 scipy==1.18.1
+bedblend==0.7.3
 milldem==0.3.1

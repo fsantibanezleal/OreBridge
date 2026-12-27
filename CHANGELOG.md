@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.130] - 2026-12-27
+
+- Include the pinned BedBlend runtime in the site gateway installation requirements.
+
 ## [0.02.129] - 2026-12-27
 
 - Wait for the committed equipment selection in the capacity workload browser check.
