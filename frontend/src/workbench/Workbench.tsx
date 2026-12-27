@@ -12,6 +12,7 @@ import { buildAreaModel, PLANT_AREAS } from './areas';
 import { applySiteLayout, readGatewayLayout, type SiteLayout, gatewayConnectionLabel, gatewayConnectionTransition, historyWindowFromReceipt, readGatewayAlarms, readGatewayHistory, readGatewaySnapshot, snapshotConnectionEvent, type AlarmSnapshot, type GatewayConnectionState } from './gateway';
 import { scopeView, type PlantView } from './scope-view';
 import { ProcessRail, type ProcessControls } from './ProcessView';
+import { connectionHealth, recordConnectionSample, type ConnectionSample } from './connection-health';
 import './plant.css';
 import './visualization.css';
 
@@ -65,6 +66,8 @@ export function Workbench() {
  const [huberSigma,setHuberSigma]=useState(['10','2','10']),[gatewayHuber,setGatewayHuber]=useState<unknown>(null);
  const [alarms,setAlarms]=useState<AlarmSnapshot|null>(null);
  const [pollMs,setPollMs]=useState(2000);
+ const [connectionSamples,setConnectionSamples]=useState<ConnectionSample[]>([]);
+ const health=connectionHealth(connectionSamples,now,live??[]);
  const previousObservations=useRef(new Map<string,Observation>());
  const historyLimit=Math.min(1800,360000/pollMs);
  const requestAnalysis=view==='engines'&&selected==='FL1';
@@ -82,14 +85,14 @@ export function Workbench() {
  useEffect(()=>{if(!playing)return;const id=setInterval(()=>setStepState(s=>{if(s>=159){setPlaying(false);return 159;}return s+1;}),250);return()=>clearInterval(id);},[playing]);
  useEffect(()=>{
    if(!connected||graph.state!=='ready')return;const abort=new AbortController();let busy=false;const previous=previousObservations.current;const plant=graph.data;
-   async function poll(){if(busy)return;busy=true;try{
+   async function poll(){if(busy)return;busy=true;const started=performance.now();try{
      const sigma=huberSigma.map(v=>v.trim()===''?NaN:Number(v));
      const huberParameters=sigma.every(v=>Number.isFinite(v)&&v>=1e-6&&v<=1e6)?sigma:undefined;
      const incoming=await readGatewaySnapshot({url,token,graphRevision:plant.revision,signal:abort.signal,includeAnalysis:requestAnalysis,huberSigma:requestAnalysis?huberParameters:undefined});
      if(abort.signal.aborted)return;
      const records=acceptSnapshot(plant,incoming.records,previous,Date.now());
-     if(!abort.signal.aborted){const event=snapshotConnectionEvent(records);setLive(records);setGatewayAnalysis(incoming.analysis??null);setGatewayHuber(huberParameters?incoming.huber??null:null);setSourceState(current=>gatewayConnectionTransition(current,event));setNow(Date.now());setHistory(h=>[...h,{receivedAt:Date.now(),records}].slice(-historyLimit));setSourceError(event==='accepted-snapshot'?'':'no-usable-observations');}
-   }catch(e){if(!abort.signal.aborted){setSourceState(current=>gatewayConnectionTransition(current,'request-failed'));setSourceError(String(e));setLive([]);setGatewayAnalysis(null);setGatewayHuber(null);setHistory(h=>[...h,{receivedAt:Date.now(),records:[]}].slice(-historyLimit));}}finally{busy=false;}}
+     if(!abort.signal.aborted){const event=snapshotConnectionEvent(records);const completedAt=Date.now(),durationMs=performance.now()-started;setConnectionSamples(samples=>recordConnectionSample(samples,{completedAt,durationMs,usable:records.filter(r=>r.quality==='good'&&r.value!==null).length,total:records.length}));setLive(records);setGatewayAnalysis(incoming.analysis??null);setGatewayHuber(huberParameters?incoming.huber??null:null);setSourceState(current=>gatewayConnectionTransition(current,event));setNow(Date.now());setHistory(h=>[...h,{receivedAt:Date.now(),records}].slice(-historyLimit));setSourceError(event==='accepted-snapshot'?'':'no-usable-observations');}
+   }catch(e){if(!abort.signal.aborted){const completedAt=Date.now(),durationMs=performance.now()-started;setConnectionSamples(samples=>recordConnectionSample(samples,{completedAt,durationMs,usable:0,total:0}));setSourceState(current=>gatewayConnectionTransition(current,'request-failed'));setSourceError(String(e));setLive([]);setGatewayAnalysis(null);setGatewayHuber(null);setHistory(h=>[...h,{receivedAt:Date.now(),records:[]}].slice(-historyLimit));}}finally{busy=false;}}
    void poll();const timer=setInterval(()=>void poll(),pollMs);return()=>{abort.abort();clearInterval(timer);};
  },[connected,url,token,graph.state,huberSigma,pollMs,historyLimit,requestAnalysis]);
  const data=loaded.state==='ready'&&loaded.data.manifest.case_id===selectedCase?loaded.data:null;
@@ -185,7 +188,19 @@ export function Workbench() {
           {[2000,1000,500,100].map(ms=><option key={ms} value={ms}>{ms} ms · {1000/ms} Hz</option>)}
         </select></label>
         <p className="ob-note">{t('One request at a time. Slow responses reduce the effective rate. Higher rates increase gateway load.','Una solicitud a la vez. Las respuestas lentas reducen la frecuencia efectiva. Una frecuencia mayor aumenta la carga del gateway.')}</p>
-        <button type="button" disabled={!connected&&(!url||!token||sourceState==='connecting'||baseGraph.state!=='ready')} onClick={()=>{previousObservations.current=new Map<string,Observation>();if(connected){setSiteLayout(null);setConnected(false);setSourceState(current=>gatewayConnectionTransition(current,'disconnect'));setLive(null);setGatewayAnalysis(null);setGatewayHuber(null);setHistory([]);setToken('');setSourceError('');}else{void connectSource();}}}>{connected?t('Disconnect','Desconectar'):t('Connect read-only','Conectar solo lectura')}</button>
+        {connected&&<section className="ob-side-section" aria-label={t('Connection measurements','Mediciones de conexión')}>
+          <h3>{t('Connection measurements','Mediciones de conexión')}</h3>
+          <dl>
+            <dt>{t('Accepted snapshots per second · last 30 s','Instantáneas aceptadas por segundo · últimos 30 s')}</dt><dd>{health.acceptedPerSecond===null?'N/A':health.acceptedPerSecond.toLocaleString(lang,{maximumFractionDigits:2})}</dd>
+            <dt>{t('Last request duration','Duración de última solicitud')}</dt><dd>{health.lastDurationMs===null?'N/A':Math.round(health.lastDurationMs)+' ms'}</dd>
+            <dt>{t('Unusable requests · last 30 s','Solicitudes sin datos útiles · últimos 30 s')}</dt><dd>{health.failed} / {health.requests}</dd>
+            <dt>{t('Usable tags in latest response','Tags utilizables en última respuesta')}</dt><dd>{health.usable} / {health.total}</dd>
+            <dt>{t('Oldest usable source age','Edad máxima de origen utilizable')}</dt><dd>{health.oldestAgeMs===null?'N/A':(health.oldestAgeMs/1000).toLocaleString(lang,{maximumFractionDigits:1})+' s'}</dd>
+            <dt>{t('Last accepted snapshot','Última instantánea aceptada')}</dt><dd>{health.lastAcceptedAt===null?'N/A':new Date(health.lastAcceptedAt).toLocaleTimeString(lang)}</dd>
+          </dl>
+          <p className="ob-note">{t('Measured in this browser. Snapshot cadence does not establish sensor sampling frequency.','Medido en este navegador. La frecuencia de instantáneas no determina la frecuencia de muestreo del sensor.')}</p>
+        </section>}
+        <button type="button" disabled={!connected&&(!url||!token||sourceState==='connecting'||baseGraph.state!=='ready')} onClick={()=>{previousObservations.current=new Map<string,Observation>();if(connected){setSiteLayout(null);setConnected(false);setSourceState(current=>gatewayConnectionTransition(current,'disconnect'));setLive(null);setGatewayAnalysis(null);setGatewayHuber(null);setHistory([]);setConnectionSamples([]);setToken('');setSourceError('');}else{void connectSource();}}}>{connected?t('Disconnect','Desconectar'):t('Connect read-only','Conectar solo lectura')}</button>
         {sourceError&&sourceState==='unavailable'&&<p role="alert">{sourceError==='no-usable-observations'?t('The gateway responded without fresh, valid observations. Check the source quality, timestamps and tag mapping.','El gateway respondió sin observaciones recientes y válidas. Revise la calidad, las marcas de tiempo y el mapa de tags.'):sourceError}</p>}
       </div>,
     },
