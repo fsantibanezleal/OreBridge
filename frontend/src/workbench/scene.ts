@@ -61,7 +61,22 @@ export function equipment(a: Asset): T.Group {
 }
 export function buildPlant(plant: Plant) {
   const group = new T.Group(); group.name='OreBridge'; group.userData={schema:plant.schema, revision:plant.revision, provenance:plant.provenance};
-  for(const a of plant.assets){const object=equipment(a);batchAssetMeshes(object);group.add(object);} return group;
+  const templates = new Map<string, T.Group>();
+  for (const a of plant.assets) {
+    const key = JSON.stringify([a.kind, a.size, a.id === 'CR2']);
+    let template = templates.get(key);
+    if (!template) {
+      template = equipment(a);
+      batchAssetMeshes(template);
+      templates.set(key, template);
+    }
+    const object = template.clone(true);
+    object.name = a.id;
+    object.userData.assetId = a.id;
+    object.position.fromArray(a.position);
+    group.add(object);
+  }
+  return group;
 }
 export function validateGLTF(json: unknown, plant: Plant) {
   if(!json || typeof json!=='object') throw Error('Invalid glTF');

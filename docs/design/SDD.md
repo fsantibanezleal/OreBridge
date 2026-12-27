@@ -278,3 +278,5 @@ The causal discriminative transition experiment in `docs/research/38_discriminat
 The tree-coupled experiment in `docs/research/39_tree_coupled_state_preregistration.md` failed the positive paired recall lower bound against conditional HMM. It passed the resource bounds and remains research-only.
 
 The aligned peer change experiment in [protocol 40](../research/40_aligned_peer_change_preregistration.md) failed the paired recall and latency gates. It is research-only.
+
+For scenes above 100 assets, repeated equipment uses spatial instances, streams use spatial geometry batches, and flow markers use shared instances. Asset identity, scope, selection and geometry remain available. The [capacity diagnostic](../architecture/09_browser-capacity.md) records visual differences and timing limits.
