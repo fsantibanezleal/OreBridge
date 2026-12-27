@@ -101,3 +101,34 @@ permission to that origin in its isolated test context. The loopback OPC UA
 server uses synthetic values and does not establish operating-site acceptance.
 
 The graph contains optional site-bindable variables for every asset. Enumerate tags in data/derived/plant.json. Each mapping must identify the actual measurement boundary, units, freshness policy and authorized node. Grade percentages refer to copper mass in dry solids; confirm this basis before calculating apparent flotation recovery. The instantaneous ratio excludes inventory changes. Unmapped variables have no site reading. Replay channels remain a separate fixed synthetic dataset.
+
+## On-demand SAG MillDEM
+
+Install the pinned `milldem==0.3.1` dependency from `data-pipeline/requirements.txt`.
+An operator may set `OREBRIDGE_MILLDEM_CONFIG` to a local JSON file with
+`diameter_m` (inside-liner diameter), `ball_diameter_m`, `length_m`,
+`n_lifters`, `lifter_height_m` and `rho_ball` in SI units. The example
+`docs/contracts/examples/milldem-geometry.json` is illustrative. Replace it
+with surveyed, approved parameters before connecting a site.
+
+Map `SAG.speed` in rpm and `SAG.fill` in percent to authorized nodes. Fill
+must represent the solid charge area divided by the inside-liner disc area
+used by MillDEM. A bed-envelope or volumetric fill reading needs an
+independently justified conversion before mapping. Use the same freshness
+basis for both. The gateway requires good, fresh observations within five
+seconds of each other in the same snapshot.
+
+In the workbench, select SAG and choose **Run MillDEM on snapshot**. The
+authenticated `GET /api/models/milldem/sag` reads a new snapshot and runs
+the pinned engine in a separate process. Only one simulation runs per
+gateway. The worker has a 120-second timeout and a 500-particle estimated
+budget. Unsupported geometry and operating points are refused. Requests
+never write to OPC UA. A missing configuration returns 404, a busy worker
+409, invalid observations or resource limits 422, and timeout 504.
+
+The simulation uses a fixed seed, a 0.75-second reduced 2D run and the
+package's pinned contact and damping defaults. The displayed power, angles
+and regime are uncalibrated simulated quantities. They are not measured
+plant power or a validated prediction. The response includes the input
+snapshot, geometry, timestamps and source and input hashes. The simulation
+does not run on each polling cycle.

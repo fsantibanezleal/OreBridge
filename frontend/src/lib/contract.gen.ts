@@ -427,6 +427,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/models/milldem/sag": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description On-demand bounded simulation from an authenticated SAG observation snapshot. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Uncalibrated reduced 2D simulation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LiveMilldem"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Model not configured */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Model busy */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Observations or operating point rejected */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Source or model unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Model time budget exceeded */
+                504: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1112,6 +1190,75 @@ export interface components {
                 position: number[];
                 size: number[];
             }[];
+        };
+        /** LiveMilldem */
+        LiveMilldem: {
+            /** @constant */
+            schema: "orebridge.live-milldem/v1";
+            /** @constant */
+            source: "site-opc-ua";
+            /** @constant */
+            asset_id: "SAG";
+            /** Format: date-time */
+            evaluated_at: string;
+            /** Format: date-time */
+            completed_at: string;
+            graph_revision: string;
+            inputs: {
+                geometry: {
+                    diameter_m: number;
+                    ball_diameter_m: number;
+                    length_m: number;
+                    n_lifters: number;
+                    lifter_height_m: number;
+                    rho_ball: number;
+                };
+                phi_c: number;
+                fill: number;
+            };
+            observations: {
+                tag_id: string;
+                asset_id: string;
+                value: number | null;
+                unit: string;
+                source_time: string | null;
+                server_time: string | null;
+                /** @enum {unknown} */
+                freshness_basis: "source" | "server";
+                /** Format: date-time */
+                receipt_time: string;
+                sequence: number;
+                /** @enum {unknown} */
+                quality: "good" | "uncertain" | "bad";
+                /** @enum {unknown} */
+                rejection_reason?: "timestamp_missing" | "source_quality" | "stale" | "out_of_order" | "engineering_domain" | "invalid_observation";
+            }[];
+            input_sha256: string;
+            engine: {
+                /** @constant */
+                id: "milldem";
+                /** @constant */
+                version: "0.3.1";
+                source_sha256: string;
+                /** @constant */
+                seed: 7;
+                /** @constant */
+                sim_time_s: 0.75;
+            };
+            metrics: {
+                net_power_kw: number;
+                torque_per_len_nm_m: number;
+                toe_deg: number;
+                shoulder_deg: number;
+                frac_cataracting: number;
+                frac_centrifuging: number;
+                mean_speed_ms: number;
+                regime: string;
+                n_particles: number;
+                steps: number;
+            };
+            /** @constant */
+            interpretation: "uncalibrated_reduced_2d_simulation";
         };
         entry: {
             /** @description The catalog row id. */

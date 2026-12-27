@@ -1,0 +1,8 @@
+{
+  "diameter_m": 3,
+  "ball_diameter_m": 0.3,
+  "length_m": 6,
+  "n_lifters": 8,
+  "lifter_height_m": 0.06,
+  "rho_ball": 7800
+}

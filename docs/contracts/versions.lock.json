@@ -20,7 +20,7 @@
     "sha256": "9d251971defd3c86639066034874c1c4b160f64b4bf2e7a8136ac95c345cc402"
   },
   "plant-graph": {
-    "version": "2.3.0",
+    "version": "2.4.0",
     "schema": "docs/contracts/schemas/plant-graph.schema.json",
     "sha256": "b5ee0aaa685e69139ad23c2b116457ad8c2e746fc249c363703047de2ae12874"
   },
@@ -45,9 +45,9 @@
     "sha256": "5aa90783357f665332e12c59384f481e30cbd14e70ab5ea7e35242b311440f7e"
   },
   "api": {
-    "version": "4.1.0",
+    "version": "4.2.0",
     "schema": "docs/contracts/api.openapi.json",
-    "sha256": "8fef403cbf8e90f53abcca547b4fe261a905790b89979d04e1725e298ffb7be5"
+    "sha256": "9fc5c5e49ab80224d61624da9105daf011c4cb663d2d7062c67302c51a4b289d"
   },
   "benchmark": {
     "version": "2.0.0",
@@ -83,5 +83,10 @@
     "version": "1.0.0",
     "schema": "docs/contracts/schemas/site-layout.schema.json",
     "sha256": "d3bcb8957d4220c6c934019b256ed016554eb314dd8a22a73d456e6a8cdc20d1"
+  },
+  "live-milldem": {
+    "version": "1.0.0",
+    "schema": "docs/contracts/schemas/live-milldem.schema.json",
+    "sha256": "9b864cc2b89fe2882f0e33beccb3dd0e1be9360811cc15c44c75334c9bb7cb75"
   }
 }

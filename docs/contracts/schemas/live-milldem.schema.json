@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "live-milldem.schema.json",
+  "title": "LiveMilldem",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "source",
+    "asset_id",
+    "evaluated_at",
+    "completed_at",
+    "graph_revision",
+    "inputs",
+    "observations",
+    "input_sha256",
+    "engine",
+    "metrics",
+    "interpretation"
+  ],
+  "properties": {
+    "schema": {
+      "const": "orebridge.live-milldem/v1"
+    },
+    "source": {
+      "const": "site-opc-ua"
+    },
+    "asset_id": {
+      "const": "SAG"
+    },
+    "evaluated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "graph_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "geometry",
+        "phi_c",
+        "fill"
+      ],
+      "properties": {
+        "geometry": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "diameter_m",
+            "ball_diameter_m",
+            "length_m",
+            "n_lifters",
+            "lifter_height_m",
+            "rho_ball"
+          ],
+          "properties": {
+            "diameter_m": {
+              "type": "number",
+              "minimum": 2,
+              "maximum": 15
+            },
+            "ball_diameter_m": {
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 0.5
+            },
+            "length_m": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 30
+            },
+            "n_lifters": {
+              "type": "integer",
+              "minimum": 4,
+              "maximum": 40
+            },
+            "lifter_height_m": {
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 0.5
+            },
+            "rho_ball": {
+              "type": "number",
+              "minimum": 5000,
+              "maximum": 9000
+            }
+          }
+        },
+        "phi_c": {
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 1.1
+        },
+        "fill": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 0.45
+        }
+      }
+    },
+    "observations": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tag_id",
+          "asset_id",
+          "value",
+          "unit",
+          "source_time",
+          "server_time",
+          "freshness_basis",
+          "receipt_time",
+          "sequence",
+          "quality"
+        ],
+        "properties": {
+          "tag_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "asset_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "server_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "freshness_basis": {
+            "enum": [
+              "source",
+              "server"
+            ]
+          },
+          "receipt_time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "quality": {
+            "enum": [
+              "good",
+              "uncertain",
+              "bad"
+            ]
+          },
+          "rejection_reason": {
+            "enum": [
+              "timestamp_missing",
+              "source_quality",
+              "stale",
+              "out_of_order",
+              "engineering_domain",
+              "invalid_observation"
+            ]
+          }
+        }
+      }
+    },
+    "input_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "source_sha256",
+        "seed",
+        "sim_time_s"
+      ],
+      "properties": {
+        "id": {
+          "const": "milldem"
+        },
+        "version": {
+          "const": "0.3.1"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "seed": {
+          "const": 7
+        },
+        "sim_time_s": {
+          "const": 0.75
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "net_power_kw",
+        "torque_per_len_nm_m",
+        "toe_deg",
+        "shoulder_deg",
+        "frac_cataracting",
+        "frac_centrifuging",
+        "mean_speed_ms",
+        "regime",
+        "n_particles",
+        "steps"
+      ],
+      "properties": {
+        "net_power_kw": {
+          "type": "number"
+        },
+        "torque_per_len_nm_m": {
+          "type": "number"
+        },
+        "toe_deg": {
+          "type": "number"
+        },
+        "shoulder_deg": {
+          "type": "number"
+        },
+        "frac_cataracting": {
+          "type": "number"
+        },
+        "frac_centrifuging": {
+          "type": "number"
+        },
+        "mean_speed_ms": {
+          "type": "number"
+        },
+        "regime": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "n_particles": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 501
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "interpretation": {
+      "const": "uncalibrated_reduced_2d_simulation"
+    }
+  }
+}

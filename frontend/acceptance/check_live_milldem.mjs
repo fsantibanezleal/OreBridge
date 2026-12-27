@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+
+const [base, gateway] = process.argv.slice(2);
+if (!base || !gateway || !process.env.OREBRIDGE_TEST_TOKEN) throw Error('Missing local journey settings');
+const browser = await chromium.launch({headless:true});
+const page = await browser.newPage({viewport:{width:1440,height:900}});
+if (new URL(base).protocol === 'https:' && new URL(gateway).hostname === '127.0.0.1') {
+  await page.context().grantPermissions(['local-network-access'], {origin:new URL(base).origin});
+}
+const errors = [];
+page.on('pageerror', error => errors.push(error.message));
+try {
+  await page.goto(base + '/app?area=grinding&asset=SAG&view=overview');
+  await page.getByRole('tab',{name:'Source',exact:true}).click();
+  await page.getByLabel('Gateway URL',{exact:true}).fill(gateway);
+  await page.getByLabel('Access token',{exact:true}).fill(process.env.OREBRIDGE_TEST_TOKEN);
+  await page.getByRole('button',{name:'Connect read-only',exact:true}).click();
+  await page.getByText('Read-only plant source',{exact:true}).waitFor({timeout:15000});
+  await page.getByRole('tab',{name:'Plant layout',exact:true}).click();
+  const panel = page.getByRole('region',{name:'Live MillDEM simulation'});
+  await panel.getByRole('button',{name:'Run MillDEM on snapshot'}).click();
+  await panel.getByText('Simulation snapshot',{exact:true}).waitFor({timeout:125000});
+  await panel.getByRole('img',{name:'Simulated toe and shoulder directions from downward vertical'}).waitFor();
+  await panel.getByText('SAG.speed:',{exact:false}).waitFor();
+  await panel.getByText(/MillDEM 0.3.1/).waitFor();
+  assert.deepEqual(errors,[]);
+  console.log('Loopback OPC UA, pinned MillDEM worker and browser visualization passed.');
+} finally {
+  await browser.close();
+}
