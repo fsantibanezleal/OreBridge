@@ -191,12 +191,12 @@ export function Workbench() {
         {connected&&<section className="ob-side-section" aria-label={t('Connection measurements','Mediciones de conexión')}>
           <h3>{t('Connection measurements','Mediciones de conexión')}</h3>
           <dl>
-            <dt>{t('Accepted snapshots per second · last 30 s','Instantáneas aceptadas por segundo · últimos 30 s')}</dt><dd>{health.acceptedPerSecond===null?'—':health.acceptedPerSecond.toLocaleString(lang,{maximumFractionDigits:2})}</dd>
-            <dt>{t('Last request duration','Duración de última solicitud')}</dt><dd>{health.lastDurationMs===null?'—':Math.round(health.lastDurationMs)+' ms'}</dd>
+            <dt>{t('Accepted snapshots per second · last 30 s','Instantáneas aceptadas por segundo · últimos 30 s')}</dt><dd>{health.acceptedPerSecond===null?'N/A':health.acceptedPerSecond.toLocaleString(lang,{maximumFractionDigits:2})}</dd>
+            <dt>{t('Last request duration','Duración de última solicitud')}</dt><dd>{health.lastDurationMs===null?'N/A':Math.round(health.lastDurationMs)+' ms'}</dd>
             <dt>{t('Unusable requests · last 30 s','Solicitudes sin datos útiles · últimos 30 s')}</dt><dd>{health.failed} / {health.requests}</dd>
             <dt>{t('Usable tags in latest response','Tags utilizables en última respuesta')}</dt><dd>{health.usable} / {health.total}</dd>
-            <dt>{t('Oldest usable source age','Edad máxima de origen utilizable')}</dt><dd>{health.oldestAgeMs===null?'—':(health.oldestAgeMs/1000).toLocaleString(lang,{maximumFractionDigits:1})+' s'}</dd>
-            <dt>{t('Last accepted snapshot','Última instantánea aceptada')}</dt><dd>{health.lastAcceptedAt===null?'—':new Date(health.lastAcceptedAt).toLocaleTimeString(lang)}</dd>
+            <dt>{t('Oldest usable source age','Edad máxima de origen utilizable')}</dt><dd>{health.oldestAgeMs===null?'N/A':(health.oldestAgeMs/1000).toLocaleString(lang,{maximumFractionDigits:1})+' s'}</dd>
+            <dt>{t('Last accepted snapshot','Última instantánea aceptada')}</dt><dd>{health.lastAcceptedAt===null?'N/A':new Date(health.lastAcceptedAt).toLocaleTimeString(lang)}</dd>
           </dl>
           <p className="ob-note">{t('Measured in this browser. Snapshot cadence does not establish sensor sampling frequency.','Medido en este navegador. La frecuencia de instantáneas no determina la frecuencia de muestreo del sensor.')}</p>
         </section>}
