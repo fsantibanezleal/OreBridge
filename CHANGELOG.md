@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.122] - 2026-12-27
+
+- Keep live observation reads responsive while flotation and BedBlend calculations run.
+
 ## [0.02.121] - 2026-12-27
 
 - Validate the configured freshness clock consistently in live flotation WLS and Huber admission.

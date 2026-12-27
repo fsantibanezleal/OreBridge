@@ -98,6 +98,48 @@ def test_endpoint_authentication_and_refusal(tmp_path):
     assert client.get("/api/models/bedblend/rom", headers={"Authorization": f"Bearer {TOKEN}"}).status_code == 503
 
 
+def test_adversarial_bedblend_comparison_does_not_block_observations(monkeypatch):
+    import httpx
+    import threading
+
+    cfg = GatewayConfig(endpoint="opc.tcp://127.0.0.1:12345", token=TOKEN, bindings=BINDINGS,
+                        allow_local_test=True, bedblend_config_path="test-config")
+    monkeypatch.setattr(model, "load_config", lambda _: CONFIG)
+    started, release = threading.Event(), threading.Event()
+    original = model.compare
+
+    def slow_compare(*args):
+        started.set()
+        if not release.wait(5):
+            raise RuntimeError("test timed out")
+        return original(*args)
+
+    monkeypatch.setattr(model, "compare", slow_compare)
+
+    class Reader:
+        async def read_history(self, tag, start, end, limit, *, strict=False):
+            return histories(start, end)[model.TAGS.index(tag)]
+
+        async def read(self):
+            return []
+
+    async def run():
+        headers = {"Authorization": f"Bearer {TOKEN}"}
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app(cfg, Reader())),
+                                     base_url="http://test") as client:
+            comparison = asyncio.create_task(client.get("/api/models/bedblend/rom", headers=headers))
+            try:
+                assert await asyncio.to_thread(started.wait, 2)
+                response = await asyncio.wait_for(client.get("/api/observations", headers=headers), 1)
+                assert response.status_code == 200
+            finally:
+                release.set()
+                result = await asyncio.wait_for(comparison, 3)
+            assert result.status_code == 200
+
+    asyncio.run(run())
+
+
 def test_adversarial_real_opc_history_to_bedblend():
     async def run():
         from asyncua import Server, ua
