@@ -7,6 +7,7 @@ import stacked from '../content/stacked-fault-evidence.json';
 import temporal from '../content/temporal-detector-evidence.json';
 import transition from '../content/discriminative-transition.json';
 import peer from '../content/aligned-peer-change.json';
+import structured from '../content/structured-innovation.json';
 import tree from '../content/tree-coupled-faults.json';
 
 export function StateFilterEvidence() {
@@ -49,6 +50,21 @@ export function StateFilterEvidence() {
         <td>{percent(row.fpr)}</td><td>{format(row.eventF1, { decimals: 3 })}</td></tr>)}</tbody></table>
     <p>p95 · {format(stacked.p95, { decimals: 2 })} ms · {t('Paired recall difference', 'Diferencia pareada de sensibilidad')} · [{stacked.independentCI.map(v => format(v, { decimals: 5 })).join(' / ')}]</p>
     <p><a href={stacked.report}>{t('Stack per-case report', 'Informe del ensamblado por escenario')}</a> · SHA-256 <code>{stacked.sha256}</code></p>
+    <section>
+      <h3>{t('Structured innovation experiment', 'Experimento de innovación estructurada')}</h3>
+      <P en="A healthy-trained transition model projects causal sensor-offset signatures. The candidate failed the paired recall comparison against conditional HMM despite meeting the resource limit. It remains research-only."
+        es="Un modelo de transición entrenado con datos saludables proyecta firmas causales de sesgo. El candidato falló la comparación pareada de sensibilidad frente al HMM condicional aunque cumplió el límite de recursos. Sigue siendo solo investigación." />
+      <p>{t(`${structured.cases} paired scenarios per arm`, `${structured.cases} escenarios pareados por método`)}</p>
+      <table className="caos-table"><thead><tr><th>{t('Method', 'Método')}</th><th>{t('Recall', 'Sensibilidad')}</th>
+        <th>FPR</th><th>F1 {t('event', 'evento')}</th></tr></thead>
+        <tbody>{structured.rows.map(row => <tr key={row.id}>
+          <td>{row.id === 'structured' ? t('Structured innovation', 'Innovación estructurada') : labels[row.id]}</td>
+          <td>{percent(row.recall)}</td><td>{percent(row.fpr)}</td><td>{format(row.eventF1, { decimals: 3 })}</td>
+        </tr>)}</tbody></table>
+      <p>p95 · {format(structured.p95, { decimals: 2 })} ms · {t('Paired 95% recall difference vs conditional HMM', 'Diferencia pareada de sensibilidad al 95 % frente al HMM condicional')}
+        {' '}· [{structured.recallCI.map(v => format(v, { decimals: 5 })).join(' / ')}]</p>
+      <p><a href={structured.report}>{t('Per-case report', 'Informe por escenario')}</a> · SHA-256 <code>{structured.sha256}</code></p>
+    </section>
     <section>
       <h3>{t('Aligned peer change experiment', 'Experimento de cambios entre pares alineados')}</h3>
       <P en="Causal peer-load estimates and step/ramp scores were combined with the conditional filter. The candidate failed paired recall against that filter and exceeded the 10 ms latency limit. It remains research-only."
