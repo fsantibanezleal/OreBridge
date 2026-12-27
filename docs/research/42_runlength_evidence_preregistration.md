@@ -35,3 +35,16 @@ a new independently frozen confirmation because repeated candidate selection
 inflates the chance of a false positive. A fixed hazard and bounded history
 may miss gradual or long faults. The model is research-only until the
 original acceptance and independent confirmation pass.
+
+## Held-out result
+
+Rejected. Run-length evidence reached recall 0.9693125 and FPR 0.02113581.
+Conditional HMM reached recall 0.96990625 and FPR 0.02139833. The paired
+recall interval [-0.00134375, 0.00015625] includes zero. The candidate also
+exceeded the fixed FPR limit and 10 ms latency limit at 22.10 ms p95.
+Peak working set was 276721664 bytes and elapsed time was 47.97 seconds.
+
+The independent count and interval verifier checked 768 paired scenarios
+per arm in the [raw report](results/runlength-evidence-20261227.json).
+The exposed test block cannot be used for tuning. No production adoption
+or improvement claim is supported.
