@@ -1,0 +1,311 @@
+{
+  "schema": "orebridge.capacity-screen/v4",
+  "source": "isolated tiled copies of authored process modules, with partial final module; internal streams and tags preserved",
+  "scopeBoundary": "Scoped area navigation uses the authored area membership; replicated modules are measured in the global scene.",
+  "app_url": "https://orebridge.fasl-work.com",
+  "buildCommit": "0bca5ee40d779c12352f60ffec3a0c0e03257248",
+  "harnessSha256": "4b4f5dd5dc4712a4f0927c3ea67626ec8b7d5cac96a2de3eaa6f8b78b65074ef",
+  "workloadSha256": "606c9710ab88c680a5c4d9c3aa4b947e6042ed5b82de95ca54303f34335c8a7d",
+  "sourceGraphSha256": "ae76a796e366aa443f798ce9d191512847d2438eaf85468ac6a1ff2de3442bf1",
+  "startedAtUtc": "2026-12-27T16:43:05.406Z",
+  "platform": "win32-x64",
+  "host": {
+    "osVersion": "Windows 11 Pro",
+    "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+    "logicalCpus": 32,
+    "physicalMemoryBytes": 51250061312
+  },
+  "browser": "159.0.8154.113",
+  "browserChannel": "chrome",
+  "forceHighPerformanceGpu": false,
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "update_rate": "paused reference replay; no site connector or network telemetry",
+  "runStatus": "interaction-failed",
+  "hostCpuLoad": {
+    "accounting": "estimated external/background CPU = total host CPU minus Chrome process-family CPU and Node harness CPU",
+    "maxPercent": 20,
+    "sampleWindowMs": 1000,
+    "preflightPercent": 18.34,
+    "preflightTotalHostPercent": 18.43,
+    "preflightHarnessProcessPercent": 0.1,
+    "samplesPercent": [
+      23.46,
+      19.4,
+      13.57,
+      9.41,
+      10.37,
+      11.39,
+      8.57,
+      7.45,
+      10.19,
+      12.89,
+      8.99,
+      7.61,
+      5.31,
+      17.87,
+      11.42,
+      8.03,
+      7.81,
+      6.07,
+      5.9,
+      4.98,
+      6.87,
+      8.48,
+      4.69,
+      6.13,
+      8.54,
+      6.51,
+      4.2,
+      6.86,
+      5.18,
+      7.13,
+      6.05,
+      29.95,
+      33.41
+    ],
+    "samples": [
+      {
+        "sampledAtUtc": "2026-12-27T16:43:08.930Z",
+        "totalHostPercent": 28.25,
+        "browserProcessPercent": 4.69,
+        "harnessProcessPercent": 0.1,
+        "backgroundPercent": 23.46
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:09.938Z",
+        "totalHostPercent": 23.25,
+        "browserProcessPercent": 3.61,
+        "harnessProcessPercent": 0.24,
+        "backgroundPercent": 19.4
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:10.954Z",
+        "totalHostPercent": 14.04,
+        "browserProcessPercent": 0.46,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 13.57
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:11.960Z",
+        "totalHostPercent": 12.88,
+        "browserProcessPercent": 3.18,
+        "harnessProcessPercent": 0.29,
+        "backgroundPercent": 9.41
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:12.969Z",
+        "totalHostPercent": 14.01,
+        "browserProcessPercent": 3.25,
+        "harnessProcessPercent": 0.39,
+        "backgroundPercent": 10.37
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:13.981Z",
+        "totalHostPercent": 11.6,
+        "browserProcessPercent": 0.02,
+        "harnessProcessPercent": 0.19,
+        "backgroundPercent": 11.39
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:14.990Z",
+        "totalHostPercent": 8.84,
+        "browserProcessPercent": 0.02,
+        "harnessProcessPercent": 0.25,
+        "backgroundPercent": 8.57
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:16.002Z",
+        "totalHostPercent": 7.47,
+        "browserProcessPercent": 0.02,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 7.45
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:17.018Z",
+        "totalHostPercent": 10.23,
+        "browserProcessPercent": 0.03,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 10.19
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:18.030Z",
+        "totalHostPercent": 12.92,
+        "browserProcessPercent": 0.03,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 12.89
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:19.044Z",
+        "totalHostPercent": 9.01,
+        "browserProcessPercent": 0.02,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 8.99
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:20.058Z",
+        "totalHostPercent": 7.75,
+        "browserProcessPercent": 0.14,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 7.61
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:21.068Z",
+        "totalHostPercent": 5.33,
+        "browserProcessPercent": 0.01,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 5.31
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:22.090Z",
+        "totalHostPercent": 17.94,
+        "browserProcessPercent": 0.01,
+        "harnessProcessPercent": 0.05,
+        "backgroundPercent": 17.87
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:23.102Z",
+        "totalHostPercent": 11.44,
+        "browserProcessPercent": 0.02,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 11.42
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:24.119Z",
+        "totalHostPercent": 8.09,
+        "browserProcessPercent": 0.01,
+        "harnessProcessPercent": 0.05,
+        "backgroundPercent": 8.03
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:25.131Z",
+        "totalHostPercent": 7.82,
+        "browserProcessPercent": 0.01,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 7.81
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:26.155Z",
+        "totalHostPercent": 6.09,
+        "browserProcessPercent": 0.01,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 6.07
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:27.169Z",
+        "totalHostPercent": 5.91,
+        "browserProcessPercent": 0.01,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 5.9
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:28.185Z",
+        "totalHostPercent": 5.04,
+        "browserProcessPercent": 0.01,
+        "harnessProcessPercent": 0.05,
+        "backgroundPercent": 4.98
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:29.193Z",
+        "totalHostPercent": 6.88,
+        "browserProcessPercent": 0.01,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 6.87
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:30.211Z",
+        "totalHostPercent": 8.5,
+        "browserProcessPercent": 0.01,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 8.48
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:31.223Z",
+        "totalHostPercent": 4.75,
+        "browserProcessPercent": 0.01,
+        "harnessProcessPercent": 0.05,
+        "backgroundPercent": 4.69
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:32.233Z",
+        "totalHostPercent": 6.24,
+        "browserProcessPercent": 0.11,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 6.13
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:33.244Z",
+        "totalHostPercent": 8.61,
+        "browserProcessPercent": 0.01,
+        "harnessProcessPercent": 0.05,
+        "backgroundPercent": 8.54
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:34.265Z",
+        "totalHostPercent": 6.52,
+        "browserProcessPercent": 0.01,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 6.51
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:35.275Z",
+        "totalHostPercent": 4.27,
+        "browserProcessPercent": 0.01,
+        "harnessProcessPercent": 0.05,
+        "backgroundPercent": 4.2
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:36.286Z",
+        "totalHostPercent": 6.92,
+        "browserProcessPercent": 0.01,
+        "harnessProcessPercent": 0.05,
+        "backgroundPercent": 6.86
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:37.303Z",
+        "totalHostPercent": 5.2,
+        "browserProcessPercent": 0.02,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 5.18
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:38.320Z",
+        "totalHostPercent": 7.19,
+        "browserProcessPercent": 0.06,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 7.13
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:39.331Z",
+        "totalHostPercent": 6.26,
+        "browserProcessPercent": 0.21,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 6.05
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:40.345Z",
+        "totalHostPercent": 30.38,
+        "browserProcessPercent": 0.43,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 29.95
+      },
+      {
+        "sampledAtUtc": "2026-12-27T16:43:41.362Z",
+        "totalHostPercent": 33.53,
+        "browserProcessPercent": 0.12,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 33.41
+      }
+    ],
+    "maximumObservedPercent": 33.41,
+    "maximumTotalHostPercent": 33.53,
+    "maximumBrowserProcessPercent": 4.69,
+    "maximumHarnessProcessPercent": 0.39,
+    "measurementError": null,
+    "passed": false
+  },
+  "scales": [],
+  "interactionError": "TimeoutError: locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.ob-scene-wrap[data-scope=\"mine-extraction\"]') to be visible\u001b[22m\n"
+}

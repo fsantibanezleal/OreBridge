@@ -10,11 +10,12 @@ import { AreaFocusMetrics, AreaInformation, AreaPreview, AreaProcessGuide, Plant
 import type { AreaId, PlantScope } from './areas';
 import { buildAreaModel, PLANT_AREAS } from './areas';
 import { applySiteLayout, readGatewayLayout, type SiteLayout, gatewayConnectionLabel, gatewayConnectionTransition, historyWindowFromReceipt, readGatewayAlarms, readGatewayHistory, readGatewaySnapshot, snapshotConnectionEvent, type AlarmSnapshot, type GatewayConnectionState } from './gateway';
+import { scopeView, type PlantView } from './scope-view';
 import { ProcessRail, type ProcessControls } from './ProcessView';
 import './plant.css';
 import './visualization.css';
 
-type PlantView = 'overview' | 'site-plan' | 'schematic' | '3d' | 'trends' | 'engines';
+
 const VIEWS: Array<{ id: PlantView; en: string; es: string }> = [
   { id: 'overview', en: 'Global overview', es: 'Vista global' },
   { id: 'site-plan', en: '2D site plan', es: 'Plano 2D' },
@@ -110,8 +111,8 @@ export function Workbench() {
      const core=buildAreaModel(graph.data,next).coreAssets;
      if(!core.some(asset=>asset.id===nextAsset)&&core[0])nextAsset=core[0].id;
    }
-   // Only the global overview drills into a schematic. Area overviews stay overviews.
-   const nextView:PlantView=next==='global'?'overview':scope==='global'&&view==='overview'?'schematic':view;
+   // Preserve the active visualization when switching areas.
+   const nextView=scopeView(view,scope,next);
    updateQuery({area:next==='global'?null:next,asset:nextAsset,view:nextView,tag:nextAsset===selected?search.get('tag'):null},false);
  };
  const chooseAsset=(id:string)=>{setHoveredAsset(null);updateQuery({asset:id,tag:id===selected?search.get('tag'):null});};
