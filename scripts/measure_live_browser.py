@@ -78,9 +78,11 @@ async def measure(base: str, rate: float, seconds: float, expected_build: str, p
     stop = asyncio.Event()
     cpu_samples = []
     ticks = 0
+    published_at = []
+    missed_deadlines = 0
 
     async def publish():
-        nonlocal ticks
+        nonlocal ticks, missed_deadlines
         loop = asyncio.get_running_loop()
         due = loop.time()
         while not stop.is_set():
@@ -93,7 +95,12 @@ async def measure(base: str, rate: float, seconds: float, expected_build: str, p
                 dv.SourceTimestamp = stamp
                 values.append(node.write_value(dv))
             await asyncio.gather(*values)
+            published_at.append(loop.time())
             due += 1 / rate
+            if due < loop.time():
+                missed = int((loop.time() - due) * rate) + 1
+                missed_deadlines += missed
+                due += missed / rate
             try:
                 await asyncio.wait_for(stop.wait(), timeout=max(0.001, due - loop.time()))
             except TimeoutError:
@@ -145,7 +152,9 @@ async def measure(base: str, rate: float, seconds: float, expected_build: str, p
         web.should_exit = True
         if web_task:
             await web_task
-    sources = ["scripts/measure_live_browser.py", "frontend/scripts/measure-live-browser.mjs"]
+    sources = ["scripts/measure_live_browser.py", "frontend/scripts/measure-live-browser.mjs",
+               "frontend/scripts/live-browser-timing.mjs", "frontend/scripts/live-browser-instrumentation.mjs",
+               "frontend/acceptance/browser.mjs"]
     source_hashes = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in sources}
     return {"schema": "orebridge.gateway-browser-screen/v1", "harness_sha": harness_sha,
             "build": expected_build, "preview_build": preview_build,
@@ -153,7 +162,12 @@ async def measure(base: str, rate: float, seconds: float, expected_build: str, p
             "classification": "local synthetic diagnostic only",
             "environment": {"platform": platform.platform(), "processor": platform.processor(),
                             "logical_cpus": os.cpu_count(), "host_cpu_percent": summary(cpu_samples)},
-            "protocol": {"source_hz": rate, "source_ticks": ticks, "tags": len(nodes),
+            "protocol": {"source_hz": rate, "source_ticks": ticks,
+                         "completed_publishes": len(published_at), "missed_publish_deadlines": missed_deadlines,
+                         "observed_publish_hz": ((len(published_at) - 1) / (published_at[-1] - published_at[0])
+                                                 if len(published_at) > 1 and published_at[-1] > published_at[0] else None),
+                         "publish_interval_ms": summary([(b - a) * 1000 for a, b in zip(published_at, published_at[1:])]),
+                         "tags": len(nodes),
                          "assets": len(plant["assets"]), "streams": len(plant["streams"]),
                          "transport": "loopback OPC UA and authenticated HTTP",
                          "source_data": "synthetic", "site_capacity_qualified": False},
