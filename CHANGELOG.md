@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.123] - 2026-12-27
+
+- Allow live acceptance journeys to use an explicitly installed Chromium executable.
+
 ## [0.02.122] - 2026-12-27
 
 - Keep live observation reads responsive while flotation and BedBlend calculations run.

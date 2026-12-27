@@ -142,3 +142,7 @@ For the live electrowinning balance, map `EW1.current` in A, `EW1.voltage` in V 
 Bind `ROM.stack_grade` and `ROM.reclaim_grade` to authorized copper mass-percent parcel assays using source timestamps. Only after verifying equal parcel tonnage and identical assay and sampling support, set `OREBRIDGE_BEDBLEND_CONFIG` to the path of a JSON file matching [the illustrative configuration](../contracts/examples/bedblend-site-config.json). Replace the example tonnage with the verified site value. Install the pinned BedBlend dependency in the gateway environment. Select ROM and compare parcel histories. Each stream requires 8–120 good distinct parcels within the last hour, spanning at least five minutes, with a recent final sample and overlapping windows. The gateway refuses truncated or incomparable history. The ratio is an observed window comparison, with no residence-time correction or causal attribution.
 
 `GET /api/observations?analysis=flotation` returns rougher `analysis` and `huber` plus `cleaner_analysis` and `cleaner_huber` for FL2. Set `sigma` and `cleaner_sigma` independently to three comma-separated positive absolute uncertainties in t/h. Missing or invalid inputs make only the affected bank unavailable.
+
+## Installed browser for live acceptance
+
+Set `OREBRIDGE_BROWSER_EXECUTABLE` to an existing compatible Chromium executable to run the live browser journeys without installing another browser. Otherwise the journeys use Playwright's managed browser. The loopback OPC UA source is synthetic and uses an unsecured local test endpoint only.
