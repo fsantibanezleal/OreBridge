@@ -15,6 +15,8 @@ from pathlib import Path
 
 import numpy as np
 
+from pipeline.model.crusher_contact import crushdem_contact_check
+
 PINNED = {
     "minehaulsim": "0.12.1",
     "bedblend": "0.7.3",
@@ -99,19 +101,11 @@ def _version(name):
 
 def execute_crushdem_reference() -> dict:
     """Run the released two-sphere contact reference, without a plant prediction."""
-    from crushdem import ContactTable, Material, PairParams, ParticleState, Simulation, stable_time_step
     from crushdem.machines import jaw_barrios2020
 
     version = _version("crushdem")
     start = time.perf_counter()
-    rock = Material("rock", youngs_modulus=1e8, poisson=.25, density=2700.)
-    table = ContactTable.build([rock], default=PairParams(restitution=.5, friction=0.))
-    state = ParticleState.from_arrays([[0., 0., 0.], [.010001, 0., 0.]], [.005, .005], table,
-                                      vel=[[.5, 0., 0.], [-.5, 0., 0.]])
-    dt = stable_time_step(state, table, .05)
-    sim = Simulation(state, table, dt=dt, gravity=(0., 0., 0.))
-    sim.run(2000)
-    after = sim.state()
+    contact = crushdem_contact_check()
     jaw = jaw_barrios2020()
     wheel = PINNED_WHEELS["crushdem"]
     row = {
@@ -125,10 +119,10 @@ def execute_crushdem_reference() -> dict:
                          "No se infieren tonelaje, potencia ni calibración de planta. "
                          "El estudio original informó baja concordancia con las mediciones.",
         "config": {"steps": 2000, "radius_m": .005, "restitution": .5, "youngs_modulus_pa": 1e8,
-                   "poisson": .25, "density_kg_m3": 2700., "dt_s": float(dt), "jaw": jaw.name},
+                   "poisson": .25, "density_kg_m3": 2700., "dt_s": contact["dt_s"], "jaw": jaw.name},
         "metrics": [
             {"label": "Contact rebound ratio", "label_es": "Relación de rebote del contacto",
-             "value": float(after.vel[1, 0] - after.vel[0, 0]), "unit": "fraction"},
+             "value": contact["rebound_ratio"], "unit": "fraction"},
             {"label": "Laboratory jaw period", "label_es": "Período de mandíbula de laboratorio",
              "value": float(jaw.period_s), "unit": "s"},
         ],
