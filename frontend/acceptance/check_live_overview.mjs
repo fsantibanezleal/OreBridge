@@ -1,10 +1,10 @@
-import { chromium } from 'playwright';
+import { launchAcceptanceBrowser } from './browser.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const base = process.argv[2] || 'https://orebridge.fasl-work.com';
 const graph = JSON.parse(await readFile(new URL('../../data/derived/plant.json', import.meta.url), 'utf8'));
-const browser = await chromium.launch({ headless: true });
+const browser = await launchAcceptanceBrowser();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 page.setDefaultTimeout(8000);
 let stale = false;
