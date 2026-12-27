@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.117] - 2026-12-27
+
+- Add the independently confirmed joint fault-pattern detector, portable browser/Python replay, paired evidence and bilingual lessons. Synthetic-only inference remains separate from site data.
+
 ## [0.02.116] - 2026-12-27
 
 - Retain the rejected source-anchored likelihood experiment and independently audited results.

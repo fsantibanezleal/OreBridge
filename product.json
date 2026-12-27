@@ -61,7 +61,12 @@
     "pipeline.stages.facd_experiment.score",
     "pipeline.stages.facd_experiment._calibrate",
     "pipeline.stages.facd_experiment._evaluate",
-    "pipeline.model.crusher_contact.crushdem_contact_check"
+    "pipeline.model.crusher_contact.crushdem_contact_check",
+    "pipeline.stages.joint_runtime.score",
+    "pipeline.stages.facd_experiment.features",
+    "pipeline.stages.conditional_state_filter.score",
+    "pipeline.stages.joint_fault_patterns.marginal",
+    "pipeline.stages.joint_fault_patterns.score"
   ],
   "manuscripts": [
     {

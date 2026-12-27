@@ -16,6 +16,7 @@ El [árbol en inglés](../en/README.md) conserva las mismas rutas y cálculos; e
 | 01 Estado de planta | 4 · Métodos propuestos | [Refutación de residuos de precisión densa](01-plant-state/08-dense-shrinkage-precision-refutation.ipynb) | Reproduce las variantes de covarianza y conserva el fallo por falsas alarmas. |
 | 01 Estado de planta | 4 · Métodos propuestos | [Límites residuales condicionados por modo](01-plant-state/09-mode-conditioned-residual-envelope.ipynb) | Reajusta regímenes causales y límites sanos, y reproduce la comparación negativa reservada completa. |
 | 01 Estado de planta | 4 · Métodos propuestos | [Diagnóstico supervisado y modelado temporal causal](01-plant-state/10-fault-assisted-channel-diagnosis.ipynb) | Compara FACD medido con el candidato temporal CCTF preregistrado sin medir; inspecciona causalidad estructural y el límite de rechazo. |
+| 01 Estado de planta | 4 · Métodos propuestos | [Patrones conjuntos de falla](01-plant-state/11-joint-fault-patterns.ipynb) | Examina inferencia causal conjunta, confirmación pareada y efectos del umbral. |
 | 02 Contacto de chancado | 1 · Fundamentos | [Rebote de contacto](02-crusher-contact/01-contact-rebound.ipynb) | Ejecuta una colisión de masas iguales y compara la restitución solicitada con la calculada. |
 | 02 Contacto de chancado | 2 · Sensibilidad | [Sensibilidad al paso temporal](02-crusher-contact/02-time-step-sensitivity.ipynb) | Compara velocidad y energía según el paso. Sin nivel 3: no hay comparador publicado equivalente para este contacto. |
 
