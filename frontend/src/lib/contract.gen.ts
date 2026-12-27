@@ -684,6 +684,12 @@ export interface components {
                 license: string;
                 provenance: string;
                 provenance_es?: string;
+                geometry?: {
+                    nx: number;
+                    ny: number;
+                    cell_m: number;
+                    heights_m: number[];
+                };
                 metrics: ({
                     path?: string;
                     label: string;

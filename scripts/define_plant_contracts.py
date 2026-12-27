@@ -198,6 +198,17 @@ def main():
                         "license": S,
                         "provenance": S,
                         "provenance_es": S,
+                        "geometry": obj(
+                            {
+                                "nx": {"type": "integer", "minimum": 2, "maximum": 160},
+                                "ny": {"type": "integer", "minimum": 2, "maximum": 160},
+                                "cell_m": {"type": "number", "exclusiveMinimum": 0},
+                                "heights_m": {
+                                    "type": "array", "minItems": 4, "maxItems": 25600,
+                                    "items": {"type": "number", "minimum": 0},
+                                },
+                            }
+                        ),
                         "metrics": arr(
                             obj(
                                 {"path": S, "label": S, "label_es": S, "value": N, "unit": S},

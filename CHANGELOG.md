@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.105] - 2026-12-27
+
+- Inspect the pinned BedBlend terrain as an interactive elevation plan and projected surface.
+
 ## [0.02.104] - 2026-12-27
 
 - Publish the audited run-length experiment and its failed acceptance gates.
