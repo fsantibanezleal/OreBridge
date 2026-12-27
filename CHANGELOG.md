@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.104] - 2026-12-27
+
+- Publish the audited run-length experiment and its failed acceptance gates.
+
 ## [0.02.103] - 2026-12-27
 
 - Publish audited structured innovation research and its failed paired recall gate.
