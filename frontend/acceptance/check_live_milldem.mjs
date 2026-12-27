@@ -17,7 +17,8 @@ try {
   await page.getByLabel('Access token',{exact:true}).fill(process.env.OREBRIDGE_TEST_TOKEN);
   await page.getByRole('button',{name:'Connect read-only',exact:true}).click();
   await page.getByText('Read-only plant source',{exact:true}).waitFor({timeout:15000});
-  await page.getByRole('tab',{name:'Plant layout',exact:true}).click();
+  await page.getByRole('tab',{name:'Areas',exact:true}).click();
+  await page.getByLabel('Equipment',{exact:true}).selectOption('SAG');
   const panel = page.getByRole('region',{name:'Live MillDEM simulation'});
   await panel.getByRole('button',{name:'Run MillDEM on snapshot'}).click();
   await panel.getByText('Simulation snapshot',{exact:true}).waitFor({timeout:125000});
@@ -26,6 +27,13 @@ try {
   await panel.getByText(/MillDEM 0.3.1/).waitFor();
   assert.deepEqual(errors,[]);
   console.log('Loopback OPC UA, pinned MillDEM worker and browser visualization passed.');
+} catch (error) {
+  console.error('Journey URL:', page.url());
+  console.error('Selected inspectors:', await page.locator('[data-asset-inspector]').evaluateAll(nodes => nodes.map(n => ({
+    asset: n.getAttribute('data-asset-inspector'), text: n.textContent?.slice(0, 450),
+  }))));
+  console.error('MillDEM panels:', await page.getByText('MillDEM · SAG', {exact:true}).count());
+  throw error;
 } finally {
   await browser.close();
 }
