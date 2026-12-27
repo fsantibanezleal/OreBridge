@@ -1,0 +1,15 @@
+.ob-mill-angles { display: grid; gap: .55rem; min-width: 0; border-top: 1px solid var(--color-border); padding-top: .7rem; }
+.ob-mill-angles h4, .ob-mill-angles p { margin: 0; }
+.ob-mill-angles p { color: var(--color-fg-subtle); font-size: .75rem; line-height: 1.45; }
+.ob-mill-angles svg { display: block; width: 100%; max-width: 26rem; }
+.ob-mill-angles svg text { fill: currentColor; font-size: 11px; font-weight: 600; }
+.ob-angle-shell { fill: var(--color-surface-2); stroke: var(--color-border); stroke-width: 4; }
+.ob-angle-inner { fill: none; stroke: var(--color-border); stroke-width: 1; }
+.ob-angle-axis { fill: none; stroke: currentColor; opacity: .45; stroke-dasharray: 4 4; }
+.ob-angle-toe { color: #d17c45; fill: #d17c45; }
+.ob-angle-shoulder { color: #309aab; fill: #309aab; }
+.ob-angle-ray { fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 5 3; }
+.ob-angle-arc { fill: none; stroke: currentColor; stroke-width: 2; }
+.ob-angle-modes { display: flex; flex-wrap: wrap; gap: .4rem; }
+.ob-angle-modes button { border: 1px solid var(--color-border); border-radius: .3rem; background: var(--color-surface); color: inherit; padding: .3rem .65rem; }
+.ob-angle-modes button[aria-pressed="true"] { background: var(--color-accent-soft); border-color: var(--color-accent); }
