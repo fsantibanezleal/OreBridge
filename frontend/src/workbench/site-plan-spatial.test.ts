@@ -2,11 +2,34 @@ import { describe, expect, it } from 'vitest';
 import plant from '../../../data/derived/plant.json';
 import type { Plant } from '../lib/contract.types';
 import { buildAreaModel, PLANT_AREAS } from './areas';
-import { spatialFootprintSize, spatialPositions } from './site-plan-spatial';
+import { sitePlanAssetBox, sitePlanTransferRoute, spatialFootprintSize, spatialPositions } from './site-plan-spatial';
 
 const reference = plant as Plant;
 
 describe('spatial site plans', () => {
+  it('routes every authored water transfer between its equipment endpoints', () => {
+    const model = buildAreaModel(reference, 'water-balance');
+    const positions = spatialPositions(model.coreAssets, asset => spatialFootprintSize(asset, true), true);
+    const boxes = model.coreAssets.map(asset => sitePlanAssetBox(asset, positions.get(asset.id)!, true));
+    for (const stream of model.streams) {
+      const route = sitePlanTransferRoute(boxes, stream.source, stream.target);
+      expect(route, stream.id).not.toBeNull();
+      expect(route!.points.length, stream.id).toBeGreaterThanOrEqual(2);
+      for (const [index, point] of route!.points.entries()) {
+        expect(point.x >= 0 && point.x <= 1480 && point.y >= 0 && point.y <= 760, stream.id).toBe(true);
+        if (!index) continue;
+        const previous = route!.points[index - 1];
+        expect(point.x === previous.x || point.y === previous.y, stream.id).toBe(true);
+        for (const box of boxes.filter(b => b.asset.id !== stream.source && b.asset.id !== stream.target)) {
+          const r = box.occupied;
+          const hits = point.x === previous.x
+            ? point.x > r.x && point.x < r.x + r.width && Math.max(point.y, previous.y) > r.y && Math.min(point.y, previous.y) < r.y + r.height
+            : point.y > r.y && point.y < r.y + r.height && Math.max(point.x, previous.x) > r.x && Math.min(point.x, previous.x) < r.x + r.width;
+          expect(hits, `${stream.id} crosses ${box.asset.id}`).toBe(false);
+        }
+      }
+    }
+  });
   for (const scope of ['global' as const, ...PLANT_AREAS.map(area => area.id)]) {
     it(`places every ${scope} footprint and label within the drawing without overlap`, () => {
       const assets = buildAreaModel(reference, scope).coreAssets;

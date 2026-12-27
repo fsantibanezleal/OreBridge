@@ -74,8 +74,8 @@ export function routeOrthogonalPath(
   bounds: DiagramRect,
   occupied: readonly DiagramPoint[][] = [],
   protectEndpoints = false,
+  clearance = 18,
 ): RoutedDiagramPath | null {
-  const clearance = 18;
   const ports = (rect: DiagramRect) => [
     { edge: { x: rect.x + rect.width / 2, y: rect.y }, outside: { x: rect.x + rect.width / 2, y: rect.y - clearance } },
     { edge: { x: rect.x + rect.width, y: rect.y + rect.height / 2 }, outside: { x: rect.x + rect.width + clearance, y: rect.y + rect.height / 2 } },

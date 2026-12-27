@@ -3,7 +3,7 @@ import { useShellLang } from '@fasl-work/caos-app-shell';
 import type { Asset, Plant, Stream } from '../lib/contract.types';
 import { aggregateWaterRoutes, AreaId, AreaModel, PLANT_AREAS, PlantScope, areaForAsset, buildAreaModel } from './areas';
 import { EquipmentGlyph } from './EquipmentGlyph';
-import { spatialEnvelope, spatialFootprintSize, spatialPositions } from './site-plan-spatial';
+import { spatialEnvelope, spatialPositions, sitePlanAssetBox, sitePlanTransferRoute } from './site-plan-spatial';
 import { SpatialEquipment } from './SpatialEquipment';
 import type { ViewState } from './views';
 import { assetReading, assetState, formatValue, liveValue } from './model';
@@ -71,13 +71,6 @@ function layoutFor(model: AreaModel): Map<string, XY> {
   return positions;
 }
 
-interface SitePlanAssetBox {
-  asset: Asset;
-  center: XY;
-  body: DiagramRect;
-  occupied: DiagramRect;
-}
-
 interface SitePlanBoundaryPort {
   stream: Stream;
   direction: 'in' | 'out';
@@ -92,14 +85,6 @@ interface SitePlanStreamRoute {
   targetAssetId: string | null;
   points: DiagramPoint[];
   badge: DiagramPoint | null;
-}
-
-function sitePlanAssetBox(asset: Asset, center: XY, overview = false): SitePlanAssetBox {
-  const { width, height: depth } = spatialFootprintSize(asset, overview);
-  const body = { x: center.x - width / 2, y: center.y - depth / 2, width, height: depth };
-  const labelWidth = Math.max(width, overview ? 86 : 150);
-  return { asset, center, body, occupied: { x: center.x - labelWidth / 2, y: body.y,
-    width: labelWidth, height: depth + (overview ? 30 : 52) } };
 }
 
 function sitePlanBoundaryPorts(model: AreaModel): SitePlanBoundaryPort[] {
@@ -378,6 +363,7 @@ export function SitePlanView({ s }: { s: ViewState }) {
   const [previewArea, setPreviewArea] = useState<AreaId | null>(null);
   const [activeStreamId, setActiveStreamId] = useState<string | null>(null);
   const [hoveredStreamId, setHoveredStreamId] = useState<string | null>(null);
+  const [waterStreamId, setWaterStreamId] = useState<string | null>(null);
   const model = useMemo(() => buildAreaModel(s.plant, s.scope), [s.plant, s.scope]);
   const selectedArea = s.scope === 'global' ? null : model.area;
   const overviewPlan = s.scope === 'global' || s.scope === 'water-balance';
@@ -387,6 +373,13 @@ export function SitePlanView({ s }: { s: ViewState }) {
   }, overviewPlan), [model, overviewPlan]);
   const assetBoxes = useMemo(() => model.coreAssets.map(asset =>
     sitePlanAssetBox(asset, positions.get(asset.id)!, overviewPlan)), [model, positions, overviewPlan]);
+  const waterStream = s.scope === 'water-balance' ?
+    model.streams.find(stream => stream.id === waterStreamId) ??
+      model.streams.find(stream => stream.source === s.selected || stream.target === s.selected) ?? model.streams[0] : null;
+  const waterPath = useMemo(() => {
+    if (!waterStream) return null;
+    return sitePlanTransferRoute(assetBoxes, waterStream.source, waterStream.target);
+  }, [assetBoxes, waterStream]);
   const boundaryPorts = useMemo(() => sitePlanBoundaryPorts(model), [model]);
   const geometry = useMemo(() => {
     if (overviewPlan || !showRoutes) return { routes: [], routedIds: new Set<string>() };
@@ -454,6 +447,19 @@ export function SitePlanView({ s }: { s: ViewState }) {
           {lang === 'es' ? 'Corrientes de referencia' : 'Reference streams'}
         </button><span>{lang === 'es' ? 'Distribución espacial de equipos' : 'Spatial equipment layout'}</span>
       </div>}
+      {waterStream && <div className="ob-water-spatial-controls">
+        <label>{lang === 'es' ? 'Corriente de agua' : 'Water stream'} <select
+          aria-label={lang === 'es' ? 'Corriente de agua' : 'Water stream'} value={waterStream.id}
+          onChange={event => setWaterStreamId(event.target.value)}>
+          {model.streams.map(stream => <option key={stream.id} value={stream.id}>
+            {stream.id} · {stream.source} → {stream.target} · {formatValue(stream.water_m3_h ?? 0, lang, 1)} m³/h
+          </option>)}
+        </select></label>
+        <p>{waterStream.id} · {waterStream.source} → {waterStream.target} ·
+          {' '}{streamMaterialLabel(waterStream.material, lang)} · {formatValue(waterStream.water_m3_h ?? 0, lang, 1)} m³/h ·
+          {' '}{lang === 'es' ? 'aporte sintético de referencia' : 'authored reference water contribution'}</p>
+        {!waterPath && <p role="status">{lang === 'es' ? 'No se puede dibujar una ruta libre de equipos.' : 'A clear route around equipment could not be drawn.'}</p>}
+      </div>}
       <span className="ob-diagram-scroll-hint">{lang === 'es' ? 'Deslice para recorrer el plano completo' : 'Scroll horizontally to inspect the full plan'}</span><div className="ob-diagram-scroll" role="region" tabIndex={0} aria-label={lang === 'es' ? 'Plano espacial desplazable' : 'Scrollable spatial plan'}><svg className="ob-site-plan" viewBox={`${sitePlanFrame.x} ${sitePlanFrame.y} ${sitePlanFrame.width} ${sitePlanFrame.height}`} role="img" aria-label={lang === 'es' ? `Plano espacial ${areaName(s.scope, lang)}` : `${areaName(s.scope, lang)} spatial plan`}>
         <defs>
           <pattern id="ob-site-grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="var(--ob-grid)" strokeWidth="1"/></pattern>
@@ -474,6 +480,12 @@ export function SitePlanView({ s }: { s: ViewState }) {
           <rect x={areaExtent.x} y={areaExtent.y} width={areaExtent.width} height={areaExtent.height}
             rx="8" fill="url(#ob-site-grid)" opacity=".45" pointerEvents="none"/>
           <text className="ob-site-building-label" x={areaExtent.x + 14} y={areaExtent.y + 20}>{areaName(s.scope, lang).toLocaleUpperCase(lang)} · {lang === 'es' ? 'DISTRIBUCIÓN ESPACIAL · NO ES LEVANTAMIENTO' : 'AUTHORED SPATIAL LAYOUT · NOT SURVEYED'}</text>
+        </g>}
+        {waterStream && waterPath && <g className="ob-area-stream-route ob-water-spatial-route"
+          data-water-stream={waterStream.id} aria-label={`${waterStream.source} → ${waterStream.target}`}>
+          <path className="ob-area-stream-casing" d={pathToSvg(waterPath.points)}/>
+          <path className="ob-area-stream-core" d={pathToSvg(waterPath.points)}/>
+          {routeArrowPoints(waterPath.points) && <polygon className="ob-area-stream-arrow" points={routeArrowPoints(waterPath.points)!}/>}
         </g>}
         {selectedArea && s.scope !== 'water-balance' && showRoutes && <g className="ob-area-stream-network" aria-label={lang === 'es' ? 'Conexiones de proceso derivadas del grafo' : 'Graph-derived process connections'} data-area-route-count={geometry.routes.length} data-area-unrouted-count={model.streams.length - geometry.routedIds.size}>
           {geometry.routes.map((route) => {
@@ -498,7 +510,7 @@ export function SitePlanView({ s }: { s: ViewState }) {
           const footprintWidth = footprint.width;
           const footprintDepth = footprint.height;
           const assetArea = areaForAsset(s.plant, asset.id);
-          return <g key={asset.id} className={`ob-plan-asset-dot ${core ? 'core' : 'boundary'} ${s.selected === asset.id ? 'selected' : ''}`} transform={`translate(${point.x} ${point.y})`} role="button" tabIndex={0} aria-label={`${asset.id} ${asset.name[lang]}`} aria-pressed={s.selected === asset.id} onMouseEnter={() => s.onHoverAsset(asset.id)} onMouseLeave={() => s.onHoverAsset(null)} onFocus={() => s.onHoverAsset(asset.id)} onBlur={() => s.onHoverAsset(null)} onClick={() => s.scope === 'global' && assetArea ? s.onScopeChange(assetArea, asset.id) : s.onSelect(asset.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (s.scope === 'global' && assetArea) s.onScopeChange(assetArea, asset.id); else s.onSelect(asset.id); } }}>
+          return <g key={asset.id} className={`ob-plan-asset-dot ${core ? 'core' : 'boundary'} ${s.selected === asset.id ? 'selected' : ''} ${waterStream && [waterStream.source, waterStream.target].includes(asset.id) ? 'water-endpoint' : ''}`} transform={`translate(${point.x} ${point.y})`} role="button" tabIndex={0} aria-label={`${asset.id} ${asset.name[lang]}`} aria-pressed={s.selected === asset.id} onMouseEnter={() => s.onHoverAsset(asset.id)} onMouseLeave={() => s.onHoverAsset(null)} onFocus={() => s.onHoverAsset(asset.id)} onBlur={() => s.onHoverAsset(null)} onClick={() => s.scope === 'global' && assetArea ? s.onScopeChange(assetArea, asset.id) : s.onSelect(asset.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (s.scope === 'global' && assetArea) s.onScopeChange(assetArea, asset.id); else s.onSelect(asset.id); } }}>
             {core ? <>
               <rect className={`ob-site-footprint state-${status}`} x={-footprintWidth/2} y={-footprintDepth/2} width={footprintWidth} height={footprintDepth} rx="3"/>
               <SpatialEquipment asset={asset} width={footprintWidth - 14} height={footprintDepth - 14}/>
