@@ -5,6 +5,7 @@ import evidence from '../content/state-filter-evidence.json';
 import confirmation from '../content/conditional-confirmation.json';
 import stacked from '../content/stacked-fault-evidence.json';
 import temporal from '../content/temporal-detector-evidence.json';
+import transition from '../content/discriminative-transition.json';
 
 export function StateFilterEvidence() {
   const t = useT();
@@ -46,6 +47,22 @@ export function StateFilterEvidence() {
         <td>{percent(row.fpr)}</td><td>{format(row.eventF1, { decimals: 3 })}</td></tr>)}</tbody></table>
     <p>p95 · {format(stacked.p95, { decimals: 2 })} ms · {t('Paired recall difference', 'Diferencia pareada de sensibilidad')} · [{stacked.independentCI.map(v => format(v, { decimals: 5 })).join(' / ')}]</p>
     <p><a href={stacked.report}>{t('Stack per-case report', 'Informe del ensamblado por escenario')}</a> · SHA-256 <code>{stacked.sha256}</code></p>
+    <section>
+      <h3>{t('Discriminative transition experiment', 'Experimento de transición discriminativa')}</h3>
+      <P en="Continuous classifier scores drive a causal state transition. The candidate reduced false alerts against conditional HMM but failed the paired recall gate against both conditional HMM and FACD. It remains research-only."
+        es="Los puntajes continuos del clasificador guían una transición causal. El candidato redujo falsas alarmas frente al HMM condicional, pero falló la sensibilidad pareada frente al HMM y FACD. Sigue siendo solo investigación." />
+      <p>{t(`${transition.cases} paired scenarios per arm`, `${transition.cases} escenarios pareados por método`)}</p>
+      <table className="caos-table"><thead><tr><th>{t('Method', 'Método')}</th><th>{t('Recall', 'Sensibilidad')}</th>
+        <th>FPR</th><th>F1 {t('event', 'evento')}</th></tr></thead>
+        <tbody>{transition.rows.map(row => <tr key={row.id}>
+          <td>{row.id === 'transition' ? t('Transition filter', 'Filtro de transición') : labels[row.id]}</td>
+          <td>{percent(row.recall)}</td><td>{percent(row.fpr)}</td><td>{format(row.eventF1, { decimals: 3 })}</td>
+        </tr>)}</tbody></table>
+      <p>p95 · {format(transition.p95, { decimals: 2 })} ms ·
+        {' '}{t('Paired 95% recall difference vs conditional HMM', 'Diferencia pareada de sensibilidad al 95 % frente al HMM condicional')}
+        {' '}· [{transition.recallCI.map(v => format(v, { decimals: 5 })).join(' / ')}]</p>
+      <p><a href={transition.report}>{t('Per-case report', 'Informe por escenario')}</a> · SHA-256 <code>{transition.sha256}</code></p>
+    </section>
     {temporal.map(experiment => <section key={experiment.id}>
       <h3>{experiment.id === 'convolution' ? t('Causal convolution experiment', 'Experimento de convolución causal') :
         experiment.id === 'joint' ? t('Joint temporal trees experiment', 'Experimento de árboles temporales conjuntos') :
