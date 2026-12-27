@@ -173,3 +173,39 @@ records the exact candidate and harness identities.
 The v4 screen records raw selection, navigation and frame intervals with p50, p95 and p99, camera pan/zoom timing and canvas-change hashes, and a site-plan stream selection check. It records harness and workload hashes. Generated scales tile isolated copies of the authored process graph, preserving internal stream properties and tag bindings. The final module may be partial. Scoped navigation still uses authored area membership, so the replicated modules are measured in the global scene. These are synthetic stress workloads, not surveyed sites.
 
 The first 0.02.075 interaction run reached navigation but failed on an incorrect rail selector, subsequently corrected. The next preflight refused at 21.06% background CPU against the unchanged 20% ceiling. The [refusal](../research/results/orebridge-capacity-interactions-075-refusal.json) has zero measured scales. The corrected harness has unit-tested distributions and topology, but its full interaction run remains unqualified. No new capacity envelope is claimed.
+
+
+## Spatial batching diagnostic, 2026-12-27
+
+Repeated authored equipment shares geometry and uses spatially partitioned
+instances above 100 assets. Picking maps each instance back to its asset.
+Visibility follows the active area and selection uses per-instance emission.
+Streams retain their tube geometry and selection opacity in spatial batches.
+Flow markers retain their sphere geometry and causal curve positions.
+
+The focused global-framing software-WebGL comparison alternated six samples
+after warmup. Times include a synchronized pixel read. Pixel error is mean
+absolute RGBA channel difference on the 8-bit image. Equipment and streams
+were measured separately.
+
+| Geometry | Count | Original calls | Batched calls | Original / batched mean | Pixel error |
+|---|---:|---:|---:|---:|---:|
+| equipment | 100 | 406 | 267 | 23.90 / 24.20 ms | 0.0227 |
+| equipment | 250 | 995 | 457 | 49.52 / 53.17 ms | 0.0946 |
+| streams | 329 | 329 | 8 | 21.98 / 16.30 ms | 0.0012 |
+
+The local 250-asset, 329-stream journey loaded in 2357 ms
+and selected three distinct assets without page or WebGL errors. It exercised
+the actual workbench with a generated graph. Screenshots differed across
+selections. Equipment draw calls fell but the 250-asset software-rendered
+mean did not improve. Stream timing improved in this single diagnostic.
+These measurements do not qualify the 2,000-asset target, GPU hardware,
+site geometry, gateway rates or stable frame pacing. Issue #51 remains open.
+
+Raw [draw comparison](../research/results/scene-batching-20261227.json) and
+[journey evidence](../research/results/scene-journey-20261227.json) record the
+samples and source identities. Reproduce from `frontend` with
+`node scripts/measure-scene-instances.mjs` and
+`node scripts/check-scene-instances.mjs`, setting `TEMP`,
+`OREBRIDGE_INSTANCE_OUTPUT` and `OREBRIDGE_SCENE_OUTPUT` to new files
+outside the repository.

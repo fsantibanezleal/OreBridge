@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.098] - 2026-12-27
+
+- Spatially batch repeated equipment, streams and flow markers for larger authored scenes while retaining selection and scope.
+
 ## [0.02.097] - 2026-12-27
 
 - Publish the audited aligned peer change experiment and its failed gates.
