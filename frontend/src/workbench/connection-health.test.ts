@@ -3,7 +3,7 @@ import { connectionHealth, recordConnectionSample } from './connection-health';
 import type { Observation } from '../lib/contract.types';
 
 describe('browser connection measurements', () => {
-  it('measures successful response cadence separately from failed requests', () => {
+  it('adversarial: measures successful response cadence separately from failed requests', () => {
     let samples = recordConnectionSample([], {completedAt:1000,durationMs:12,usable:2,total:3});
     samples = recordConnectionSample(samples, {completedAt:1100,durationMs:24,usable:0,total:0});
     samples = recordConnectionSample(samples, {completedAt:1200,durationMs:18,usable:1,total:2});
