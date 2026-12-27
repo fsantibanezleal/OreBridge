@@ -6,6 +6,7 @@ import confirmation from '../content/conditional-confirmation.json';
 import stacked from '../content/stacked-fault-evidence.json';
 import temporal from '../content/temporal-detector-evidence.json';
 import transition from '../content/discriminative-transition.json';
+import peer from '../content/aligned-peer-change.json';
 import tree from '../content/tree-coupled-faults.json';
 
 export function StateFilterEvidence() {
@@ -48,6 +49,20 @@ export function StateFilterEvidence() {
         <td>{percent(row.fpr)}</td><td>{format(row.eventF1, { decimals: 3 })}</td></tr>)}</tbody></table>
     <p>p95 · {format(stacked.p95, { decimals: 2 })} ms · {t('Paired recall difference', 'Diferencia pareada de sensibilidad')} · [{stacked.independentCI.map(v => format(v, { decimals: 5 })).join(' / ')}]</p>
     <p><a href={stacked.report}>{t('Stack per-case report', 'Informe del ensamblado por escenario')}</a> · SHA-256 <code>{stacked.sha256}</code></p>
+    <section>
+      <h3>{t('Aligned peer change experiment', 'Experimento de cambios entre pares alineados')}</h3>
+      <P en="Causal peer-load estimates and step/ramp scores were combined with the conditional filter. The candidate failed paired recall against that filter and exceeded the 10 ms latency limit. It remains research-only."
+        es="Las estimaciones causales de carga entre pares y los puntajes de escalón y rampa se combinaron con el filtro condicional. El candidato falló la sensibilidad pareada frente a ese filtro y superó el límite de 10 ms. Sigue siendo solo investigación." />
+      <p>{t(`${peer.cases} paired scenarios per arm`, `${peer.cases} escenarios pareados por método`)}</p>
+      <table className="caos-table"><thead><tr><th>{t('Method', 'Método')}</th><th>{t('Recall', 'Sensibilidad')}</th>
+        <th>FPR</th><th>F1 {t('event', 'evento')}</th></tr></thead>
+        <tbody>{peer.rows.map(row => <tr key={row.id}><td>{row.id === 'peer' ? t('Aligned peer filter', 'Filtro de pares alineados') : labels[row.id]}</td>
+          <td>{percent(row.recall)}</td><td>{percent(row.fpr)}</td><td>{format(row.eventF1, { decimals: 3 })}</td>
+        </tr>)}</tbody></table>
+      <p>p95 · {format(peer.p95, { decimals: 2 })} ms · {t('Paired 95% recall difference vs conditional HMM', 'Diferencia pareada de sensibilidad al 95 % frente al HMM condicional')}
+        {' '}· [{peer.recallCI.map(v => format(v, { decimals: 5 })).join(' / ')}]</p>
+      <p><a href={peer.report}>{t('Per-case report', 'Informe por escenario')}</a> · SHA-256 <code>{peer.sha256}</code></p>
+    </section>
     <section>
       <h3>{t('Tree-coupled fault experiment', 'Experimento de fallas acopladas en árbol')}</h3>
       <P en="A joint fault prior couples the conditional HMM channels through exact tree inference. The paired recall interval against conditional HMM reached zero, so the candidate failed its acceptance gate despite passing the resource limits."

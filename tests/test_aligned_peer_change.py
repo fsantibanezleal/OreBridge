@@ -26,3 +26,19 @@ def test_reject_nonfinite_admitted():
     y[0, 0] = np.nan
     with pytest.raises(ValueError):
         features(y, valid, p)
+
+def test_audited_browser_summary_matches_report():
+    import hashlib
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    raw = (root / "docs/research/results/aligned-peer-change-20261227.json").read_bytes()
+    report = json.loads(raw)
+    summary = json.loads((root / "frontend/src/content/aligned-peer-change.json").read_text(encoding="utf-8"))
+    assert summary["sha256"] == hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
+    assert summary["accepted"] is report["accepted"] is False
+    for row in summary["rows"]:
+        source = report["aggregate"][row["id"]]
+        assert (row["recall"], row["fpr"], row["eventF1"]) == (
+            source["recall"], source["false_positive_rate"], source["event_f1"])
