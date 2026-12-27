@@ -313,3 +313,7 @@ The [source-anchored likelihood experiment](../research/44_source_anchored_likel
 ## Joint fault-pattern integration
 
 The frozen joint-pattern detector passed its exploratory and fresh synthetic confirmation gates. Recall 0.9725 versus conditional HMM 0.9715 gives a paired 95% difference interval [0.00040625, 0.001625]. FPR increased from 0.00961602 to 0.00988164; event F1 and precision decreased. The browser and portable Python implementation reproduce the frozen calculation from observations and explicitly abstain on missing or unsupported channels. The [protocol and limits](../research/45_joint_fault_patterns.md) document the result. The detector is restricted to synthetic replay. No operating-site acceptance or automatic plant action is implied.
+
+## Water transfer inspection
+
+The water schematic exposes each aggregate transfer as expandable equipment-to-equipment streams with reference water contribution, material and navigation to both endpoints. Internal uses are included. Every water-bearing stream must occur once and aggregate totals must match the authored graph. The [area tests](../../frontend/src/workbench/areas.test.ts) check identity and conservation of the displayed aggregate. These values are reference contributions and do not establish balance closure or live telemetry.

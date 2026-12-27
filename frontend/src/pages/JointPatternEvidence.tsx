@@ -38,7 +38,7 @@ export function JointPatternEvidence() {
   return <DocSection area="joint-patterns" title={bi('Joint fault-pattern inference','Inferencia de patrones conjuntos de falla')} refs={['hgb']}>
     <p>{t('The frozen detector combines a causal channel-state filter with a bounded distribution of simultaneous fault patterns. Its browser replay runs the fitted trees, forward filter and joint marginal calculation from observations. Missing or unsupported channels abstain. All replay data are synthetic.',
       'El detector congelado combina un filtro causal por canal con una distribución acotada de fallas simultáneas. La reproducción ejecuta árboles ajustados, el filtro y las marginales conjuntas a partir de observaciones. Los canales ausentes o sin modelo se abstienen. Los datos son sintéticos.')}</p>
-    <Equation tex="p(z\\mid s) \\propto \\left[0.9\\,p_{patterns}(z)+0.1\\,p_{independent}(z)\\right]\\prod_j L_j(s_j)^{0.5}"
+    <Equation tex={String.raw`p(z\mid s) \propto \left[0.9\,p_{\mathrm{patterns}}(z)+0.1\,p_{\mathrm{independent}}(z)\right]\prod_j L_j(s_j)^{0.5}`}
       caption={t('Tempered likelihoods limit repeated evidence. The mixture retains support for unseen patterns.',
         'Las verosimilitudes atenuadas limitan evidencia repetida. La mezcla conserva soporte para patrones nuevos.')} />
     <table className="caos-table"><thead><tr><th>{t('Method','Método')}</th><th>{t('Recall','Sensibilidad')}</th><th>FPR</th><th>F1 {t('event','evento')}</th></tr></thead>
