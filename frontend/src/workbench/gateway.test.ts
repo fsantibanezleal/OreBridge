@@ -44,7 +44,7 @@ it('uses gateway time for history when the browser clock is ahead', () => {
   }
 });
 
-it('binds historian samples to the requested graph, tag, unit and time window', async () => {
+it('adversarial: binds historian samples to the requested graph, tag, unit, bounds and time window', async () => {
   const start = new Date('2026-12-15T00:00:00Z');
   const end = new Date('2026-12-15T01:00:00Z');
   const payload = { schema: 'orebridge.history/v1', source: 'site-opc-ua', graph_revision: 'rev-1',
@@ -53,7 +53,7 @@ it('binds historian samples to the requested graph, tag, unit and time window', 
     samples: [{ time: start.toISOString(), value: 720, quality: 'good' },
       { time: '2026-12-15T00:10:00Z', value: null, quality: 'bad' }] };
   const request = { url: 'https://gateway.example', token: 'test-token', graphRevision: 'rev-1',
-    tagId: 'ROM.feed', assetId: 'ROM', unit: 't/h', freshnessBasis: 'source' as const, start, end };
+    tagId: 'ROM.feed', assetId: 'ROM', unit: 't/h', minimum: 0, maximum: 800, freshnessBasis: 'source' as const, start, end };
   let target = '';
   await expect(readGatewayHistory({ ...request, fetcher: async input => {target = String(input); return response(payload);} })).resolves.toEqual(payload);
   const serverTimed = {...payload, freshness_basis:'server'};
@@ -63,10 +63,15 @@ it('binds historian samples to the requested graph, tag, unit and time window', 
   for (const invalid of [{ ...payload, unit: 'kW' }, { ...payload, graph_revision: 'old' },
     { ...payload, freshness_basis: 'server' }, { ...payload, freshness_basis: undefined },
     { ...payload, samples: [...payload.samples].reverse() },
-    { ...payload, samples: [{ time: start.toISOString(), quality: 'bad', value: 0 }] }]) {
+    { ...payload, samples: [{ time: start.toISOString(), quality: 'bad', value: 0 }] },
+    { ...payload, samples: [{ time: start.toISOString(), quality: 'good', value: 801 }] },
+    { ...payload, samples: [{ time: start.toISOString(), quality: 'good', value: -1 }] }]) {
     await expect(readGatewayHistory({ ...request, fetcher: async () => response(invalid) })).rejects.toThrow();
   }
   await expect(readGatewayHistory({ ...request, url: 'http://gateway.example' })).rejects.toThrow();
+  await expect(readGatewayHistory({ ...request, maximum: -1 })).rejects.toThrow();
+  const signed = { ...payload, samples: [{ time: start.toISOString(), quality: 'good', value: -2 }] };
+  await expect(readGatewayHistory({ ...request, minimum: -10, maximum: 10, fetcher: async () => response(signed) })).resolves.toEqual(signed);
 });
 
 describe('read-only gateway snapshot contract', () => {

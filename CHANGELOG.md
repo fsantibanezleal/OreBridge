@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.108] - 2026-12-27
+
+- Validate historian samples against canonical engineering bounds before plotting.
+
 ## [0.02.107] - 2026-12-27
 
 - Enable optional site bindings across all plant assets and compare aligned copper rate ratios for flotation.
