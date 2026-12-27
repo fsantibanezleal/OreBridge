@@ -4,7 +4,7 @@ import { BALANCE_MAX_SKEW_MS, LIVE_BALANCES, flotationHuber, flotationMassPull, 
 import { formatValue } from './model';
 import { admitGatewayHuber, admitGatewayWls } from '../engine/gateway-wls';
 import { oreflowReference, OREFLOW_VERSION } from '../engine/oreflow-reference';
-import { chancademPower } from '../engine/chancadem-reference';
+import { chancademPower, chancademP80 } from '../engine/chancadem-reference';
 import type { ViewState } from './views';
 
 export function LiveBalances({ s, assets }: { s: ViewState; assets?: string[] }) {
@@ -23,7 +23,7 @@ export function LiveBalances({ s, assets }: { s: ViewState; assets?: string[] })
     <p className="ob-note">{lang === 'es'
       ? 'Entrada menos salida, sin acumulación ni flujos no medidos. No demuestra cierre ni diagnostica fallas.'
       : 'Input minus output, excluding accumulation and unmeasured flows. This does not establish closure or diagnose faults.'}</p>
-    {crusher && <ChancademComparison s={s} />}
+    {crusher && <><ChancademComparison s={s} /><ChancademComparison s={s} sizing /></>}
     {definitions.map(d => {
       const result = liveBalance(d, s.live!, s.plant, s.now);
       const pull = d.asset === 'FL1' ? flotationMassPull(s.live!, s.plant, s.now) : null;
@@ -206,28 +206,30 @@ function LiveHuber({ s }: { s: ViewState }) {
   </section>;
 }
 
-function ChancademComparison({ s }: { s: ViewState }) {
+function ChancademComparison({ s, sizing = false }: { s: ViewState; sizing?: boolean }) {
   const lang = useShellLang();
   const [confirmed, setConfirmed] = useState(false);
-  const result = chancademPower(s.engines, s.live ?? [], s.plant, s.now, confirmed);
+  const result = (sizing ? chancademP80 : chancademPower)(s.engines, s.live ?? [], s.plant, s.now, confirmed);
+  const unit = sizing ? 'mm' : 'kW';
   return <article className="ob-evidence">
-    <h4>{lang === 'es' ? 'CR1 · Potencia del chancador' : 'CR1 · Crusher power'}</h4>
+    <h4>{sizing ? (lang === 'es' ? 'CR1 · P80 del producto' : 'CR1 · Product P80') : (lang === 'es' ? 'CR1 · Potencia del chancador' : 'CR1 · Crusher power')}</h4>
     <p className="ob-note">{lang === 'es'
       ? 'Caso sintético ChancaDEM G01. La diferencia no es una predicción ni un diagnóstico de planta.'
       : 'Synthetic ChancaDEM G01 case. The difference is not a plant prediction or diagnosis.'}</p>
     <label><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />{' '}
-      {lang === 'es' ? 'Confirmo que la medición y el modelo usan la misma base y límite de potencia.'
-        : 'I confirm the measurement and model use the same power basis and boundary.'}</label>
+      {sizing ? (lang === 'es' ? 'Confirmo la misma base granulométrica y límite de producto.' : 'I confirm the same particle-size basis and product boundary.')
+        : (lang === 'es' ? 'Confirmo que la medición y el modelo usan la misma base y límite de potencia.'
+        : 'I confirm the measurement and model use the same power basis and boundary.')}</label>
     {result.state === 'available' ? <>
       <table className="caos-table"><thead><tr><th>{lang === 'es' ? 'Observada' : 'Observed'}</th>
         <th>{lang === 'es' ? 'Referencia' : 'Reference'}</th><th>Δ</th></tr></thead>
-        <tbody><tr><td>{formatValue(result.measured, lang, 3)} kW</td><td>{formatValue(result.reference, lang, 3)} kW</td>
-          <td>{formatValue(result.delta, lang, 3)} kW</td></tr></tbody></table>
+        <tbody><tr><td>{formatValue(result.measured, lang, 3)} {unit}</td><td>{formatValue(result.reference, lang, 3)} {unit}</td>
+          <td>{formatValue(result.delta, lang, 3)} {unit}</td></tr></tbody></table>
       <p className="ob-note">#{result.sequence} · {result.time}</p>
       <a href={result.source} target="_blank" rel="noreferrer">{lang === 'es' ? 'Caso fuente fijado' : 'Pinned source case'}</a>
       <p className="ob-note"><code>SHA-256 {result.sha256}</code></p>
     </> : <p>{result.reason === 'basis' ? (lang === 'es' ? 'Se requiere confirmar la base.' : 'Basis confirmation required.')
       : result.reason === 'reference' ? (lang === 'es' ? 'La referencia no es válida.' : 'Reference is invalid.')
-        : (lang === 'es' ? 'Se requiere una observación CR1.power válida y vigente.' : 'A valid, fresh CR1.power observation is required.')}</p>}
+        : (lang === 'es' ? `Se requiere una observación ${sizing ? 'CR1.p80' : 'CR1.power'} válida y vigente.` : `A valid, fresh ${sizing ? 'CR1.p80' : 'CR1.power'} observation is required.`)}</p>}
   </article>;
 }
