@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.124] - 2026-12-27
+
+- Preserve the water schematic drawing size in Focus mode and move the complete transfer details to its inspector.
+
 ## [0.02.123] - 2026-12-27
 
 - Allow live acceptance journeys to use an explicitly installed Chromium executable.
