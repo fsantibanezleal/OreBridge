@@ -276,3 +276,5 @@ The independently risk-validated cardinality experiment in `docs/research/35_val
 The causal discriminative transition experiment in `docs/research/38_discriminative_transition_preregistration.md` failed the paired recall gate against conditional HMM and FACD on fresh synthetic seeds. Resource limits passed. The candidate remains research-only.
 
 The tree-coupled experiment in `docs/research/39_tree_coupled_state_preregistration.md` failed the positive paired recall lower bound against conditional HMM. It passed the resource bounds and remains research-only.
+
+The aligned peer change experiment in [protocol 40](../research/40_aligned_peer_change_preregistration.md) failed the paired recall and latency gates. It is research-only.

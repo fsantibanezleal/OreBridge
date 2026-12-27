@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.097] - 2026-12-27
+
+- Publish the audited aligned peer change experiment and its failed gates.
+
 ## [0.02.096] - 2026-12-27
 
 - Preserve the audited tree-coupled fault experiment and its failed acceptance gate.
