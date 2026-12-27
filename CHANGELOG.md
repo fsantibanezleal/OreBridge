@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.089] - 2026-12-27
+
+- Keep gateway health available when site map configuration is invalid.
+
 ## [0.02.088] - 2026-12-21
 
 - Compare optional measured crusher P80 with the pinned ChancaDEM reference.
