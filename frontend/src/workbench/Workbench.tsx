@@ -10,7 +10,7 @@ import { AreaFocusMetrics, AreaInformation, AreaPreview, AreaProcessGuide, Plant
 import type { AreaId, PlantScope } from './areas';
 import { buildAreaModel, PLANT_AREAS } from './areas';
 import { applySiteLayout, readGatewayLayout, type SiteLayout, gatewayConnectionLabel, gatewayConnectionTransition, historyWindowFromReceipt, readGatewayAlarms, readGatewayHistory, readGatewaySnapshot, snapshotConnectionEvent, type AlarmSnapshot, type GatewayConnectionState } from './gateway';
-import { scopeView, type PlantView } from './scope-view';
+import { needsFlotationGatewayAnalysis, scopeView, type PlantView } from './scope-view';
 import { ProcessRail, type ProcessControls } from './ProcessView';
 import { connectionHealth, recordConnectionSample, type ConnectionSample } from './connection-health';
 import './plant.css';
@@ -70,7 +70,7 @@ export function Workbench() {
  const health=connectionHealth(connectionSamples,now,live??[]);
  const previousObservations=useRef(new Map<string,Observation>());
  const historyLimit=Math.min(1800,360000/pollMs);
- const requestAnalysis=view==='engines'&&selected==='FL1';
+ const requestAnalysis=useMemo(()=>needsFlotationGatewayAnalysis(view,selected,scope,graph.state==='ready'?buildAreaModel(graph.data,scope).coreAssets.map(a=>a.id):[]),[view,selected,scope,graph]);
  useEffect(()=>{if(!connected)return;const id=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(id);},[connected]);
  useEffect(()=>{
    if(!connected||graph.state!=='ready'){setAlarms(null);return;}
