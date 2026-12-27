@@ -198,13 +198,14 @@ export async function readGatewayAlarms({url, token, graphRevision, signal, fetc
 }
 
 export async function readGatewayHistory({ url, token, graphRevision, signal, fetcher = fetch,
-  timeoutMs = GATEWAY_REQUEST_TIMEOUT_MS, tagId, assetId, unit, freshnessBasis, start, end }: GatewayRequest & {
-  tagId: string; assetId: string; unit: string; freshnessBasis: 'source' | 'server'; start: Date; end: Date;
+  timeoutMs = GATEWAY_REQUEST_TIMEOUT_MS, tagId, assetId, unit, minimum, maximum, freshnessBasis, start, end }: GatewayRequest & {
+  tagId: string; assetId: string; unit: string; minimum: number; maximum?: number; freshnessBasis: 'source' | 'server'; start: Date; end: Date;
 }): Promise<HistoryEnvelope> {
   gatewayEndpoint(url);
   const duration = end.getTime() - start.getTime();
   if (!Number.isFinite(duration) || duration <= 0 || duration > 3600000 || !['source','server'].includes(freshnessBasis)
-    || !Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+    || !Number.isFinite(timeoutMs) || timeoutMs <= 0 || !Number.isFinite(minimum)
+    || (maximum !== undefined && (!Number.isFinite(maximum) || maximum < minimum))) {
     throw new Error('Invalid history window');
   }
   const request = new AbortController();
@@ -231,6 +232,7 @@ export async function readGatewayHistory({ url, token, graphRevision, signal, fe
       const time = Date.parse(sample?.time);
       if (!Number.isFinite(time) || time < start.getTime() || time > end.getTime() || time <= previous
         || !(sample.quality === 'good' && typeof sample.value === 'number' && Number.isFinite(sample.value)
+          && sample.value >= minimum && (maximum === undefined || sample.value <= maximum)
           || sample.quality === 'bad' && sample.value === null)) throw new Error('Invalid history sample');
       previous = time;
     }
