@@ -87,7 +87,7 @@ describe('the mineral plant workspace entry', () => {
   it('adversarial: opening an area preserves the selected site, schematic or 3D representation', () => {
     const workbench = readFileSync(new URL('./workbench/Workbench.tsx', import.meta.url), 'utf8');
     expect(workbench).toContain('const chooseScope=(next:PlantScope,preferredAsset?:string)=>');
-    expect(workbench).toContain("scope==='global'&&view==='overview'?'schematic':view");
+    expect(workbench).toContain('const nextView=scopeView(view,scope,next)');
     expect(workbench).not.toContain("if(next!=='global'&&view==='site-plan')chooseView('overview')");
     expect(workbench).toContain('const chooseView=(next:PlantView)=>');
   });
