@@ -39,7 +39,7 @@ def main():
         + "\n",
         encoding="utf-8",
     )
-    print(f"Executed five released package engines; {len(rows)} evidence records -> {a.out}", flush=True)
+    print(f"Executed released package engines; {len(rows)} evidence records -> {a.out}", flush=True)
 
 
 if __name__ == "__main__":

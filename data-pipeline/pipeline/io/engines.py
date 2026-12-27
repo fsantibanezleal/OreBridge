@@ -21,8 +21,13 @@ PINNED = {
     "milldem": "0.3.1",
     "oreblocks": "0.6.6",
     "blastfrag": "0.8.0",
+    "crushdem": "0.12.0",
 }
 PINNED_WHEELS = {
+    "crushdem": {
+        "filename": "crushdem-0.12.0-py3-none-any.whl",
+        "sha256": "25eba2678f719a0cbf8e6900dc334a5bce9c0b93ecedc43ccdd5d4afc8e10e35",
+    },
     "blastfrag": {
         "filename": "blastfrag-0.8.0-py3-none-any.whl",
         "sha256": "10b40493f506ef7e3012881d0359c6acfc527247c30cf09b2294ff5e228417ac",
@@ -90,6 +95,48 @@ def _version(name):
     if actual != PINNED[name]:
         raise ValueError(f"{name} version {actual}, expected {PINNED[name]}")
     return actual
+
+
+def execute_crushdem_reference() -> dict:
+    """Run the released two-sphere contact reference, without a plant prediction."""
+    from crushdem import ContactTable, Material, PairParams, ParticleState, Simulation, stable_time_step
+    from crushdem.machines import jaw_barrios2020
+
+    version = _version("crushdem")
+    start = time.perf_counter()
+    rock = Material("rock", youngs_modulus=1e8, poisson=.25, density=2700.)
+    table = ContactTable.build([rock], default=PairParams(restitution=.5, friction=0.))
+    state = ParticleState.from_arrays([[0., 0., 0.], [.010001, 0., 0.]], [.005, .005], table,
+                                      vel=[[.5, 0., 0.], [-.5, 0., 0.]])
+    dt = stable_time_step(state, table, .05)
+    sim = Simulation(state, table, dt=dt, gravity=(0., 0., 0.))
+    sim.run(2000)
+    after = sim.state()
+    jaw = jaw_barrios2020()
+    wheel = PINNED_WHEELS["crushdem"]
+    row = {
+        "id": "crushdem", "asset_id": "CR1", "version": version, "lane": "executed_model",
+        "license": "MIT", "source_url": f"https://pypi.org/project/crushdem/{version}/",
+        "wheel_filename": wheel["filename"], "wheel_sha256": wheel["sha256"],
+        "provenance": "Synthetic two-sphere contact check and published laboratory jaw period. "
+                      "No crusher throughput, power or plant calibration is inferred. "
+                      "The upstream jaw study reported poor agreement with measurements.",
+        "provenance_es": "Prueba sintética de contacto entre dos esferas y período de la mandíbula de laboratorio. "
+                         "No se infieren tonelaje, potencia ni calibración de planta. "
+                         "El estudio original informó baja concordancia con las mediciones.",
+        "config": {"steps": 2000, "radius_m": .005, "restitution": .5, "youngs_modulus_pa": 1e8,
+                   "poisson": .25, "density_kg_m3": 2700., "dt_s": float(dt), "jaw": jaw.name},
+        "metrics": [
+            {"label": "Contact rebound ratio", "label_es": "Relación de rebote del contacto",
+             "value": float(after.vel[1, 0] - after.vel[0, 0]), "unit": "fraction"},
+            {"label": "Laboratory jaw period", "label_es": "Período de mandíbula de laboratorio",
+             "value": float(jaw.period_s), "unit": "s"},
+        ],
+        "elapsed_ms": (time.perf_counter() - start) * 1000,
+    }
+    row["result_sha256"] = digest(json.dumps({k: v for k, v in row.items() if k != "elapsed_ms"},
+                                            sort_keys=True, allow_nan=False).encode())
+    return row
 
 
 def execute_blastfrag_reference() -> dict:
@@ -258,4 +305,5 @@ def execute_packages(seed=7) -> list[dict]:
         ],
     )
     output.append(execute_blastfrag_reference())
+    output.append(execute_crushdem_reference())
     return output

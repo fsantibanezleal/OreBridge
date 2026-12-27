@@ -7,6 +7,15 @@ import type { ViewState } from './views';
 import { AssetInspector } from './AssetInspector';
 
 describe('equipment inspector evidence', () => {
+  it('keeps the crusher contact reference and its validation limits visible', () => {
+    const state = { plant: graph, trace, engines, live: null, now: Date.now(), selected: 'CR1',
+      step: 80, method: 'threshold' } as unknown as ViewState;
+    const html = renderToString(<AssetInspector s={state} />);
+    const reference = state.engines.records.find(r => r.id === 'crushdem')!;
+    expect(html).toContain(reference.provenance);
+    expect(html).toContain(reference.source_url);
+    for (const metric of reference.metrics) expect(html).toContain(metric.label);
+  });
   it('shows every linked output and the declared freshness clock', () => {
     const now = Date.parse('2026-12-16T12:00:00Z');
     const live = [{ tag_id: 'FL1.feed', asset_id: 'FL1', unit: 't/h', value: 720,
