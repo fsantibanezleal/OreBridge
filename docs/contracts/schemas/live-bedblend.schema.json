@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "live-bedblend.schema.json",
+  "title": "LiveBedblend",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "source",
+    "asset_id",
+    "evaluated_at",
+    "graph_revision",
+    "parcel_tonnes",
+    "histories",
+    "stats",
+    "variance_ratio",
+    "mixing_effect",
+    "engine",
+    "interpretation"
+  ],
+  "properties": {
+    "schema": {
+      "const": "orebridge.live-bedblend/v1"
+    },
+    "source": {
+      "const": "site-opc-ua"
+    },
+    "asset_id": {
+      "const": "ROM"
+    },
+    "evaluated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "graph_revision": {
+      "type": "string"
+    },
+    "parcel_tonnes": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1000000
+    },
+    "histories": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "source",
+          "tag_id",
+          "asset_id",
+          "unit",
+          "freshness_basis",
+          "start",
+          "end",
+          "truncated",
+          "samples"
+        ],
+        "properties": {
+          "schema": {
+            "const": "orebridge.history/v1"
+          },
+          "source": {
+            "const": "site-opc-ua"
+          },
+          "tag_id": {
+            "enum": [
+              "ROM.stack_grade",
+              "ROM.reclaim_grade"
+            ]
+          },
+          "asset_id": {
+            "const": "ROM"
+          },
+          "unit": {
+            "const": "%"
+          },
+          "freshness_basis": {
+            "const": "source"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "truncated": {
+            "const": false
+          },
+          "samples": {
+            "type": "array",
+            "minItems": 8,
+            "maxItems": 120,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "time",
+                "value",
+                "quality"
+              ],
+              "properties": {
+                "time": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "quality": {
+                  "const": "good"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "stats": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mean_percent",
+          "variance_percent2",
+          "count"
+        ],
+        "properties": {
+          "mean_percent": {
+            "type": "number"
+          },
+          "variance_percent2": {
+            "type": "number",
+            "minimum": 0
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 120
+          }
+        }
+      }
+    },
+    "variance_ratio": {
+      "type": "number",
+      "minimum": 0
+    },
+    "mixing_effect": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "source_sha256"
+      ],
+      "properties": {
+        "id": {
+          "const": "bedblend"
+        },
+        "version": {
+          "const": "0.7.3"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "interpretation": {
+      "const": "observed_window_comparison"
+    }
+  }
+}

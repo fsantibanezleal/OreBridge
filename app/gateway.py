@@ -34,6 +34,7 @@ class GatewayConfig:
     site_layout_path: str | None = None
     configuration_invalid: bool = False
     milldem_config_path: str | None = None
+    bedblend_config_path: str | None = None
 
     @classmethod
     def from_env(cls):
@@ -73,6 +74,7 @@ class GatewayConfig:
             site_layout_path=os.environ.get("OREBRIDGE_SITE_LAYOUT"),
             configuration_invalid=invalid,
             milldem_config_path=os.environ.get("OREBRIDGE_MILLDEM_CONFIG"),
+            bedblend_config_path=os.environ.get("OREBRIDGE_BEDBLEND_CONFIG"),
         )
 
     def load_layout(self, graph):
@@ -210,7 +212,7 @@ class OPCReader:
             self._client = client
         return self._client
 
-    async def read_history(self, tag_id, start, end, limit):
+    async def read_history(self, tag_id, start, end, limit, *, strict=False):
         """Read one allow-listed node with a bounded OPC UA history request."""
         from asyncua import ua
 
@@ -248,9 +250,13 @@ class OPCReader:
         for dv in values[:limit]:
             stamp = dv.ServerTimestamp if binding['freshness_basis'] == 'server' else dv.SourceTimestamp
             if stamp is None:
+                if strict:
+                    raise ValueError('missing_history_timestamp')
                 continue
             stamp = stamp.replace(tzinfo=UTC) if stamp.tzinfo is None else stamp.astimezone(UTC)
             if not start <= stamp <= end:
+                if strict:
+                    raise ValueError('outside_history_window')
                 continue
             value = None
             if dv.StatusCode is not None and dv.StatusCode.is_good() and dv.Value is not None:
