@@ -223,3 +223,9 @@ to the whole plant. Drilling from the global overview still opens the
 process schematic. The [local browser journey](../research/results/scene-navigation-20261227.json)
 exercised every area and the whole-plant return in 3D with a generated
 250-asset graph. This is functional evidence, not a capacity result.
+
+## Shared processing-train workloads, 2026-12-27
+
+The v5 screen defaults to `shared-trains`, which repeats the authored crushing, grinding, flotation and dewatering train while sharing ROM feed, process-water supply and tailings boundaries. A partial final train remains connected to the authored plant. Equipment geometry, stream properties and tags are copied deterministically for rendering stress. These synthetic rates do not establish a balanced process or surveyed layout. `OREBRIDGE_CAPACITY_TOPOLOGY=isolated` retains the earlier isolated-module workload. Scoped navigation still covers the authored areas; generated trains are measured globally.
+
+Run `npm run check:capacity-workload -- https://orebridge.fasl-work.com` for a functional 100-asset scene and selection check. Unit checks cover deterministic connectivity and stream identity through 2,000 assets. This functional check does not qualify performance. The 0.02.127 preflight refused at 42.53% estimated background CPU against the 20% ceiling and measured zero scales. The [refusal record](../research/results/orebridge-capacity-0.02.127-preflight-20261227.json) uses the earlier isolated workload. A qualifying target-device run and representative site geometry remain outstanding.

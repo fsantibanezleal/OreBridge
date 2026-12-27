@@ -32,3 +32,38 @@ test('generated workloads preserve the reference and valid stream identities', (
 test('rejects invalid asset counts', () => {
   for (const count of [0, -1, NaN, Infinity, 36.5]) assert.throws(() => workload(reference, count));
 });
+
+test('shared processing trains remain connected to authored boundaries at every partial scale', () => {
+  const originalIds = new Set(reference.assets.map(asset => asset.id));
+  const originalStreams = new Map(reference.streams.map(stream => [stream.id, stream]));
+  for (const count of [36, 37, 40, 44, 51, 100, 250, 500, 1000, 2000]) {
+    const plant = workload(reference, count, 'shared-trains');
+    assert.equal(plant.assets.length, count);
+    assert.deepEqual(plant.assets.slice(0, reference.assets.length), reference.assets);
+    assert.deepEqual(plant.streams.slice(0, reference.streams.length), reference.streams);
+    const ids = new Set(plant.assets.map(asset => asset.id));
+    assert.equal(ids.size, count);
+    assert.equal(new Set(plant.streams.map(stream => stream.id)).size, plant.streams.length);
+    assert.equal(new Set(plant.tags.map(tag => tag.tag_id)).size, plant.tags.length);
+    assert.ok(plant.tags.every(tag => ids.has(tag.asset_id)));
+    const neighbors = new Map([...ids].map(id => [id, []]));
+    for (const stream of plant.streams) {
+      assert.ok(ids.has(stream.source) && ids.has(stream.target));
+      neighbors.get(stream.source).push(stream.target);
+      neighbors.get(stream.target).push(stream.source);
+      if (stream.id.startsWith('TRAIN-')) {
+        const original = originalStreams.get(stream.id.replace(/^TRAIN-\d+-/, ''));
+        assert.ok(original);
+        assert.deepEqual({ ...stream, id: original.id, source: original.source, target: original.target }, original);
+      }
+    }
+    const reached = new Set(originalIds), queue = [...originalIds];
+    for (let i = 0; i < queue.length; i++) for (const next of neighbors.get(queue[i])) {
+      if (!reached.has(next)) { reached.add(next); queue.push(next); }
+    }
+    assert.equal(reached.size, count, `${count} assets must connect to the authored plant`);
+    assert.deepEqual(workload(reference, count, 'shared-trains'), plant);
+  }
+  assert.throws(() => workload(reference, 100, 'unknown'));
+  assert.throws(() => workload({ ...reference, streams: [] }, 100, 'shared-trains'));
+});
