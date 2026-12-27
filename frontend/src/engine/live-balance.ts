@@ -15,6 +15,17 @@ export const LIVE_BALANCES = [
 ] as const;
 
 export const BALANCE_MAX_SKEW_MS = 5000;
+
+export const SPECIFIC_ENERGY_ASSETS = ['CR2', 'SAG', 'BAL', 'RGM'] as const;
+export type SpecificEnergyAsset = typeof SPECIFIC_ENERGY_ASSETS[number];
+
+export function isSpecificEnergyAsset(id: string): id is SpecificEnergyAsset {
+  return (SPECIFIC_ENERGY_ASSETS as readonly string[]).includes(id);
+}
+
+export function specificEnergyFeedTag(asset: SpecificEnergyAsset) {
+  return asset === 'SAG' ? 'SAG.dry_feed' : `${asset}.feed`;
+}
 export type BalanceResult = { state: 'available'; residual: number; times: number[]; values: number[] }
   | { state: 'unavailable'; reason: 'missing' | 'invalid' | 'skew' };
 
@@ -44,6 +55,20 @@ function alignedFlows(ids: readonly string[], asset: string, unit: string | read
   }
   if (Math.max(...times) - Math.min(...times) > BALANCE_MAX_SKEW_MS) return { state: 'unavailable', reason: 'skew' };
   return { state: 'available', values, times };
+}
+
+/** Measured drive energy per dry tonne. The operator must confirm the mass and power boundaries. */
+export function observedSpecificEnergy(asset: SpecificEnergyAsset, records: Observation[], plant: Plant, now: number, basisConfirmed: boolean)
+  : { state: 'available'; kwhPerTonne: number; powerKw: number; feedTph: number; times: number[] }
+  | { state: 'unavailable'; reason: 'missing' | 'invalid' | 'skew' | 'basis' | 'zero-feed' } {
+  if (!basisConfirmed) return { state: 'unavailable', reason: 'basis' };
+  const aligned = alignedFlows([`${asset}.power`, specificEnergyFeedTag(asset)], asset, ['kW', 't/h'], records, plant, now);
+  if (aligned.state !== 'available') return aligned;
+  const [powerKw, feedTph] = aligned.values;
+  if (feedTph <= 0) return { state: 'unavailable', reason: 'zero-feed' };
+  const kwhPerTonne = powerKw / feedTph;
+  if (powerKw < 0 || !Number.isFinite(kwhPerTonne)) return { state: 'unavailable', reason: 'invalid' };
+  return { state: 'available', kwhPerTonne, powerKw, feedTph, times: aligned.times };
 }
 
 /** Instantaneous copper rate ratio. Assays must be dry-solids mass percentages.

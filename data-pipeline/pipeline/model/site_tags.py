@@ -23,6 +23,7 @@ SITE_TAGS = {
             ("p80", "Secondary crusher product P80", "P80 del producto secundario", "mm")],
     "BIN": [("inventory", "Mill feed bin inventory", "Inventario de tolva de molienda", "t")],
     "SAG": [("power", "SAG drive power", "Potencia del molino SAG", "kW"),
+            ("dry_feed", "SAG dry-solids feed", "Alimentación de sólidos secos al SAG", "t/h"),
             ("speed", "SAG rotational speed", "Velocidad de giro SAG", "rpm"),
               ("fill", "SAG charge solid-area filling", "Llenado de área sólida de carga SAG", "%"),
             ("p80", "SAG product P80", "P80 del producto SAG", "mm")],

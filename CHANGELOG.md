@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.110] - 2026-12-27
+
+- Show basis-confirmed measured drive specific energy for secondary crushing and grinding.
+
 ## [0.02.109] - 2026-12-27
 
 - Run pinned MillDEM on demand from aligned SAG observations and operator geometry.

@@ -6,6 +6,8 @@ import { streamMaterialLabel } from './stream-material';
 import { AlarmPanel } from './AlarmPanel';
 import { CrusherContactPlot } from './CrusherContactPlot';
 import { LiveMilldem } from './LiveMilldem';
+import { ObservedSpecificEnergy } from './ObservedSpecificEnergy';
+import { isSpecificEnergyAsset } from '../engine/live-balance';
 
 function fmtTime(value: string | null | undefined, lang: string) {
   if (!value) return lang === 'es' ? 'sin hora de origen' : 'no source timestamp';
@@ -41,6 +43,7 @@ export function AssetInspector({ s, assetId = s.selected, focus = false }: { s: 
     </header>
     <p className="ob-inspector-description">{asset.description[lang]}</p>
     <AlarmPanel s={s} assetId={asset.id}/>
+    {s.live !== null && isSpecificEnergyAsset(asset.id) && <ObservedSpecificEnergy key={asset.id} asset={asset.id} s={s}/>}
     {asset.id === 'SAG' && s.live !== null && s.loadMilldem && <LiveMilldem load={s.loadMilldem}/>}
     <div className="ob-inspector-context"><span>{lang === 'es' ? 'Área' : 'Area'} <strong>{assetArea?.name[lang] ?? (lang === 'es' ? 'Compartido / contexto' : 'Shared / context')}</strong></span><span>{lang === 'es' ? 'Tipo' : 'Type'} <strong>{asset.kind.replaceAll('_', ' ')}</strong></span><span>{lang === 'es' ? 'Fuente mostrada' : 'Displayed source'} <strong>{s.live === null ? (lang === 'es' ? 'Replay sintético' : 'Synthetic replay') : (lang === 'es' ? 'Gateway de solo lectura' : 'Read-only gateway')}</strong></span></div>
 
