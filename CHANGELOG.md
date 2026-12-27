@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.094] - 2026-12-27
+
+- Synchronize published engine availability with the authoritative source lock.
+
 ## [0.02.093] - 2026-12-27
 
 - Add an interactive, source-bound crusher contact sensitivity plot.
