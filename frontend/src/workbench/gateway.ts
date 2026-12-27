@@ -6,6 +6,24 @@ export const GATEWAY_REQUEST_TIMEOUT_MS = 5_000;
 export type GatewayConnectionState = 'disconnected' | 'connecting' | 'connected' | 'unavailable';
 export type GatewayConnectionEvent = 'connect' | 'accepted-snapshot' | 'request-failed' | 'disconnect';
 
+/** Browsers intentionally hide the precise cause of fetch failures. */
+export function gatewayErrorCode(error: unknown): string {
+  if (error instanceof TypeError && /fetch|network|load failed/i.test(error.message)) return 'network-unavailable';
+  if (error instanceof Error && error.name === 'AbortError') return 'request-timeout';
+  return String(error);
+}
+
+export function gatewayErrorLabel(error: string, language: 'en' | 'es'): string {
+  if (error === 'network-unavailable') return language === 'es'
+    ? 'El navegador no pudo acceder a la pasarela. Revise la URL, TLS, CORS y el permiso de acceso a la red local del navegador.'
+    : 'The browser could not reach the gateway. Check the URL, TLS, CORS and the browser local-network access permission.';
+  if (error === 'request-timeout') return language === 'es'
+    ? 'La solicitud a la pasarela excedió el tiempo límite.'
+    : 'The gateway request timed out.';
+  return error;
+}
+
+
 export function gatewayConnectionTransition(_current: GatewayConnectionState, event: GatewayConnectionEvent): GatewayConnectionState {
   const next: Record<GatewayConnectionEvent, GatewayConnectionState> = {
     connect: 'connecting',

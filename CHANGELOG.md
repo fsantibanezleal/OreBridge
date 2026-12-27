@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.102] - 2026-12-27
+
+- Explain gateway network and timeout failures and verify deployed browser journeys against a local OPC UA source.
+
 ## [0.02.101] - 2026-12-27
 
 - Request gateway-executed flotation reconciliation in global and area overviews as well as the engine view.
