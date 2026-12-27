@@ -9,6 +9,8 @@ import { buildPlant, validateGLTF } from './scene';
 import { areaForAsset, buildAreaModel, PLANT_AREAS } from './areas';
 import type { PlantScope } from './areas';
 import { areaViewDirection, fitEquipmentDistance } from './camera-fit';
+import { createStreamBatches } from './stream-batches';
+import { createFlowInstances } from './flow-instances';
 import { createSceneInstances } from './scene-instances';
 import { collectSceneEmphasis, updateSceneEmphasis, type SceneEmphasis } from './scene-emphasis';
 
@@ -42,17 +44,24 @@ export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAss
     syncInstances.current=()=>instances?.refresh();
     releaseInstances.current=()=>{if(instances){scene.remove(instances.group);instances.dispose();instances=null;}syncInstances.current=()=>{};releaseInstances.current=()=>{};};
     emphasis.current=collectSceneEmphasis(assetObjects.current);
-    const edges:T.Mesh[]=[];const particles:T.Mesh[]=[];
-    for(const e of plant.streams){const a=plant.assets.find(a=>a.id===e.source)!,b=plant.assets.find(a=>a.id===e.target)!;const p=new T.Vector3(a.position[0],2,a.position[2]),q=new T.Vector3(b.position[0],2,b.position[2]);const mid=p.clone().lerp(q,.5);mid.y=e.material.includes('water')?1:5;
+    const edges:T.Mesh[]=[];const particles:T.Object3D[]=[];
+    const streamBatches=plant.streams.length>100?createStreamBatches():null;
+    if(streamBatches)scene.add(streamBatches.group);
+    const flow=plant.streams.length>100?createFlowInstances(plant.streams.length):null;
+    if(flow)scene.add(flow.group);
+    const byId=new Map(plant.assets.map(a=>[a.id,a]));
+    const streamMaterials=streamBatches?[new T.MeshStandardMaterial({color:0x9b7751}),new T.MeshStandardMaterial({color:0x288cba})]:null;
+    for(const e of plant.streams){const a=byId.get(e.source)!,b=byId.get(e.target)!;const p=new T.Vector3(a.position[0],2,a.position[2]),q=new T.Vector3(b.position[0],2,b.position[2]);const mid=p.clone().lerp(q,.5);mid.y=e.material.includes('water')?1:5;
       const isWater=e.material==='water'||(e.water_m3_h>0&&['solution','electrolyte'].includes(e.material));
-      const curve=new T.QuadraticBezierCurve3(p,mid,q);const pipe=new T.Mesh(new T.TubeGeometry(curve,18,isWater?.08:.12,7,false),new T.MeshStandardMaterial({color:isWater?0x288cba:0x9b7751,transparent:true,opacity:.78}));pipe.userData.stream=e;scene.add(pipe);edges.push(pipe);
-      const dot=new T.Mesh(new T.SphereGeometry(.14,8,6),new T.MeshBasicMaterial({color:isWater?0x8ddafa:0xffdf9c}));dot.userData.curve=curve;scene.add(dot);particles.push(dot);
+      const curve=new T.QuadraticBezierCurve3(p,mid,q);const pipe=new T.Mesh(streamBatches?new T.BufferGeometry():new T.TubeGeometry(curve,18,isWater?.08:.12,7,false),streamMaterials?streamMaterials[isWater?1:0]:new T.MeshStandardMaterial({color:isWater?0x288cba:0x9b7751,transparent:true,opacity:.78}));pipe.userData.stream=e;pipe.userData.water=isWater;if(!streamBatches)scene.add(pipe);edges.push(pipe);
+      const dot=flow?new T.Object3D():new T.Mesh(new T.SphereGeometry(.14,8,6),new T.MeshBasicMaterial({color:isWater?0x8ddafa:0xffdf9c}));dot.userData.curve=curve;dot.userData.water=isWater;if(!flow)scene.add(dot);particles.push(dot);
     }
     syncAppearance.current=()=>{
       const s=state.current;
       updateSceneEmphasis(emphasis.current,s.selected,s.highlight);
       instances?.emphasis(s.selected,s.highlight);
-      edges.forEach(edge=>{
+      if(streamBatches)streamBatches.select(s.selected);
+      else edges.forEach(edge=>{
         const stream=edge.userData.stream;
         (edge.material as T.MeshStandardMaterial).opacity=stream.source===s.selected||stream.target===s.selected?.95:.35;
       });
@@ -60,7 +69,8 @@ export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAss
     syncAppearance.current();
     syncAnchors.current=()=>{
       objects.updateWorldMatrix(true,true);
-      edges.forEach((edge,i)=>{const e=edge.userData.stream;const a=assetObjects.current.get(e.source),b=assetObjects.current.get(e.target);const aVisible=!!a&&a.visible,bVisible=!!b&&b.visible;const inScope=state.current.areaStreamIds.has(e.id);edge.visible=inScope&&aVisible&&bVisible;particles[i].userData.available=edge.visible;if(!inScope||!a||!b||(!aVisible&&!bVisible))return;let p=a.getWorldPosition(new T.Vector3()).add(new T.Vector3(0,2,0)),q=b.getWorldPosition(new T.Vector3()).add(new T.Vector3(0,2,0));if(aVisible!==bVisible){const visible=aVisible?p:q,hidden=aVisible?q:p;const direction=visible.clone().sub(hidden).setY(0).normalize();if(aVisible){p=visible;q=visible.clone().add(direction.multiplyScalar(12));}else{p=visible.clone().sub(direction.multiplyScalar(12));q=visible;}}const mid=p.clone().lerp(q,.5);mid.y+=e.material.includes('water')?1:5;const curve=new T.QuadraticBezierCurve3(p,mid,q);edge.geometry.dispose();edge.geometry=new T.TubeGeometry(curve,18,e.material.includes('water')?.4:.65,5,false);particles[i].userData.curve=curve;});
+      edges.forEach((edge,i)=>{const e=edge.userData.stream;const a=assetObjects.current.get(e.source),b=assetObjects.current.get(e.target);const aVisible=!!a&&a.visible,bVisible=!!b&&b.visible;const inScope=state.current.areaStreamIds.has(e.id);edge.visible=inScope&&aVisible&&bVisible;particles[i].userData.available=edge.visible;if(!inScope||!a||!b||(!aVisible&&!bVisible))return;let p=a.getWorldPosition(new T.Vector3()).add(new T.Vector3(0,2,0)),q=b.getWorldPosition(new T.Vector3()).add(new T.Vector3(0,2,0));if(aVisible!==bVisible){const visible=aVisible?p:q,hidden=aVisible?q:p;const direction=visible.clone().sub(hidden).setY(0).normalize();if(aVisible){p=visible;q=visible.clone().add(direction.multiplyScalar(12));}else{p=visible.clone().sub(direction.multiplyScalar(12));q=visible;}}const mid=p.clone().lerp(q,.5);mid.y+=e.material.includes('water')?1:5;const key=[...p.toArray(),...q.toArray()].join(',');if(edge.userData.anchorKey!==key){const curve=new T.QuadraticBezierCurve3(p,mid,q);edge.geometry.dispose();edge.geometry=new T.TubeGeometry(curve,18,e.material.includes('water')?.4:.65,5,false);edge.userData.anchorKey=key;particles[i].userData.curve=curve;}});
+      streamBatches?.rebuild(edges);
       invalidate.current();
     };syncAnchors.current();
     const resize=new ResizeObserver(()=>{const w=element.clientWidth,h=element.clientHeight;if(w>0&&h>0){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();fitCamera.current();invalidate.current();}});resize.observe(element);
@@ -72,13 +82,14 @@ export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAss
     const leave=()=>{renderer.domElement.style.cursor='grab';if(hoveredRef.current!==null){hoveredRef.current=null;setHovered(null);state.current.onHoverAsset(null);}};
     renderer.domElement.addEventListener('pointerdown',down);renderer.domElement.addEventListener('pointerup',click);renderer.domElement.addEventListener('pointermove',hover);renderer.domElement.addEventListener('pointerleave',leave);
     const animate=(t:number)=>{const s=state.current;
-      particles.forEach((dot,i)=>{
+      if(flow)flow.update(particles,t,s.playing);
+      else particles.forEach((dot,i)=>{
         dot.visible=s.playing&&dot.userData.available!==false;
         if(dot.visible)dot.position.copy((dot.userData.curve as T.QuadraticBezierCurve3).getPoint((t*.00012+i*.13)%1));
       });
       renderer.render(scene,camera);
     };draw.current=animate;invalidate.current=requestDraw;controls.addEventListener('change',requestDraw);requestDraw();
-    return()=>{releaseInstances.current();pauseDraw();draw.current=()=>{};resize.disconnect();theme.disconnect();controls.dispose();renderer.domElement.removeEventListener('pointerdown',down);renderer.domElement.removeEventListener('pointerup',click);renderer.domElement.removeEventListener('pointermove',hover);renderer.domElement.removeEventListener('pointerleave',leave);scene.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();}});renderer.dispose();renderer.domElement.remove();root.current=null;groundRef.current=null;gridRef.current=null;invalidate.current=()=>{};syncAnchors.current=()=>{};syncAppearance.current=()=>{};emphasis.current.clear();fitCamera.current=()=>{};};
+    return()=>{releaseInstances.current();if(flow){scene.remove(flow.group);flow.dispose();}if(streamBatches){scene.remove(streamBatches.group);streamBatches.dispose();for(const edge of edges)edge.geometry.dispose();streamMaterials?.forEach(material=>material.dispose());}pauseDraw();draw.current=()=>{};resize.disconnect();theme.disconnect();controls.dispose();renderer.domElement.removeEventListener('pointerdown',down);renderer.domElement.removeEventListener('pointerup',click);renderer.domElement.removeEventListener('pointermove',hover);renderer.domElement.removeEventListener('pointerleave',leave);scene.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();}});renderer.dispose();renderer.domElement.remove();root.current=null;groundRef.current=null;gridRef.current=null;invalidate.current=()=>{};syncAnchors.current=()=>{};syncAppearance.current=()=>{};emphasis.current.clear();fitCamera.current=()=>{};};
   },[plant,requestDraw,pauseDraw]);
   useEffect(()=>{
     state.current.areaAssetIds=new Set(areaModel.coreAssets.map(a=>a.id));

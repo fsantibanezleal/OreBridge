@@ -1,5 +1,8 @@
 import * as T from 'three';
 
+const instanceSources = new WeakSet<T.Object3D>();
+export const isSceneInstanceSource = (object: T.Object3D) => instanceSources.has(object);
+
 type Entry = { asset: T.Object3D; matrix: T.Matrix4; id: string };
 type Batch = { mesh: T.InstancedMesh; entries: Entry[]; ids: string[]; emissive: T.InstancedBufferAttribute };
 
@@ -21,7 +24,10 @@ export function createSceneInstances(root: T.Group) {
       const material = mesh.material;
       if (!(material instanceof T.MeshStandardMaterial) || material.transparent || mesh.children.length
           || !mesh.visible || mesh.matrixWorld.determinant() <= 0) continue;
-      const key = [mesh.geometry.uuid, material.uuid, mesh.castShadow, mesh.receiveShadow,
+      // Spatial batches retain frustum culling when the global plant is zoomed in.
+      const position = asset.matrixWorld.elements;
+      const cell = [Math.floor((position[12] + 180) / 480), Math.floor((position[14] + 120) / 480)];
+      const key = [cell.join(','), mesh.geometry.uuid, material.uuid, mesh.castShadow, mesh.receiveShadow,
         mesh.renderOrder, mesh.layers.mask].join(':');
       const bucket = buckets.get(key) ?? [];
       bucket.push({source:mesh, asset, id});
@@ -53,11 +59,11 @@ export function createSceneInstances(root: T.Group) {
     const mesh = new T.InstancedMesh(geometry, material, bucket.length);
     mesh.castShadow = first.castShadow; mesh.receiveShadow = first.receiveShadow;
     mesh.renderOrder = first.renderOrder;
-    mesh.frustumCulled = false;
+    mesh.frustumCulled = true;
     const entries = bucket.map(({source, asset, id}) => {
       hidden.push(source);
       source.layers.set(31);
-      source.userData.renderInstanced = true;
+      instanceSources.add(source);
       return {asset, id, matrix:source.matrixWorld.clone()};
     });
     const batch = {mesh, entries, ids:[] as string[], emissive};
@@ -79,7 +85,8 @@ export function createSceneInstances(root: T.Group) {
       batch.mesh.count = n;
       batch.mesh.instanceMatrix.needsUpdate = true;
       batch.emissive.needsUpdate = true;
-      batch.mesh.boundingSphere = null;
+      batch.mesh.visible = n > 0;
+      batch.mesh.computeBoundingSphere();
       batch.mesh.boundingBox = null;
     }
   }
@@ -88,7 +95,16 @@ export function createSceneInstances(root: T.Group) {
     group,
     refresh,
     emphasis(id: string, highlights: ReadonlySet<string>) {
-      selected = id; highlighted = highlights; refresh();
+      selected = id; highlighted = highlights;
+      const color = new T.Color();
+      for (const batch of batches) {
+        for (let i = 0; i < batch.ids.length; i++) {
+          const asset = batch.ids[i];
+          color.setHex(asset === selected ? 0x244b45 : highlighted.has(asset) ? 0x143a30 : 0);
+          batch.emissive.setXYZ(i, color.r, color.g, color.b);
+        }
+        batch.emissive.needsUpdate = true;
+      }
     },
     assetAt(object: T.Object3D, instanceId: number | undefined) {
       return instanceId === undefined ? undefined : lookup.get(object)?.ids[instanceId];
@@ -96,7 +112,7 @@ export function createSceneInstances(root: T.Group) {
     dispose() {
       for (const source of hidden) {
         source.layers.set(0);
-        delete source.userData.renderInstanced;
+        instanceSources.delete(source);
       }
       for (const batch of batches) {
         batch.mesh.geometry.dispose();

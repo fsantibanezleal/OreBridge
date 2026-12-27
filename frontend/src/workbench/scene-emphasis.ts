@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { isSceneInstanceSource } from './scene-instances';
 
 type EmissiveMaterial = T.Material & { emissive: T.Color };
 type Entry = { materials: Set<EmissiveMaterial>; color?: number };
@@ -28,7 +29,7 @@ export function collectSceneEmphasis(assets: ReadonlyMap<string, T.Object3D>): S
     };
     const visit = (object: T.Object3D) => {
       if (object !== root && object.userData.assetId && object.userData.assetId !== id) return;
-      if (object instanceof T.Mesh && !object.userData.renderInstanced) {
+      if (object instanceof T.Mesh && !isSceneInstanceSource(object)) {
         object.material = Array.isArray(object.material) ? object.material.map(isolate) : isolate(object.material);
       }
       for (const child of object.children) visit(child);

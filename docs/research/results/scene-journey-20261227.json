@@ -1,0 +1,40 @@
+{
+  "schema": "orebridge.scene-instance-journey/v1",
+  "scope": "local synthetic 250-asset functional check, not capacity qualification",
+  "browser": "153.0.8010.12",
+  "renderer": "SwiftShader",
+  "assets": 250,
+  "streams": 329,
+  "graphSha256": "ae76a796e366aa443f798ce9d191512847d2438eaf85468ac6a1ff2de3442bf1",
+  "sources": {
+    "src/workbench/scene.ts": "d87a8986d59edb4f17d8da4904a035f88b72e6cfa07726109374e484488d1746",
+    "src/workbench/scene-instances.ts": "f2d13328aa155e8d61cabf0c11b7f7deffefcb1f5999952dc4e7f961a9f0fe57",
+    "src/workbench/stream-batches.ts": "1f69b308d4cf0e9dcec0db46b715b6b25cdd5a5ed0e6f5bf080d5cafc324ce4b",
+    "src/workbench/flow-instances.ts": "430c07f88e77a0106766a511a7ec785ebaaa21b9de033ad2bd8f7d39fe52022d",
+    "src/workbench/scene-emphasis.ts": "bd6041a8d2c667fd273beb78a7d53ae17a5ec73575f49f66d83d8f4911576dce",
+    "src/workbench/scene-batching.ts": "b8455c5692222ed2d93cd870f0950c954fe5941844d444b9f33bf56aeabffda7",
+    "src/workbench/PlantScene.tsx": "b187b8949bc93ede77c6459d45a47bfba3becf2370f146ca773fe1fa2a06f6cf",
+    "scripts/plant-scale-workload.mjs": "606c9710ab88c680a5c4d9c3aa4b947e6042ed5b82de95ca54303f34335c8a7d",
+    "scripts/check-scene-instances.mjs": "19f293381dccf9e6e883e9c8eac0a071a61232f706b4e79057826c9f3910edc2"
+  },
+  "loadMs": 2357.0697,
+  "selections": [
+    {
+      "id": "PIT",
+      "ms": 142.0958999999998,
+      "screenshotSha256": "be1098e2a9d1e4d78f311d05f2bc1b4b2ff9e40ca5695ad3aad0fa5445993794"
+    },
+    {
+      "id": "CAP-002-EW1",
+      "ms": 86.46090000000004,
+      "screenshotSha256": "9515b2a61150248f70b6df16730337315212897ca2948fe17e7b08c9afa62a23"
+    },
+    {
+      "id": "CAP-006-MON",
+      "ms": 77.20319999999992,
+      "screenshotSha256": "2a86c81a67010288597db23e2ed2d70f9e8bda3b307626ed3d4763872b402696"
+    }
+  ],
+  "contextLost": false,
+  "errors": []
+}
