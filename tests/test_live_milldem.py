@@ -81,7 +81,7 @@ def test_adversarial_model_endpoint_authentication_configuration_and_snapshot(tm
     response = client.get("/api/models/milldem/sag", headers=headers)
     assert response.status_code == 200
     result = response.json()
-    assert result["graph_revision"] == "2.4.0" and result["input_sha256"] == model.digest(result["inputs"])
+    assert result["graph_revision"] == "2.5.0" and result["input_sha256"] == model.digest(result["inputs"])
     assert result["interpretation"] == "uncalibrated_reduced_2d_simulation"
     path.write_text("invalid", encoding="utf-8")
     assert client.get("/api/models/milldem/sag", headers=headers).json()["detail"] == "model_configuration_invalid"

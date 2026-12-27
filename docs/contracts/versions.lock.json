@@ -20,7 +20,7 @@
     "sha256": "9d251971defd3c86639066034874c1c4b160f64b4bf2e7a8136ac95c345cc402"
   },
   "plant-graph": {
-    "version": "2.4.0",
+    "version": "2.5.0",
     "schema": "docs/contracts/schemas/plant-graph.schema.json",
     "sha256": "b5ee0aaa685e69139ad23c2b116457ad8c2e746fc249c363703047de2ae12874"
   },

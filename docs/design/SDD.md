@@ -290,3 +290,5 @@ Plant graph 2.3.0 adds optional site-bindable process variables for every asset.
 Historian responses are independently checked against the canonical tag bounds before the browser plots them, including signed values and bounded percentages.
 
 On demand, the authenticated gateway executes MillDEM 0.3.1 in an isolated worker from aligned SAG speed and solid-area filling observations and operator-supplied geometry. It refuses unsupported inputs, enforces a 500-particle estimate and 120-second time budget, and records input and source hashes. The inspector labels the result as an uncalibrated reduced 2D simulation. The gateway never writes to the plant.
+
+The live equipment inspector calculates drive specific energy for CR2, SAG, BAL and RGM from aligned measured kW divided by dry-solids t/h. The operator must confirm the common equipment and dry-mass boundary. SAG uses the dedicated `SAG.dry_feed` tag because the reference `SAG.feed` represents combined circuit feed. The ratio retains input times and is unavailable for missing, stale, mismatched or zero-feed observations.
