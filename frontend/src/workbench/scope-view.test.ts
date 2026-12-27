@@ -21,5 +21,6 @@ it('adversarial: requests live gateway execution for every displayed flotation o
   expect(needsFlotationGatewayAnalysis('overview','FL2','flotation',['FL1','FL2'])).toBe(true);
   expect(needsFlotationGatewayAnalysis('overview','SAG','grinding',['SAG'])).toBe(false);
   expect(needsFlotationGatewayAnalysis('engines','FL1','flotation',[])).toBe(true);
+  expect(needsFlotationGatewayAnalysis('engines','FL2','flotation',[])).toBe(true);
   expect(needsFlotationGatewayAnalysis('trends','FL1','flotation',['FL1'])).toBe(false);
 });

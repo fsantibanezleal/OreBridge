@@ -26,8 +26,8 @@ export function LiveBalances({ s, assets }: { s: ViewState; assets?: string[] })
     {crusher && <><ChancademComparison s={s} /><ChancademComparison s={s} sizing /></>}
     {definitions.map(d => {
       const result = liveBalance(d, s.live!, s.plant, s.now);
-      const pull = d.asset === 'FL1' ? flotationMassPull(s.live!, s.plant, s.now) : null;
-      const reconciliation = d.asset === 'FL1' ? flotationReconciliation(s.live!, s.plant, s.now) : null;
+      const pull = d.asset === 'FL1' || d.asset === 'FL2' ? flotationMassPull(s.live!, s.plant, s.now, d.asset) : null;
+      const reconciliation = d.asset === 'FL1' || d.asset === 'FL2' ? flotationReconciliation(s.live!, s.plant, s.now, d.asset) : null;
       return <article className="ob-evidence" key={d.asset}>
         <h4>{d.asset} · {d.name[lang]}</h4>
         {result.state === 'available' ? <>
@@ -47,7 +47,7 @@ export function LiveBalances({ s, assets }: { s: ViewState; assets?: string[] })
             ? 'Sólidos de concentrado / sólidos de alimentación × 100. La recuperación de cobre requiere leyes químicas.'
             : 'Concentrate solids / feed solids × 100. Copper recovery requires assays.'}</p>
         </section>}
-        {d.asset === 'FL1' && <GatewayWls s={s} />}
+        {(d.asset === 'FL1' || d.asset === 'FL2') && <GatewayWls s={s} asset={d.asset} />}
         {reconciliation && <section aria-label={lang === 'es' ? 'Referencia WLS del navegador' : 'Browser WLS reference'}>
           <h5>{lang === 'es' ? 'Comprobación WLS del navegador' : 'Browser WLS cross-check'}</h5>
           <p className="ob-note">{lang === 'es'
@@ -63,7 +63,8 @@ export function LiveBalances({ s, assets }: { s: ViewState; assets?: string[] })
             ? (lang === 'es' ? 'La estimación viola el dominio no negativo.' : 'Estimate violates the nonnegative flow domain.')
             : reasons[reconciliation.reason][lang]}</p>}
         </section>}
-        {d.asset === 'FL1' && <><LiveHuber s={s} /><OreflowComparison s={s} /></>}
+        {(d.asset === 'FL1' || d.asset === 'FL2') && <LiveHuber s={s} asset={d.asset} />}
+        {d.asset === 'FL1' && <OreflowComparison s={s} />}
         {(d.asset === 'FL1' || d.asset === 'FL2') && <CopperRecovery key={d.asset} s={s} asset={d.asset} />}
         {d.asset === 'PWT' && <LiveWaterWindow s={s} />}
         {(d.asset === 'CTH' || d.asset === 'TTH') && <ThickenerRatio s={s} asset={d.asset} />}
@@ -138,9 +139,9 @@ function OreflowComparison({ s }: { s: ViewState }) {
   </section>;
 }
 
-function GatewayWls({ s }: { s: ViewState }) {
+function GatewayWls({ s, asset }: { s: ViewState; asset: 'FL1' | 'FL2' }) {
   const lang = useShellLang();
-  const result = admitGatewayWls(s.gatewayAnalysis, s.live ?? [], s.plant, s.now);
+  const result = admitGatewayWls(asset === 'FL1' ? s.gatewayAnalysis : s.cleanerAnalysis, s.live ?? [], s.plant, s.now, asset);
   const reasons = {
     missing: { en: 'Required observations are missing.', es: 'Faltan observaciones requeridas.' },
     invalid: { en: 'Observation identity, quality, time or sequence is invalid.', es: 'La identidad, calidad, hora o secuencia no es válida.' },
@@ -198,15 +199,15 @@ function LiveWaterWindow({ s }: { s: ViewState }) {
   </section>;
 }
 
-function LiveHuber({ s }: { s: ViewState }) {
+function LiveHuber({ s, asset }: { s: ViewState; asset: 'FL1' | 'FL2' }) {
   const lang = useShellLang();
   const [localSigma, setLocalSigma] = useState(['10', '2', '10']);
-  const sigma = s.huberSigma ?? localSigma;
-  const setSigma = s.onHuberSigma ?? setLocalSigma;
-  const ids = ['FL1.feed', 'FL1.concentrate', 'FL1.tailings'];
+  const sigma = (asset === 'FL1' ? s.huberSigma : s.cleanerSigma) ?? localSigma;
+  const setSigma = (asset === 'FL1' ? s.onHuberSigma : s.onCleanerSigma) ?? setLocalSigma;
+  const ids = [`${asset}.feed`, `${asset}.concentrate`, `${asset}.tailings`];
   const uncertainty = sigma.map(v => v.trim() === '' ? NaN : Number(v));
-  const local = flotationHuber(s.live ?? [], s.plant, s.now, uncertainty);
-  const gateway = admitGatewayHuber(s.gatewayHuber, uncertainty, s.live ?? [], s.plant, s.now);
+  const local = flotationHuber(s.live ?? [], s.plant, s.now, uncertainty, asset);
+  const gateway = admitGatewayHuber(asset === 'FL1' ? s.gatewayHuber : s.cleanerHuber, uncertainty, s.live ?? [], s.plant, s.now, asset);
   const result = gateway?.state === 'available' ? { ...gateway, state: 'available' as const } : local;
   return <section aria-label={lang === 'es' ? 'Reconciliación Huber' : 'Huber reconciliation'}>
     <h5>{lang === 'es' ? 'Reconciliación robusta Huber' : 'Robust Huber reconciliation'}</h5>

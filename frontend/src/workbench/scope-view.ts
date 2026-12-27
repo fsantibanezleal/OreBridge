@@ -10,6 +10,6 @@ export function scopeView(view: PlantView, current: PlantScope, next: PlantScope
 
 /** Request gateway execution wherever the live flotation results are displayed. */
 export function needsFlotationGatewayAnalysis(view: PlantView, selected: string, scope: PlantScope, coreAssetIds: readonly string[]): boolean {
-  return (view === 'engines' && selected === 'FL1')
-    || (view === 'overview' && (scope === 'global' || coreAssetIds.includes('FL1')));
+  return (view === 'engines' && (selected === 'FL1' || selected === 'FL2'))
+    || (view === 'overview' && (scope === 'global' || coreAssetIds.some(id => id === 'FL1' || id === 'FL2')));
 }

@@ -44,6 +44,7 @@ async def main():
     faraday = "--faraday" in sys.argv[1:]
     bedblend = "--bedblend" in sys.argv[1:]
     specs = [("FL1.feed", 720.0), ("FL1.concentrate", 18.6), ("FL1.tailings", 701.4),
+             ("FL2.feed", 18.6), ("FL2.concentrate", 2.0), ("FL2.tailings", 16.4),
              ("PWT.in", 420.0), ("PWT.out", 410.0), ("CTH.feed", 20.0), ("CTH.underflow", 18.0)]
     if milldem:
         import math

@@ -206,15 +206,16 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
 
     @app.get("/api/observations")
     async def observations(authorization: str | None = Header(default=None), analysis: Literal["flotation"] | None = None,
-                           sigma: str | None = None):
+                           sigma: str | None = None, cleaner_sigma: str | None = None):
         token = authorization[7:] if authorization and authorization.startswith("Bearer ") else None
         if not token_matches(token, config.token):
             raise HTTPException(401, detail="bearer_token_required", headers={"WWW-Authenticate": "Bearer"})
         from .services.live_reconciliation import flotation_huber, flotation_wls, parse_sigma
         try:
-            if sigma is not None and analysis != "flotation":
+            if (sigma is not None or cleaner_sigma is not None) and analysis != "flotation":
                 raise ValueError("invalid_uncertainty")
             uncertainties = parse_sigma(sigma)
+            cleaner_uncertainties = parse_sigma(cleaner_sigma)
         except ValueError as exc:
             raise HTTPException(422, detail="invalid_uncertainty") from exc
         if configuration_error is not None:
@@ -241,6 +242,8 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
                 if analysis == "flotation":
                     snapshot["analysis"] = await asyncio.to_thread(flotation_wls, records)
                     snapshot["huber"] = await asyncio.to_thread(flotation_huber, records, uncertainties)
+                    snapshot["cleaner_analysis"] = await asyncio.to_thread(flotation_wls, records, asset="FL2")
+                    snapshot["cleaner_huber"] = await asyncio.to_thread(flotation_huber, records, cleaner_uncertainties, asset="FL2")
                 return snapshot
         except Exception as exc:
             # Source addresses, certificate paths and server errors stay local.

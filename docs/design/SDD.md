@@ -300,3 +300,5 @@ The live EW and cathode inspectors compare aligned current, mean cell voltage an
 The site-local ROM inspector can request a pinned BedBlend comparison of confirmed equal-mass parcel assay histories. The bounded comparison reports observed window statistics with source timestamps and explicit comparability limits. See [the design and validation contract](features/read-only-gateway/bedblend.md).
 
 The global overview routes aggregated transfers outside area footprints and places their labels clear of transfer strokes and other labels. The detailed process schematic retains its separate routing.
+
+Both flotation banks now expose separate read-only WLS and Huber gateway evidence from the same snapshot. Each bank uses its own bounded uncertainty controls and refuses mismatched identities, times and sequences. The browser cross-checks the numerical result.
