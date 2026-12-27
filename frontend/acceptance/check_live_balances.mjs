@@ -6,7 +6,7 @@ const plant = JSON.parse(await readFile(new URL('../../data/derived/plant.json',
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 page.setDefaultTimeout(10000);
-let missing = false, sequence = 0;
+let missing = false, sequence = 0, requestedAnalysis = false, requestedEditedSigma = false;
 // Synthetic transport fixture for checking the rendered gateway evidence.
 function huberEvidence(sigma, time) {
   const measured = [720, 20, 695], signs = [1, -1, -1], residual = 5;
@@ -31,7 +31,11 @@ function huberEvidence(sigma, time) {
     iterations: missing ? 0 : iterations, converged: !missing && converged };
 }
 try {
+  await page.route('**/qa-gateway/api/site-layout', route => route.fulfill({status:404, contentType:'application/json', body:JSON.stringify({detail:'site_layout_not_configured'})}));
   await page.route('**/qa-gateway/api/observations*', async route => {
+    const query = new URL(route.request().url()).searchParams;
+    requestedAnalysis ||= query.get('analysis') === 'flotation';
+    requestedEditedSigma ||= query.get('analysis') === 'flotation' && query.get('sigma') === '4,2,10';
     const time = new Date().toISOString();
     sequence++;
     const values = { 'FL1.feed': 720, 'FL1.concentrate': 20, 'FL1.tailings': 695 };
@@ -67,6 +71,7 @@ try {
   await huber.getByLabel('FL1.feed σ (t/h)').fill('4');
   await huber.getByText(/Gateway-executed Huber/).waitFor();
   if (await huber.getByLabel('FL1.feed σ (t/h)').inputValue() !== '4') throw new Error('Uncertainty control lost');
+  if (!requestedAnalysis || !requestedEditedSigma) throw new Error('Overview did not request the gateway analysis and edited uncertainty');
   missing = true;
   await section.getByText('Required observation missing', { exact: true }).first().waitFor();
   await section.getByRole('region', { name: 'Gateway WLS' }).getByText('Required observations are missing.').waitFor();

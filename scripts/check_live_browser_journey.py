@@ -34,7 +34,8 @@ async def main():
     web_sock, api_sock = bound_socket(), bound_socket()
     web_port, api_port = web_sock.getsockname()[1], api_sock.getsockname()[1]
     web_sock.close()  # Vite owns its listener
-    origin = f"http://127.0.0.1:{web_port}"
+    external = os.environ.get("OREBRIDGE_JOURNEY_BASE", "").rstrip("/")
+    origin = external or f"http://127.0.0.1:{web_port}"
     server = Server()
     await server.init()
     server.set_endpoint(f"opc.tcp://127.0.0.1:{opc_port}")
@@ -51,7 +52,7 @@ async def main():
                            bindings=tuple(bindings), origins=(origin,), allow_local_test=True)
     api = uvicorn.Server(uvicorn.Config(create_app(config), log_level="error", lifespan="on"))
     node = "node"
-    preview = await asyncio.create_subprocess_exec(
+    preview = None if external else await asyncio.create_subprocess_exec(
         node, str(ROOT / "frontend/node_modules/vite/bin/vite.js"), "preview",
         "--host", "127.0.0.1", "--port", str(web_port), "--strictPort",
         *(["--outDir", os.environ["OREBRIDGE_BUILD_DIR"]] if os.environ.get("OREBRIDGE_BUILD_DIR") else []),
@@ -73,9 +74,11 @@ async def main():
             producer = asyncio.create_task(publish())
             try:
                 for _ in range(100):
-                    if preview.returncode is not None:
+                    if preview is not None and preview.returncode is not None:
                         raise RuntimeError("Vite preview exited")
                     if api.started:
+                        if external:
+                            break
                         try:
                             reader, writer = await asyncio.open_connection("127.0.0.1", web_port)
                             writer.close()
@@ -104,7 +107,7 @@ async def main():
     finally:
         api.should_exit = True
         await api_task
-        if preview.returncode is None:
+        if preview is not None and preview.returncode is None:
             preview.terminate()
             await preview.wait()
         api_sock.close()

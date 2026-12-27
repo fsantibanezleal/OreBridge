@@ -5,7 +5,14 @@ const [base, gateway] = process.argv.slice(2);
 if (!base || !gateway || !process.env.OREBRIDGE_TEST_TOKEN) throw Error('Missing local journey settings');
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+// The deployed origin requires the browser's normal local-network permission.
+if (new URL(base).protocol === 'https:' && new URL(gateway).hostname === '127.0.0.1') {
+  await page.context().grantPermissions(['local-network-access'], {origin:new URL(base).origin});
+}
 const errors = [];
+const networkErrors = [];
+page.on("requestfailed", request => networkErrors.push(request.failure()?.errorText ?? "request failed"));
+page.on("console", message => { if(message.type() === "error") networkErrors.push(message.text()); });
 page.on('pageerror', error => errors.push(error.message));
 try {
   await page.goto(`${base}/app?area=flotation&asset=FL1&view=trends`);
@@ -13,7 +20,15 @@ try {
   await page.getByLabel('Gateway URL').fill(gateway);
   await page.getByLabel('Access token').fill(process.env.OREBRIDGE_TEST_TOKEN);
   await page.getByRole('button', { name: 'Connect read-only' }).click();
-  await page.locator('[data-source-state="connected"]').waitFor({ timeout: 15000 });
+  try { await page.locator('[data-source-state="connected"]').waitFor({ timeout: 15000 }); }
+  catch (error) {
+    const state = await page.locator('[data-source-state]').first().getAttribute('data-source-state');
+    const alerts = await page.getByRole('alert').allTextContents();
+    throw new Error('Connection state: ' + state + '; alerts: ' + alerts.join(' | ') + ' network: ' + networkErrors.join(' | '), {cause:error});
+  }
+  const health = page.getByRole('region', {name:'Connection measurements'});
+  await health.getByText('Last request duration', {exact:true}).waitFor();
+  await health.getByText('Usable tags in latest response', {exact:true}).waitFor();
   await page.getByLabel('Observed variable').waitFor();
   await page.getByText('History from this connection;', { exact: false }).waitFor();
   await page.locator('.uplot').first().waitFor({ timeout: 15000 });
@@ -36,6 +51,9 @@ try {
   await huber.getByText('Enter three valid positive standard deviations.').waitFor();
   await huber.getByLabel('FL1.concentrate σ (t/h)').fill('2');
   await huber.getByRole('cell', { name: 'FL1.concentrate', exact: true }).waitFor();
+  await page.getByRole('tab', {name:'Plant layout', exact:true}).click();
+  await page.getByRole('region', {name:'Gateway WLS'}).getByText(/orebridge.reference.weighted_reconcile/).waitFor();
+  await page.getByRole('region', {name:'Huber reconciliation'}).getByText(/Gateway-executed Huber/).waitFor();
   await page.getByRole('tab', { name: 'Areas', exact: true }).click();
   await page.getByLabel('Plant area', { exact: true }).selectOption('water-balance');
   await page.getByRole('tab', { name: 'Plant layout', exact: true }).click();
