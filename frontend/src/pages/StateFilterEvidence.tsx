@@ -6,6 +6,7 @@ import confirmation from '../content/conditional-confirmation.json';
 import stacked from '../content/stacked-fault-evidence.json';
 import temporal from '../content/temporal-detector-evidence.json';
 import transition from '../content/discriminative-transition.json';
+import tree from '../content/tree-coupled-faults.json';
 
 export function StateFilterEvidence() {
   const t = useT();
@@ -47,6 +48,22 @@ export function StateFilterEvidence() {
         <td>{percent(row.fpr)}</td><td>{format(row.eventF1, { decimals: 3 })}</td></tr>)}</tbody></table>
     <p>p95 · {format(stacked.p95, { decimals: 2 })} ms · {t('Paired recall difference', 'Diferencia pareada de sensibilidad')} · [{stacked.independentCI.map(v => format(v, { decimals: 5 })).join(' / ')}]</p>
     <p><a href={stacked.report}>{t('Stack per-case report', 'Informe del ensamblado por escenario')}</a> · SHA-256 <code>{stacked.sha256}</code></p>
+    <section>
+      <h3>{t('Tree-coupled fault experiment', 'Experimento de fallas acopladas en árbol')}</h3>
+      <P en="A joint fault prior couples the conditional HMM channels through exact tree inference. The paired recall interval against conditional HMM reached zero, so the candidate failed its acceptance gate despite passing the resource limits."
+        es="Una distribución conjunta acopla los canales del HMM condicional mediante inferencia exacta en árbol. El intervalo pareado de sensibilidad frente al HMM incluyó cero, por lo que el candidato no cumplió la aceptación aunque pasó los límites de recursos." />
+      <p>{t(`${tree.cases} paired scenarios per arm`, `${tree.cases} escenarios pareados por método`)}</p>
+      <table className="caos-table"><thead><tr><th>{t('Method', 'Método')}</th><th>{t('Recall', 'Sensibilidad')}</th>
+        <th>FPR</th><th>F1 {t('event', 'evento')}</th></tr></thead>
+        <tbody>{tree.rows.map(row => <tr key={row.id}>
+          <td>{row.id === 'tree' ? t('Tree-coupled filter', 'Filtro acoplado en árbol') : labels[row.id]}</td>
+          <td>{percent(row.recall)}</td><td>{percent(row.fpr)}</td><td>{format(row.eventF1, { decimals: 3 })}</td>
+        </tr>)}</tbody></table>
+      <p>p95 · {format(tree.p95, { decimals: 2 })} ms ·
+        {' '}{t('Paired 95% recall difference vs conditional HMM', 'Diferencia pareada de sensibilidad al 95 % frente al HMM condicional')}
+        {' '}· [{tree.recallCI.map(v => format(v, { decimals: 5 })).join(' / ')}]</p>
+      <p><a href={tree.report}>{t('Per-case report', 'Informe por escenario')}</a> · SHA-256 <code>{tree.sha256}</code></p>
+    </section>
     <section>
       <h3>{t('Discriminative transition experiment', 'Experimento de transición discriminativa')}</h3>
       <P en="Continuous classifier scores drive a causal state transition. The candidate reduced false alerts against conditional HMM but failed the paired recall gate against both conditional HMM and FACD. It remains research-only."

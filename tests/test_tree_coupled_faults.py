@@ -1,4 +1,7 @@
 from itertools import product
+import hashlib
+import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -42,3 +45,16 @@ def test_adversarial_tree_rejects_bad_evidence():
     p[0, 1] = np.nan
     with pytest.raises(ValueError, match="invalid admitted"):
         tree.score({}, p, np.ones_like(p, bool), np.ones((16, 2)) / 2)
+
+
+def test_adversarial_tree_browser_summary_matches_frozen_report():
+    root = Path(__file__).resolve().parents[1]
+    raw = (root / "docs/research/results/tree-coupled-faults-20261227.json").read_bytes()
+    report = json.loads(raw)
+    summary = json.loads((root / "frontend/src/content/tree-coupled-faults.json").read_text(encoding="utf-8"))
+    assert summary["sha256"] == hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
+    assert summary["accepted"] is report["accepted"] is False
+    for row in summary["rows"]:
+        source = report["aggregate"][row["id"]]
+        assert (row["recall"], row["fpr"], row["eventF1"]) == (
+            source["recall"], source["false_positive_rate"], source["event_f1"])

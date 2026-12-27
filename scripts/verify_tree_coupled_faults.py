@@ -10,9 +10,20 @@ import numpy as np
 from pipeline.model.scenarios import FAMILIES
 
 
+def source_matches(path, expected):
+    raw = path.read_bytes()
+    lf = raw.replace(b"\r\n", b"\n")
+    return expected in {hashlib.sha256(v).hexdigest() for v in (raw, lf, lf.replace(b"\n", b"\r\n"))}
+
+
 def audit(path):
     raw = path.read_bytes()
     report = json.loads(raw)
+    root = Path(__file__).resolve().parents[1]
+    for key, source in (("runner_sha256", "scripts/evaluate_tree_coupled_faults.py"),
+                        ("model_sha256", "data-pipeline/pipeline/stages/tree_coupled_faults.py")):
+        if not source_matches(root / source, report[key]):
+            raise ValueError(f"source digest mismatch: {source}")
     seeds = list(range(913000, 913016))
     if (report["schema"] != "orebridge.tree-coupled-faults/v1" or report["test_seeds"] != seeds
             or report["fit_seeds"] != list(range(911000, 911016))
