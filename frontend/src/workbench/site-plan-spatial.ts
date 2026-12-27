@@ -1,5 +1,36 @@
 import type { Asset } from '../lib/contract.types';
-import { placeDiagramLabel, type DiagramRect } from './diagram-layout';
+import { placeDiagramLabel, routeOrthogonalPath, type DiagramRect } from './diagram-layout';
+
+export interface SitePlanAssetBox {
+  asset: Asset;
+  center: { x: number; y: number };
+  body: DiagramRect;
+  occupied: DiagramRect;
+}
+
+export function sitePlanAssetBox(asset: Asset, center: { x: number; y: number }, overview = false): SitePlanAssetBox {
+  const { width, height: depth } = spatialFootprintSize(asset, overview);
+  const body = { x: center.x - width / 2, y: center.y - depth / 2, width, height: depth };
+  const labelWidth = Math.max(width, overview ? 86 : 150);
+  return { asset, center, body, occupied: { x: center.x - labelWidth / 2, y: body.y,
+    width: labelWidth, height: depth + (overview ? 30 : 52) } };
+}
+
+/** Illustrative route for one water transfer, clear of other equipment and labels. */
+export function sitePlanTransferRoute(boxes: readonly SitePlanAssetBox[], source: string, target: string) {
+  const from = boxes.find(box => box.asset.id === source);
+  const to = boxes.find(box => box.asset.id === target);
+  if (!from || !to || from === to) return null;
+  const obstacles = boxes.filter(box => box !== from && box !== to).map(box => box.occupied);
+  const bounds = { x: 0, y: 0, width: 1480, height: 760 };
+  // The overview is dense. Reduce the illustrative clearance only when necessary,
+  // while continuing to protect all equipment and label rectangles.
+  for (const clearance of [18, 8, 3, 1]) {
+    const route = routeOrthogonalPath(from.body, to.body, obstacles, bounds, [], true, clearance);
+    if (route) return route;
+  }
+  return null;
+}
 
 /** Convex envelope of displayed footprints, used only as a reference area extent. */
 export function spatialEnvelope(boxes: readonly DiagramRect[]) {

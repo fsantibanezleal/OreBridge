@@ -317,3 +317,5 @@ The frozen joint-pattern detector passed its exploratory and fresh synthetic con
 ## Water transfer inspection
 
 The water schematic exposes each aggregate transfer as expandable equipment-to-equipment streams with reference water contribution, material and navigation to both endpoints. Internal uses are included. Every water-bearing stream must occur once and aggregate totals must match the authored graph. The [area tests](../../frontend/src/workbench/areas.test.ts) check identity and conservation of the displayed aggregate. These values are reference contributions and do not establish balance closure or live telemetry.
+
+The water site plan lets the operator select one authored transfer and highlights its source, destination and illustrative route. Routing protects the other equipment footprints and labels. The [spatial tests](../../frontend/src/workbench/site-plan-spatial.test.ts) cover every positive water contribution. Routes represent the reference graph and do not establish surveyed pipe locations.

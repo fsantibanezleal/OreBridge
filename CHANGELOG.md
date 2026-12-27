@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.120] - 2026-12-27
+
+- Inspect individual water transfers on the spatial site plan, with equipment endpoints, reference rates and collision-avoiding illustrative routes.
+
 ## [0.02.119] - 2026-12-27
 
 - Add equipment-level water transfer inspection and repair joint inference equation rendering.
