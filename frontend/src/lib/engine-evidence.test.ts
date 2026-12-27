@@ -9,6 +9,6 @@ describe('engine evidence inventory', () => {
       readFileSync(new URL('../../../data/derived/engine-evidence.json', import.meta.url), 'utf8'),
     ) as EngineEvidence;
 
-    expect(countEngineEvidence(evidence)).toEqual({ packageRuns: 5, pinnedArtifacts: 10 });
+    expect(countEngineEvidence(evidence)).toEqual({ packageRuns: 6, pinnedArtifacts: 10 });
   });
 });
