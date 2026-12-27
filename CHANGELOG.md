@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.090] - 2026-12-27
+
+- Preserve the independently verified negative local-neighborhood experiment.
+
 ## [0.02.089] - 2026-12-27
 
 - Keep gateway health available when site map configuration is invalid.

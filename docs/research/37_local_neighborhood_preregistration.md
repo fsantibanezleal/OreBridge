@@ -30,3 +30,16 @@ paired seed-block 95% recall lower bounds against all three, FPR at most
 Use 5,000 seed-block resamples. Require scenario p95 at most 10 ms, peak
 working set at most 2 GiB and elapsed time at most 300 seconds. Preserve counts,
 coverage, runtime and failed evidence. No held-out tuning or field claims.
+
+## Held-out result
+
+Rejected. Neighborhood recall was 0.959375 and FPR 0.01529013. Conditional
+HMM recall was 0.96825. The paired recall interval versus conditional HMM
+was [-0.01228125, -0.00546875]; the paired FPR upper increase was 0.00433279.
+Scenario p95 was 29.97 ms, peak working set 323,985,408 bytes and elapsed
+72.74 seconds. Both statistical and latency gates failed. The independent
+verifier recomputed 768 cases per arm and paired intervals. The test block
+is now exposed and the candidate is excluded from production.
+
+The [raw report](results/local-neighborhood-20261227.json) has SHA-256
+`acd8071bcf4e3f72db18f537fc15874983436a0684af0f69765bf3cf0f2bc9ad`. The candidate is named `bank` in the shared comparison report.
