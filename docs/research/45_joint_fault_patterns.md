@@ -57,3 +57,17 @@ the frozen report and refuses any changed fit. Use the same gates and all
 families and severities. This is confirmation on new synthetic seeds only.
 A pass still requires product integration and independent acceptance. Failure
 leaves the candidate research-only.
+
+## Independent confirmation
+
+The frozen fit passed on fresh seeds 1903000–1903015. The independent
+[confirmation](results/joint-confirmation-20261227.json) contains 768 cases per
+arm and has SHA-256 `43c27bb461804dc742c0fae3cfa858f5acdc830f3d60da0ee2390bdd4b70573d`.
+Recall was 0.9725 against 0.9715 for conditional HMM, with paired 95% interval
+for the difference [0.00040625, 0.001625]. FPR was 0.00988164 against
+0.00961602, and the paired FPR increase upper bound was 0.00089504.
+Precision and event F1 decreased relative to conditional HMM. The scenario
+p95 was 8.89 ms, peak working set 282271744 bytes, elapsed 37.00 s.
+The independent count audit passed. These synthetic results establish a
+bounded pointwise recall gain, with a precision and event-quality tradeoff.
+They do not establish field efficacy or superiority on unseen fault patterns.
