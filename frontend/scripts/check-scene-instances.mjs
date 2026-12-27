@@ -15,7 +15,7 @@ const graphBytes=await readFile(path.join(root,'../data/derived/plant.json'));
 const graph=workload(JSON.parse(graphBytes),250);
 const sources=['src/workbench/scene.ts','src/workbench/scene-instances.ts','src/workbench/stream-batches.ts',
   'src/workbench/flow-instances.ts','src/workbench/scene-emphasis.ts','src/workbench/scene-batching.ts',
-  'src/workbench/PlantScene.tsx','scripts/plant-scale-workload.mjs','scripts/check-scene-instances.mjs'];
+  'src/workbench/PlantScene.tsx','src/workbench/Workbench.tsx','src/workbench/scope-view.ts','scripts/plant-scale-workload.mjs','scripts/check-scene-instances.mjs'];
 const hashes=Object.fromEntries(await Promise.all(sources.map(async s=>[s,hash((await readFile(path.join(root,s),'utf8')).replace(/\r\n/g,'\n'))])));
 const server=await createServer({root,cacheDir:path.join(process.env.TEMP,'orebridge-vite-instances'),
   server:{host:'127.0.0.1',port:0}});
@@ -41,12 +41,25 @@ try {
     await page.waitForFunction(id=>document.querySelector('.ob-scene-wrap')?.getAttribute('data-selected-asset')===id,id);
     selections.push({id,ms:performance.now()-t,screenshotSha256:hash(await canvas.screenshot())});
   }
+  await page.getByRole('tab',{name:'Areas',exact:true}).click();
+  const area=page.getByLabel('Plant area',{exact:true});
+  const areaIds=await area.locator('option').evaluateAll(options=>options.map(o=>o.value));
+  const navigated=[];
+  for(const id of areaIds) {
+    await area.selectOption(id);
+    await page.locator(`.ob-scene-wrap[data-scope="${id}"]`).waitFor({timeout:30000});
+    const view=new URL(page.url()).searchParams.get('view');
+    if(view!=='3d')throw Error('Area navigation changed the 3D view: '+id);
+    navigated.push(id);
+  }
+  await area.selectOption('global');
+  await page.locator('.ob-scene-wrap[data-scope="global"]').waitFor();
   const contextLost=await canvas.evaluate(c=>c.getContext('webgl2')?.isContextLost()??true);
   if(contextLost||errors.length || new Set(selections.map(s=>s.screenshotSha256)).size<2)
     throw Error(JSON.stringify({contextLost,errors,selections}));
   const result={schema:'orebridge.scene-instance-journey/v1',scope:'local synthetic 250-asset functional check, not capacity qualification',
     browser:browser.version(),renderer:'SwiftShader',assets:graph.assets.length,streams:graph.streams.length,
-    graphSha256:hash(graphBytes),sources:hashes,loadMs,selections,contextLost,errors};
+    graphSha256:hash(graphBytes),sources:hashes,loadMs,selections,navigated,contextLost,errors};
   await writeFile(output,JSON.stringify(result,null,2)+'\n',{flag:'wx'});
   console.log(JSON.stringify({assets:result.assets,streams:result.streams,selected:selections.map(s=>s.id),errors}));
 } finally {await browser.close();await server.close();}

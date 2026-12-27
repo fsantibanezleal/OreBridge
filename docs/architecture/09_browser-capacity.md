@@ -209,3 +209,17 @@ samples and source identities. Reproduce from `frontend` with
 `node scripts/check-scene-instances.mjs`, setting `TEMP`,
 `OREBRIDGE_INSTANCE_OUTPUT` and `OREBRIDGE_SCENE_OUTPUT` to new files
 outside the repository.
+
+## Area navigation correction, 2026-12-27
+
+The 0.02.098 capacity screen passed its initial CPU preflight at 18.34%,
+then failed waiting for the mine area because choosing the whole plant
+reset the active 3D view to overview. Background CPU reached 33.41%.
+No scale completed or qualified. The [failed run](../research/results/scene-capacity-navigation-failure-098-20261227.json)
+is retained as diagnostic evidence only.
+
+Area changes now preserve the selected visualization, including returning
+to the whole plant. Drilling from the global overview still opens the
+process schematic. The [local browser journey](../research/results/scene-navigation-20261227.json)
+exercised every area and the whole-plant return in 3D with a generated
+250-asset graph. This is functional evidence, not a capacity result.
