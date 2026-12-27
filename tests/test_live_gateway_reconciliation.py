@@ -89,6 +89,27 @@ def test_huber_refuses_unconverged_solution(monkeypatch):
     assert result['estimates'] == [] and result['sequence'] is None
 
 
+
+def test_adversarial_cleaner_reconciliation_is_separate_and_snapshot_bound():
+    now = datetime.now(UTC).isoformat()
+    rougher = records(now)
+    cleaner = [{**row, "tag_id": row["tag_id"].replace("FL1", "FL2"), "asset_id": "FL2"}
+               for row in rougher]
+    cleaner[0]["value"] = 800
+    mixed = rougher + cleaner
+    wls = flotation_wls(mixed, now, asset="FL2")
+    huber = flotation_huber(mixed, (10, 2, 3), now, asset="FL2")
+    assert wls["tag_ids"] == ["FL2.feed", "FL2.concentrate", "FL2.tailings"]
+    assert wls["sequence"] == huber["sequence"] == 42
+    assert abs(sum(wls["estimates"][1:]) - wls["estimates"][0]) < 1e-8
+    assert all(abs(a - b) < 1e-7 for a, b in zip(huber["estimates"], (721.95, 20.6, 701.35), strict=True))
+    assert flotation_wls(rougher, now, asset="FL2")["reason"] == "missing"
+    assert flotation_huber([*cleaner, cleaner[0]], now=now, asset="FL2")["reason"] == "invalid"
+    stale = [{**cleaner[0], "source_time": (datetime.now(UTC) - timedelta(seconds=30)).isoformat()}, *cleaner[1:]]
+    assert flotation_wls(stale, now, asset="FL2")["reason"] == "invalid"
+    assert flotation_wls([{**cleaner[0], "sequence": 41}, *cleaner[1:]], now, asset="FL2")["reason"] == "invalid"
+
+
 def test_authenticated_opt_in_uses_the_same_read():
     rows = records(datetime.now(UTC).isoformat())
 
@@ -118,6 +139,15 @@ def test_authenticated_opt_in_uses_the_same_read():
     assert result['huber']['sequence'] == result['analysis']['sequence']
     custom = client.get('/api/observations?analysis=flotation&sigma=4,3,2', headers=headers).json()
     assert custom['huber']['sigma'] == [4, 3, 2] and reader.calls == 3
+    assert custom['cleaner_analysis']['reason'] == 'missing'
+    cleaner = [{**row, "tag_id": row["tag_id"].replace("FL1", "FL2"), "asset_id": "FL2"} for row in rows]
+    rows.extend(cleaner)
+    both = client.get('/api/observations?analysis=flotation&sigma=4,3,2&cleaner_sigma=8,4,6', headers=headers).json()
+    assert both['analysis']['state'] == both['cleaner_analysis']['state'] == 'available'
+    assert both['cleaner_huber']['sigma'] == [8, 4, 6]
+    assert both['huber']['sigma'] == [4, 3, 2]
+    assert client.get('/api/observations?analysis=flotation&cleaner_sigma=0,1,2', headers=headers).status_code == 422
+    assert client.get('/api/observations?cleaner_sigma=1,2,3', headers=headers).status_code == 422
     assert client.get('/api/observations?analysis=flotation&sigma=0,2,10', headers=headers).status_code == 422
     assert client.get('/api/observations?sigma=1,2,3', headers=headers).status_code == 422
     assert client.get("/api/observations?analysis=unknown", headers=headers).status_code == 422

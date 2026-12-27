@@ -241,6 +241,7 @@ export interface paths {
                 query?: {
                     analysis?: "flotation";
                     sigma?: string;
+                    cleaner_sigma?: string;
                 };
                 header?: never;
                 path?: never;
@@ -263,6 +264,8 @@ export interface paths {
                             records: components["schemas"]["Observation"][];
                             analysis?: components["schemas"]["LiveReconciliation"];
                             huber?: components["schemas"]["LiveHuber"];
+                            cleaner_analysis?: components["schemas"]["LiveReconciliation"];
+                            cleaner_huber?: components["schemas"]["LiveHuber"];
                         };
                     };
                 };

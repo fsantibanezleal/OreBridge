@@ -26,16 +26,19 @@ def parse_sigma(value):
     return sigma
 
 
-def flotation_inputs(records, now):
+def flotation_inputs(records, now, asset="FL1"):
+    if asset not in ("FL1", "FL2"):
+        raise ValueError("invalid_asset")
+    tags = tuple(f"{asset}.{name}" for name in ("feed", "concentrate", "tailings"))
     selected = []
-    for tag in TAGS:
+    for tag in tags:
         matches = [r for r in records if r.get("tag_id") == tag]
         if not matches:
             return "missing", [], []
         if len(matches) != 1:
             return "invalid", [], []
         row = matches[0]
-        binding = {"tag_id": tag, "asset_id": "FL1", "unit": "t/h", "minimum": 0}
+        binding = {"tag_id": tag, "asset_id": asset, "unit": "t/h", "minimum": 0}
         if not validate_observation(row, binding, now).accepted or row.get("unit") != "t/h":
             return "invalid", [], []
         selected.append(row)
@@ -48,15 +51,16 @@ def flotation_inputs(records, now):
     return None, selected, times
 
 
-def flotation_wls(records, now=None):
+def flotation_wls(records, now=None, asset="FL1"):
     """Return estimates bound to this snapshot, or a reason for abstention."""
     now = now or datetime.now(UTC).isoformat()
     result = {"schema": "orebridge.live-wls/v1", "engine": {
         "id": "orebridge.reference.weighted_reconcile", "version": VERSION,
         "source_sha256": hashlib.sha256(SOLVER.read_bytes()).hexdigest()},
-        "state": "unavailable", "reason": "missing", "unit": "t/h", "tag_ids": list(TAGS),
+        "state": "unavailable", "reason": "missing", "unit": "t/h",
+        "tag_ids": [f"{asset}.{name}" for name in ("feed", "concentrate", "tailings")],
         "sequence": None, "times": [], "measured": [], "estimates": []}
-    reason, selected, times = flotation_inputs(records, now)
+    reason, selected, times = flotation_inputs(records, now, asset)
     if reason:
         return {**result, "reason": reason}
     measured = [float(r["value"]) for r in selected]
@@ -71,17 +75,18 @@ def flotation_wls(records, now=None):
             "times": times, "measured": measured, "estimates": estimates}
 
 
-def flotation_huber(records, sigma=DEFAULT_SIGMA, now=None):
+def flotation_huber(records, sigma=DEFAULT_SIGMA, now=None, asset="FL1"):
     """Execute robust reconciliation with explicit absolute uncertainties in t/h."""
     sigma = parse_sigma(",".join(str(v) for v in sigma))
     now = now or datetime.now(UTC).isoformat()
     result = {"schema": "orebridge.live-huber/v1", "engine": {
         "id": "orebridge.reference.robust_reconcile", "version": VERSION,
         "source_sha256": hashlib.sha256(SOLVER.read_bytes()).hexdigest()},
-        "state": "unavailable", "reason": "missing", "unit": "t/h", "tag_ids": list(TAGS),
+        "state": "unavailable", "reason": "missing", "unit": "t/h",
+        "tag_ids": [f"{asset}.{name}" for name in ("feed", "concentrate", "tailings")],
         "sigma": list(sigma), "delta": 1.5, "sequence": None, "times": [], "measured": [],
         "estimates": [], "scores": [], "iterations": 0, "converged": False}
-    reason, selected, times = flotation_inputs(records, now)
+    reason, selected, times = flotation_inputs(records, now, asset)
     if reason:
         return {**result, "reason": reason}
     measured = [float(r["value"]) for r in selected]
