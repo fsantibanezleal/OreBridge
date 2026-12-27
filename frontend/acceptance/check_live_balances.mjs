@@ -38,7 +38,8 @@ try {
     requestedEditedSigma ||= query.get('analysis') === 'flotation' && query.get('sigma') === '4,2,10';
     const time = new Date().toISOString();
     sequence++;
-    const values = { 'FL1.feed': 720, 'FL1.concentrate': 20, 'FL1.tailings': 695 };
+    const values = { 'FL1.feed': 720, 'FL1.concentrate': 20, 'FL1.tailings': 695,
+      'FL1.feed_grade': 1, 'FL1.concentrate_grade': 25 };
     const records = Object.entries(values).filter(([id]) => !missing || id !== 'FL1.tailings').map(([id, value]) => {
       const tag = plant.tags.find(t => t.tag_id === id);
       return { tag_id: id, asset_id: tag.asset_id, unit: tag.unit, value, quality: 'good',
@@ -72,6 +73,12 @@ try {
   await huber.getByText(/Gateway-executed Huber/).waitFor();
   if (await huber.getByLabel('FL1.feed σ (t/h)').inputValue() !== '4') throw new Error('Uncertainty control lost');
   if (!requestedAnalysis || !requestedEditedSigma) throw new Error('Overview did not request the gateway analysis and edited uncertainty');
+  const recovery = section.getByRole('region', { name: 'Observed copper rate ratio' }).first();
+  await recovery.getByLabel(/both flows are dry solids/).check();
+  await recovery.getByText('69.44 %', { exact: true }).waitFor();
+  await recovery.getByLabel(/OreFlow reference uses equivalent/).check();
+  await recovery.getByText(/OreFlow reference · 92.213 %/).waitFor();
+  await recovery.getByRole('link', { name: 'Pinned source case' }).waitFor();
   missing = true;
   await section.getByText('Required observation missing', { exact: true }).first().waitFor();
   await section.getByRole('region', { name: 'Gateway WLS' }).getByText('Required observations are missing.').waitFor();

@@ -668,6 +668,7 @@ export interface components {
                 };
                 unit: string;
                 minimum: number;
+                maximum?: number;
             }[];
         };
         /** EngineEvidence */

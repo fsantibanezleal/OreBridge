@@ -6,59 +6,6 @@ import { streamMaterialLabel } from './stream-material';
 import { AlarmPanel } from './AlarmPanel';
 import { CrusherContactPlot } from './CrusherContactPlot';
 
-const SIGNAL_SLOTS: Record<string, { en: string[]; es: string[] }> = {
-  PIT: { en: ['Ore production / loading rate', 'Ore grade and hardness'], es: ['Producción / tasa de carguío', 'Ley y dureza del mineral'] },
-  SHV: { en: ['Payload and loading cycle', 'Availability / utilization'], es: ['Carga útil y ciclo de carguío', 'Disponibilidad / utilización'] },
-  TRK: { en: ['Payload and haul cycle', 'Availability / utilization'], es: ['Carga útil y ciclo de transporte', 'Disponibilidad / utilización'] },
-  CR1: { en: ['Feed and product rate', 'Drive power / energy'], es: ['Caudal de alimentación y producto', 'Potencia / energía del accionamiento'] },
-  CR2: { en: ['Recycle feed and product rate', 'Drive power / energy'], es: ['Caudal de recirculación y producto', 'Potencia / energía del accionamiento'] },
-  SAG: { en: ['Fresh and total feed', 'Drive power', 'Product size / cyclone feed'], es: ['Alimentación fresca y total', 'Potencia del accionamiento', 'Tamaño de producto / alimentación a ciclones'] },
-  BAL: { en: ['Mill feed and drive power', 'Product size'], es: ['Alimentación y potencia del molino', 'Tamaño de producto'] },
-  CY1: { en: ['Feed pressure and rate', 'Overflow size', 'Underflow / recycle rate'], es: ['Presión y caudal de alimentación', 'Tamaño del rebalse', 'Caudal de descarga inferior / recirculación'] },
-  FL1: { en: ['Feed rate and grade', 'Air rate / froth level', 'Concentrate grade and recovery'], es: ['Caudal y ley de alimentación', 'Caudal de aire / nivel de espuma', 'Ley y recuperación de concentrado'] },
-  FL2: { en: ['Feed and concentrate grade', 'Air rate / froth level', 'Recovery'], es: ['Caudal y ley de alimentación', 'Caudal de aire / nivel de espuma', 'Recuperación'] },
-  RGM: { en: ['Feed rate and drive power', 'Product size'], es: ['Caudal y potencia del accionamiento', 'Tamaño de producto'] },
-  LCH: { en: ['Solution flow and pH', 'Temperature / acid concentration'], es: ['Caudal de solución y pH', 'Temperatura / concentración de ácido'] },
-  SX1: { en: ['Aqueous / organic flow', 'Copper transfer / phase quality'], es: ['Caudal acuoso / orgánico', 'Transferencia de cobre / calidad de fases'] },
-  SX2: { en: ['Electrolyte flow and copper concentration', 'Acid concentration'], es: ['Caudal de electrolito y concentración de cobre', 'Concentración de ácido'] },
-  EW1: { en: ['Current / voltage', 'Electrolyte flow and cathode production'], es: ['Corriente / voltaje', 'Caudal de electrolito y producción de cátodos'] },
-  CTH: { en: ['Feed rate and density', 'Underflow density', 'Overflow solids / inventory'], es: ['Caudal y densidad de alimentación', 'Densidad de descarga inferior', 'Sólidos de rebalse / inventario'] },
-  TTH: { en: ['Feed rate and density', 'Underflow density', 'Overflow solids / inventory'], es: ['Caudal y densidad de alimentación', 'Densidad de descarga inferior', 'Sólidos de rebalse / inventario'] },
-  FIL: { en: ['Feed solids', 'Cake moisture / filtration rate', 'Cycle time'], es: ['Sólidos de alimentación', 'Humedad de torta / tasa de filtración', 'Tiempo de ciclo'] },
-  MWT: { en: ['Make-up water flow'], es: ['Caudal de agua de reposición'] },
-  PU2: { en: ['Reclaimed water flow', 'Pump state / power'], es: ['Caudal de agua recuperada', 'Estado / potencia de bomba'] },
-  PWT: { en: ['Tank level / inventory', 'Inflow and outflow'], es: ['Nivel / inventario del estanque', 'Caudal de entrada y salida'] },
-  TSF: { en: ['Tailings deposition / pond level', 'Monitoring observations (separate geotechnical source)'], es: ['Deposición de relaves / nivel de laguna', 'Observaciones de monitoreo (fuente geotécnica separada)'] },
-  SUB: { en: ['Electrical load / demand'], es: ['Carga / demanda eléctrica'] },
-};
-const KIND_SLOTS: Record<string, { en: string[]; es: string[] }> = {
-  stockpile:{en:['Inventory / level','Feed rate'],es:['Inventario / nivel','Caudal de alimentación']},
-  conveyor:{en:['Belt feed rate','Drive state / power'],es:['Caudal de correa','Estado / potencia del accionamiento']},
-  screen:{en:['Feed rate','Oversize / undersize split'],es:['Caudal de alimentación','Separación sobretamaño / bajotamaño']},
-  bin:{en:['Inventory / level','Discharge rate'],es:['Inventario / nivel','Caudal de descarga']},
-  pump:{en:['Flow and discharge pressure','Pump state / power'],es:['Caudal y presión de descarga','Estado / potencia de bomba']},
-  cyclone:{en:['Feed pressure / rate','Overflow size','Underflow / recycle rate'],es:['Presión / caudal de alimentación','Tamaño de rebalse','Caudal de descarga inferior / recirculación']},
-  flotation:{en:['Feed grade / rate','Air rate / froth level','Concentrate grade / recovery'],es:['Ley / caudal de alimentación','Caudal de aire / nivel de espuma','Ley / recuperación de concentrado']},
-  mill:{en:['Feed rate','Drive power','Product size'],es:['Caudal de alimentación','Potencia del accionamiento','Tamaño del producto']},
-  thickener:{en:['Feed density','Underflow density','Overflow solids / inventory'],es:['Densidad de alimentación','Densidad de descarga inferior','Sólidos de rebalse / inventario']},
-  filter:{en:['Feed solids','Cake moisture / filtration rate','Cycle time'],es:['Sólidos de alimentación','Humedad de torta / tasa de filtración','Tiempo de ciclo']},
-  truck:{en:['Payload / haul rate','Availability / cycle time'],es:['Carga útil / tasa de transporte','Disponibilidad / tiempo de ciclo']},
-  shovel:{en:['Loading rate / payload','Availability / cycle time'],es:['Tasa de carguío / carga útil','Disponibilidad / tiempo de ciclo']},
-  heap:{en:['Irrigation flow / solution grade','Acid concentration'],es:['Caudal de riego / ley de solución','Concentración de ácido']},
-  leach:{en:['Solution flow / pH','Temperature / acid concentration'],es:['Caudal de solución / pH','Temperatura / concentración de ácido']},
-  sx:{en:['Aqueous / organic flow','Copper transfer / phase quality'],es:['Caudal acuoso / orgánico','Transferencia de cobre / calidad de fases']},
-  electrowin:{en:['Current / voltage','Electrolyte flow / cathode production'],es:['Corriente / voltaje','Caudal de electrolito / producción de cátodos']},
-  pond:{en:['Solution inventory / level','Inflow / outflow'],es:['Inventario / nivel de solución','Caudal de entrada / salida']},
-  tank:{en:['Tank level / inventory','Inflow / outflow'],es:['Nivel / inventario del estanque','Caudal de entrada / salida']},
-  sensor:{en:['Measured variable / status'],es:['Variable medida / estado']},
-};
-const SLOT_BINDINGS:Record<string,Record<string,string[]>>={
-  ROM:{'Feed rate':['ROM.feed']},CR1:{'Feed and product rate':['CR1.product']},SAG:{'Fresh and total feed':['SAG.feed']},CY1:{'Feed pressure and rate':['CY1.feed'],'Underflow / recycle rate':['CY1.recycle']},
-  FL1:{'Feed rate and grade':['FL1.feed'],'Concentrate dry solids':['FL1.concentrate'],'Tailings dry solids':['FL1.tailings']},
-  CTH:{'Feed rate and density':['CTH.feed'],'Underflow density':['CTH.underflow']},TTH:{'Feed rate and density':['TTH.feed'],'Underflow density':['TTH.underflow']},
-  MWT:{'Make-up water flow':['MWT.flow']},PU2:{'Reclaimed water flow':['PU2.flow']},PWT:{'Inflow and outflow':['PWT.in','PWT.out']},
-};
-
 function fmtTime(value: string | null | undefined, lang: string) {
   if (!value) return lang === 'es' ? 'sin hora de origen' : 'no source timestamp';
   const date = new Date(value);
@@ -77,12 +24,14 @@ export function AssetInspector({ s, assetId = s.selected, focus = false }: { s: 
   if (!asset) return null;
   const assetAreaId = areaForAsset(s.plant, asset.id);
   const assetArea = PLANT_AREAS.find((row) => row.id === assetAreaId);
-  const tags = s.plant.tags.filter((tag) => tag.asset_id === asset.id);
+  const catalog = s.plant.tags.filter((tag) => tag.asset_id === asset.id);
+  const hasReplay = (tag: typeof catalog[number]) => s.trace.channels.some(c => c.asset_id === asset.id && c.id === tag.tag_id);
+  const tags = s.live === null ? catalog.filter(hasReplay) : catalog;
+  const siteOnly = s.live === null ? catalog.filter(tag => !hasReplay(tag)) : [];
   const liveRecords = s.live?.filter((record) => record.asset_id === asset.id) ?? [];
   const status = assetState(asset, s.trace, s.step, s.method, s.live, s.now, s.plant);
   const linkedEngines = s.engines.records.filter((record) => record.asset_id === asset.id);
   const relatedStreams = s.plant.streams.filter((stream) => stream.source === asset.id || stream.target === asset.id);
-  const signalSlots = SIGNAL_SLOTS[asset.id]?.[lang] ?? KIND_SLOTS[asset.kind]?.[lang] ?? [];
   const tagFor = (tagId: string) => liveRecords.find((record) => record.tag_id === tagId);
   return <aside className={`ob-asset-inspector ${focus ? 'focus' : ''}`} aria-label={lang === 'es' ? 'Detalle del equipo seleccionado' : 'Selected equipment detail'} data-asset-inspector={asset.id}>
     <header className="ob-inspector-header">
@@ -109,7 +58,9 @@ export function AssetInspector({ s, assetId = s.selected, focus = false }: { s: 
       {s.live !== null && liveRecords.length === 0 && <p className="ob-inspector-empty">{lang === 'es' ? 'La conexión está configurada, pero no entregó observaciones para este equipo.' : 'A source is configured, but it returned no observations for this equipment.'}</p>}
     </section>
 
-      {signalSlots.length > 0 && <section className="ob-inspector-section"><h3>{lang === 'es' ? 'Variables relevantes sin enlace' : 'Relevant variables without a binding'}</h3><p className="ob-inspector-note">{lang === 'es' ? 'Variables de interés de proceso; no existen tags enlazados para estas en el contrato actual.' : 'Process variables of interest; no tag bindings for these exist in the current contract.'}</p><ul className="ob-inspector-unbound">{signalSlots.filter((_, index) => { const englishSlots = SIGNAL_SLOTS[asset.id]?.en ?? KIND_SLOTS[asset.kind]?.en ?? []; const slot = englishSlots[index]; return !(SLOT_BINDINGS[asset.id]?.[slot] ?? []).some((tagId) => tags.some((tag) => tag.tag_id === tagId)); }).map((slot) => <li key={slot}><i/> {slot}</li>)}</ul></section>}
+    {siteOnly.length > 0 && <details className="ob-inspector-section"><summary>{lang === 'es' ? 'Variables disponibles para enlazar al sitio' : 'Site-bindable variables'} ({siteOnly.length})</summary>
+      <p className="ob-inspector-note">{lang === 'es' ? 'Definiciones de enlace opcionales. El replay no contiene mediciones para estas variables.' : 'Optional binding definitions. The replay contains no measurements for these variables.'}</p>
+      <ul className="ob-inspector-unbound">{siteOnly.map(tag => <li key={tag.tag_id}><i/> {tag.label[lang]} <code>{tag.tag_id}</code> ({tag.unit})</li>)}</ul></details>}
 
     <section className="ob-inspector-section"><h3>{lang === 'es' ? 'Conexiones de proceso' : 'Process connections'} <small>{relatedStreams.length}</small></h3>
       {relatedStreams.length ? <div className="ob-inspector-streams">{relatedStreams.map((stream) => <div key={stream.id} className={stream.source === asset.id ? 'outgoing' : 'incoming'}><span>{stream.source === asset.id ? 'OUT' : 'IN'}</span><strong>{stream.source === asset.id ? stream.target : stream.source} · {streamMaterialLabel(stream.material, lang)}</strong><b>{formatValue(stream.nominal, lang, 1)} <small>{stream.unit}</small></b><em>{lang === 'es' ? 'Tasa de referencia' : 'Reference rate'}{stream.water_m3_h > 0 ? ` · ${formatValue(stream.water_m3_h, lang, 1)} m³/h ${lang === 'es' ? 'aporte de agua' : 'water contribution'}` : ''}</em></div>)}</div> : <p className="ob-inspector-empty">{lang === 'es' ? 'No hay corrientes enlazadas en el grafo.' : 'No streams are linked in the graph.'}</p>}

@@ -21,6 +21,18 @@ UNITS = {
     "degC": ("temperature", 1.0),
     "g/L": ("concentration", 1.0),
     "mg/L": ("concentration", 0.001),
+    "t": ("mass", 1.0),
+    "kg": ("mass", 0.001),
+    "s": ("duration", 1.0),
+    "h": ("duration", 3600.0),
+    "kPa": ("pressure", 1.0),
+    "bar": ("pressure", 100.0),
+    "t/m3": ("density", 1.0),
+    "kg/m3": ("density", 0.001),
+    "A": ("current", 1.0),
+    "kA": ("current", 1000.0),
+    "V": ("voltage", 1.0),
+    "pH": ("ph", 1.0),
 }
 
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import graph from '../../../data/derived/plant.json';
 import evidence from '../../../data/derived/engine-evidence.json';
 import type { EngineEvidence, Observation, Plant } from '../lib/contract.types';
-import { oreflowReference } from './oreflow-reference';
+import { oreflowRecoveryReference, oreflowReference } from './oreflow-reference';
 
 const plant = graph as Plant;
 const engines = evidence as EngineEvidence;
@@ -14,6 +14,20 @@ const rows: Observation[] = ['FL1.feed', 'FL1.concentrate'].map((tag_id, i) => (
 }));
 
 describe('pinned OreFlow comparison', () => {
+  it('compares copper recovery only with aligned assays and confirmed reference basis', () => {
+    const assays = ['FL1.feed_grade', 'FL1.concentrate_grade'].map((tag_id, i) => ({
+      ...rows[0], tag_id, unit: '%', value: [1, 20][i],
+    }));
+    const input = [...rows, ...assays];
+    expect(oreflowRecoveryReference(engines, input, plant, now, false).state).toBe('unavailable');
+    expect(oreflowRecoveryReference(engines, input, plant, now, true)).toMatchObject({
+      state: 'available', measured: 60, reference: 92.2126193,
+    });
+    expect(oreflowRecoveryReference(engines, [...rows, assays[0]], plant, now, true).state).toBe('unavailable');
+    const ref = engines.records.find(r => r.id === 'CAOS_OreFlow')!;
+    const altered = { ...ref, metrics: ref.metrics.map(m => m.path?.endsWith('recovery_pct') ? { ...m, value: 1 } : m) };
+    expect(oreflowRecoveryReference({ ...engines, records: [altered] }, input, plant, now, true).state).toBe('unavailable');
+  });
   it('requires explicit basis confirmation and computes only the matched reference', () => {
     expect(oreflowReference(engines, rows, plant, now, false)).toEqual({ state: 'unavailable', reason: 'basis' });
     expect(oreflowReference(engines, rows, plant, now, true)).toMatchObject({
