@@ -8,6 +8,7 @@ import confirmation from '../content/conditional-confirmation.json';
 import stacked from '../content/stacked-fault-evidence.json';
 import temporal from '../content/temporal-detector-evidence.json';
 import transition from '../content/discriminative-transition.json';
+import peer from '../content/aligned-peer-change.json';
 import tree from '../content/tree-coupled-faults.json';
 import { StateFilterEvidence } from './StateFilterEvidence';
 
@@ -30,6 +31,9 @@ describe('fault-state evidence', () => {
     expect(html).toContain('Discriminative transition experiment');
     expect(html).toContain(transition.report);
     expect(html).toContain(transition.sha256);
+    expect(html).toContain('Aligned peer change experiment');
+    expect(html).toContain(peer.report);
+    expect(html).toContain(peer.sha256);
     expect(html).toContain('Tree-coupled fault experiment');
     expect(html).toContain(tree.report);
     expect(html).toContain(tree.sha256);

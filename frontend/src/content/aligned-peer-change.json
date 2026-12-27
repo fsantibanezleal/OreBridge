@@ -1,0 +1,37 @@
+{
+  "report": "https://github.com/fsantibanezleal/OreBridge/blob/5f0035c155af8bb1625cadab0585491d4a634f38/docs/research/results/aligned-peer-change-20261227.json",
+  "sha256": "bf7ecde2247ad56770d762048e39b02b42360c57d2241625603686fcc27b4c67",
+  "accepted": false,
+  "cases": 768,
+  "rows": [
+    {
+      "id": "peer",
+      "recall": 0.976125,
+      "fpr": 0.012271175089297526,
+      "eventF1": 0.7271906052393857
+    },
+    {
+      "id": "conditional",
+      "recall": 0.97621875,
+      "fpr": 0.012162653790183886,
+      "eventF1": 0.7287017410150761
+    },
+    {
+      "id": "facd",
+      "recall": 0.96946875,
+      "fpr": 0.01687971292499008,
+      "eventF1": 0.6665788317962231
+    },
+    {
+      "id": "hgb",
+      "recall": 0.82665625,
+      "fpr": 0.014862250297658421,
+      "eventF1": 0.7404291799501701
+    }
+  ],
+  "recallCI": [
+    -0.0005312499999999831,
+    0.00031250000000004885
+  ],
+  "p95": 11.085285004082834
+}
