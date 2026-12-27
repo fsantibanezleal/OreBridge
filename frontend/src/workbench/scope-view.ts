@@ -7,3 +7,9 @@ export type PlantView = 'overview' | 'site-plan' | 'schematic' | '3d' | 'trends'
 export function scopeView(view: PlantView, current: PlantScope, next: PlantScope): PlantView {
   return current === 'global' && next !== 'global' && view === 'overview' ? 'schematic' : view;
 }
+
+/** Request gateway execution wherever the live flotation results are displayed. */
+export function needsFlotationGatewayAnalysis(view: PlantView, selected: string, scope: PlantScope, coreAssetIds: readonly string[]): boolean {
+  return (view === 'engines' && selected === 'FL1')
+    || (view === 'overview' && (scope === 'global' || coreAssetIds.includes('FL1')));
+}
