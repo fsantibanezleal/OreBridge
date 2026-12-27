@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useShellLang } from '@fasl-work/caos-app-shell';
 import type { EngineEvidence, Plant } from '../lib/contract.types';
 import { formatValue } from './model';
+import { BedblendTerrain } from './BedblendTerrain';
 
 type Record = EngineEvidence['records'][number];
 
@@ -55,6 +56,7 @@ export function EngineEvidenceWorkspace({ records, plant, selected, scope, onSel
           </a>
         </header>
         <p>{lang === 'es' && current.provenance_es ? current.provenance_es : current.provenance}</p>
+        {current.id === 'bedblend' && <BedblendTerrain key={current.id} record={current} />}
         <dl>
           <div><dt>{lang === 'es' ? 'Versión' : 'Version'}</dt><dd>{current.version}</dd></div>
           <div><dt>{lang === 'es' ? 'Licencia' : 'License'}</dt><dd>{current.license}</dd></div>

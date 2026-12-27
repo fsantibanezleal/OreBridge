@@ -1,0 +1,26 @@
+.ob-terrain {
+  display: grid;
+  gap: .55rem;
+  min-width: 0;
+  border-top: 1px solid var(--color-border);
+  padding-top: .7rem;
+}
+.ob-terrain h4, .ob-terrain p { margin: 0; }
+.ob-terrain p, .ob-terrain-scale, .ob-terrain label { font-size: .75rem; line-height: 1.45; }
+.ob-terrain p { color: var(--color-fg-subtle); }
+.ob-terrain svg { display: block; width: 100%; max-width: 32rem; background: #172b32; border-radius: .35rem; }
+.ob-terrain .ob-terrain-plan { cursor: crosshair; touch-action: manipulation; }
+.ob-terrain-modes, .ob-terrain-controls { display: flex; flex-wrap: wrap; gap: .6rem; }
+.ob-terrain-modes button {
+  border: 1px solid var(--color-border);
+  border-radius: .3rem;
+  background: var(--color-surface);
+  color: inherit;
+  padding: .3rem .65rem;
+}
+.ob-terrain-modes button[aria-pressed="true"] { background: var(--color-accent-soft); border-color: var(--color-accent); }
+.ob-terrain-controls label { display: grid; gap: .2rem; flex: 1 1 8rem; }
+.ob-terrain input { width: 100%; accent-color: #ac8047; }
+.ob-terrain-scale { display: flex; align-items: center; gap: .45rem; }
+.ob-terrain-scale i { display: inline-block; width: 3rem; height: .55rem; background: linear-gradient(90deg, #415e66, #deac5f); }
+.ob-terrain output { font: 600 .78rem var(--font-mono, monospace); overflow-wrap: anywhere; }
