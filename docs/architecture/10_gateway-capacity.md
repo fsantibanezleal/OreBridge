@@ -76,3 +76,9 @@ python scripts/measure_gateway_capacity.py --rates 1 2 10 --duration 30 --output
 ```
 
 The report records the git SHA at execution. The local simulator requires no account, external network, secrets, or write-capable application route.
+
+## Browser timing phases, 2026-12-27
+
+The browser screen records Playwright request wait and response transfer, observer decoding and parsing, and instrumented application JSON await and JSON-to-DOM commit delay. Request wait includes gateway processing and network time. JSON await includes any remaining body transfer. Commit delay includes contract validation, React scheduling and mutation observation, and does not measure paint. The observer also reports skipped or superseded samples. The producer reports completed publication cadence and missed deadlines.
+
+The 20-second screens used the public 0.02.126 build through a loopback preview proxy, a local synthetic OPC UA server and an authenticated local gateway. The requested 1, 2 and 10 Hz rates achieved 1.000, 1.999 and 9.889 Hz. The observer rendered 20, 40 and 164 samples without errors. Host CPU p95 was 51.75%, 48.96% and 50.48%. These are diagnostic observations on this host, with no qualified target-device or operating-site capacity claim. Raw reports are [1 Hz](../research/results/orebridge-gateway-browser-0.02.126-1hz-20261227.json), [2 Hz](../research/results/orebridge-gateway-browser-0.02.126-2hz-20261227.json) and [10 Hz](../research/results/orebridge-gateway-browser-0.02.126-10hz-20261227.json).

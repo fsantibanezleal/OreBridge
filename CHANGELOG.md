@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.127] - 2026-12-27
+
+- Measure gateway request phases, application JSON waits and DOM commit delays in the loopback browser capacity screen. Record achieved source cadence.
+
 ## [0.02.126] - 2026-12-27
 
 - Use the configured installed browser for full visual and geometry acceptance checks.
