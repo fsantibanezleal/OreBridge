@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.101] - 2026-12-27
+
+- Request gateway-executed flotation reconciliation in global and area overviews as well as the engine view.
+
 ## [0.02.100] - 2026-12-27
 
 - Measure read-only gateway response cadence, duration, usable tag coverage and source age in the browser.

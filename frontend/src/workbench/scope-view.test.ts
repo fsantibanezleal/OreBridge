@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scopeView } from './scope-view';
+import { needsFlotationGatewayAnalysis, scopeView } from './scope-view';
 
 describe('area navigation', () => {
   it('preserves every detailed view when switching between areas and the whole plant', () => {
@@ -14,4 +14,12 @@ describe('area navigation', () => {
     expect(scopeView('overview','global','global')).toBe('overview');
     expect(scopeView('overview','flotation','global')).toBe('overview');
   });
+});
+
+it('adversarial: requests live gateway execution for every displayed flotation overview', () => {
+  expect(needsFlotationGatewayAnalysis('overview','SAG','global',[])).toBe(true);
+  expect(needsFlotationGatewayAnalysis('overview','FL2','flotation',['FL1','FL2'])).toBe(true);
+  expect(needsFlotationGatewayAnalysis('overview','SAG','grinding',['SAG'])).toBe(false);
+  expect(needsFlotationGatewayAnalysis('engines','FL1','flotation',[])).toBe(true);
+  expect(needsFlotationGatewayAnalysis('trends','FL1','flotation',['FL1'])).toBe(false);
 });
