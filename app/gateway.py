@@ -341,7 +341,7 @@ class OPCReader:
                     "freshness_basis": binding["freshness_basis"],
                     "receipt_time": now,
                     "sequence": self.sequence,
-                    "quality": "good" if dv.StatusCode is not None and dv.StatusCode.is_good() and source else "uncertain",
+                    "quality": "good" if dv.StatusCode is not None and dv.StatusCode.is_good() else "uncertain",
                 }
                 verdict = validate_observation(
                     record,
@@ -355,7 +355,8 @@ class OPCReader:
                     self.previous[binding["tag_id"]] = record
                 else:
                     reason = "invalid_observation"
-                    if source is None or (binding["freshness_basis"] == "server" and not dv.ServerTimestamp):
+                    if ((binding["freshness_basis"] == "source" and source is None)
+                            or (binding["freshness_basis"] == "server" and not dv.ServerTimestamp)):
                         reason = "timestamp_missing"
                     elif verdict.state == "uncertain":
                         reason = "source_quality"

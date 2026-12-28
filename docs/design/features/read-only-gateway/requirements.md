@@ -4,6 +4,7 @@ The site-local gateway accepts no browser-supplied node IDs. A configured allow-
 
 | ID | statement | gate |
 |---|---|---|
+| GW-125 | WHEN a bound OPC UA value lacks a source timestamp, the gateway and browser SHALL preserve the null source time and admit it only under an explicit server freshness policy with a valid, fresh server confirmation. Source-time policies SHALL refuse it. | `tests/test_gateway_commissioning.py::test_adversarial_real_opc_server_time_only_executes_flotation`, `frontend/src/workbench/model.test.ts::adversarial: accepts a server confirmation without inventing a source timestamp` |
 | GW-124 | WHEN a historian request is pending, the gateway SHALL keep current observations responsive using a separate bounded read-only OPC UA session with the same certificate policy, and close that session on cancellation or shutdown. | `tests/test_gateway_history.py::test_adversarial_real_opc_history_uses_independent_session` |
 | GW-123 | WHEN connecting, the workbench SHALL lock gateway settings, allow cancellation and discard late layout responses or errors from cancelled attempts. | `frontend/src/workbench/site-layout.test.ts` |
 | GW-122 | WHEN explicitly requested, commissioning SHALL execute the selected read-only model checks, record validated engine provenance or a bounded refusal, and return failure if any requested check fails. MillDEM simulation requires explicit selection. | `tests/test_gateway_commissioning.py::test_adversarial_model_checks_refuse_invalid_provenance_and_redact_errors` |

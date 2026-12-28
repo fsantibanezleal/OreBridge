@@ -65,7 +65,7 @@ def test_gateway_reports_bounded_refusal_reason(monkeypatch, case, reason):
         now = datetime.now(UTC)
         dv = SimpleNamespace(
             SourceTimestamp=None if case == "missing" else now,
-            ServerTimestamp=now - timedelta(minutes=2) if case == "stale" else now,
+            ServerTimestamp=None if case == "missing" else now - timedelta(minutes=2) if case == "stale" else now,
             StatusCode=None if case == "quality" else SimpleNamespace(is_good=lambda: True),
             Value=SimpleNamespace(Value=-1.0 if case == "bounds" else float("nan") if case == "invalid" else 1.0),
         )
@@ -90,6 +90,41 @@ def test_adversarial_no_writes_or_traversal():
     assert client.post("/api/observations", json={"value": 9}).status_code == 405
     assert client.get("/api/artifacts/%2e%2e/%2e%2e/product.json").status_code != 200
     assert client.get("/health").json()["read_only"] is True
+
+
+def test_adversarial_gateway_preserves_missing_source_with_server_confirmation(monkeypatch):
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    async def run():
+        now = datetime.now(UTC)
+        value = SimpleNamespace(SourceTimestamp=None, ServerTimestamp=now,
+            StatusCode=SimpleNamespace(is_good=lambda: True), Value=SimpleNamespace(Value=720.0))
+
+        class Client:
+            async def connect(self, *, auto_reconnect): pass
+            def get_node(self, node): return node
+            async def read_attributes(self, nodes): return [value]
+            async def disconnect(self): pass
+
+        reader = OPCReader(config())
+        monkeypatch.setattr(reader, "_new_client", Client)
+        first, second = (await reader.read())[0], (await reader.read())[0]
+        assert first["source_time"] is None and first["quality"] == "good" and first["value"] == 720
+        assert second["sequence"] > first["sequence"] and second["quality"] == "good"
+        value.ServerTimestamp = now - timedelta(minutes=1)
+        assert (await reader.read())[0]["rejection_reason"] == "out_of_order"
+        value.ServerTimestamp = None
+        assert (await reader.read())[0]["rejection_reason"] == "timestamp_missing"
+        await reader.close()
+
+        source_reader = OPCReader(replace(config(), bindings=({**BINDING, "freshness_basis": "source"},)))
+        value.ServerTimestamp = now
+        monkeypatch.setattr(source_reader, "_new_client", Client)
+        assert (await source_reader.read())[0]["rejection_reason"] == "timestamp_missing"
+        await source_reader.close()
+
+    asyncio.run(run())
 
 
 @pytest.mark.parametrize("bindings", [(dict(BINDING, tag_id="unknown"),), ({"node_id": "private-node"},)])

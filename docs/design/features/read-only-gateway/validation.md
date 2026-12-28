@@ -2,6 +2,7 @@
 
 | requirement | adversarial check | gate |
 |---|---|---|
+| GW-125 | Serve real OPC UA values with a server timestamp and no source timestamp. Execute flotation and verify the browser refuses missing, stale or future required times and regressing sequences. | `tests/test_gateway_commissioning.py::test_adversarial_real_opc_server_time_only_executes_flotation`, `frontend/src/workbench/model.test.ts::adversarial: accepts a server confirmation without inventing a source timestamp` |
 | GW-124 | Delay a real OPC UA history request, read current observations concurrently, then cancel history and verify the live session remains usable. | `tests/test_gateway_history.py::test_adversarial_real_opc_history_uses_independent_session` |
 | GW-123 | Deliver a layout after cancellation and after a newer attempt starts. Confirm the old signal is aborted and cannot retire the new attempt. | `frontend/src/workbench/site-layout.test.ts::adversarial: ignores a late layout response after cancellation and preserves the newer attempt` |
 | GW-122 | Refuse invalid engine provenance and sanitize timeouts and source errors. Exercise actual flotation against loopback OPC UA and the opt-in pinned BedBlend and MillDEM checks. | `tests/test_gateway_commissioning.py::test_adversarial_model_checks_refuse_invalid_provenance_and_redact_errors` |
