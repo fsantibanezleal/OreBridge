@@ -94,36 +94,6 @@
     ],
     "cctf-research-result": [
       "01-plant-state/10-fault-assisted-channel-diagnosis.ipynb"
-    ],
-    "site-plant-graph": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "site-engine-bindings": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "site-engine-bindings-v2": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "site-engine-result": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "live-bedblend": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "live-minehaul": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "live-milldem": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "joint-runtime-model": [
-      "01-plant-state/11-joint-fault-patterns.ipynb"
-    ],
-    "joint-runtime-replay": [
-      "01-plant-state/11-joint-fault-patterns.ipynb"
-    ],
-    "site-layout": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
     ]
   },
   "stages": {
@@ -180,84 +150,6 @@
     ],
     "cctf_experiment": [
       "01-plant-state/10-fault-assisted-channel-diagnosis.ipynb"
-    ],
-    "aligned_peer_change": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "bayesian_change": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "cardinality_filter": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "causal_convolution": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "causal_shapelets": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "channel_mixture": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "conditional_state_filter": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "discriminative_transition": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "duration_filter": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "fault_likelihood_bank": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "healthy_subsequence": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "joint_fault_patterns": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "joint_runtime": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "joint_temporal_trees": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "local_neighborhood": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "multiscale_scan": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "native_facd": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "parity_reconstruction": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "peer_context_filter": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "peer_reconstruction": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "persistent_evidence": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "runlength_evidence": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "source_likelihood": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "stacked_fault_evidence": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "structured_innovation": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
-    ],
-    "tree_coupled_faults": [
-      "01-plant-state/05-tasc-evidence-and-refusal.ipynb"
     ]
   },
   "packages": {
