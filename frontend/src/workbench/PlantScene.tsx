@@ -12,10 +12,26 @@ import { areaViewDirection, fitEquipmentDistance } from './camera-fit';
 import { createStreamBatches } from './stream-batches';
 import { createFlowInstances } from './flow-instances';
 import { flowPoint, flowSpeeds } from './flow-motion';
+import { prepareSceneAssets, replaceSceneAssets, sceneStreamAnchor } from './scene-import';
 import { createSceneInstances } from './scene-instances';
 import { collectSceneEmphasis, updateSceneEmphasis, type SceneEmphasis } from './scene-emphasis';
 
-export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAsset,highlight,playing,live,now,engines,overlay,onOverlay,scope,onScopeChange}:{engines:EngineEvidence;overlay:'observations'|'engines';onOverlay:(v:'observations'|'engines')=>void;plant:Plant;trace:Trace|null;step:number;method:string;selected:string;onSelect:(id:string)=>void;onHoverAsset:(id:string|null)=>void;highlight:Set<string>;playing:boolean;live:Observation[]|null;now:number;scope:PlantScope;onScopeChange:(scope:PlantScope)=>void}) {
+async function readSceneFile(file:File, plant:Plant, active:T.Object3D) {
+  if(file.size>10_000_000)throw Error('10 MB scene budget');
+  const bytes=await file.arrayBuffer(); if(bytes.byteLength<4)throw Error('Invalid glTF');
+  let json:unknown; const dv=new DataView(bytes);
+  if(dv.getUint32(0,true)===0x46546c67) {
+    if(bytes.byteLength<20 || dv.getUint32(4,true)!==2 || dv.getUint32(8,true)!==bytes.byteLength
+      || dv.getUint32(16,true)!==0x4e4f534a)throw Error('Invalid GLB');
+    const n=dv.getUint32(12,true); if(20+n>bytes.byteLength)throw Error('Invalid GLB');
+    json=JSON.parse(new TextDecoder().decode(bytes.slice(20,20+n)));
+  } else json=JSON.parse(new TextDecoder().decode(bytes));
+  const expected=validateGLTF(json,plant);
+  const loaded=await new GLTFLoader().parseAsync(bytes,'');
+  return prepareSceneAssets(active,loaded.scene,expected);
+}
+
+export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAsset,highlight,playing,live,now,engines,overlay,onOverlay,scope,onScopeChange,sceneFiles,onSceneImport,onSceneReset}:{sceneFiles?:ReadonlyMap<string,File>;onSceneImport?:(ids:Iterable<string>,file:File)=>void;onSceneReset?:()=>void;engines:EngineEvidence;overlay:'observations'|'engines';onOverlay:(v:'observations'|'engines')=>void;plant:Plant;trace:Trace|null;step:number;method:string;selected:string;onSelect:(id:string)=>void;onHoverAsset:(id:string|null)=>void;highlight:Set<string>;playing:boolean;live:Observation[]|null;now:number;scope:PlantScope;onScopeChange:(scope:PlantScope)=>void}) {
   const lang=useShellLang();
   const [liveMotion,setLiveMotion]=useState(false);
   const [reducedMotion,setReducedMotion]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -36,7 +52,11 @@ export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAss
   const motion=useRef({active:motionActive,speeds});motion.current={active:motionActive,speeds};
   const draw=useRef<(elapsed:number)=>void>(()=>{});
   const {play:requestDraw,pause:pauseDraw}=usePausedViz((_dt,elapsed)=>{draw.current(elapsed);return motion.current.active;});
-  const [error,setError]=useState(''); const [imported,setImported]=useState(false);
+  const [error,setError]=useState(''); const [imported,setImported]=useState(0),[sceneRevision,setSceneRevision]=useState(0);
+  const [restoring,setRestoring]=useState(false);
+  const importedIds=useRef(new Set<string>()), importAttempt=useRef(0);
+  const savedFiles=useRef(sceneFiles);savedFiles.current=sceneFiles;
+  useEffect(()=>{importedIds.current.clear();setImported(0);return()=>{importAttempt.current++;};},[plant]);
   useEffect(()=>{
     if(!host.current)return;const element=host.current;let renderer:T.WebGLRenderer;
     try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}catch{setError('WebGL unavailable; use the process diagram and asset selector. / WebGL no disponible; use el diagrama y selector.');return;}
@@ -78,7 +98,7 @@ export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAss
     syncAppearance.current();
     syncAnchors.current=()=>{
       objects.updateWorldMatrix(true,true);
-      edges.forEach((edge,i)=>{const e=edge.userData.stream;const a=assetObjects.current.get(e.source),b=assetObjects.current.get(e.target);const aVisible=!!a&&a.visible,bVisible=!!b&&b.visible;const inScope=state.current.areaStreamIds.has(e.id);edge.visible=inScope&&aVisible&&bVisible;particles[i].userData.available=edge.visible;if(!inScope||!a||!b||(!aVisible&&!bVisible))return;let p=a.getWorldPosition(new T.Vector3()).add(new T.Vector3(0,2,0)),q=b.getWorldPosition(new T.Vector3()).add(new T.Vector3(0,2,0));if(aVisible!==bVisible){const visible=aVisible?p:q,hidden=aVisible?q:p;const direction=visible.clone().sub(hidden).setY(0).normalize();if(aVisible){p=visible;q=visible.clone().add(direction.multiplyScalar(12));}else{p=visible.clone().sub(direction.multiplyScalar(12));q=visible;}}const mid=p.clone().lerp(q,.5);mid.y+=e.material.includes('water')?1:5;const key=[...p.toArray(),...q.toArray()].join(',');if(edge.userData.anchorKey!==key){const curve=new T.QuadraticBezierCurve3(p,mid,q);edge.geometry.dispose();edge.geometry=new T.TubeGeometry(curve,18,e.material.includes('water')?.4:.65,5,false);edge.userData.anchorKey=key;particles[i].userData.curve=curve;}});
+      edges.forEach((edge,i)=>{const e=edge.userData.stream;const a=assetObjects.current.get(e.source),b=assetObjects.current.get(e.target);const aVisible=!!a&&a.visible,bVisible=!!b&&b.visible;const inScope=state.current.areaStreamIds.has(e.id);edge.visible=inScope&&aVisible&&bVisible;particles[i].userData.available=edge.visible;if(!inScope||!a||!b||(!aVisible&&!bVisible))return;let p=sceneStreamAnchor(a),q=sceneStreamAnchor(b);if(aVisible!==bVisible){const visible=aVisible?p:q,hidden=aVisible?q:p;const direction=visible.clone().sub(hidden).setY(0).normalize();if(aVisible){p=visible;q=visible.clone().add(direction.multiplyScalar(12));}else{p=visible.clone().sub(direction.multiplyScalar(12));q=visible;}}const mid=p.clone().lerp(q,.5);mid.y+=e.material.includes('water')?1:5;const key=[...p.toArray(),...q.toArray()].join(',');if(edge.userData.anchorKey!==key){const curve=new T.QuadraticBezierCurve3(p,mid,q);edge.geometry.dispose();edge.geometry=new T.TubeGeometry(curve,18,e.material.includes('water')?.4:.65,5,false);edge.userData.anchorKey=key;particles[i].userData.curve=curve;}});
       streamBatches?.rebuild(edges);
       invalidate.current();
     };syncAnchors.current();
@@ -101,6 +121,26 @@ export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAss
       renderer.render(scene,camera);
     };draw.current=animate;invalidate.current=requestDraw;controls.addEventListener('change',requestDraw);requestDraw();
     return()=>{releaseInstances.current();if(flow){scene.remove(flow.group);flow.dispose();}if(streamBatches){scene.remove(streamBatches.group);streamBatches.dispose();for(const edge of edges)edge.geometry.dispose();streamMaterials?.forEach(material=>material.dispose());}pauseDraw();draw.current=()=>{};resize.disconnect();theme.disconnect();controls.dispose();renderer.domElement.removeEventListener('pointerdown',down);renderer.domElement.removeEventListener('pointerup',click);renderer.domElement.removeEventListener('pointermove',hover);renderer.domElement.removeEventListener('pointerleave',leave);scene.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();}});renderer.dispose();renderer.domElement.remove();root.current=null;groundRef.current=null;gridRef.current=null;invalidate.current=()=>{};syncAnchors.current=()=>{};syncAppearance.current=()=>{};emphasis.current.clear();fitCamera.current=()=>{};};
+  },[plant,requestDraw,pauseDraw]);
+  useEffect(()=>{
+    const files=savedFiles.current, active=root.current;
+    if(!files?.size || !active)return;
+    const attempt=++importAttempt.current;
+    const groups=new Map<File,Set<string>>();
+    for(const [id,file] of files){const ids=groups.get(file)??new Set<string>();ids.add(id);groups.set(file,ids);}
+    setRestoring(true);
+    void (async()=>{
+      try {
+        const replacements=new Map<string,T.Object3D>();
+        for(const [file,ids] of groups){
+          const parsed=await readSceneFile(file,plant,active);
+          for(const id of ids){const object=parsed.get(id);if(!object)throw Error('Saved asset identity missing');replacements.set(id,object);}
+        }
+        if(attempt!==importAttempt.current || root.current!==active)return;
+        applyAssets(replacements);importedIds.current=new Set(replacements.keys());setImported(importedIds.current.size);setError('');
+      } catch(e){if(attempt===importAttempt.current)setError(String(e));}
+      finally {if(attempt===importAttempt.current)setRestoring(false);}
+    })();
   },[plant,requestDraw,pauseDraw]);
   useEffect(()=>{
     state.current.areaAssetIds=new Set(areaModel.coreAssets.map(a=>a.id));
@@ -142,12 +182,38 @@ export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAss
     if(gridRef.current){gridRef.current.scale.set(siteWidth/280,1,siteDepth/280);gridRef.current.position.set(centerX,-.34,centerZ);}
     frame(defaultDirection);
     invalidate.current();
-  },[areaModel,plant,scope]);
+  },[areaModel,plant,scope,sceneRevision]);
   useEffect(()=>{syncAppearance.current();invalidate.current();},[selected,highlight]);
   useEffect(()=>{invalidate.current();},[hovered,playing,motionActive,speeds,trace,step,method,live,now,engines,overlay,lang,scope]);
   const go=(top=false)=>{frameView.current(top);invalidate.current();};
   async function exportScene(){if(!root.current)return;const result=await new GLTFExporter().parseAsync(root.current,{binary:true});const blob=new Blob([result as ArrayBuffer],{type:'model/gltf-binary'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='orebridge-reference.glb';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  async function importScene(file:File){try{if(file.size>10_000_000)throw Error('10 MB scene budget');const bytes=await file.arrayBuffer();let json:unknown;const dv=new DataView(bytes);if(dv.getUint32(0,true)===0x46546c67){if(dv.getUint32(4,true)!==2||dv.getUint32(16,true)!==0x4e4f534a)throw Error('Invalid GLB');const n=dv.getUint32(12,true);json=JSON.parse(new TextDecoder().decode(bytes.slice(20,20+n)));}else json=JSON.parse(new TextDecoder().decode(bytes));validateGLTF(json,plant);const loaded=await new GLTFLoader().parseAsync(bytes,'');if(root.current){releaseInstances.current();root.current.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();}});root.current.clear();assetObjects.current.clear();for(const child of [...loaded.scene.children])root.current.add(child);root.current.traverse(o=>{if(o.userData.assetId)assetObjects.current.set(o.userData.assetId,o);});}for(const [id,object] of assetObjects.current)object.visible=state.current.areaAssetIds.has(id);emphasis.current=collectSceneEmphasis(assetObjects.current);syncAppearance.current();syncAnchors.current();setImported(true);setError('');}catch(e){setError(String(e));}}
+  function applyAssets(replacements:Map<string,T.Object3D>) {
+    const active=root.current; if(!active)return;
+    releaseInstances.current();
+    assetObjects.current=replaceSceneAssets(active,replacements);
+    for(const [id,object] of assetObjects.current)object.visible=state.current.areaAssetIds.has(id);
+    emphasis.current=collectSceneEmphasis(assetObjects.current);
+    syncAppearance.current(); syncAnchors.current();
+    setSceneRevision(n=>n+1);
+  }
+  async function importScene(file:File) {
+    const attempt=++importAttempt.current, active=root.current;
+    try {
+      if(!active)return;
+      const replacements=await readSceneFile(file,plant,active);
+      if(attempt!==importAttempt.current || root.current!==active)return;
+      applyAssets(replacements);
+      for(const id of replacements.keys())importedIds.current.add(id);
+      onSceneImport?.([...replacements.keys()],file);
+      setImported(importedIds.current.size); setError('');
+    } catch(e) {if(attempt===importAttempt.current)setError(String(e));}
+  }
+  function restoreScene() {
+    ++importAttempt.current;
+    const reference=buildPlant(plant);
+    const replacements=new Map(reference.children.map(object=>[String(object.userData.assetId),object]));
+    applyAssets(replacements); importedIds.current.clear(); onSceneReset?.(); setImported(0); setError('');
+  }
   const boundaries=[...areaModel.incoming.map(stream=>({stream,direction:lang==='es'?'Entrada':'Incoming',neighbor:stream.source})),...areaModel.outgoing.map(stream=>({stream,direction:lang==='es'?'Salida':'Outgoing',neighbor:stream.target}))];
-  const toolbar=<div className="ob-toolbar">{live!==null&&<label><input type="checkbox" checked={liveMotion&&!reducedMotion} disabled={reducedMotion} onChange={e=>setLiveMotion(e.target.checked)}/>{lang==='es'?'Animar flujos medidos enlazados':'Animate bound live flows'}</label>}{live!==null&&<small>{lang==='es'?'Solo flujos con medición válida enlazada.':'Only valid explicitly bound flow measurements move.'} · {visibleFlowCount} {lang==='es'?'flujos disponibles':'flows available'}</small>}<select aria-label={lang==='es'?'Capa de información':'Information layer'} value={overlay} onChange={e=>onOverlay(e.target.value as typeof overlay)}><option value="observations">{lang==='es'?'Observaciones de planta':'Plant observations'}</option><option value="engines">{lang==='es'?'Referencias de motores CAOS':'CAOS engine references'}</option></select><button onClick={()=>go()}>{lang==='es'?'Vista general':'Overview'}</button><button onClick={()=>go(true)}>{lang==='es'?'Planta superior':'Top view'}</button><button onClick={()=>void exportScene()}>{lang==='es'?'Exportar GLB':'Export GLB'}</button><label className="ob-file">{lang==='es'?'Importar glTF':'Import glTF'}<input type="file" accept=".gltf,.glb" onChange={e=>e.target.files?.[0]&&void importScene(e.target.files[0])}/></label></div>; return <div className="ob-scene-wrap" data-scope={scope} data-selected-asset={selected} data-hovered-asset={hovered ?? ''} data-visible-assets={areaModel.coreAssets.length}><Scene3DFrame label={lang==='es'?'Vista 3D del circuito de planta':'Plant circuit 3D scene'} legendLabel={lang==='es'?'Leyenda de escena':'Scene legend'} className="ob-scene-frame" controls={toolbar} legend={imported?(lang==='es'?'Geometría importada':'Imported geometry'):(lang==='es'?'Geometría de referencia · metros':'Reference geometry · metres')}><div className="ob-scene-stage"><div ref={host} className="ob-scene" data-testid="plant-scene"/></div></Scene3DFrame>{error&&<p role="alert" className="ob-scene-message">{error}</p>}{boundaries.length>0&&<section className="ob-scene-boundaries" aria-label={lang==='es'?'Conexiones de área':'Area connections'}><strong>{lang==='es'?'Conexiones con otras áreas':'Connections to adjacent areas'}</strong><div>{boundaries.map(({stream,direction,neighbor})=>{const adjacent=PLANT_AREAS.find(area=>area.id===areaForAsset(plant,neighbor))?.name[lang]??neighbor;return <article key={stream.id}><small>{direction} · {adjacent}</small><span>{stream.source} → {stream.target}</span><b>{stream.nominal.toLocaleString(lang)} {stream.unit}{stream.water_m3_h&&!/m[³3]\s*\/\s*h/i.test(stream.unit)?` · ${stream.water_m3_h.toLocaleString(lang)} m³/h`:''}</b></article>})}</div></section>}<div className="ob-scene-caption">{overlay==='engines'?(lang==='es'?'Casos externos de referencia; no son mediciones de esta planta.':'Upstream reference cases; these are not plant measurements.'):lang==='es'?'La escena muestra geometría de referencia, no una medición de planta.':'The scene shows reference geometry, not a plant measurement.'}<br/>{lang==='es'?'Arrastre para orbitar · rueda para acercar · pulse un equipo':'Drag to orbit · scroll to zoom · click equipment'}</div></div>;
+  const toolbar=<div className="ob-toolbar">{live!==null&&<label><input type="checkbox" checked={liveMotion&&!reducedMotion} disabled={reducedMotion} onChange={e=>setLiveMotion(e.target.checked)}/>{lang==='es'?'Animar flujos medidos enlazados':'Animate bound live flows'}</label>}{live!==null&&<small>{lang==='es'?'Solo flujos con medición válida enlazada.':'Only valid explicitly bound flow measurements move.'} · {visibleFlowCount} {lang==='es'?'flujos disponibles':'flows available'}</small>}<select aria-label={lang==='es'?'Capa de información':'Information layer'} value={overlay} onChange={e=>onOverlay(e.target.value as typeof overlay)}><option value="observations">{lang==='es'?'Observaciones de planta':'Plant observations'}</option><option value="engines">{lang==='es'?'Referencias de motores CAOS':'CAOS engine references'}</option></select><button onClick={()=>go()}>{lang==='es'?'Vista general':'Overview'}</button><button onClick={()=>go(true)}>{lang==='es'?'Planta superior':'Top view'}</button><button onClick={()=>void exportScene()}>{lang==='es'?'Exportar GLB':'Export GLB'}</button>{(imported>0||!!sceneFiles?.size)&&<button disabled={restoring} onClick={restoreScene}>{lang==='es'?'Restaurar referencia':'Restore reference'}</button>}<label className="ob-file">{lang==='es'?'Importar glTF':'Import glTF'}<input disabled={restoring} type="file" accept=".gltf,.glb" onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void importScene(file);}}/></label><small>{lang==='es'?'Solo se vinculan equipos con identidad explícita. Los demás conservan la geometría de referencia.':'Only explicitly identified assets are imported. Other equipment retains reference geometry.'}</small></div>; return <div className="ob-scene-wrap" data-scope={scope} data-selected-asset={selected} data-hovered-asset={hovered ?? ''} data-visible-assets={areaModel.coreAssets.length} data-imported-assets={imported} data-scene-assets={assetObjects.current.size}><Scene3DFrame label={lang==='es'?'Vista 3D del circuito de planta':'Plant circuit 3D scene'} legendLabel={lang==='es'?'Leyenda de escena':'Scene legend'} className="ob-scene-frame" controls={toolbar} legend={imported?(lang==='es'?'Geometría importada y de referencia':'Imported and reference geometry'):(lang==='es'?'Geometría de referencia · metros':'Reference geometry · metres')}><div className="ob-scene-stage"><div ref={host} className="ob-scene" data-testid="plant-scene"/></div></Scene3DFrame>{error&&<p role="alert" className="ob-scene-message">{error}</p>}{boundaries.length>0&&<section className="ob-scene-boundaries" aria-label={lang==='es'?'Conexiones de área':'Area connections'}><strong>{lang==='es'?'Conexiones con otras áreas':'Connections to adjacent areas'}</strong><div>{boundaries.map(({stream,direction,neighbor})=>{const adjacent=PLANT_AREAS.find(area=>area.id===areaForAsset(plant,neighbor))?.name[lang]??neighbor;return <article key={stream.id}><small>{direction} · {adjacent}</small><span>{stream.source} → {stream.target}</span><b>{stream.nominal.toLocaleString(lang)} {stream.unit}{stream.water_m3_h&&!/m[³3]\s*\/\s*h/i.test(stream.unit)?` · ${stream.water_m3_h.toLocaleString(lang)} m³/h`:''}</b></article>})}</div></section>}<div className="ob-scene-caption">{overlay==='engines'?(lang==='es'?'Casos externos de referencia; no son mediciones de esta planta.':'Upstream reference cases; these are not plant measurements.'):lang==='es'?'La escena muestra geometría de referencia, no una medición de planta.':'The scene shows reference geometry, not a plant measurement.'}<br/>{lang==='es'?'Arrastre para orbitar · rueda para acercar · pulse un equipo':'Drag to orbit · scroll to zoom · click equipment'}</div></div>;
 }

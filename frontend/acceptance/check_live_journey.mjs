@@ -47,6 +47,34 @@ try {
   await page.waitForFunction(()=>document.querySelector('input[type="checkbox"]:disabled')!==null);
   assert.equal(await motion.isChecked(),false);
   await page.emulateMedia({reducedMotion:'no-preference'});
+  // Import one bound asset and retain the rest of the plant context.
+  const vertices=Buffer.from(new Float32Array([0,0,0, 2,0,0, 0,2,0]).buffer);
+  const gltf={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],
+    nodes:[{translation:[10,0,20],children:[1]},{mesh:0,extras:{assetId:'FL1'}}],
+    meshes:[{primitives:[{attributes:{POSITION:0}}]}],
+    buffers:[{byteLength:vertices.length,uri:'data:application/octet-stream;base64,'+vertices.toString('base64')}],
+    bufferViews:[{buffer:0,byteOffset:0,byteLength:vertices.length,target:34962}],
+    accessors:[{bufferView:0,componentType:5126,count:3,type:'VEC3',min:[0,0,0],max:[2,2,0]}]};
+  const upload=page.getByLabel('Import glTF',{exact:true});
+  await upload.setInputFiles({name:'partial.gltf',mimeType:'model/gltf+json',buffer:Buffer.from(JSON.stringify(gltf))});
+  await page.locator('[data-imported-assets="1"]').waitFor();
+  await page.getByText('Imported and reference geometry',{exact:true}).waitFor();
+  const invalid=structuredClone(gltf);invalid.nodes[1].extras.assetId='UNKNOWN';
+  await upload.setInputFiles({name:'invalid.gltf',mimeType:'model/gltf+json',buffer:Buffer.from(JSON.stringify(invalid))});
+  await page.getByRole('alert').getByText(/Unknown/).waitFor();
+  assert.equal(await page.locator('[data-imported-assets="1"]').count(),1);
+  assert.equal(await page.locator('[data-scene-assets="36"]').count(),1);
+  await page.getByRole('tab',{name:'Areas',exact:true}).click();
+  await page.getByLabel('Plant area',{exact:true}).selectOption('water-balance');
+  await page.getByRole('tab',{name:'3D scene',exact:true}).click();
+  await page.locator('[data-imported-assets="1"][data-scene-assets="36"]').waitFor();
+  await page.getByRole('tab',{name:'Areas',exact:true}).click();
+  await page.getByLabel('Plant area',{exact:true}).selectOption('flotation');
+  await page.getByRole('tab',{name:'3D scene',exact:true}).click();
+  await page.locator('[data-imported-assets="1"][data-scene-assets="36"]').waitFor();
+  await page.getByRole('button',{name:'Restore reference'}).click();
+  await page.locator('[data-imported-assets="0"]').waitFor();
+  await page.getByRole('tab',{name:'Source',exact:true}).click();
   await page.getByRole('tab',{name:'Trends',exact:true}).click();
   const health = page.getByRole('region', {name:'Connection measurements'});
   await health.getByText('Last request duration', {exact:true}).waitFor();
