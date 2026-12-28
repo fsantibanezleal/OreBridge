@@ -19,7 +19,15 @@ try {
   await page.getByText('Source', { exact: true }).first().click();
   await page.getByLabel('Gateway URL').fill(gateway);
   await page.getByLabel('Access token').fill(process.env.OREBRIDGE_TEST_TOKEN);
+  const serverOnlyResponse = process.env.OREBRIDGE_EXPECT_SERVER_TIME_ONLY === '1'
+    ? page.waitForResponse(response => new URL(response.url()).pathname === '/api/observations' && response.ok()) : null;
   await page.getByRole('button', { name: 'Connect read-only' }).click();
+  if (serverOnlyResponse) {
+    const payload = await (await serverOnlyResponse).json();
+    assert.ok(payload.records.length > 0);
+    assert.ok(payload.records.every(row => row.source_time === null && typeof row.server_time === 'string'
+      && row.freshness_basis === 'server' && row.quality === 'good'));
+  }
   try { await page.locator('[data-source-state="connected"]').waitFor({ timeout: 15000 }); }
   catch (error) {
     const state = await page.locator('[data-source-state]').first().getAttribute('data-source-state');

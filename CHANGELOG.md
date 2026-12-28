@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.141] - 2026-12-28
+
+- Add a full browser journey for server-time-only OPC UA observations.
+
 ## [0.02.140] - 2026-12-28
 
 - Add explicit bounded site-layout and retained-alarm commissioning checks.
