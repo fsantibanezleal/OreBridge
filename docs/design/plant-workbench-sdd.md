@@ -1,5 +1,15 @@
 # Software design: OreBridge workbench
 
+## Operator geometry in the 2D site plan
+
+When a gateway supplies an admitted layout, the site plan projects x/z
+coordinates and dimensions at one uniform scale within the selected scope.
+Labels are placed independently and may be omitted when crowded. The asset
+selector remains available for every footprint. Zoom and a scrollable viewport
+permit inspection, with a control to center the selected asset. Dashed links
+represent reference connectivity and are not surveyed pipe paths. The public
+reference layout retains its illustrative drawing placement.
+
 ## Gateway connection lifecycle
 
 Each layout request belongs to a single connection attempt. Starting another
