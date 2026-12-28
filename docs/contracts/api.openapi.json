@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "OreBridge read-only local gateway",
-    "version": "4.7.0",
+    "version": "5.0.0",
     "description": "Local site adapter and static replay documents; no write or control operations."
   },
   "paths": {
@@ -537,7 +537,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteEngineBindings"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SiteEngineBindings"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SiteEngineBindingsV2"
+                    }
+                  ]
                 }
               }
             }
@@ -584,7 +591,7 @@
             "description": "Not configured"
           },
           "409": {
-            "description": "Model busy"
+            "description": "Model busy or site asset identity required"
           },
           "422": {
             "description": "Inputs or configuration rejected"
@@ -610,6 +617,17 @@
                 "minehaul",
                 "bedblend"
               ]
+            }
+          },
+          {
+            "name": "asset_id",
+            "in": "query",
+            "required": false,
+            "description": "Site asset identity. Required when a model has multiple bindings.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
             }
           }
         ]
@@ -901,6 +919,9 @@
       },
       "SiteEngineResult": {
         "$ref": "schemas/site-engine-result.schema.json"
+      },
+      "SiteEngineBindingsV2": {
+        "$ref": "schemas/site-engine-bindings-v2.schema.json"
       }
     }
   }

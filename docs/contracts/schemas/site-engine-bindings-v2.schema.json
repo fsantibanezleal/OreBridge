@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SiteEngineBindingsV2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "graph_revision",
+    "bindings"
+  ],
+  "properties": {
+    "schema": {
+      "const": "orebridge.site-engine-bindings/v2"
+    },
+    "graph_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "bindings": {
+      "type": "array",
+      "maxItems": 1024,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "asset_id",
+          "tags"
+        ],
+        "properties": {
+          "model": {
+            "enum": [
+              "flotation_rougher",
+              "flotation_cleaner",
+              "milldem",
+              "minehaul",
+              "bedblend"
+            ]
+          },
+          "asset_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "tags": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "minProperties": 2,
+            "maxProperties": 3
+          }
+        }
+      }
+    }
+  }
+}
