@@ -1,5 +1,14 @@
 # Software design: OreBridge workbench
 
+## Gateway connection lifecycle
+
+Each layout request belongs to a single connection attempt. Starting another
+attempt aborts the previous one. Disconnecting or leaving the workbench aborts
+the pending request and invalidates its result. The workbench locks the URL
+and token while connecting and exposes a cancel action. Only the current
+attempt can apply geometry or report an error. The observation poll starts
+after the layout has been admitted against the canonical plant graph.
+
 ## Water site-plan detail
 
 The water site plan fits the selected transfer, its endpoints and their labels

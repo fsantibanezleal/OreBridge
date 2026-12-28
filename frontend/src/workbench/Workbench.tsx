@@ -9,7 +9,7 @@ import { AssetInspector } from './AssetInspector';
 import { AreaFocusMetrics, AreaInformation, AreaPreview, AreaProcessGuide, PlantOverviewView, ProcessSchematicView, SitePlanView, WaterBalanceFocusSummary } from './AreaVisuals';
 import type { AreaId, PlantScope } from './areas';
 import { buildAreaModel, PLANT_AREAS } from './areas';
-import { applySiteLayout, readGatewayLayout, type SiteLayout, gatewayConnectionLabel, gatewayConnectionTransition, gatewayErrorCode, gatewayErrorLabel, historyWindowFromReceipt, readGatewayAlarms, readGatewayHistory, readGatewaySnapshot, snapshotConnectionEvent, type AlarmSnapshot, type GatewayConnectionState } from './gateway';
+import { applySiteLayout, readGatewayLayout, type SiteLayout, GatewayConnectionAttempts, gatewayConnectionLabel, gatewayConnectionTransition, gatewayErrorCode, gatewayErrorLabel, historyWindowFromReceipt, readGatewayAlarms, readGatewayHistory, readGatewaySnapshot, snapshotConnectionEvent, type AlarmSnapshot, type GatewayConnectionState } from './gateway';
 import { needsFlotationGatewayAnalysis, scopeView, type PlantView } from './scope-view';
 import { ProcessRail, type ProcessControls } from './ProcessView';
 import { connectionHealth, recordConnectionSample, type ConnectionSample } from './connection-health';
@@ -58,12 +58,28 @@ export function Workbench() {
  const [overlay,setOverlay]=useState<'observations'|'engines'>('observations');
  const [processControls,setProcessControls]=useState<ProcessControls>({tau:6,current:400,acid:700});
  const [url,setUrl]=useState(''),[token,setToken]=useState(''),[live,setLive]=useState<Observation[]|null>(null),[gatewayAnalysis,setGatewayAnalysis]=useState<unknown>(null),[history,setHistory]=useState<SiteSample[]>([]),[connected,setConnected]=useState(false),[sourceState,setSourceState]=useState<GatewayConnectionState>('disconnected'),[sourceError,setSourceError]=useState(''),[now,setNow]=useState(Date.now());
+ const connectionAttempts=useRef(new GatewayConnectionAttempts());
+ useEffect(()=>()=>connectionAttempts.current.cancel(),[]);
  const connectSource=async()=>{
    if(baseGraph.state!=='ready')return;
+   const attempts=connectionAttempts.current, signal=attempts.begin();
    setPlaying(false);setLive([]);setGatewayAnalysis(null);setGatewayHuber(null);setCleanerAnalysis(null);setCleanerHuber(null);setHistory([]);setSourceError('');
    setSourceState(current=>gatewayConnectionTransition(current,'connect'));
-   try {const layout=await readGatewayLayout({url,token},baseGraph.data);setSiteLayout(layout);setConnected(true);}
-   catch(error){setSourceError(gatewayErrorCode(error));setSourceState(current=>gatewayConnectionTransition(current,'request-failed'));}
+   try {
+     const layout=await readGatewayLayout({url,token,signal},baseGraph.data);
+     if(!attempts.isCurrent(signal))return;
+     setSiteLayout(layout);setConnected(true);
+   } catch(error){
+     if(!attempts.isCurrent(signal))return;
+     setSourceError(gatewayErrorCode(error));setSourceState(current=>gatewayConnectionTransition(current,'request-failed'));
+   } finally {attempts.finish(signal);}
+ };
+ const disconnectSource=()=>{
+   connectionAttempts.current.cancel();
+   previousObservations.current=new Map<string,Observation>();
+   setSiteLayout(null);setConnected(false);setSourceState(current=>gatewayConnectionTransition(current,'disconnect'));
+   setLive(null);setGatewayAnalysis(null);setGatewayHuber(null);setCleanerAnalysis(null);setCleanerHuber(null);
+   setHistory([]);setConnectionSamples([]);setToken('');setSourceError('');
  };
  const [huberSigma,setHuberSigma]=useState(['10','2','10']),[gatewayHuber,setGatewayHuber]=useState<unknown>(null);
  const [cleanerSigma,setCleanerSigma]=useState(['10','2','10']),[cleanerAnalysis,setCleanerAnalysis]=useState<unknown>(null),[cleanerHuber,setCleanerHuber]=useState<unknown>(null);
@@ -187,8 +203,8 @@ export function Workbench() {
         {liveState}
         <p className="ob-note">{siteLayout?t('Operator-supplied geometry (unverified): ','Geometría aportada por el operador (sin verificar): ')+siteLayout.site_label:t('Geometry: authored reference layout.','Geometría: plano de referencia elaborado.')}</p>
         <p className="ob-note">{t('Credentials stay in memory. Observations are read through the HTTPS gateway and never run synthetic replay models.','Las credenciales permanecen en memoria. Las observaciones se leen mediante el gateway HTTPS y nunca ejecutan modelos de reproducción sintética.')}</p>
-        <label className="ob-control">{t('Gateway URL','URL del gateway')}<input type="url" value={url} disabled={connected} onChange={event=>setUrl(event.target.value)} placeholder="https://gateway.example"/></label>
-        <label className="ob-control">{t('Access token','Token de acceso')}<input type="password" autoComplete="off" value={token} disabled={connected} onChange={event=>setToken(event.target.value)}/></label>
+        <label className="ob-control">{t('Gateway URL','URL del gateway')}<input type="url" value={url} disabled={connected||sourceState==='connecting'} onChange={event=>setUrl(event.target.value)} placeholder="https://gateway.example"/></label>
+        <label className="ob-control">{t('Access token','Token de acceso')}<input type="password" autoComplete="off" value={token} disabled={connected||sourceState==='connecting'} onChange={event=>setToken(event.target.value)}/></label>
         <label className="ob-control">{t('Gateway polling interval','Intervalo de consulta del gateway')}<select aria-label={t('Gateway polling interval','Intervalo de consulta del gateway')} value={pollMs} disabled={connected} onChange={event=>setPollMs(Number(event.target.value))}>
           {[2000,1000,500,100].map(ms=><option key={ms} value={ms}>{ms} ms · {1000/ms} Hz</option>)}
         </select></label>
@@ -205,7 +221,7 @@ export function Workbench() {
           </dl>
           <p className="ob-note">{t('Measured in this browser. Snapshot cadence does not establish sensor sampling frequency.','Medido en este navegador. La frecuencia de instantáneas no determina la frecuencia de muestreo del sensor.')}</p>
         </section>}
-        <button type="button" disabled={!connected&&(!url||!token||sourceState==='connecting'||baseGraph.state!=='ready')} onClick={()=>{previousObservations.current=new Map<string,Observation>();if(connected){setSiteLayout(null);setConnected(false);setSourceState(current=>gatewayConnectionTransition(current,'disconnect'));setLive(null);setGatewayAnalysis(null);setGatewayHuber(null);setCleanerAnalysis(null);setCleanerHuber(null);setHistory([]);setConnectionSamples([]);setToken('');setSourceError('');}else{void connectSource();}}}>{connected?t('Disconnect','Desconectar'):t('Connect read-only','Conectar solo lectura')}</button>
+        <button type="button" disabled={!connected&&sourceState!=='connecting'&&(!url||!token||baseGraph.state!=='ready')} onClick={()=>{if(connected||sourceState==='connecting')disconnectSource();else void connectSource();}}>{connected?t('Disconnect','Desconectar'):sourceState==='connecting'?t('Cancel connection','Cancelar conexión'):t('Connect read-only','Conectar solo lectura')}</button>
         {sourceError&&sourceState==='unavailable'&&<p role="alert">{sourceError==='no-usable-observations'?t('The gateway responded without fresh, valid observations. Check the source quality, timestamps and tag mapping.','El gateway respondió sin observaciones recientes y válidas. Revise la calidad, las marcas de tiempo y el mapa de tags.'):gatewayErrorLabel(sourceError,lang)}</p>}
       </div>,
     },
