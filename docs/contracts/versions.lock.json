@@ -55,9 +55,9 @@
     "sha256": "5aa90783357f665332e12c59384f481e30cbd14e70ab5ea7e35242b311440f7e"
   },
   "api": {
-    "version": "4.5.0",
+    "version": "4.6.1",
     "schema": "docs/contracts/api.openapi.json",
-    "sha256": "cfa12f138f68e0f1aa1434952d120c1de2c18ca4bf0fc7f9870d1f1f15852798"
+    "sha256": "9d771266f8cdb525d7d91e0d57f9b1918027cc7feefd443ecde36a8885786693"
   },
   "benchmark": {
     "version": "2.0.0",
@@ -108,5 +108,10 @@
     "version": "1.0.0",
     "schema": "docs/contracts/schemas/live-bedblend.schema.json",
     "sha256": "550c015db3f76771d507ec9dc83589211bf1728efedc15f6612f77ce71b132fd"
+  },
+  "site-plant-graph": {
+    "version": "1.0.0",
+    "schema": "docs/contracts/schemas/site-plant-graph.schema.json",
+    "sha256": "a9eafb317d8db7572ba7cbb7c746523203afd5201b62eb9f51b86815b1637fc1"
   }
 }
