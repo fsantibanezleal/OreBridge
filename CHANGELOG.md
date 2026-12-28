@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.146] - 2026-12-28
+
+- Correct the CCTF verifier default to the tracked frozen evidence.
+
 ## [0.02.145] - 2026-12-28
 
 - Separate shared schematic boundary ports and leach recycle tracks.
