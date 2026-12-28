@@ -626,3 +626,18 @@
 .ob-copper-station:focus-visible .ob-copper-hit { stroke:var(--color-accent); stroke-width:3; }
 .ob-copper-station-title, .ob-copper-station-value { font-weight:650; }
 .ob-copper-branch-label { font-size:13px; }
+
+.ob-process-stream[data-muted="true"] > path:not([aria-hidden="true"]),
+.ob-process-stream[data-muted="true"] > g > path:not([aria-hidden="true"]),
+.ob-process-stream[data-muted="true"] > text { opacity: .26; }
+.ob-process-stream[role="button"], .ob-process-stream > g[role="button"] { cursor: pointer; }
+.ob-process-stream[aria-pressed="true"] > path:not([aria-hidden="true"]),
+.ob-process-stream > g[aria-pressed="true"] > path:not([aria-hidden="true"]) { stroke-width: 5; opacity: 1; }
+.ob-process-stream[role="button"]:focus-visible, .ob-process-stream > g[role="button"]:focus-visible { outline: 2px solid var(--color-accent); }
+.ob-schematic-stream-detail { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; padding:.7rem .9rem; border:1px solid var(--color-border); border-radius:8px; }
+.ob-schematic-stream-detail > div { display:flex; align-items:center; gap:.5rem; }
+.ob-schematic-stream-detail > div:first-child { flex-direction:column; align-items:flex-start; }
+.ob-schematic-stream-detail span, .ob-schematic-stream-detail small { font-size:.8rem; color:var(--color-fg-subtle); }
+.ob-schematic-stream-detail button { border:1px solid var(--color-border); border-radius:5px; padding:.25rem .5rem; background:var(--color-surface); color:var(--color-fg); cursor:pointer; }
+
+.ob-process-stream.no-flow > g > path:not([aria-hidden="true"]) { opacity: .45; }
