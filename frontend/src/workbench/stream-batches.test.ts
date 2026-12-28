@@ -28,7 +28,7 @@ describe('stream rendering batches', () => {
   });
   it('moves only available flow markers and clears stopped animation', () => {
     const a=new T.Object3D(), b=new T.Object3D();
-    a.userData={curve:new T.QuadraticBezierCurve3(new T.Vector3(),new T.Vector3(1,0,0),new T.Vector3(2,0,0))};
+    a.userData={speed:1,curve:new T.QuadraticBezierCurve3(new T.Vector3(),new T.Vector3(1,0,0),new T.Vector3(2,0,0))};
     b.userData={...a.userData,water:true,available:false};
     const flow=createFlowInstances(2); flow.update([a,b],100,true);
     expect((flow.group.children[0] as T.InstancedMesh).count).toBe(1);
