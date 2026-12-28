@@ -298,7 +298,7 @@ def verify(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("artifact", nargs="?", default="docs/research/results/orebridge-cctf-20261213.json")
+    parser.add_argument("artifact", nargs="?", default="docs/research/results/orebridge-cctf-20261215.json")
     args = parser.parse_args()
     verify(ROOT / args.artifact)
 
