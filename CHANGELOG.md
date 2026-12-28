@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.167] - 2026-12-28
+
+- Preview operator equipment and stream evidence on hover and keyboard focus.
+
 ## [0.02.166] - 2026-12-28
 
 - Bind on-demand site engine runs to the displayed observation batch and reject expired or unknown batches.
