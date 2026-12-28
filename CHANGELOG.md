@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.142] - 2026-12-28
+
+- Show declared freshness clock, receipt, quality and refusal evidence in connected trends.
+
 ## [0.02.141] - 2026-12-28
 
 - Add a full browser journey for server-time-only OPC UA observations.
