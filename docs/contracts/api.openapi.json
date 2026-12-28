@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "OreBridge read-only local gateway",
-    "version": "4.4.0",
+    "version": "4.5.0",
     "description": "Local site adapter and static replay documents; no write or control operations."
   },
   "paths": {
@@ -467,6 +467,41 @@
           }
         }
       }
+    },
+    "/api/models/minehaul/trk": {
+      "get": {
+        "description": "On-demand single-truck scenario from an authenticated TRK observation snapshot.",
+        "responses": {
+          "200": {
+            "description": "Uncalibrated site-configured scenario",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveMinehaul"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Model not configured"
+          },
+          "409": {
+            "description": "Model busy"
+          },
+          "422": {
+            "description": "Observation or class rejected"
+          },
+          "503": {
+            "description": "Source or model unavailable"
+          },
+          "504": {
+            "description": "Model timeout"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -742,6 +777,9 @@
       },
       "LiveBedblend": {
         "$ref": "schemas/live-bedblend.schema.json"
+      },
+      "LiveMinehaul": {
+        "$ref": "schemas/live-minehaul.schema.json"
       }
     }
   }

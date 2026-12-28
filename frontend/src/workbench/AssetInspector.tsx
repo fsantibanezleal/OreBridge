@@ -5,6 +5,7 @@ import { assetState, evidenceStep, formatValue, liveValue, refusalLabel, snapsho
 import { streamMaterialLabel } from './stream-material';
 import { AlarmPanel } from './AlarmPanel';
 import { CrusherContactPlot } from './CrusherContactPlot';
+import { LiveMinehaul } from './LiveMinehaul';
 import { LiveMilldem } from './LiveMilldem';
 import { LiveBedblend } from './LiveBedblend';
 import { ObservedSpecificEnergy } from './ObservedSpecificEnergy';
@@ -47,6 +48,7 @@ export function AssetInspector({ s, assetId = s.selected, focus = false }: { s: 
     <AlarmPanel s={s} assetId={asset.id}/>
     {s.live !== null && isSpecificEnergyAsset(asset.id) && <ObservedSpecificEnergy key={asset.id} asset={asset.id} s={s}/>}
     {s.live !== null && (asset.id === 'EW1' || asset.id === 'CAT') && <ObservedFaraday key={asset.id} s={s}/>}
+    {asset.id === 'TRK' && s.live !== null && s.loadMinehaul && <LiveMinehaul load={s.loadMinehaul}/>}
     {asset.id === 'SAG' && s.live !== null && s.loadMilldem && <LiveMilldem load={s.loadMilldem}/>}
     {asset.id === 'ROM' && s.live !== null && s.loadBedblend && <LiveBedblend load={s.loadBedblend}/>}
     <div className="ob-inspector-context"><span>{lang === 'es' ? 'Área' : 'Area'} <strong>{assetArea?.name[lang] ?? (lang === 'es' ? 'Compartido / contexto' : 'Shared / context')}</strong></span><span>{lang === 'es' ? 'Tipo' : 'Type'} <strong>{asset.kind.replaceAll('_', ' ')}</strong></span><span>{lang === 'es' ? 'Fuente mostrada' : 'Displayed source'} <strong>{s.live === null ? (lang === 'es' ? 'Replay sintético' : 'Synthetic replay') : (lang === 'es' ? 'Gateway de solo lectura' : 'Read-only gateway')}</strong></span></div>

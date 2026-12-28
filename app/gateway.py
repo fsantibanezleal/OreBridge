@@ -35,6 +35,7 @@ class GatewayConfig:
     configuration_invalid: bool = False
     milldem_config_path: str | None = None
     bedblend_config_path: str | None = None
+    minehaul_config_path: str | None = None
 
     @classmethod
     def from_env(cls):
@@ -75,6 +76,7 @@ class GatewayConfig:
             configuration_invalid=invalid,
             milldem_config_path=os.environ.get("OREBRIDGE_MILLDEM_CONFIG"),
             bedblend_config_path=os.environ.get("OREBRIDGE_BEDBLEND_CONFIG"),
+            minehaul_config_path=os.environ.get("OREBRIDGE_MINEHAUL_CONFIG"),
         )
 
     def load_layout(self, graph):
