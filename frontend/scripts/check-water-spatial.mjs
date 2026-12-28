@@ -15,6 +15,16 @@ try {
         id: item.value, endpoints: item.textContent.match(/·\s*(\w+)\s*→\s*(\w+)/).slice(1),
       })));
       assert.ok(options.length > 0);
+      assert.equal(await atlas.getAttribute('data-water-plan-mode'), 'context');
+      assert.equal(await atlas.locator('[data-water-route]').count(), options.length);
+      const firstRoute = atlas.locator('[data-water-route]').first();
+      const firstId = await firstRoute.getAttribute('data-water-route');
+      await firstRoute.focus();
+      await firstRoute.press('Enter');
+      assert.equal(await select.inputValue(), firstId);
+      assert.equal(await atlas.locator('[data-water-route="' + firstId + '"]').getAttribute('aria-pressed'), 'true');
+      await atlas.getByRole('button', { name: 'Transfer detail' }).click();
+      assert.equal(await atlas.getAttribute('data-water-plan-mode'), 'detail');
       for (const { id, endpoints } of options) {
         await select.selectOption(id);
         await atlas.locator(`[data-water-stream="${id}"]`).waitFor();
@@ -27,7 +37,15 @@ try {
         assert.ok(fitted, `${id} endpoints missing from fitted plan at ${width}`);
       }
       await atlas.getByRole('button', { name: 'Plant context' }).click();
-      assert.equal(await atlas.locator('svg.ob-site-plan').getAttribute('viewBox'), '0 0 1480 760');
+      const contextFits = await atlas.locator('svg.ob-site-plan').evaluate(svg => {
+        const f = svg.viewBox.baseVal;
+        return [...svg.querySelectorAll('.ob-plan-asset-dot')].every(node => {
+          const b = node.getBBox(), m = node.transform.baseVal.consolidate().matrix;
+          return b.x+m.e >= f.x && b.y+m.f >= f.y &&
+            b.x+m.e+b.width <= f.x+f.width && b.y+m.f+b.height <= f.y+f.height;
+        });
+      });
+      assert.ok(contextFits, 'Context must retain all equipment and labels');
       await atlas.getByRole('button', { name: 'Transfer detail' }).click();
       assert.equal(await atlas.getAttribute('data-water-plan-mode'), 'detail');
       console.log(`${width}x${height}: ${options.length} water transfers, detail and context`);
