@@ -43,6 +43,9 @@ async def main():
     milldem = "--milldem" in sys.argv[1:]
     faraday = "--faraday" in sys.argv[1:]
     bedblend = "--bedblend" in sys.argv[1:]
+    server_time_only = "--server-time-only" in sys.argv[1:]
+    if server_time_only and (milldem or faraday or bedblend):
+        raise ValueError('server-time-only is a separate flotation journey')
     specs = [("FL1.feed", 720.0), ("FL1.concentrate", 18.6), ("FL1.tailings", 701.4),
              ("FL2.feed", 18.6), ("FL2.concentrate", 2.0), ("FL2.tailings", 16.4),
              ("PWT.in", 420.0), ("PWT.out", 410.0), ("CTH.feed", 20.0), ("CTH.underflow", 18.0)]
@@ -61,6 +64,10 @@ async def main():
     for tag, value in specs:
         node = await server.nodes.objects.add_variable(ua.NodeId(tag, ns), tag, value)
         nodes.append(node)
+        if server_time_only:
+            from datetime import UTC, datetime
+            server.set_attribute_value_callback(node.nodeid, lambda _node, _attr, v=value: ua.DataValue(
+                Value=ua.Variant(v, ua.VariantType.Double), ServerTimestamp=datetime.now(UTC)))
         if bedblend:
             from datetime import timedelta
             await server.historize_node_data_change(node, period=timedelta(hours=1))
@@ -68,7 +75,8 @@ async def main():
                 "SAG.speed": "rpm", "SAG.fill": "%", "SAG.power": "kW",
                 "SAG.dry_feed": "t/h", "ROM.stack_grade": "%", "ROM.reclaim_grade": "%"}.get(tag, "m3/h" if tag.startswith("PWT.") else "t/h")
         bindings.append({"tag_id": tag, "asset_id": tag.split(".")[0], "unit": unit,
-                         "node_id": node.nodeid.to_string(), "minimum": 0, "freshness_basis": "source"})
+                         "node_id": node.nodeid.to_string(), "minimum": 0,
+                         "freshness_basis": "server" if server_time_only else "source"})
     config = GatewayConfig(endpoint=f"opc.tcp://127.0.0.1:{opc_port}", token=TOKEN,
                            bindings=tuple(bindings), origins=(origin,), allow_local_test=True,
                            milldem_config_path=str(ROOT / "docs/contracts/examples/milldem-geometry.json") if milldem else None,
@@ -98,7 +106,7 @@ async def main():
                     dv.SourceTimestamp = datetime.now(UTC)
                     await node_ref.write_value(dv)
             async def publish():
-                if bedblend:
+                if bedblend or server_time_only:
                     return
                 while True:
                     from datetime import UTC, datetime
@@ -131,7 +139,8 @@ async def main():
                     node, ("acceptance/check_live_bedblend.mjs" if bedblend else "acceptance/check_live_faraday.mjs" if faraday else
                            "acceptance/check_live_milldem.mjs" if milldem else "acceptance/check_live_journey.mjs"),
                     origin, f"http://127.0.0.1:{api_port}",
-                    cwd=ROOT / "frontend", env={**os.environ, "OREBRIDGE_TEST_TOKEN": TOKEN},
+                    cwd=ROOT / "frontend", env={**os.environ, "OREBRIDGE_TEST_TOKEN": TOKEN,
+                                               "OREBRIDGE_EXPECT_SERVER_TIME_ONLY": '1' if server_time_only else '0'},
                 )
                 try:
                     code = await asyncio.wait_for(browser.wait(), timeout=155 if milldem else 60)

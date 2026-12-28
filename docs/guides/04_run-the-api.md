@@ -182,3 +182,7 @@ Set `OREBRIDGE_BROWSER_EXECUTABLE` to an existing compatible Chromium executable
 Add `--check-layout --check-alarms` to request structural validation of the configured layout and a bounded retained-condition refresh. The layout result includes a SHA-256 of the canonical JSON identity and asset geometry, excluding the site label. The alarm result includes counts only. A complete refresh can contain zero retained conditions and does not prove all plant alarms are mapped.
 
 The report keeps observation `state` separate from `requested_checks_state`. The command exits nonzero if any requested check fails or is unconfigured. A `validated_unverified` layout is not a surveyed-site acceptance. The alarm check waits at most 20 seconds.
+
+## Server-time-only browser journey
+
+Run `python scripts/check_live_browser_journey.py --server-time-only` with a built frontend or `OREBRIDGE_JOURNEY_BASE` pointing to the deployed app. The loopback OPC UA server returns good values with null source timestamps and current server timestamps. The browser verifies the gateway response, flotation evidence, trends, Focus and disconnect. This is synthetic loopback evidence, not an operating-site connection.
