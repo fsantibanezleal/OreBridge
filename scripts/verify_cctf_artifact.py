@@ -14,8 +14,10 @@ import sys
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "data-pipeline"))
 
+from scripts.cctf_checkpoint import read_checkpoint  # noqa: E402
 from pipeline.model.scenarios import FAMILIES  # noqa: E402
 from pipeline.stages.facd_experiment import _calibrate as calibrate_facd  # noqa: E402
 
@@ -174,8 +176,7 @@ def verify(path):
         raise ValueError("FACD fit/calibration block differs from its frozen protocol")
     if _environment_lock_sha256() != artifact.get("environment_lock_sha256"):
         raise ValueError("offline CCTF environment lock hash mismatch")
-    import torch
-    model_state = torch.load(model_path, map_location="cpu", weights_only=True)
+    model_state = read_checkpoint(model_path)
     expected_model_keys = {
         "candidate", "candidate_normalization", "label_permutation_control",
         "label_permutation_normalization", "time_order_shuffle_ablation",
@@ -187,15 +188,27 @@ def verify(path):
     if model_state["architecture"] != {"inputs": 75, "hidden": 16, "channels": 16,
                                       "kernel": 3, "dilations": [1, 2], "output_kernel": 1}:
         raise ValueError("serialized CCTF architecture manifest mismatch")
-    if sum(tensor.numel() for tensor in model_state["candidate"].values()) != 4672:
-        raise ValueError("serialized CCTF parameter count differs from the frozen 4,672")
+    shapes = {"conv1.weight": (16, 75, 3), "conv1.bias": (16,),
+              "conv2.weight": (16, 16, 3), "conv2.bias": (16,),
+              "head.weight": (16, 16, 1), "head.bias": (16,)}
+    for arm in ("candidate", "label_permutation_control", "time_order_shuffle_ablation",
+                "no_factor_residuals_ablation"):
+        weights = model_state[arm]
+        if weights.keys() != shapes.keys():
+            raise ValueError(f"{arm} parameter names differ from the frozen architecture")
+        for name, shape in shapes.items():
+            tensor = weights[name]
+            if tensor.shape != shape or tensor.dtype != np.float32 or not np.isfinite(tensor).all():
+                raise ValueError(f"{arm}.{name} has invalid shape, type or values")
+        if sum(tensor.size for tensor in weights.values()) != 4672:
+            raise ValueError("serialized CCTF parameter count differs from the frozen 4,672")
     for key in ("candidate_normalization", "label_permutation_normalization",
                 "time_order_shuffle_normalization", "no_factor_residuals_normalization"):
         state = model_state[key]
         center, scale, supported = state["center"], state["scale"], state["supported"]
         if center.shape != (16,) or scale.shape != (16,) or supported.shape != (16,):
             raise ValueError(f"{key} has invalid channel dimensions")
-        if not torch.isfinite(center).all() or not torch.isfinite(scale).all() or torch.any(scale <= 0):
+        if not np.isfinite(center).all() or not np.isfinite(scale).all() or np.any(scale <= 0):
             raise ValueError(f"{key} has invalid normalization")
     manifest = json.loads((ROOT / "data/derived/state-model.json").read_text(encoding="utf-8"))
     if manifest.get("checkpoint_sha256") != artifact.get("checkpoint_sha256"):
