@@ -641,3 +641,8 @@
 .ob-schematic-stream-detail button { border:1px solid var(--color-border); border-radius:5px; padding:.25rem .5rem; background:var(--color-surface); color:var(--color-fg); cursor:pointer; }
 
 .ob-process-stream.no-flow > g > path:not([aria-hidden="true"]) { opacity: .45; }
+
+.ob-stream-observation { display:grid; gap:.12rem; min-width:0; font-size:.68rem; }
+.ob-stream-observation small, .ob-stream-observation time { color:var(--color-fg-subtle); font-size:.61rem; overflow-wrap:anywhere; }
+.ob-stream-observation[data-state="unavailable"] strong { color:var(--color-fg-subtle); font-weight:500; }
+.ob-inspector-streams > div > .ob-stream-observation { grid-column:1/-1; grid-row:auto; font:inherit; border-top:1px solid var(--color-border); padding-top:.25rem; }

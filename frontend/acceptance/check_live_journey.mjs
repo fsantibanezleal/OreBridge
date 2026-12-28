@@ -34,6 +34,16 @@ try {
     const alerts = await page.getByRole('alert').allTextContents();
     throw new Error('Connection state: ' + state + '; alerts: ' + alerts.join(' | ') + ' network: ' + networkErrors.join(' | '), {cause:error});
   }
+  await page.getByRole('tab',{name:'Areas',exact:true}).click();
+  await page.getByRole('button',{name:'2D site plan',exact:true}).click();
+  const streamRate=page.locator('[data-area-flow-ledger="flotation"] [data-stream-observation="S16"]');
+  await streamRate.getByText('18.6 t/h',{exact:true}).waitFor();
+  await streamRate.getByText(/FL1.concentrate/).waitFor();
+  assert.equal(await streamRate.getAttribute('data-state'),'available');
+  const missingRate=page.locator('[data-area-flow-ledger="flotation"] [data-stream-observation="S17"]');
+  await missingRate.getByText('No valid measurement',{exact:true}).waitFor();
+  await page.locator('[data-asset-inspector="FL1"] [data-stream-observation="S16"]').getByText('18.6 t/h',{exact:true}).waitFor();
+  await page.getByRole('tab',{name:'Source',exact:true}).click();
   const mapping = page.getByRole('region', {name:'Engine mapping readiness'});
   await mapping.getByRole('button', {name:'Inspect mappings'}).click();
   await mapping.getByText('Rougher flotation', {exact:true}).waitFor();
