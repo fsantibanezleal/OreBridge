@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useShellLang } from '@fasl-work/caos-app-shell';
 import type { AreaModel } from './areas';
 import type { ViewState } from './views';
@@ -13,8 +13,10 @@ export function SiteTopologySchematic({ s, model }: { s: ViewState; model: AreaM
   const lang = useShellLang();
   const t = (en: string, es: string) => lang === 'es' ? es : en;
   const [streamId, setStreamId] = useState('');
+  const [hoveredStreamId, setHoveredStreamId] = useState('');
   const [allRoutes, setAllRoutes] = useState(false);
   const [requestedPage, setPage] = useState(0);
+  useEffect(() => () => s.onHoverAsset(null), [s.onHoverAsset]);
   const assets = useMemo(() => [...model.coreAssets, ...model.contextAssets], [model]);
   const pageSize = 24;
   const pages = Math.max(1, Math.ceil(assets.length / pageSize));
@@ -54,6 +56,8 @@ export function SiteTopologySchematic({ s, model }: { s: ViewState; model: AreaM
       height: margin * 2 + Math.ceil(visible.length / cols) * dy - (dy - h) };
   }, [model, assets, page]);
   const selected = model.streams.find(stream => stream.id === streamId);
+  const preview = model.streams.find(stream => stream.id === hoveredStreamId);
+  const assetName = (id: string) => s.plant.assets.find(asset => asset.id === id)?.name[lang] ?? id;
   const showAll = allRoutes || model.streams.length <= 24;
   const routes = model.streams.filter(stream => layout.positions.has(stream.source) && layout.positions.has(stream.target) &&
     (showAll || stream.id === streamId || stream.source === s.selected || stream.target === s.selected));
@@ -100,6 +104,13 @@ export function SiteTopologySchematic({ s, model }: { s: ViewState; model: AreaM
       {pages > 1 && <div><button type="button" disabled={page === 0} onClick={() => setPage(page - 1)}>{t('Previous', 'Anterior')}</button>
         <span> {page + 1} / {pages} </span><button type="button" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>{t('Next', 'Siguiente')}</button></div>}
     </div>
+    <div className="ob-site-stream-preview" aria-label={t('Stream preview', 'Vista previa de corriente')}>
+      {preview ? <><strong>{preview.id} · {streamMaterialLabel(preview.material, lang)}</strong>
+        <span>{assetName(preview.source)} → {assetName(preview.target)}</span>
+        <small>{t('Declared rate', 'Tasa declarada')}: {formatValue(preview.nominal, lang)} {preview.unit} · {t('Unverified', 'Sin verificar')}</small>
+        {s.live !== null && <StreamObservation stream={preview} plant={s.plant} live={s.live} now={s.now} lang={lang}/>}</> :
+        <small>{t('Hover or focus a connection to preview its evidence.', 'Sitúe el cursor o enfoque una conexión para ver su evidencia.')}</small>}
+    </div>
     <div className="ob-site-topology-scroll" tabIndex={0} role="region" aria-label={t('Scrollable site schematic', 'Esquema desplazable')}>
       <svg className={layout.compact ? 'ob-site-compact-svg' : undefined} viewBox={`0 0 ${layout.width} ${layout.height}`}
         width={layout.width} height={layout.height} role="group" aria-label={t('Directed equipment flowsheet', 'Flujograma dirigido')}>
@@ -109,7 +120,13 @@ export function SiteTopologySchematic({ s, model }: { s: ViewState; model: AreaM
           const geometry = route(stream.source, stream.target, model.streams.indexOf(stream));
           return <g key={stream.id} className={stream.id === streamId ? 'active' : ''}>
           <path d={geometry.d} className="ob-site-topology-route" style={{stroke:materialStroke(stream.material)}} markerEnd="url(#ob-site-topology-arrow)"/>
-          <path d={geometry.d} className="ob-site-topology-hit" onClick={() => selectStream(stream.id)}>
+          <path d={geometry.d} className="ob-site-topology-hit" role="button" tabIndex={0}
+            aria-label={`${stream.id} · ${stream.source} → ${stream.target}`} aria-pressed={streamId === stream.id}
+            onMouseEnter={() => setHoveredStreamId(stream.id)} onMouseLeave={() => setHoveredStreamId('')}
+            onFocus={() => setHoveredStreamId(stream.id)} onBlur={() => setHoveredStreamId('')}
+            onClick={() => selectStream(stream.id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault(); selectStream(stream.id);
+            } }}>
             <title>{stream.id} · {stream.source} → {stream.target}</title></path>
           {geometry.label && (model.streams.length <= 6 || stream.id === streamId) && <text className="ob-site-route-label" x={geometry.label.x} y={geometry.label.y} textAnchor="middle">
             {stream.id}{stream.nominal !== null ? ` · ${formatValue(stream.nominal,lang,1)} ${stream.unit}` : ''}
@@ -120,6 +137,8 @@ export function SiteTopologySchematic({ s, model }: { s: ViewState; model: AreaM
           return <g key={asset.id} transform={`translate(${p.x} ${p.y})`} role="button" tabIndex={0}
             aria-label={`${asset.id} · ${asset.name[lang]}`} aria-pressed={s.selected === asset.id}
             className={`ob-site-topology-node ${s.selected === asset.id ? 'active' : ''} ${layout.core.has(asset.id) ? '' : 'context'}`}
+            onMouseEnter={() => s.onHoverAsset(asset.id)} onMouseLeave={() => s.onHoverAsset(null)}
+            onFocus={() => s.onHoverAsset(asset.id)} onBlur={() => s.onHoverAsset(null)}
             onClick={() => s.onSelect(asset.id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); s.onSelect(asset.id); } }}>
             <rect width={layout.w} height={layout.h} rx="9"/>
             <g transform="translate(8 10)"><EquipmentGlyph asset={asset}/></g>

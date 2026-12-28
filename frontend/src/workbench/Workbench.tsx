@@ -6,6 +6,7 @@ import type { Plant, EngineEvidence, Observation, SiteSample } from '../lib/cont
 import { acceptSnapshot, assetState, linked, METHODS, safeStep } from './model';
 import { EvidenceView, ModelView, SceneView, TrendsView, type ViewState } from './views';
 import { AssetInspector } from './AssetInspector';
+import { AssetEvidencePreview } from './AssetEvidencePreview';
 import { FocusControls } from './FocusControls';
 import { CommissioningCoverage } from './CommissioningCoverage';
 import { AreaFocusMetrics, AreaInformation, AreaPreview, AreaProcessGuide, PlantOverviewView, ProcessSchematicView, SitePlanView, WaterBalanceFocusSummary } from './AreaVisuals';
@@ -206,6 +207,7 @@ export function Workbench() {
       id: 'area-assets',
       label: { en: 'Areas', es: 'Áreas' },
       content: <div className="ob-case-rail-section">
+        {s&&scope==='global'&&hoveredAsset&&<AssetEvidencePreview s={s} assetId={hoveredAsset}/>}
         <section className="ob-side-section"><span className="ob-eyebrow">{t('CURRENT AREA','ÁREA ACTUAL')}</span><h2>{scopeName}</h2><p>{selectedScope?.purpose[lang] ?? t('Open an area to inspect its dedicated process diagrams, assets, boundaries and connected evidence.','Abra un área para inspeccionar sus diagramas, equipos, límites y evidencia asociada.')}</p></section>
         <div className="ob-rail-layout-modes">{plantModeSelector('rail')}</div>
         {areaControl}
