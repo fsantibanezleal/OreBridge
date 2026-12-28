@@ -34,11 +34,11 @@ drift scenario is not a calibrated equivalent of the same value in an
 imbalance scenario. The figure compares the designed slots under a
 common scoring rule. It does not define a universal fault magnitude.
 
-The event counts show 15153 true and 8653 false events for the mixture,
-compared with 15121 true and 7959 false events for the conditional model.
-The resulting event precision and recall have different denominators
-from the pointwise metrics. A long correctly detected interval can add
-many true points without adding another true event. Conversely, a
-short false interval can contribute one false event while adding few
-false points. This distinction explains why an improvement in one
-measure does not imply an improvement in the other.
+The time-step aggregated counts show 15153 true-positive and 8653
+false-positive time steps for the mixture, compared with 15121 and
+7959 for the conditional model. At each time step the scorer takes
+the logical OR of admitted channel truths and, separately, of alarms.
+It does not require the alarm and fault to share a channel. Masked
+warmup and wholly unscorable time steps enter the true-negative count.
+The score does not count contiguous episodes. Channel-level and
+time-step scores answer different questions.

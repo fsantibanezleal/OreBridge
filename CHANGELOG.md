@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.149] - 2026-12-28
+
+- Correct the joint manuscript interpretation of time-step aggregated event F1.
+
 ## [0.02.148] - 2026-12-28
 
 - Bind commissioning results to redacted input and output fingerprints.
