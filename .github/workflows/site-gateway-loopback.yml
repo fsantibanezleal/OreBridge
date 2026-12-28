@@ -27,7 +27,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install targeted gateway test dependencies
-        run: pip install -r requirements-dev.txt numpy==2.2.6 scipy==1.18.1
+        run: pip install -r requirements-dev.txt numpy==2.2.6 scipy==1.18.1 scikit-learn==1.9.1 joblib==1.6.0
       - name: Exercise real read-only OPC UA selection
         env:
           OPENBLAS_NUM_THREADS: "1"
