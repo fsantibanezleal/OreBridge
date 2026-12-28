@@ -241,6 +241,14 @@ The badge test supplies obstructed routes and verifies clearance or abstention. 
 
 A loopback OPC UA server returns values with null source timestamps and current server timestamps. Check live flotation execution, then reject missing required timestamps, stale or future confirmations and regressing sequences. Browser acceptance exercises the rendered flow differences and gateway evidence with null source times.
 
+## Partial scene import acceptance
+
+`frontend/src/workbench/scene-import.test.ts` checks parent transforms, retained
+equipment and shared resources, and refuses missing, nested or empty assets.
+The loopback browser journey imports a partial glTF, rejects an unknown asset
+without changing the scene, switches areas and views, checks the retained asset
+count, then restores the authored reference.
+
 ## Stream motion acceptance
 
 `frontend/src/workbench/flow-motion.test.ts` checks zero, stale, missing,

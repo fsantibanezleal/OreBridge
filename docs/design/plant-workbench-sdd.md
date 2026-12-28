@@ -231,6 +231,19 @@ The browser reference remains separately labeled when gateway evidence is absent
 The workbench requests gateway reconciliation only while the FL1 engine evidence
 view is selected. Other views request observations alone to limit solver load.
 
+## Partial 3D scene imports
+
+Imported glTF nodes must bind explicitly to canonical asset IDs. A partial
+import replaces only those equipment subtrees, preserving the other reference
+assets and their stream connections. Parent transforms are retained in the
+reference coordinate system. Connections to imported equipment use its mesh
+footprint. Unmapped scene geometry is not imported. The scene identifies mixed
+geometry and can restore the complete authored reference. Imported geometry
+does not establish a surveyed site layout.
+The workbench retains imported files in browser memory for the current session
+and reapplies their current asset bindings when a view or area is reopened.
+Restoring the reference clears those files. Reloading the page also clears them.
+
 ## Stream motion evidence
 
 3D flow markers move only for positive, finite flow evidence in the visible
