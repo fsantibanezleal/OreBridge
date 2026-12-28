@@ -231,6 +231,19 @@ The browser reference remains separately labeled when gateway evidence is absent
 The workbench requests gateway reconciliation only while the FL1 engine evidence
 view is selected. Other views request observations alone to limit solver load.
 
+## Stream motion evidence
+
+3D flow markers move only for positive, finite flow evidence in the visible
+area. Replay uses a bound trace channel when available and otherwise the
+authored nominal rate. An invalid bound replay channel abstains. Live motion
+is opt-in and requires a fresh, valid observation for an explicitly mapped
+canonical tag, matching stream endpoints and units. Unmapped streams never
+inherit reference rates. The site must confirm semantic equivalence when
+binding its tags. The marker speed is a bounded ratio to the authored rate,
+not a physical velocity or transit-time estimate. Both ordinary and instanced
+rendering share the same motion integration. Reduced-motion preferences stop
+the markers and disable live animation.
+
 ## Live engine mapping inspection
 
 The Source workspace can explicitly inspect the authenticated gateway's declared

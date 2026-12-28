@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { flowPoint } from './flow-motion';
 
 /** Render the same flow markers with two shared sphere batches. */
 export function createFlowInstances(capacity: number) {
@@ -16,11 +17,8 @@ export function createFlowInstances(capacity: number) {
     group,
     update(markers: readonly T.Object3D[], time: number, playing: boolean) {
       const counts = [0, 0];
-      if (playing) markers.forEach((marker, i) => {
-        if (marker.userData.available === false) return;
-        const curve = marker.userData.curve as T.QuadraticBezierCurve3;
-        if (!curve) return;
-        curve.getPoint((time * .00012 + i * .13) % 1, point);
+      markers.forEach((marker, i) => {
+        if (!flowPoint(marker,i,time,playing,point)) return;
         const kind = marker.userData.water ? 1 : 0;
         meshes[kind].setMatrixAt(counts[kind]++, matrix.makeTranslation(point.x, point.y, point.z));
       });
