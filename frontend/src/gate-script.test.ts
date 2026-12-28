@@ -3,7 +3,8 @@
 // it is dropped only for a surface App that records why ADR-0070 does not apply, in product.json and on the SDD's ADR-0070 row
 // (WB-014, WB-015; shell 0.19.1, ADR-0070). The runner is executed here against a stub shell gate that records its arguments.
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -57,9 +58,9 @@ function sddWith(rule: string): string {
 const waiver = { app: 'surface', focus: false, focus_reason: REASON };
 const waivedSdd = sddWith(`not applicable: ${REASON}`);
 
-afterAll(() => {
-  for (const root of roots) rmSync(root, { recursive: true, force: true });
-});
+afterAll(async () => {
+  await Promise.all(roots.map(root => rm(root, { recursive: true, force: true, maxRetries: 3 })));
+}, 120_000);
 
 describe('the gate script', () => {
   it('passes --require-focus to the shell gate, so every App built from the template must carry Focus mode', () => {
