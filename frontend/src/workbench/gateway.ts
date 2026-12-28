@@ -6,6 +6,30 @@ export const GATEWAY_REQUEST_TIMEOUT_MS = 5_000;
 export type GatewayConnectionState = 'disconnected' | 'connecting' | 'connected' | 'unavailable';
 export type GatewayConnectionEvent = 'connect' | 'accepted-snapshot' | 'request-failed' | 'disconnect';
 
+/** Only the latest pending layout request may change the connection state. */
+export class GatewayConnectionAttempts {
+  private controller: AbortController | null = null;
+
+  begin(): AbortSignal {
+    this.cancel();
+    this.controller = new AbortController();
+    return this.controller.signal;
+  }
+
+  isCurrent(signal: AbortSignal): boolean {
+    return this.controller?.signal === signal && !signal.aborted;
+  }
+
+  finish(signal: AbortSignal): void {
+    if (this.isCurrent(signal)) this.controller = null;
+  }
+
+  cancel(): void {
+    this.controller?.abort();
+    this.controller = null;
+  }
+}
+
 /** Browsers intentionally hide the precise cause of fetch failures. */
 export function gatewayErrorCode(error: unknown): string {
   if (error instanceof TypeError && /fetch|network|load failed/i.test(error.message)) return 'network-unavailable';

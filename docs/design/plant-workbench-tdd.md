@@ -1,5 +1,14 @@
 # Test-driven acceptance: OreBridge workbench
 
+## Gateway connection lifecycle
+
+`site-layout.test.ts` delivers a layout after its request has been cancelled.
+It checks that the old signal is aborted and that finishing the old request
+cannot retire the next attempt. A second case verifies that a completed
+attempt cannot change subsequent connection state.
+`frontend/acceptance/check_gateway_connection.mjs` exercises the same flow in
+a browser, including locked credentials, cancellation, replacement and disconnect.
+
 ## Water site-plan detail
 
 `site-plan-spatial.test.ts` checks the complete authored transfer set for

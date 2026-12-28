@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.134] - 2026-12-28
+
+- Bind gateway layout requests to cancellable connection attempts and lock connection settings while connecting.
+
 ## [0.02.133] - 2026-12-27
 
 - Fit selected water transfers in the spatial site plan and retain full-plant context.
