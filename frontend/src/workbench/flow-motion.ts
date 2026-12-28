@@ -1,30 +1,16 @@
 import * as T from 'three';
 import type { Observation, Plant, Trace } from '../lib/contract.types';
-import { liveValue, snapshotValue } from './model';
-
-// Authored correspondences. Endpoints and units are checked against the graph.
-// A site must map the canonical tag to the equivalent physical measurement.
-const bindings: Record<string, [string,string,string,string]> = {
-  S06:['CR1','SC1','CR1.product','t/h'], S08:['CR2','SC1','CR2.product','t/h'],
-  S14:['CY1','BAL','CY1.recycle','t/h'], S16:['FL1','FL2','FL1.concentrate','t/h'],
-  S19:['FL2','CTH','FL2.concentrate','t/h'], S20:['CTH','FIL','CTH.underflow','t/h'],
-  S22:['FL1','TTH','FL1.tailings','t/h'], S23:['FL2','TTH','FL2.tailings','t/h'],
-  S24:['TTH','TSF','TTH.underflow','t/h'], S28:['PU2','PWT','PU2.flow','m3/h'],
-  S29:['MWT','PWT','MWT.flow','m3/h'], S40:['EW1','CAT','CAT.production','t/h'],
-};
+import { snapshotValue } from './model';
+import { streamObservation, streamTag } from './stream-evidence';
 
 /** Bounded visual speed, relative to the authored rate. Zero and unknown never move. */
 export function flowSpeeds(plant: Plant, trace: Trace|null, step: number, method: string, live: Observation[]|null, now: number) {
-  const observed = new Map(live?.map(r=>[r.tag_id,r]));
   const channels = new Map(trace?.channels.map((c,i)=>[c.id,i]));
   return plant.streams.map(stream=>{
-    const b=bindings[stream.id];
-    const tag=b && b[0]===stream.source && b[1]===stream.target && b[3]===stream.unit
-      && plant.tags.some(t=>t.tag_id===b[2] && t.unit===b[3] && (t.asset_id===stream.source || t.asset_id===stream.target)) ? b[2] : null;
+    const tag=streamTag(stream,plant);
     let rate: number|null;
     if (live!==null) {
-      const row=tag ? observed.get(tag) : undefined;
-      rate=row ? liveValue(row,now,plant) : null;
+      rate=streamObservation(stream,plant,live,now)?.value ?? null;
     } else {
       const index=tag ? channels.get(tag) : undefined;
       rate=index!==undefined && trace ? snapshotValue(trace,step,method,index) : stream.nominal;

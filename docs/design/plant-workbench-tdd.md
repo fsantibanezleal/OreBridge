@@ -260,3 +260,11 @@ reduced-motion behavior in the 3D scene.
 ## Site commissioning acceptance
 
 Test invalid and missing layouts, incomplete and timed-out alarm refreshes, redaction and a real loopback retained condition. Requested checks must fail the command when unconfigured or incomplete. A successful refresh does not establish site alarm coverage beyond the configured sources.
+
+## Connected stream evidence acceptance
+
+The stream evidence tests refuse changed endpoints, duplicate tags, mismatched
+units and stale or bad observations. Zero is a valid measurement. The loopback
+browser journey verifies the area ledger and selected equipment inspector show
+the bound value and timestamp, and an unbound stream remains unavailable.
+Reference water contributions are never replaced by total solids measurements.

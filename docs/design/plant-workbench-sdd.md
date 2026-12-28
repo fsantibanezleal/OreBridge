@@ -279,3 +279,13 @@ An OPC UA source timestamp is optional. Under an explicitly configured server fr
 ## Site commissioning checks
 
 Optional commissioning checks validate the operator layout against the canonical graph and wait up to 20 seconds for a complete retained-alarm refresh. The report records a geometry digest and counts without site labels, paths or alarm messages. A structurally valid layout remains operator supplied and unverified. The requested-check result is separate from the observation sample state.
+
+## Connected stream evidence
+
+For connected streams with an explicit canonical measurement binding, the
+process ledger and equipment inspector show fresh observations separately
+from authored reference rates. Bindings must match stream identity, endpoints,
+tag asset and engineering unit. Missing, duplicate, stale or rejected
+observations remain unavailable. A total solids flow does not measure the
+water contribution of a mixed stream. Site operators must confirm physical
+equivalence when mapping canonical tags to source nodes.
