@@ -8,6 +8,7 @@ import { LiveBalances } from './LiveBalances';
 import { EngineEvidenceWorkspace } from './EngineEvidenceWorkspace';
 import { ComponentSection } from './ComponentSection';
 import { HistoricalTrend } from './HistoricalTrend';
+import { SiteTrendStatus } from './SiteTrendStatus';
 import type { AlarmSnapshot, HistoryEnvelope, SiteLayout } from './gateway';
 import type { LiveMilldem } from '../engine/live-milldem';
 import type { LiveBedblend } from '../engine/live-bedblend';
@@ -30,13 +31,11 @@ function SiteTrends({s}:{s:ViewState}) {
  const tags=s.plant.tags.filter(t=>t.asset_id===s.selected&&observed.has(t.tag_id));
  const tag=tags.find(t=>t.tag_id===search.get('tag'))??tags[0];
  const current=tag?s.live?.find(r=>r.tag_id===tag.tag_id&&r.asset_id===s.selected):undefined;
- const value=current?liveValue(current,s.now,s.plant):null;
  const start=s.history[0]?.receivedAt??s.now;
  if(!tag)return <PlotCard title={{en:'Site observations',es:'Observaciones de planta'}} lane="live" provenance="real" dataKey={key}><p>{lang==='es'?'Este equipo no tiene observaciones de la fuente configurada.':'This equipment has no observations from the configured source.'}</p></PlotCard>;
- const time=current?(current.freshness_basis==='server'?current.server_time:current.source_time):null;
  return <PlotCard fill title={{en:tag.tag_id,es:tag.tag_id}} lane="live" provenance="real" dataKey={key}><div className="ob-fill">
  <label className="ob-control">{lang==='es'?'Variable observada':'Observed variable'}<select aria-label={lang==='es'?'Variable observada':'Observed variable'} value={tag.tag_id} onChange={e=>{const id=e.target.value;setSearch(previous=>{const next=new URLSearchParams(previous);next.set('tag',id);return next;},{replace:false});}}>{tags.map(t=><option key={t.tag_id} value={t.tag_id}>{t.label[lang]} · {t.tag_id} · {t.unit}</option>)}</select></label>
- <p className="ob-note">{formatValue(value,lang)} {tag.unit} · {value===null?(lang==='es'?'No disponible':'Unavailable'):(lang==='es'?'Calidad válida':'Good quality')} · {time??(lang==='es'?'Sin hora vigente':'No freshness time')}</p>
+ <SiteTrendStatus record={current} plant={s.plant} now={s.now} unit={tag.unit} lang={lang}/>
  <p className="ob-note">{lang==='es'?'Historial de esta conexión; las fuentes ausentes o inválidas dejan huecos.':'History from this connection; missing or invalid source values leave gaps.'}</p>
  {s.history.length<2?<p>{lang==='es'?'Esperando la segunda observación.':'Waiting for the second observation.'}</p>:<UPlotChart key={tag.tag_id} height="fill" title={{en:'Connection history',es:'Historial de conexión'}} x={{values:s.history.map(h=>(h.receivedAt-start)/1000),label:{en:'Elapsed receipt time',es:'Tiempo desde recepción inicial'},unit:'s'}} y={{label:tag.label,unit:tag.unit}} series={[{label:tag.label,values:s.history.map(h=>{const r=h.records.find(r=>r.tag_id===tag.tag_id&&r.unit===tag.unit&&r.asset_id===s.selected);return r?liveValue(r,h.receivedAt,s.plant):null;}),color:'--color-accent'}]}/>}
  {s.loadHistory&&<HistoricalTrend key={tag.tag_id} tag={tag} load={s.loadHistory}/>}</div></PlotCard>;
