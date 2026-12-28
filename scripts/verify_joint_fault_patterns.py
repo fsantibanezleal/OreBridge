@@ -4,10 +4,14 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys
 
 import numpy as np
 
-from pipeline.model.scenarios import FAMILIES
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "data-pipeline"))
+
+from pipeline.model.scenarios import FAMILIES  # noqa: E402
 
 
 def source_matches(path, expected):
