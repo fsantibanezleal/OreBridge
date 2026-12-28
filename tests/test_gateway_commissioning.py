@@ -200,6 +200,47 @@ def test_commissioning_reports_coverage_and_redacts_site_details():
         assert len(report["samples"]) == (0 if mode == "failure" else 2)
 
 
+def test_adversarial_binding_baseline_detects_source_and_mapping_drift():
+    from scripts.commission_readonly_gateway import binding_fingerprint, compare_binding_baseline
+
+    rows = CONFIG.validate()
+    original = binding_fingerprint(CONFIG, rows)
+    assert original == binding_fingerprint(CONFIG, reversed(rows))
+    assert original != binding_fingerprint(replace(CONFIG, endpoint="opc.tcp://localhost:4841"), rows)
+    assert original != binding_fingerprint(replace(CONFIG, max_age_s=5), rows)
+    for field, value in (("node_id", "private-other-node"), ("freshness_basis", "source"),
+                         ("minimum", 1), ("source_unit", "kg/s")):
+        changed = [{**rows[0], field: value}, *rows[1:]]
+        assert original != binding_fingerprint(CONFIG, changed)
+    report = asyncio.run(collect(CONFIG, Reader("good"), 1, 0.2))
+    assert report["binding_manifest_sha256"] == original
+    assert compare_binding_baseline(report, report) == "matching_configuration"
+    assert compare_binding_baseline(report, {**report, "binding_manifest_sha256": "0" * 64}) == "bindings_changed"
+    assert compare_binding_baseline(report, {**report, "plant_graph_sha256": "0" * 64}) == "graph_changed"
+    assert compare_binding_baseline(report, {**report, "binding_manifest_sha256": None}) == "invalid_baseline"
+    assert compare_binding_baseline(report, []) == "invalid_baseline"
+    assert CONFIG.endpoint not in json.dumps(report)
+    assert "private-node" not in json.dumps(report)
+
+
+def test_adversarial_commissioning_cli_refuses_changed_binding_baseline(tmp_path, monkeypatch):
+    from scripts import commission_readonly_gateway as command
+
+    report = asyncio.run(collect(CONFIG, Reader("good"), 1, 0.2))
+    baseline = tmp_path / "baseline.json"
+    baseline.write_text(json.dumps({**report, "binding_manifest_sha256": "0" * 64}), encoding="utf-8")
+    output = tmp_path / "result.json"
+    monkeypatch.setattr(command.GatewayConfig, "from_env", lambda: CONFIG)
+    monkeypatch.setattr(command, "OPCReader", lambda config: Reader("good"))
+    monkeypatch.setattr(command.sys, "argv", ["commission", "--output", str(output),
+                                              "--samples", "1", "--binding-baseline", str(baseline)])
+    assert command.main() == 1
+    result = json.loads(output.read_text(encoding="utf-8"))
+    assert result["state"] == "passed"
+    assert result["requested_checks_state"] == "incomplete"
+    assert result["binding_baseline_state"] == "bindings_changed"
+
+
 def test_adversarial_requested_site_checks_cannot_pass_without_configuration():
     reader = Reader('good')
     report = asyncio.run(collect(CONFIG, reader, 1, 0.2, site_checks=('layout', 'alarms')))

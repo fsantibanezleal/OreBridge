@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.158] - 2026-12-28
+
+- Compare redacted commissioning source and mapping fingerprints against a previous local report.
+
 ## [0.02.157] - 2026-12-28
 
 - Open the water site plan in plant context with selectable, obstacle-aware transfer routes.

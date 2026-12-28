@@ -18,6 +18,39 @@ from app.services.commissioning_site import check_alarms, check_layout  # noqa: 
 from pipeline.model.observations import validate_observation  # noqa: E402
 
 
+def binding_fingerprint(config, bindings) -> str:
+    """Identify the configured source and mapping without emitting their contents."""
+    fields = ("tag_id", "asset_id", "unit", "node_id", "source_unit",
+              "minimum", "maximum", "freshness_basis")
+    manifest = {
+        "schema": "orebridge.binding-manifest/v1",
+        "endpoint": config.endpoint,
+        "max_age_s": config.max_age_s,
+        "bindings": [
+            {**{key: row.get(key) for key in fields},
+             "source_unit": row.get("source_unit", row["unit"])}
+            for row in sorted(bindings, key=lambda row: row["tag_id"])
+        ],
+    }
+    encoded = json.dumps(manifest, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def compare_binding_baseline(report, baseline) -> str:
+    """Compare configuration identity only. Samples and model results may change."""
+    if not isinstance(baseline, dict) or baseline.get("schema") != report["schema"]:
+        return "invalid_baseline"
+    for field in ("plant_graph_sha256", "binding_manifest_sha256"):
+        value = baseline.get(field)
+        if not isinstance(value, str) or len(value) != 64 or any(c not in "0123456789abcdef" for c in value):
+            return "invalid_baseline"
+    if baseline["plant_graph_sha256"] != report["plant_graph_sha256"]:
+        return "graph_changed"
+    if baseline["binding_manifest_sha256"] != report["binding_manifest_sha256"]:
+        return "bindings_changed"
+    return "matching_configuration"
+
+
 async def collect(config: GatewayConfig, reader, samples: int, interval: float, models=(), site_checks=()) -> dict:
     """Read configured nodes only. Omit values, credentials and source addresses."""
     if not 1 <= samples <= 30 or not 0.2 <= interval <= 10:
@@ -30,6 +63,7 @@ async def collect(config: GatewayConfig, reader, samples: int, interval: float, 
     graph_hash = hashlib.sha256((ROOT / "data/derived/plant.json").read_bytes()).hexdigest()
     report = {"schema": "orebridge.gateway-commissioning/v1", "started_at": datetime.now(UTC).isoformat(),
               "plant_graph_sha256": graph_hash, "expected_tags": sorted(expected),
+              "binding_manifest_sha256": binding_fingerprint(config, bindings.values()),
               "engine_input_coverage": engine_input_coverage(config, bindings.values()),
               "coverage_scope": "declared mappings and local configuration only; not engine execution or site acceptance",
               "model_checks": {}, "site_checks": {}, "samples": [], "state": "passed"}
@@ -92,6 +126,8 @@ def main() -> int:
                         help='Execute this read-only model check; repeat to select more. MillDEM runs a bounded simulation.')
     parser.add_argument('--check-layout', action='store_true', help='Validate the operator-supplied geometry overlay.')
     parser.add_argument('--check-alarms', action='store_true', help='Wait for a bounded retained-alarm refresh.')
+    parser.add_argument('--binding-baseline', type=Path,
+                        help='Compare graph and source-binding identity with a previous local commissioning report.')
     args = parser.parse_args()
     if len(set(args.model)) != len(args.model):
         parser.error('each model may be requested only once')
@@ -100,6 +136,18 @@ def main() -> int:
     output = args.output.resolve()
     if output.is_relative_to(ROOT) or output.exists() or not output.parent.is_dir():
         parser.error("output must be a new file in an existing directory outside the repository")
+    baseline = None
+    if args.binding_baseline:
+        try:
+            with args.binding_baseline.open("rb") as source:
+                raw = source.read(32 * 1024 * 1024 + 1)
+            if len(raw) > 32 * 1024 * 1024:
+                raise ValueError("baseline_too_large")
+            baseline = json.loads(raw)
+        except (OSError, ValueError, UnicodeError):
+            parser.error("binding baseline must be a readable JSON report within 32 MiB")
+        if not isinstance(baseline, dict):
+            parser.error("binding baseline must be a JSON report object")
     try:
         config = GatewayConfig.from_env()
         config.validate()
@@ -109,6 +157,10 @@ def main() -> int:
         return 2
     site_checks = [name for name, requested in (('layout', args.check_layout), ('alarms', args.check_alarms)) if requested]
     report = asyncio.run(collect(config, reader, args.samples, args.interval, args.model, site_checks))
+    if baseline is not None:
+        report["binding_baseline_state"] = compare_binding_baseline(report, baseline)
+        if report["binding_baseline_state"] != "matching_configuration":
+            report["requested_checks_state"] = "incomplete"
     with output.open("x", encoding="utf-8") as f:
         json.dump(report, f, indent=2, allow_nan=False)
         f.write("\n")
