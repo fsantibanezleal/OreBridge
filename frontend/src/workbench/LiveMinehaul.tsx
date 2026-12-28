@@ -56,4 +56,3 @@ export function LiveMinehaul({load}: {load: NonNullable<ViewState['loadMinehaul'
     </div>}
   </section>;
 }
-

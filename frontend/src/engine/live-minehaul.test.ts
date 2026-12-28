@@ -27,4 +27,3 @@ describe('live MineHaul snapshot', () => {
       {...r,engine:{...r.engine,version:'other'}}]) expect(() => validateLiveMinehaul(bad,plant)).toThrow();
   });
 });
-

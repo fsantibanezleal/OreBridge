@@ -49,4 +49,3 @@ if __name__ == "__main__":
     if len(raw) > MAX_CONFIG:
         raise SystemExit(1)
     print(json.dumps(simulate(json.loads(raw)), allow_nan=False, separators=(",", ":")))
-

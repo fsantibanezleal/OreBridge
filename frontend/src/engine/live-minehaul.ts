@@ -65,4 +65,3 @@ export async function readLiveMinehaul(url: string, token: string, plant: Plant,
     signal.removeEventListener('abort',abort);
   }
 }
-

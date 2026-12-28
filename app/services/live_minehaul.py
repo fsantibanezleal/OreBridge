@@ -100,4 +100,3 @@ async def execute(records, config):
             "inputs": inputs, "observations": chosen, "input_sha256": digest(inputs),
             "engine": result["engine"], "metrics": {**result["metrics"], "observed_equivalent_tph": 3600 * payload / cycle},
             "interpretation": "uncalibrated_single_truck_scenario"}
-

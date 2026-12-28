@@ -84,4 +84,3 @@ def test_payload_must_match_catalog_class(monkeypatch):
     monkeypatch.setattr(model, "run_model", worker)
     with pytest.raises(ValueError, match="payload_class_mismatch"):
         asyncio.run(model.execute(records(datetime.now(UTC).isoformat()), scenario()))
-
