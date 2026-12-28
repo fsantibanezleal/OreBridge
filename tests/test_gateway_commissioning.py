@@ -10,11 +10,33 @@ from app.gateway import GatewayConfig, OPCReader
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from commission_readonly_gateway import collect  # noqa: E402
+from app.services import commissioning  # noqa: E402
 
 
 CONFIG = GatewayConfig(endpoint="opc.tcp://127.0.0.1:4840", token="private-test-token-123456789",
     allow_local_test=True, bindings=({"tag_id": "ROM.feed", "asset_id": "ROM", "unit": "t/h",
     "node_id": "ns=2;s=private-node", "freshness_basis": "server"},))
+
+
+def test_adversarial_engine_coverage_distinguishes_partial_mixed_and_unconfigured(monkeypatch):
+    bindings = [{'tag_id': tag, 'freshness_basis': basis} for tag, basis in (
+        ('FL1.feed', 'source'), ('FL1.concentrate', 'server'), ('FL1.tailings', 'source'),
+        ('SAG.speed', 'server'), ('SAG.fill', 'server'),
+        ('ROM.stack_grade', 'server'), ('ROM.reclaim_grade', 'source'))]
+    config = replace(CONFIG, milldem_config_path='private-geometry', bedblend_config_path='private-assays')
+    monkeypatch.setattr(commissioning.live_milldem, 'load_geometry', lambda _: {})
+    def invalid(_):
+        raise ValueError('private-assays')
+    monkeypatch.setattr(commissioning.live_bedblend, 'load_config', invalid)
+    result = commissioning.engine_input_coverage(config, bindings)
+    assert result['flotation_rougher']['mixed_basis']
+    assert not result['flotation_rougher']['declared_inputs_complete']
+    assert len(result['flotation_cleaner']['missing_tags']) == 3
+    assert result['milldem_sag']['declared_inputs_complete']
+    assert result['bedblend_rom']['incompatible_basis_tags'] == ['ROM.stack_grade']
+    assert result['bedblend_rom']['configuration'] == 'invalid'
+    assert 'private-' not in json.dumps(result)
+    assert commissioning.engine_input_coverage(CONFIG, [])['milldem_sag']['configuration'] == 'not_configured'
 
 
 class Reader:

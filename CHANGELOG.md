@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.131] - 2026-12-27
+
+- Report declared per-model input coverage and configuration status during site commissioning.
+
 ## [0.02.130] - 2026-12-27
 
 - Include the pinned BedBlend runtime in the site gateway installation requirements.

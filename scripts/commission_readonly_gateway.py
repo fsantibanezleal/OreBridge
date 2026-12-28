@@ -12,6 +12,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from app.gateway import GatewayConfig, OPCReader  # noqa: E402
+from app.services.commissioning import engine_input_coverage  # noqa: E402
 from pipeline.model.observations import validate_observation  # noqa: E402
 
 
@@ -24,7 +25,10 @@ async def collect(config: GatewayConfig, reader, samples: int, interval: float) 
     previous = {}
     graph_hash = hashlib.sha256((ROOT / "data/derived/plant.json").read_bytes()).hexdigest()
     report = {"schema": "orebridge.gateway-commissioning/v1", "started_at": datetime.now(UTC).isoformat(),
-              "plant_graph_sha256": graph_hash, "expected_tags": sorted(expected), "samples": [], "state": "passed"}
+              "plant_graph_sha256": graph_hash, "expected_tags": sorted(expected),
+              "engine_input_coverage": engine_input_coverage(config, bindings.values()),
+              "coverage_scope": "declared mappings and local configuration only; not engine execution or site acceptance",
+              "samples": [], "state": "passed"}
     try:
         for index in range(samples):
             try:
