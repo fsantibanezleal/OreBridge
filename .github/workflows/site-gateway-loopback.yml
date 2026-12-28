@@ -1,0 +1,35 @@
+name: Site gateway loopback
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - app/gateway.py
+      - app/main.py
+      - app/site_engine_bindings.py
+      - tests/test_site_engine_bindings.py
+      - .github/workflows/site-gateway-loopback.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-gateway-loopback-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  loopback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install targeted gateway test dependencies
+        run: pip install -r requirements-dev.txt numpy==2.2.6 scipy==1.18.1
+      - name: Exercise real read-only OPC UA selection
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+        run: python -m pytest tests/test_site_engine_bindings.py::test_adversarial_site_binding_real_opc_ua_reconciliation -q -p no:cacheprovider
