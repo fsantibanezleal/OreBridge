@@ -19,7 +19,7 @@ import { connectionHealth, recordConnectionSample, type ConnectionSample } from 
 import { readLiveMinehaul } from '../engine/live-minehaul';
 import { readLiveMilldem } from '../engine/live-milldem';
 import { readLiveBedblend } from '../engine/live-bedblend';
-import { readSiteBindings, readSiteEngine, isActiveSiteRequest, type SiteBinding, type SiteExecution } from '../engine/site-engine-bindings';
+import { readSiteBindings, readSiteEngine, siteSnapshotSequence, isActiveSiteRequest, type SiteBinding, type SiteExecution } from '../engine/site-engine-bindings';
 import './plant.css';
 import './visualization.css';
 
@@ -167,7 +167,8 @@ export function Workbench() {
  const runSiteEngine=async(binding:SiteBinding,signal:AbortSignal):Promise<SiteExecution>=>{
    if(!connected||graph.state!=='ready'||!siteBindings.includes(binding))throw new Error('Site binding unavailable');
    const session=siteSession.current;
-   const result=await readSiteEngine(url,token,graph.data,binding,signal);
+   const sequence=siteSnapshotSequence(binding,live,graph.data,Date.now());
+   const result=await readSiteEngine(url,token,graph.data,binding,signal,sequence);
    if(!isActiveSiteRequest(session,siteSession.current,signal))throw new Error('Site session ended');
    setSiteResults(previous=>new Map(previous).set(binding.asset_id,result));
    return result;

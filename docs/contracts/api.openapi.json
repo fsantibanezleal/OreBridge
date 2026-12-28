@@ -629,6 +629,17 @@
               "minLength": 1,
               "maxLength": 64
             }
+          },
+          {
+            "name": "sequence",
+            "in": "query",
+            "required": false,
+            "description": "Observation batch sequence previously returned by this gateway. Instantaneous models reuse the retained batch; an unavailable batch returns 409. BedBlend requires a historian window and rejects this parameter.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
           }
         ]
       }

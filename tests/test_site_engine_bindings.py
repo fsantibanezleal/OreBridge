@@ -127,8 +127,10 @@ def test_site_gateway_executes_real_reconciliation_and_refuses_bad_configuration
 
     class Reader:
         rows = None
+        calls = 0
 
         async def read(self):
+            self.calls += 1
             return self.rows if self.rows is not None else records(graph)
 
     reader = Reader()
@@ -137,6 +139,19 @@ def test_site_gateway_executes_real_reconciliation_and_refuses_bad_configuration
     assert client.get("/api/site-engine-bindings").status_code == 401
     assert client.get("/api/site-engine-bindings", headers=headers).json()["bindings"] == bindings
     assert client.get("/api/models/site/unknown", headers=headers).status_code == 404
+    observed = client.get("/api/observations", headers=headers).json()["records"]
+    sequence = observed[0]["sequence"]
+    calls = reader.calls
+    reader.rows = []
+    for model in ("flotation_rougher", "flotation_cleaner"):
+        response = client.get(f"/api/models/site/{model}?sequence={sequence}", headers=headers)
+        assert response.status_code == 200, response.text
+        assert all(r in observed for r in response.json()["evidence"])
+    assert reader.calls == calls
+    assert client.get("/api/models/site/flotation_rougher?sequence=999", headers=headers).status_code == 409
+    assert client.get("/api/models/site/flotation_rougher?sequence=-1", headers=headers).status_code == 422
+    assert client.get(f"/api/models/site/bedblend?sequence={sequence}", headers=headers).status_code == 422
+    reader.rows = None
     for model in ("flotation_rougher", "flotation_cleaner"):
         response = client.get("/api/models/site/"+model, headers=headers)
         assert response.status_code == 200, response.text
