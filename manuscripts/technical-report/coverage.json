@@ -23,6 +23,7 @@
     "BS-1": "sec:claim-bs1"
   },
   "contracts": {
+    "live-minehaul": "sec:contract-live-minehaul",
     "cctf-research-result": "sec:contract-cctf-research-result",
     "joint-runtime-model": "sec:contract-joint-runtime-model",
     "joint-runtime-replay": "sec:contract-joint-runtime-replay",
