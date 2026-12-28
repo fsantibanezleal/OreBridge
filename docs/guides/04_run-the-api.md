@@ -77,6 +77,22 @@ observation samples, so a passing sample report can still have incomplete model
 coverage. Review each model's coverage and run its own admission checks before
 using its results.
 
+To verify actual execution on the configured read-only source, select each
+required model explicitly. For example
+
+```text
+python scripts/commission_readonly_gateway.py --output <new-local-report> --model flotation_rougher --model flotation_cleaner --model bedblend_rom
+```
+
+Add `--model milldem_sag` only when the bounded MillDEM simulation is intended.
+Each requested check records its state and, on success, the executed engine
+identity, version and source digest. The command exits nonzero when any
+requested check fails. BedBlend requires comparable source-timestamp histories
+and confirmed equal-mass parcels. MillDEM requires valid site geometry and
+aligned SAG observations. Results remain local and exclude measured values,
+credentials and source addresses. A successful check establishes execution for
+that input window only, without establishing calibration or field acceptance.
+
 After configuring the authorized gateway environment, run
 `python scripts/commission_readonly_gateway.py --output <new-file-in-device-data-root> --samples 3 --interval 1`.
 The command reads only the configured nodes, records the graph hash, tag coverage,

@@ -4,6 +4,7 @@ The site-local gateway accepts no browser-supplied node IDs. A configured allow-
 
 | ID | statement | gate |
 |---|---|---|
+| GW-122 | WHEN explicitly requested, commissioning SHALL execute the selected read-only model checks, record validated engine provenance or a bounded refusal, and return failure if any requested check fails. MillDEM simulation requires explicit selection. | `tests/test_gateway_commissioning.py::test_adversarial_model_checks_refuse_invalid_provenance_and_redact_errors` |
 | GW-121 | WHEN commissioning the gateway, the report SHALL distinguish declared input coverage for each executable model from sampled observation validity, including missing tags, incompatible freshness policies and optional configuration validity, without exposing local paths. | `tests/test_gateway_commissioning.py::test_adversarial_engine_coverage_distinguishes_partial_mixed_and_unconfigured` |
 | GW-101 | WHEN observations are requested the gateway SHALL require a configured bearer token and read only configured source nodes. | `tests/test_gateway.py` |
 | GW-102 | WHEN remote OPC transport lacks signing and encryption the gateway SHALL refuse configuration. | `tests/test_gateway.py` |

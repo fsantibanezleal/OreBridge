@@ -13,10 +13,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from app.gateway import GatewayConfig, OPCReader  # noqa: E402
 from app.services.commissioning import engine_input_coverage  # noqa: E402
+from app.services.commissioning_models import MODEL_IDS, check_models  # noqa: E402
 from pipeline.model.observations import validate_observation  # noqa: E402
 
 
-async def collect(config: GatewayConfig, reader, samples: int, interval: float) -> dict:
+async def collect(config: GatewayConfig, reader, samples: int, interval: float, models=()) -> dict:
     """Read configured nodes only. Omit values, credentials and source addresses."""
     if not 1 <= samples <= 30 or not 0.2 <= interval <= 10:
         raise ValueError("invalid_collection_bounds")
@@ -28,7 +29,7 @@ async def collect(config: GatewayConfig, reader, samples: int, interval: float) 
               "plant_graph_sha256": graph_hash, "expected_tags": sorted(expected),
               "engine_input_coverage": engine_input_coverage(config, bindings.values()),
               "coverage_scope": "declared mappings and local configuration only; not engine execution or site acceptance",
-              "samples": [], "state": "passed"}
+              "model_checks": {}, "samples": [], "state": "passed"}
     try:
         for index in range(samples):
             try:
@@ -62,6 +63,8 @@ async def collect(config: GatewayConfig, reader, samples: int, interval: float) 
                                       "timings_ms": timings, "tags": rows})
             if index + 1 < samples:
                 await asyncio.sleep(interval)
+        if models:
+            report['model_checks'] = await check_models(config, reader, models)
     finally:
         await reader.close()
     return report
@@ -72,7 +75,11 @@ def main() -> int:
     parser.add_argument("--output", required=True, type=Path, help="New report file in the local data root")
     parser.add_argument("--samples", type=int, default=3, choices=range(1, 31), metavar="1..30")
     parser.add_argument("--interval", type=float, default=1.0, help="Seconds between reads, 0.2 to 10")
+    parser.add_argument('--model', action='append', choices=MODEL_IDS, default=[],
+                        help='Execute this read-only model check; repeat to select more. MillDEM runs a bounded simulation.')
     args = parser.parse_args()
+    if len(set(args.model)) != len(args.model):
+        parser.error('each model may be requested only once')
     if not 0.2 <= args.interval <= 10:
         parser.error("interval must be between 0.2 and 10 seconds")
     output = args.output.resolve()
@@ -85,12 +92,13 @@ def main() -> int:
     except (ValueError, OSError, KeyError, TypeError):
         print("Gateway configuration invalid or unavailable. Check the local configuration.", file=sys.stderr)
         return 2
-    report = asyncio.run(collect(config, reader, args.samples, args.interval))
+    report = asyncio.run(collect(config, reader, args.samples, args.interval, args.model))
     with output.open("x", encoding="utf-8") as f:
         json.dump(report, f, indent=2, allow_nan=False)
         f.write("\n")
     print(f"Commissioning evidence: {report['state']}; {len(report['samples'])} samples")
-    return 0 if report["state"] == "passed" else 1
+    return 0 if report["state"] == "passed" and all(
+        item['state'] == 'passed' for item in report['model_checks'].values()) else 1
 
 
 if __name__ == "__main__":
