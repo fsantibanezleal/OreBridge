@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.152] - 2026-12-28
+
+- Verify live engine source fingerprints against the published wheel pins.
+
 ## [0.02.151] - 2026-12-28
 
 - Identify retained MineHaul and MillDEM results when current observations change or become unavailable.

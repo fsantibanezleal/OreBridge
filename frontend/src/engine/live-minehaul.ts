@@ -1,3 +1,4 @@
+import pins from '../../../data/sources/live-engine-pins.json';
 import type { paths } from '../lib/contract.gen';
 import type { Plant } from '../lib/contract.types';
 import { liveValue } from '../workbench/model';
@@ -13,7 +14,7 @@ export function validateLiveMinehaul(value: unknown, plant: Plant): LiveMinehaul
     || r.graph_revision !== plant.revision || r.interpretation !== 'uncalibrated_single_truck_scenario'
     || !Number.isFinite(start) || !Number.isFinite(end) || end < start || end-start > 35000
     || end > Date.now()+2000 || Date.now()-end > 15000 || !hash(r.input_sha256)
-    || r.engine?.id !== 'minehaulsim' || r.engine.version !== '0.12.1' || !hash(r.engine.source_sha256)
+    || r.engine?.id !== 'minehaulsim' || r.engine.version !== '0.12.1' || r.engine.source_sha256 !== pins.minehaulsim.tree_sha256
     || r.engine.seed !== 7 || r.engine.duration_s !== 3600 || !r.inputs || !r.metrics
     || !hash(r.inputs.spec_sha256) || !Array.isArray(r.observations) || r.observations.length !== 2) {
     throw new Error('Model contract mismatch');

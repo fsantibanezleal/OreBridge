@@ -15,3 +15,21 @@ CrushDEM 0.12.0 executes a two-sphere contact check and reads the laboratory jaw
 Set the external data/cache root, run the pipeline's source-ingestion stage, and inspect the resulting engine evidence manifest. Offline reproduction works with a complete hash-verified cache. A missing cache fails with the missing engine name; it never substitutes random numbers or the previous run. Package version mismatch also fails before acceptance.
 
 Sources: [MineHaul](https://pypi.org/project/minehaulsim/0.12.1/), [BedBlend](https://pypi.org/project/bedblend/0.7.3/), [MillDEM](https://pypi.org/project/milldem/0.3.1/), [OreBlocks](https://pypi.org/project/oreblocks/0.6.6/) and the exact GitHub source links in the lock.
+
+
+## Live source fingerprint verification
+
+The live MineHaul, MillDEM and BedBlend adapters use
+[data/sources/live-engine-pins.json](../../data/sources/live-engine-pins.json).
+The wheel SHA-256 values were checked against the versioned PyPI JSON metadata
+and the downloaded wheel bytes. The Python tree digest was independently
+computed from each wheel and matched against the installed package. Sort package
+relative paths by path components, then hash each UTF-8 path, a zero byte, the
+file bytes and a zero byte. BedBlend additionally reports the SHA-256 of
+`blending.py` as its response fingerprint.
+
+The gateway checks the installed version and Python source tree before execution.
+The browser rejects a different reported fingerprint. These checks detect source
+mismatch. They do not authenticate a compromised gateway or verify every
+installed dependency, binary or data file. Use the documented trusted site
+environment and certificate policy.
