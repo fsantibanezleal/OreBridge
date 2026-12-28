@@ -13,6 +13,7 @@ import { AREA_GUIDE } from './area-content';
 import { LiveBalances } from './LiveBalances';
 import { AlarmPanel } from './AlarmPanel';
 import { routeGlobalOverview } from './global-overview-routing';
+import { MetricSitePlan } from './MetricSitePlan';
 
 const W = 1480;
 const H = 760;
@@ -389,6 +390,10 @@ export function PlantOverviewView({ s, onPreviewArea }: { s: ViewState; onPrevie
 }
 
 export function SitePlanView({ s }: { s: ViewState }) {
+  return s.siteLayout ? <MetricSitePlan s={s}/> : <ReferenceSitePlanView s={s}/>;
+}
+
+function ReferenceSitePlanView({ s }: { s: ViewState }) {
   const lang = useShellLang();
   const [showRoutes, setShowRoutes] = useState(false);
   const [previewArea, setPreviewArea] = useState<AreaId | null>(null);

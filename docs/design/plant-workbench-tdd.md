@@ -1,5 +1,12 @@
 # Test-driven acceptance: OreBridge workbench
 
+## Operator geometry
+
+`metric-site-layout.test.ts` checks coincident footprints, unequal dimensions,
+extreme extents and empty scopes. `frontend/acceptance/check_metric_site_plan.mjs`
+checks global and area projection, zoom, asset selection and reference stream
+inspection using an adversarial operator-layout fixture.
+
 ## Gateway connection lifecycle
 
 `site-layout.test.ts` delivers a layout after its request has been cancelled.

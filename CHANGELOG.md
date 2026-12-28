@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.135] - 2026-12-28
+
+- Preserve operator metric coordinates and dimensions in the 2D site plan, with separate labels and zoomable inspection.
+
 ## [0.02.134] - 2026-12-28
 
 - Bind gateway layout requests to cancellable connection attempts and lock connection settings while connecting.
