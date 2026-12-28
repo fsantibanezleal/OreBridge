@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.138] - 2026-12-28
+
+- Honor the configured Chromium executable in capacity screens and retain the host-load refusal evidence.
+
 ## [0.02.137] - 2026-12-28
 
 - Show area process connections by default and keep route badges clear of equipment and other routes.
