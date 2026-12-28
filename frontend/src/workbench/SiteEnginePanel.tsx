@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useShellLang } from '@fasl-work/caos-app-shell';
 import type { LiveHuber, LiveReconciliation } from '../lib/contract.types';
-import { readSiteEngine, type SiteBinding } from '../engine/site-engine-bindings';
+import { type SiteExecution, type SiteBinding } from '../engine/site-engine-bindings';
 import type { LiveMilldem } from '../engine/live-milldem';
 import type { LiveMinehaul } from '../engine/live-minehaul';
 import type { LiveBedblend } from '../engine/live-bedblend';
@@ -11,17 +11,20 @@ import { LiveBedblend as Bedblend } from './LiveBedblend';
 import { formatValue } from './model';
 import type { ViewState } from './views';
 
-export function SiteEnginePanel({ s, binding, url, token }: { s:ViewState; binding:SiteBinding; url:string; token:string }) {
+export function SiteEnginePanel({ s, binding }: { s:ViewState; binding:SiteBinding }) {
   const lang = useShellLang();
   const t = (en:string, es:string) => lang === 'es' ? es : en;
-  const run = (signal:AbortSignal) => readSiteEngine(url,token,s.plant,binding,signal);
+  const run = (signal:AbortSignal):Promise<SiteExecution> => {
+    if (!s.runSiteEngine) return Promise.reject(new Error("Site gateway disconnected"));
+    return s.runSiteEngine(binding,signal);
+  };
   if (binding.model === 'milldem') return <Milldem s={s} assetLabel={binding.asset_id} load={async signal => (await run(signal)).result as LiveMilldem}/>;
   if (binding.model === 'minehaul') return <Minehaul s={s} assetLabel={binding.asset_id} load={async signal => (await run(signal)).result as LiveMinehaul}/>;
   if (binding.model === 'bedblend') return <Bedblend assetLabel={binding.asset_id} load={async signal => (await run(signal)).result as LiveBedblend}/>;
   return <SiteFlotation key={binding.model+binding.asset_id} binding={binding} run={run} t={t}/>;
 }
 
-function SiteFlotation({ binding, run, t }: { binding:SiteBinding; run:(signal:AbortSignal)=>ReturnType<typeof readSiteEngine>;
+function SiteFlotation({ binding, run, t }: { binding:SiteBinding; run:(signal:AbortSignal)=>Promise<SiteExecution>;
   t:(en:string,es:string)=>string }) {
   const lang = useShellLang();
   const [result,setResult] = useState<{analysis:LiveReconciliation;huber:LiveHuber}|null>(null);

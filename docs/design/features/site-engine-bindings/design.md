@@ -18,3 +18,11 @@ The supported bindings cover rougher and cleaner reconciliation, MillDEM,
 MineHaul and BedBlend. Each engine instance has one explicit site asset and
 requires its existing model configuration and domain checks. A missing binding
 does not authorize execution. Legacy canonical endpoints continue to work.
+
+The engine workspace groups explicit bindings by the active site area. Successful
+results are retained in memory for the connected session and identify their input
+timestamps, model version and source digest. Current snapshot status requires
+exact agreement with fresh observations. BedBlend remains a historical window
+comparison. The spatial engine layer marks mapped site equipment with matching
+evidence-state colours and an accessible equipment selector. Disconnect clears
+all mappings and results. Operator IDs never implicitly select reference engines.
