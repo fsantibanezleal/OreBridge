@@ -232,3 +232,7 @@ Historian responses must also match the selected live tag’s freshness basis. A
 ## Crusher power reference comparison
 
 The optional CR1.power read-only tag uses kW. The comparison requires explicit confirmation of equivalent power definitions and boundaries, a fresh good-quality observation, and the exact pinned ChancaDEM G01 source. It reports the measured-minus-reference difference without interpreting it as a prediction. Tests reject duplicate, stale, mismatched, altered and missing evidence. The synthetic 16-channel replay remains unchanged.
+
+## Reference site-plan connection acceptance
+
+The badge test supplies obstructed routes and verifies clearance or abstention. Browser acceptance checks every area in English and Spanish, verifies graph-derived routes and selectable endpoints, toggles connections, and explicitly opens water plant context.

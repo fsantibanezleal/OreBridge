@@ -1,12 +1,11 @@
 import { createHash } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { chromium } from 'playwright';
+import { launchAcceptanceBrowser } from '../acceptance/browser.mjs';
 
 const [baseArg = 'https://orebridge.fasl-work.com', expectedSha, outputArg] = process.argv.slice(2);
 const base = baseArg.replace(/\/+$/, '');
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const viewport = { width: 1440, height: 900 };
 const areas = [
   { area: 'mine-extraction', asset: 'PIT' },
@@ -35,13 +34,10 @@ const build = await buildResponse.json();
 if (expectedSha && build.sha !== expectedSha) {
   throw new Error(`Expected build ${expectedSha}, received ${build.sha}`);
 }
-const outputDir = path.resolve(outputArg ?? path.join(
-  repoRoot,
-  `docs/research/results/current-production-ui-acceptance-2026-12-15/build-${build.version}`,
-));
+const outputDir = path.resolve(outputArg ?? path.join(tmpdir(), `orebridge-visual-${build.version}`));
 
 await mkdir(outputDir, { recursive: true });
-const browser = await chromium.launch({ headless: true });
+const browser = await launchAcceptanceBrowser();
 const browserVersion = browser.version();
 const page = await browser.newPage({ viewport, deviceScaleFactor: 1, colorScheme: 'light', reducedMotion: 'no-preference' });
 const pageErrors = [];

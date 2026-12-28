@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { fitAreaSitePlan, labelRect, placeDiagramLabel, routeOrthogonalPath, type DiagramPoint, type DiagramRect } from './diagram-layout';
+import { fitAreaSitePlan, labelRect, placeDiagramLabel, placeRouteBadge, routeOrthogonalPath, type DiagramPoint, type DiagramRect } from './diagram-layout';
+
+describe('route badge placement', () => {
+  it('adversarial: refuses badges over equipment, other routes and existing labels', () => {
+    const path = [{ x: 100, y: 200 }, { x: 500, y: 200 }];
+    const equipment = [{ x: 260, y: 175, width: 80, height: 50 }];
+    const crossing = [[{ x: 200, y: 150 }, { x: 200, y: 250 }]];
+    const badge = placeRouteBadge(path, { x: 300, y: 200 }, equipment, crossing);
+    expect(badge).not.toBeNull();
+    const rect = labelRect(badge!, { width: 56, height: 24 });
+    expect(rect.x + rect.width < 260 || rect.x > 340).toBe(true);
+    expect(rect.x + rect.width < 200 || rect.x > 200).toBe(true);
+    expect(placeRouteBadge(path, { x: 300, y: 200 }, [{ x: 0, y: 100, width: 600, height: 200 }], [])).toBeNull();
+  });
+});
 
 describe('area site-plan framing', () => {
   it('zooms the area composition to its equipment without cropping labels or changing the global sheet ratio', () => {

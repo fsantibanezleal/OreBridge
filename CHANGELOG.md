@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.02.137] - 2026-12-28
+
+- Show area process connections by default and keep route badges clear of equipment and other routes.
+- Honor the configured browser in production visual capture.
+
 ## [0.02.136] - 2026-12-28
 
 - Isolate bounded OPC UA historian reads from the live observation session.
