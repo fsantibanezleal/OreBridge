@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.132] - 2026-12-27
+
+- Add explicitly requested read-only model execution checks to site commissioning reports.
+
 ## [0.02.131] - 2026-12-27
 
 - Report declared per-model input coverage and configuration status during site commissioning.
