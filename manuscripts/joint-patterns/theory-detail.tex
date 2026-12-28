@@ -1,0 +1,76 @@
+The independent fallback has a useful limiting interpretation. Let the
+prior distribution of a binary vector be the product of Bernoulli laws
+with probabilities $q_j$. Multiplication by $L(v)$ preserves this product
+form because the exponential separates over coordinates. For one channel
+the updated odds are the prior odds multiplied by $e^{b_j}$. Summing the
+unnormalized probability over that channel yields $1-q_j+q_j e^{b_j}$.
+The product of these sums is the independent normalizer. This derivation
+explains why the independent component remains inexpensive even when the
+number of channels makes full enumeration impractical. It also shows
+that the factorization is an assumption about the working evidence model.
+The derivation does not establish that the fitted classifier outputs are
+independent observations of the latent faults.
+
+The empirical component behaves differently because its support couples
+coordinates. Suppose two patterns differ only in channel $j$. Their
+posterior weight ratio is the ratio of their prior weights multiplied by
+$e^{b_j}$ or its reciprocal, according to the direction of the change.
+When several channels differ, the log ratio accumulates their signed
+evidence contributions. Consequently a strong signal in one channel can
+alter the marginal for another channel even without direct evidence there.
+The resulting probability is useful as a predictive feature when the
+training co-occurrence structure transfers. It is not sufficient evidence
+that the second channel was physically faulty.
+
+The temperature parameter bounds the sensitivity of log weight ratios to
+changes in the classifier log odds. For two configurations $v$ and $w$,
+the evidence contribution to their log ratio is
+\begin{equation}
+ \log L(v)-\log L(w)=\sum_j(v_j-w_j)b_j.
+\end{equation}
+If each admitted log odds changes by at most $\epsilon_j$, the absolute
+change in this contribution is at most
+\begin{equation}
+ \beta\sum_j |v_j-w_j|\epsilon_j.
+\end{equation}
+This bound follows from the triangle inequality and applies with the
+prior probabilities held fixed. It grows with the number of disagreeing
+coordinates. Reducing the temperature reduces this bound but also reduces
+the response to genuine evidence. It does not provide a guarantee on
+recall, false alarms or calibration under a change of operating regime.
+
+The normalization step is essential when interpreting the mixture weight.
+The prior mixing coefficient is fixed, but the posterior coefficient
+$\lambda$ changes with the observed evidence. A configuration strongly
+supported by the independent component can increase its share even if that
+component initially receives only a small fraction of the prior mass.
+Conversely, repeated support for a retained configuration can concentrate
+the empirical component. This is a property of Bayes normalization under
+the working model. It does not establish that either component gives a
+calibrated probability for a new process.
+
+The marginal is differentiable in finite evidence. Its derivative with
+respect to one log evidence coordinate equals a posterior covariance:
+\begin{equation}
+ \frac{\partial r_j}{\partial b_l}
+ =\operatorname{E}[Z_j Z_l\mid b]
+ -\operatorname{E}[Z_j\mid b]\operatorname{E}[Z_l\mid b].
+\end{equation}
+To derive this expression, differentiate the normalized sum over patterns.
+Differentiating the numerator multiplies each term by $Z_l$ and
+differentiating the denominator produces the product of the two means.
+The identity holds for the finite binary state space and the product
+fallback together. It makes the transfer mechanism explicit. Positive
+posterior association increases the marginal when evidence for another
+channel grows, while negative association decreases it. The covariance
+is bounded in absolute value by one quarter for binary variables, by
+the covariance inequality and the Bernoulli variance bound.
+
+The covariance identity also identifies a failure mode. A common source
+error can increase the evidence for many channels at once. If the
+likelihood approximation treats these changes as independent, the same
+physical disturbance may contribute repeatedly to the log weights. The
+temperature moderates this multiplication without estimating the actual
+correlation. A model with an explicit shared disturbance variable would
+require separate observations or identifiable assumptions about that
+variable. The present calculation does not estimate such a disturbance.

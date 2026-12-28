@@ -1,0 +1,5 @@
+{
+  "kind": "manuscript",
+  "title_support": ["tab:results", "tab:paired", "fig:family-r"],
+  "claims": {"BS-8": "sec:proposed-method"}
+}
