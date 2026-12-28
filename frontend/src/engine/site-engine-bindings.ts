@@ -110,16 +110,35 @@ export async function readSiteBindings(url:string, token:string, plant:Plant, si
   } finally { clearTimeout(timer); signal.removeEventListener('abort',abort); }
 }
 
-export async function readSiteEngine(url:string, token:string, plant:Plant, binding:SiteBinding, signal:AbortSignal) {
+/** Select the exact admitted batch shown in the workbench, without guessing from a new read. */
+export function siteSnapshotSequence(binding:SiteBinding, live:Observation[]|null, plant:Plant, now:number):number|null {
+  if (binding.model === 'bedblend') return null;
+  const rows = Object.values(binding.tags).map(id => live?.filter(r => r.tag_id === id) ?? []);
+  if (rows.some(matches => matches.length !== 1 || matches[0].asset_id !== binding.asset_id
+      || liveValue(matches[0],now,plant) === null)) throw new Error('Site snapshot unavailable');
+  const sequences = new Set(rows.map(matches => matches[0].sequence));
+  const sequence = rows[0]?.[0]?.sequence;
+  if (sequences.size !== 1 || !Number.isSafeInteger(sequence) || sequence < 0) throw new Error('Site snapshot unavailable');
+  return sequence;
+}
+
+export async function readSiteEngine(url:string, token:string, plant:Plant, binding:SiteBinding, signal:AbortSignal, sequence:number|null) {
   checkEndpoint(url);
+  if (binding.model !== 'bedblend' && (sequence === null || !Number.isSafeInteger(sequence) || sequence < 0))
+    throw new Error('Site snapshot unavailable');
   const controller = new AbortController(), abort = () => controller.abort(signal.reason);
   if (signal.aborted) abort(); else signal.addEventListener('abort',abort,{once:true});
   const timer = setTimeout(() => controller.abort(),125000);
   try {
-    const response = await fetch(url.replace(/\/$/,'')+'/api/models/site/'+binding.model+'?asset_id='+encodeURIComponent(binding.asset_id),
+    const query = new URLSearchParams({asset_id:binding.asset_id});
+    if (sequence !== null) query.set('sequence',String(sequence));
+    const response = await fetch(url.replace(/\/$/,'')+'/api/models/site/'+binding.model+'?'+query,
       {headers:{Authorization:'Bearer '+token},cache:'no-store',signal:controller.signal});
     if (!response.ok) throw new Error('Site model HTTP '+response.status);
-    return validateSiteResult(await response.json() as SiteResult,binding,plant);
+    const result = validateSiteResult(await response.json() as SiteResult,binding,plant);
+    if (sequence !== null && result.evidence.some(row => !object(row) || row.sequence !== sequence))
+      throw new Error('Site snapshot mismatch');
+    return result;
   } finally { clearTimeout(timer); signal.removeEventListener('abort',abort); }
 }
 

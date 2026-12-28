@@ -797,6 +797,8 @@ export interface paths {
                 query?: {
                     /** @description Site asset identity. Required when a model has multiple bindings. */
                     asset_id?: string;
+                    /** @description Observation batch sequence previously returned by this gateway. Instantaneous models reuse the retained batch; an unavailable batch returns 409. BedBlend requires a historian window and rejects this parameter. */
+                    sequence?: number;
                 };
                 header?: never;
                 path: {

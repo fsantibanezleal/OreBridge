@@ -33,3 +33,12 @@ The execution route accepts an explicit asset_id query parameter. A model-only
 request is refused when ambiguous. Equipment-specific settings are resolved
 from the private asset configuration map. Legacy settings apply only when the
 model has exactly one binding. Resource locks remain shared per model.
+
+The workbench selects the common sequence of the admitted observations shown for
+the asset. The gateway retains at most 16 observation batches for no longer than
+the configured freshness window. A sequence-bound request never reads a newer
+batch or accepts client-supplied values. Missing batches return 409, and the
+engine still validates each record at execution time. Unbound API calls retain
+the existing allow-listed read behavior. BedBlend uses its separate historian
+window and rejects a sequence. Polling can advance while a model runs, so the
+result is labeled earlier when the displayed batch has changed.

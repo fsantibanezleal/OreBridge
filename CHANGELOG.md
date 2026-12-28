@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.166] - 2026-12-28
+
+- Bind on-demand site engine runs to the displayed observation batch and reject expired or unknown batches.
+
 ## [0.02.165] - 2026-12-28
 
 - Correct document bindings for live engine contracts.

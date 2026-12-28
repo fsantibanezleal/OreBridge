@@ -16,32 +16,42 @@ const browser = await launchAcceptanceBrowser();
 const page = await browser.newPage({viewport:{width:1280,height:800}});
 page.setDefaultTimeout(20000);
 const reply = (route,body,status=200) => route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)});
-function snapshot(asset='MILL_A') {
+function snapshot(asset='MILL_A', sequence=1) {
   const now = new Date().toISOString();
   const response = structuredClone(example);
   response.result.evaluated_at = response.result.completed_at = now;
   for (const row of [...response.evidence,...response.result.observations]) {
     row.source_time = row.server_time = row.receipt_time = now;
+    row.sequence = sequence;
   }
   return asset==='MILL_B'?JSON.parse(JSON.stringify(response).replaceAll('MILL_A','MILL_B')):response;
 }
 try {
+  let sequence=0;
+  const batches=new Map();
   await page.route('**/qa-bindings/api/site-graph', route => reply(route,site));
   await page.route('**/qa-bindings/api/site-layout', route => reply(route,{detail:'site_layout_not_configured'},404));
   await page.route('**/qa-bindings/api/site-engine-bindings', route => reply(route,{
     schema:'orebridge.site-engine-bindings/v2',graph_revision:site.revision,bindings:[example.binding,secondBinding]}));
   await page.route('**/qa-bindings/api/observations*', route => {
-    const evidence = [...snapshot().evidence,...snapshot('MILL_B').evidence];
+    sequence++;
+    const batch={MILL_A:snapshot('MILL_A',sequence),MILL_B:snapshot('MILL_B',sequence)};
+    batches.set(sequence,batch);
+    if(batches.size>16)batches.delete(batches.keys().next().value);
+    const evidence = [...batch.MILL_A.evidence,...batch.MILL_B.evidence];
     return reply(route,{schema:'orebridge.observations/v1',source:'site-opc-ua',graph_revision:site.revision,records:evidence});
   });
   let runs = 0;
   await page.route('**/qa-bindings/api/models/site/milldem*', route => {
     runs++;
-    const asset=new URL(route.request().url()).searchParams.get('asset_id');
+    const query=new URL(route.request().url()).searchParams;
+    const asset=query.get('asset_id');
     assert.ok(['MILL_A','MILL_B'].includes(asset));
-    const data = snapshot(asset);
-    if (runs === 2) data.graph_revision = 'wrong-site';
-    return reply(route,data);
+    const data = batches.get(Number(query.get('sequence')))?.[asset];
+    assert.ok(data, 'Engine must use a displayed observation batch');
+    const response=structuredClone(data);
+    if (runs === 2) response.graph_revision = 'wrong-site';
+    return reply(route,response);
   });
   await page.goto(base+'/app?view=schematic');
   await page.getByRole('tab',{name:'Source',exact:true}).click();

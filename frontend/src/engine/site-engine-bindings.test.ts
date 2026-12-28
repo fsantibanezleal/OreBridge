@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import reference from '../../../data/derived/plant.json';
 import example from '../../../docs/contracts/examples/site-engine-result.json';
 import type { Plant } from '../lib/contract.types';
-import { validateSiteBindings, validateSiteResult } from './site-engine-bindings';
+import { siteSnapshotSequence, validateSiteBindings, validateSiteResult } from './site-engine-bindings';
+import type { Observation } from '../lib/contract.types';
 
 function fixture() {
   const asset = reference.assets.find(a => a.id === 'SAG')!;
@@ -19,6 +20,18 @@ function fixture() {
   }
   return {plant,response,binding:response.binding as import('./site-engine-bindings').SiteBinding};
 }
+
+it('selects only a complete, fresh batch for the requested site asset', () => {
+  const {plant,response,binding}=fixture();
+  const rows=response.evidence as Observation[];
+  const now=Date.now();
+  expect(siteSnapshotSequence(binding,rows,plant,now)).toBe(rows[0].sequence);
+  expect(()=>siteSnapshotSequence(binding,rows.slice(1),plant,now)).toThrow();
+  expect(()=>siteSnapshotSequence(binding,[...rows,rows[0]],plant,now)).toThrow();
+  expect(()=>siteSnapshotSequence(binding,rows.map((r,i)=>i? r:{...r,sequence:r.sequence+1}),plant,now)).toThrow();
+  expect(()=>siteSnapshotSequence(binding,rows,plant,now+16000)).toThrow();
+  expect(siteSnapshotSequence({...binding,model:'bedblend'},null,plant,now)).toBeNull();
+});
 
 describe('operator engine bindings', () => {
   it('adversarial: refuses mismatched site evidence', () => {
