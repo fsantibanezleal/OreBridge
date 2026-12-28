@@ -4,6 +4,7 @@ The graph, scene and diagram share one selected asset and replay position. Sourc
 
 | ID | statement | gate |
 |---|---|---|
+| WB-108 | WHEN viewing the water site plan, the workbench SHALL fit the selected transfer and both endpoint labels without moving equipment, preserve access to the full plant context, and update the inspector on transfer selection. | `frontend/src/workbench/site-plan-spatial.test.ts::adversarial: fits every selected water transfer and its endpoint labels without moving equipment` |
 | WB-101 | WHEN an asset is selected the scene, diagram, evidence and trend SHALL use its stable graph identity. | `frontend/src/workbench/model.test.ts` |
 | WB-102 | WHEN a source is absent, stale or malformed the display SHALL expose unavailable values and SHALL refuse a healthy state. | `frontend/src/workbench/model.test.ts` |
 | WB-103 | WHEN a glTF scene is imported it SHALL reject external resources, unknown asset identities and excessive geometry before binding. | `frontend/src/workbench/scene.test.ts` |

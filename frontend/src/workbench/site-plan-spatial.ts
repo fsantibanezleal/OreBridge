@@ -1,11 +1,25 @@
 import type { Asset } from '../lib/contract.types';
-import { placeDiagramLabel, routeOrthogonalPath, type DiagramRect } from './diagram-layout';
+import { fitAreaSitePlan, placeDiagramLabel, routeOrthogonalPath, type DiagramPoint, type DiagramRect } from './diagram-layout';
 
 export interface SitePlanAssetBox {
   asset: Asset;
   center: { x: number; y: number };
   body: DiagramRect;
   occupied: DiagramRect;
+}
+
+/** Fit a water transfer and both equipment labels without changing authored positions. */
+export function fitWaterTransferSitePlan(boxes: readonly SitePlanAssetBox[], source: string, target: string,
+  points: readonly DiagramPoint[], sheet = { width: 1480, height: 760 }): DiagramRect {
+  const endpoints = boxes.filter(box => box.asset.id === source || box.asset.id === target);
+  if (endpoints.length !== 2 || points.length < 2) return { x: 0, y: 0, ...sheet };
+  const routeBounds = points.map(p => ({ ...p, width: 0, height: 0 }));
+  return fitAreaSitePlan([...endpoints.map(box => box.occupied), ...routeBounds], sheet, { x: 55, y: 40 }, 245);
+}
+
+export function withinSitePlanFrame(box: DiagramRect, frame: DiagramRect) {
+  return box.x >= frame.x && box.y >= frame.y && box.x + box.width <= frame.x + frame.width
+    && box.y + box.height <= frame.y + frame.height;
 }
 
 export function sitePlanAssetBox(asset: Asset, center: { x: number; y: number }, overview = false): SitePlanAssetBox {

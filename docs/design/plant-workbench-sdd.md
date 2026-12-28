@@ -1,5 +1,13 @@
 # Software design: OreBridge workbench
 
+## Water site-plan detail
+
+The water site plan fits the selected transfer, its endpoints and their labels
+to the drawing frame. It preserves the authored equipment coordinates and
+routes. Plant context restores the full spatial frame. Selecting a transfer
+also selects its source equipment in the inspector. Reference water
+contributions remain synthetic and are identified as such.
+
 Status: required product design, 2026-11-01. This specification supersedes the former single-global-diagram behavior. Implementation acceptance is defined by [plant-workbench-tdd.md](plant-workbench-tdd.md). Research findings are in [visual-reference-review.md](visual-reference-review.md).
 
 ## 1. Product goal
