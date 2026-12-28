@@ -47,17 +47,19 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
     site_layout = None
     active_graph = None
     engine_bindings = []
+    engine_asset_configs = {}
     try:
         config = config.snapshot_graph()
         config.validate()
         active_graph = config.plant_graph()
         if config.engine_bindings_path:
-            from .site_engine_bindings import load_bindings
+            from .site_engine_bindings import load_asset_configs, load_bindings
             from .site_graph import reference_graph
             engine_bindings = load_bindings(config.engine_bindings_path, active_graph, reference_graph())
             mapped_tags = {row["tag_id"] for row in config.bindings}
             if any(tag not in mapped_tags for binding in engine_bindings for tag in binding["tags"].values()):
                 raise ValueError("engine_source_binding_missing")
+            engine_asset_configs = load_asset_configs(config.engine_asset_configs_path, engine_bindings)
         if config.site_layout_path:
             site_layout = config.load_layout(active_graph)
     except (ValueError, KeyError, TypeError, OSError):
@@ -188,12 +190,14 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
             raise HTTPException(503, detail="model_source_unavailable")
         if not config.engine_bindings_path:
             raise HTTPException(404, detail="site_engine_bindings_not_configured")
-        return {"schema": "orebridge.site-engine-bindings/v1", "graph_revision": active_graph["revision"],
+        version = "v1" if len({b["model"] for b in engine_bindings}) == len(engine_bindings) else "v2"
+        return {"schema": "orebridge.site-engine-bindings/" + version, "graph_revision": active_graph["revision"],
                 "bindings": engine_bindings}
 
     @app.get("/api/models/site/{model}")
-    async def site_engine(model: str, authorization: str | None = Header(default=None)):
-        from .site_engine_bindings import project_histories, project_records
+    async def site_engine(model: str, asset_id: str | None = Query(default=None, min_length=1, max_length=64),
+                          authorization: str | None = Header(default=None)):
+        from .site_engine_bindings import asset_config, project_histories, project_records, select_binding
         from .services import live_bedblend, live_milldem, live_minehaul, live_reconciliation
 
         token = authorization[7:] if authorization and authorization.startswith("Bearer ") else None
@@ -201,7 +205,10 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
             raise HTTPException(401, detail="bearer_token_required", headers={"WWW-Authenticate": "Bearer"})
         if configuration_error is not None or source_reader is None:
             raise HTTPException(503, detail="model_source_unavailable")
-        binding = next((b for b in engine_bindings if b["model"] == model), None)
+        try:
+            binding = select_binding(engine_bindings, model, asset_id)
+        except ValueError:
+            raise HTTPException(409, detail="engine_asset_required") from None
         if binding is None:
             raise HTTPException(404, detail="model_not_configured")
         locks = {"milldem": model_lock, "minehaul": minehaul_lock, "bedblend": bedblend_lock,
@@ -211,7 +218,8 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
         try:
             async with locks[model]:
                 if model == "bedblend":
-                    settings = live_bedblend.load_config(config.bedblend_config_path)
+                    path = asset_config(binding, engine_bindings, engine_asset_configs, config.bedblend_config_path)
+                    settings = live_bedblend.load_config(path)
                     end = datetime.now(UTC)
                     start = end - timedelta(hours=1)
                     async with history_lock:
@@ -224,9 +232,11 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
                         records = await source_reader.read()
                     projected, evidence = project_records(binding, records, active_graph, datetime.now(UTC).isoformat())
                     if model == "milldem":
-                        result = await live_milldem.execute(projected, live_milldem.load_geometry(config.milldem_config_path))
+                        path = asset_config(binding, engine_bindings, engine_asset_configs, config.milldem_config_path)
+                        result = await live_milldem.execute(projected, live_milldem.load_geometry(path))
                     elif model == "minehaul":
-                        result = await live_minehaul.execute(projected, live_minehaul.load_config(config.minehaul_config_path))
+                        path = asset_config(binding, engine_bindings, engine_asset_configs, config.minehaul_config_path)
+                        result = await live_minehaul.execute(projected, live_minehaul.load_config(path))
                     else:
                         asset = "FL1" if model == "flotation_rougher" else "FL2"
                         result = {"analysis": await asyncio.to_thread(live_reconciliation.flotation_wls, projected, asset=asset),

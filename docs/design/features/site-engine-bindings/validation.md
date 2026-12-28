@@ -14,3 +14,6 @@ that missing or stale observations cannot become valid model evidence.
 | EB-006 | Change sequence, age or remove input evidence; retain historical comparison semantics. | `frontend/src/engine/site-engine-presentation.test.ts::adversarial: distinguishes configured, exact, changed and missing input evidence` |
 | EB-007 | Select the spatial engine layer and inspect the mapped equipment and status. | `frontend/src/engine/site-engine-presentation.test.ts::adversarial: excludes bindings from unrelated areas` |
 | EB-008 | Disconnect and verify the operator workspace is removed. | `frontend/src/engine/site-engine-presentation.test.ts::adversarial: rejects responses after disconnect or cancellation` |
+| EB-009 | Omit the asset identity for two matching banks or request an unknown asset. | `tests/test_site_engine_bindings.py::test_adversarial_multiple_assets_select_exact_binding_and_private_config` |
+| EB-010 | Give two mills distinct geometry and remove the second configuration while a legacy default exists. | `tests/test_site_engine_bindings.py::test_adversarial_multiple_mills_never_share_implicit_geometry` |
+| EB-011 | Duplicate asset identities and cross-bind the second asset to the first asset tags. | `frontend/src/engine/site-engine-bindings.test.ts::adversarial: isolates multiple assets using the same engine` |

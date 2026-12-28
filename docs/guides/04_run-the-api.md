@@ -280,7 +280,7 @@ The supported models and required roles are
 | minehaul | truck / extraction | payload in t, cycle in s |
 | bedblend | stockpile / stockpiling | stack_grade, reclaim_grade in % |
 
-Each model and asset can be bound once. The gateway validates the mappings
+Each asset can be bound once. A model may be bound to multiple assets. The gateway validates the mappings
 against the frozen graph at startup. Restart after changing the file.
 MillDEM, MineHaul and BedBlend also require their existing operator model
 configuration. BedBlend requires comparable source-timestamped parcel histories.
@@ -292,3 +292,24 @@ and run its model in the equipment inspector. The response includes the site
 binding and original evidence. Missing, stale, unaligned or invalid inputs
 are refused. Model outputs retain the limitations of the underlying engines.
 The public reference replay does not establish operating-site acceptance.
+
+### Multiple assets and equipment settings
+
+The workbench selects the site asset explicitly. Direct clients can request
+`/api/models/site/milldem?asset_id=MILL_A`. A model-only request is accepted
+only when exactly one asset uses that model. Multiple bindings produce a v2
+binding response. Older unique-model configurations retain the v1 response.
+
+For MillDEM, MineHaul and BedBlend, set `OREBRIDGE_ENGINE_ASSET_CONFIGS` to a
+private UTF-8 JSON file mapping asset IDs to their respective local settings
+files, for example
+
+```json
+{"MILL_A": "D:/site-config/mill-a.json", "MILL_B": "D:/site-config/mill-b.json"}
+```
+
+Each file uses the existing model's geometry or scenario format. The example
+paths are placeholders. Protect the file with site access controls. Paths are
+never returned by the API. The legacy model-wide configuration is used only
+for a single binding of that model. Missing settings for a multi-asset model
+are refused. Restart the gateway after changing the configuration map.

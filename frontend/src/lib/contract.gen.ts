@@ -729,7 +729,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["SiteEngineBindings"];
+                        "application/json": components["schemas"]["SiteEngineBindings"] | components["schemas"]["SiteEngineBindingsV2"];
                     };
                 };
                 /** @description Authentication required */
@@ -794,7 +794,10 @@ export interface paths {
         /** @description Bound engine result with original site evidence */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Site asset identity. Required when a model has multiple bindings. */
+                    asset_id?: string;
+                };
                 header?: never;
                 path: {
                     model: "flotation_rougher" | "flotation_cleaner" | "milldem" | "minehaul" | "bedblend";
@@ -826,7 +829,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Model busy */
+                /** @description Model busy or site asset identity required */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -1818,6 +1821,20 @@ export interface components {
                 analysis: components["schemas"]["LiveReconciliation"];
                 huber: components["schemas"]["LiveHuber"];
             } | components["schemas"]["LiveMilldem"] | components["schemas"]["LiveMinehaul"] | components["schemas"]["LiveBedblend"];
+        };
+        /** SiteEngineBindingsV2 */
+        SiteEngineBindingsV2: {
+            /** @constant */
+            schema: "orebridge.site-engine-bindings/v2";
+            graph_revision: string;
+            bindings: {
+                /** @enum {unknown} */
+                model: "flotation_rougher" | "flotation_cleaner" | "milldem" | "minehaul" | "bedblend";
+                asset_id: string;
+                tags: {
+                    [key: string]: string;
+                };
+            }[];
         };
         entry: {
             /** @description The catalog row id. */

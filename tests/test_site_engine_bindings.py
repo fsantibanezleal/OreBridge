@@ -260,3 +260,135 @@ def test_site_binding_real_opc_ua_reconciliation(tmp_path):
                     assert [r["tag_id"] for r in data["evidence"]] == list(bindings[0]["tags"].values())
                     assert data["result"]["analysis"]["estimates"] == pytest.approx([720,18.6,701.4])
     asyncio.run(run())
+
+
+def test_adversarial_multiple_assets_select_exact_binding_and_private_config(tmp_path):
+    from app.site_engine_bindings import asset_config, load_asset_configs, select_binding
+    graph, bindings, ref = site()
+    first = bindings[0]
+    original = next(a for a in graph["assets"] if a["id"] == first["asset_id"])
+    second_id = "SECOND_CELL"
+    graph["assets"].append({**original, "id": second_id})
+    mapping = {}
+    for role, tag in first["tags"].items():
+        source = next(t for t in graph["tags"] if t["tag_id"] == tag)
+        new_tag = second_id + "." + role
+        graph["tags"].append({**source, "tag_id": new_tag, "asset_id": second_id})
+        mapping[role] = new_tag
+    second = {"model": first["model"], "asset_id": second_id, "tags": mapping}
+    bindings.append(second)
+    assert validate_bindings(bindings, graph, ref) == bindings
+    with pytest.raises(ValueError):
+        validate_bindings([first, first], graph, ref)
+    with pytest.raises(ValueError, match="ambiguous"):
+        select_binding(bindings, first["model"])
+    assert select_binding(bindings, first["model"], second_id) == second
+    assert select_binding(bindings, first["model"], "missing") is None
+    assert asset_config({"model": "milldem", "asset_id": "M1"},
+                        [{"model": "milldem"}, {"model": "milldem"}], {}, "legacy") is None
+    path = tmp_path / "configs.json"
+    path.write_text(json.dumps({"SITE_SAG": "first.json"}), encoding="utf8")
+    configs = load_asset_configs(path, bindings)
+    assert asset_config(bindings[2], bindings, configs, "legacy") == "first.json"
+    path.write_text(json.dumps({"unknown": "bad.json"}), encoding="utf8")
+    with pytest.raises(ValueError):
+        load_asset_configs(path, bindings)
+
+    gp, bp = tmp_path/"graph.json", tmp_path/"bindings.json"
+    gp.write_text(json.dumps(graph), encoding="utf8")
+    bp.write_text(json.dumps(bindings), encoding="utf8")
+    cfg = GatewayConfig(endpoint="opc.tcp://127.0.0.1:4840", token=TOKEN, allow_local_test=True,
+                        site_graph_path=str(gp), engine_bindings_path=str(bp),
+                        bindings=tuple({"tag_id": t["tag_id"], "asset_id": t["asset_id"], "unit": t["unit"],
+                                        "node_id": "ns=2;s="+t["tag_id"], "freshness_basis": "source"}
+                                       for t in graph["tags"]))
+
+    class Reader:
+        async def read(self):
+            rows = records(graph)
+            for row in rows:
+                if row["asset_id"] == second_id:
+                    row["value"] *= 2
+            return rows
+
+    client = TestClient(create_app(cfg, Reader()))
+    headers = {"Authorization": "Bearer " + TOKEN}
+    declared = client.get("/api/site-engine-bindings", headers=headers).json()
+    assert declared["schema"] == "orebridge.site-engine-bindings/v2"
+    route = "/api/models/site/" + first["model"]
+    assert client.get(route, headers=headers).status_code == 409
+    assert client.get(route, params={"asset_id": "missing"}, headers=headers).status_code == 404
+    for binding, factor in ((first, 1), (second, 2)):
+        response = client.get(route, params={"asset_id": binding["asset_id"]}, headers=headers)
+        assert response.status_code == 200, response.text
+        body = response.json()
+        assert body["binding"] == binding
+        assert all(r["asset_id"] == binding["asset_id"] for r in body["evidence"])
+        assert body["result"]["analysis"]["measured"][0] == 720 * factor
+
+
+def test_adversarial_multiple_mills_never_share_implicit_geometry(tmp_path, monkeypatch):
+    from pathlib import Path
+    from app.services import live_milldem
+
+    graph, bindings, _ = site()
+    first = next(b for b in bindings if b["model"] == "milldem")
+    second_id = "SECOND_MILL"
+    asset = next(a for a in graph["assets"] if a["id"] == first["asset_id"])
+    graph["assets"].append({**asset, "id": second_id})
+    mapping = {}
+    for role, tag in first["tags"].items():
+        source = next(t for t in graph["tags"] if t["tag_id"] == tag)
+        new_tag = second_id + "." + role
+        graph["tags"].append({**source, "tag_id": new_tag, "asset_id": second_id})
+        mapping[role] = new_tag
+    bindings.append({"model": "milldem", "asset_id": second_id, "tags": mapping})
+    example = json.loads((Path(__file__).resolve().parents[1] /
+                          "docs/contracts/examples/live-milldem.json").read_text(encoding="utf8"))
+    geometry = example["inputs"]["geometry"]
+    one, two = tmp_path/"one.json", tmp_path/"two.json"
+    one.write_text(json.dumps(geometry), encoding="utf8")
+    two.write_text(json.dumps({**geometry, "length_m": geometry["length_m"] + 1}), encoding="utf8")
+    gp, bp, cp = tmp_path/"graph.json", tmp_path/"bindings.json", tmp_path/"configs.json"
+    gp.write_text(json.dumps(graph), encoding="utf8")
+    bp.write_text(json.dumps(bindings), encoding="utf8")
+    cp.write_text(json.dumps({first["asset_id"]: str(one), second_id: str(two)}), encoding="utf8")
+
+    async def execute(projected, settings):
+        assert all(r["asset_id"] == "SAG" for r in projected)
+        return {"length_m": settings["length_m"]}
+
+    monkeypatch.setattr(live_milldem, "execute", execute)
+
+    class Reader:
+        async def read(self):
+            return records(graph)
+
+    cfg = GatewayConfig(endpoint="opc.tcp://127.0.0.1:4840", token=TOKEN, allow_local_test=True,
+                        site_graph_path=str(gp), engine_bindings_path=str(bp),
+                        engine_asset_configs_path=str(cp), milldem_config_path=str(one),
+                        bindings=tuple({"tag_id": t["tag_id"], "asset_id": t["asset_id"], "unit": t["unit"],
+                                        "node_id": "ns=2;s="+t["tag_id"], "freshness_basis": "source"}
+                                       for t in graph["tags"]))
+    headers = {"Authorization": "Bearer " + TOKEN}
+    client = TestClient(create_app(cfg, Reader()))
+    for asset, length in ((first["asset_id"], geometry["length_m"]), (second_id, geometry["length_m"] + 1)):
+        response = client.get("/api/models/site/milldem", params={"asset_id": asset}, headers=headers)
+        assert response.status_code == 200, response.text
+        assert response.json()["result"]["length_m"] == length
+    cp.write_text(json.dumps({first["asset_id"]: str(one)}), encoding="utf8")
+    client = TestClient(create_app(cfg, Reader()))
+    assert client.get("/api/models/site/milldem", params={"asset_id": second_id},
+                      headers=headers).status_code == 422
+
+
+def test_adversarial_multi_asset_schema_example():
+    from pathlib import Path
+    from jsonschema import Draft202012Validator
+    root = Path(__file__).resolve().parents[1] / "docs/contracts"
+    schema = json.loads((root/"schemas/site-engine-bindings-v2.schema.json").read_text(encoding="utf8"))
+    example = json.loads((root/"examples/site-engine-bindings-v2.json").read_text(encoding="utf8"))
+    validator = Draft202012Validator(schema)
+    assert validator.is_valid(example)
+    assert not validator.is_valid({**example, "schema": "orebridge.site-engine-bindings/v1"})
+    assert not validator.is_valid({**example, "bindings": [*example["bindings"], {}]})
