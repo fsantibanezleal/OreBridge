@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "OreBridge read-only local gateway",
-    "version": "5.0.0",
+    "version": "5.1.0",
     "description": "Local site adapter and static replay documents; no write or control operations."
   },
   "paths": {
