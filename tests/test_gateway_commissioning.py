@@ -195,6 +195,15 @@ def test_commissioning_reports_coverage_and_redacts_site_details():
         assert len(report["samples"]) == (0 if mode == "failure" else 2)
 
 
+def test_adversarial_requested_site_checks_cannot_pass_without_configuration():
+    reader = Reader('good')
+    report = asyncio.run(collect(CONFIG, reader, 1, 0.2, site_checks=('layout', 'alarms')))
+    assert report['state'] == 'passed'
+    assert report['requested_checks_state'] == 'incomplete'
+    assert report['site_checks'] == {'layout': {'state': 'not_configured'}, 'alarms': {'state': 'not_configured'}}
+    assert reader.closed
+
+
 def test_commissioning_reads_real_loopback_and_refuses_missing_node():
     async def run():
         from asyncua import Server, ua

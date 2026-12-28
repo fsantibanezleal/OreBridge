@@ -238,3 +238,7 @@ Reference area plans show graph-derived connections by default. Orthogonal routi
 ## Server-confirmed values without source timestamps
 
 An OPC UA source timestamp is optional. Under an explicitly configured server freshness policy, a good value with a valid server timestamp can be admitted while its source time remains null. Source-based policies still require a source timestamp. Both gateway and browser enforce freshness, sequence ordering and future-time limits. A server confirmation does not establish the sensor change time.
+
+## Site commissioning checks
+
+Optional commissioning checks validate the operator layout against the canonical graph and wait up to 20 seconds for a complete retained-alarm refresh. The report records a geometry digest and counts without site labels, paths or alarm messages. A structurally valid layout remains operator supplied and unverified. The requested-check result is separate from the observation sample state.

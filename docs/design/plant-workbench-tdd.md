@@ -240,3 +240,7 @@ The badge test supplies obstructed routes and verifies clearance or abstention. 
 ## Server-only timestamp acceptance
 
 A loopback OPC UA server returns values with null source timestamps and current server timestamps. Check live flotation execution, then reject missing required timestamps, stale or future confirmations and regressing sequences. Browser acceptance exercises the rendered flow differences and gateway evidence with null source times.
+
+## Site commissioning acceptance
+
+Test invalid and missing layouts, incomplete and timed-out alarm refreshes, redaction and a real loopback retained condition. Requested checks must fail the command when unconfigured or incomplete. A successful refresh does not establish site alarm coverage beyond the configured sources.

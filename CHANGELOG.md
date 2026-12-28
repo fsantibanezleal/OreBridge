@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.140] - 2026-12-28
+
+- Add explicit bounded site-layout and retained-alarm commissioning checks.
+
 ## [0.02.139] - 2026-12-28
 
 - Admit server-confirmed OPC UA observations with no source timestamp without inventing a source time.

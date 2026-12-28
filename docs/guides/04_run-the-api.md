@@ -176,3 +176,9 @@ Bind `ROM.stack_grade` and `ROM.reclaim_grade` to authorized copper mass-percent
 ## Installed browser for live acceptance
 
 Set `OREBRIDGE_BROWSER_EXECUTABLE` to an existing compatible Chromium executable to run the live browser journeys without installing another browser. Otherwise the journeys use Playwright's managed browser. The loopback OPC UA source is synthetic and uses an unsecured local test endpoint only.
+
+## Optional site checks
+
+Add `--check-layout --check-alarms` to request structural validation of the configured layout and a bounded retained-condition refresh. The layout result includes a SHA-256 of the canonical JSON identity and asset geometry, excluding the site label. The alarm result includes counts only. A complete refresh can contain zero retained conditions and does not prove all plant alarms are mapped.
+
+The report keeps observation `state` separate from `requested_checks_state`. The command exits nonzero if any requested check fails or is unconfigured. A `validated_unverified` layout is not a surveyed-site acceptance. The alarm check waits at most 20 seconds.
