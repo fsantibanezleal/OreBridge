@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.144] - 2026-12-28
+
+- Separate flotation recycle and boundary tracks and restore material-specific schematic colors.
+
 ## [0.02.143] - 2026-12-28
 
 - Add an opt-in, bounded MineHaul comparison for aligned site truck observations and an operator-confirmed scenario.

@@ -8,6 +8,7 @@ import { SpatialEquipment } from './SpatialEquipment';
 import type { ViewState } from './views';
 import { assetReading, assetState, formatValue, liveValue } from './model';
 import { fitAreaSitePlan, labelRect, placeDiagramLabel, placeRouteBadge, routeOrthogonalPath, type DiagramPoint, type DiagramRect } from './diagram-layout';
+import { flotationInternalRoute, flotationCleanerBoundary, materialStroke } from './process-schematic-routes';
 import { streamMaterialLabel } from './stream-material';
 import { AREA_GUIDE } from './area-content';
 import { LiveBalances } from './LiveBalances';
@@ -680,11 +681,7 @@ function EquipmentNode({ s, model, asset, position }: { s: ViewState; model: Are
 }
 
 function streamColor(stream: Plant['streams'][number]) {
-  if (stream.material === 'water' || (stream.water_m3_h > 0 && ['solution', 'electrolyte'].includes(stream.material))) return '#39a8c8';
-  if (stream.material.includes('tailings') || stream.material === 'tailings') return '#9a806b';
-  if (stream.material === 'concentrate' || stream.material === 'copper') return '#cb9a55';
-  if (stream.material === 'acid') return '#d17d67';
-  return '#bd9967';
+  return materialStroke(stream.material);
 }
 
 function streamValue(stream: Plant['streams'][number], lang: string) {
@@ -770,14 +767,12 @@ export function AreaSchematicDiagram({ s, model, interactiveBoundaries = true }:
             : `M${a.x + 78} ${a.y} C${a.x + Math.max(90, dx * .34)} ${a.y},${b.x - Math.max(90, dx * .34)} ${b.y},${b.x - 78} ${b.y}`;
         let labelX = backflow && Math.abs(dx) <= 30 ? a.x - 130 : vertical ? a.x + 118 : (a.x + b.x) / 2;
         let labelY = backflow ? laneY - 24 : (a.y + b.y) / 2 + (vertical ? 0 : ((index % 3) - 1) * 31);
-        if (model.scope === 'flotation') {
-          if (stream.id === 'S17') { path = `M${a.x + 44} ${a.y} H1100 V${b.y} H${b.x + 44}`; labelX = 1010; labelY = (a.y + b.y) / 2 - 34; }
-          if (stream.id === 'S18') { path = `M${a.x + 44} ${a.y} H1180 V${b.y} H${b.x + 44}`; labelX = 1010; labelY = (a.y + b.y) / 2 + 34; }
-        }
-        const label = placeDiagramLabel({ x: labelX, y: labelY }, blockedLabels, occupiedLabels, { width: 156, height: 40 }, { left: 230, top: 58, right: 1250, bottom: 590 });
+        const recycle = model.scope === 'flotation' ? flotationInternalRoute(stream, positions) : null;
+        if (recycle) { path = recycle.path; labelX = recycle.label.x; labelY = recycle.label.y; }
+        const label = recycle?.label ?? placeDiagramLabel({ x: labelX, y: labelY }, blockedLabels, occupiedLabels, { width: 156, height: 40 }, { left: 230, top: 58, right: 1250, bottom: 590 });
         occupiedLabels.push(labelRect(label, { width: 156, height: 40 }));
         const color = streamColor(stream), noFlow = stream.nominal === 0 && stream.water_m3_h === 0;
-        return <g key={stream.id} className={`ob-process-stream ${stream.water_m3_h > 0 ? 'water' : 'material'} ${noFlow ? 'no-flow' : ''}`}>
+        return <g key={stream.id} className={`ob-process-stream ${noFlow ? 'no-flow' : ''}`} data-stream-id={stream.id} data-material={stream.material}>
           <path d={path} fill="none" stroke={color} strokeWidth={stream.water_m3_h > 0 ? 3.5 : 4.2} strokeDasharray={stream.material === 'organic' || noFlow ? '9 7' : undefined} markerEnd="url(#ob-area-arrow)"/>
           <text x={label.x} y={label.y - 3} textAnchor="middle" className="ob-stream-name">{streamMaterialLabel(stream.material, lang)}</text><text x={label.x} y={label.y + 13} textAnchor="middle" className="ob-stream-value">{streamValue(stream, lang)} · {stream.id}</text>
         <title>{stream.id} · {stream.source} → {stream.target} · {streamMaterialLabel(stream.material, lang)} · {streamValue(stream, lang)}{stream.water_m3_h > 0 ? ` · ${formatValue(stream.water_m3_h, lang, 1)} m³/h ${lang === 'es' ? 'agua' : 'water'}` : ''} · ${stream.delay_s} s</title>
@@ -791,13 +786,24 @@ export function AreaSchematicDiagram({ s, model, interactiveBoundaries = true }:
         const midX = (port.x + nodePort.x) / 2, color = streamColor(stream);
         let path = incoming ? `M${port.x} ${port.y} C${midX} ${port.y},${midX} ${nodePort.y},${nodePort.x} ${nodePort.y}` : `M${nodePort.x} ${nodePort.y} C${midX} ${nodePort.y},${midX} ${port.y},${port.x} ${port.y}`;
         if (model.scope === 'flotation') {
-          if (stream.id === 'S19') path = `M${nodePort.x} ${nodePort.y} H1160 V${port.y} H${port.x}`;
           if (stream.id === 'S22') path = `M${nodePort.x} ${nodePort.y} H600 V600 H1210 V${port.y} H${port.x}`;
-          if (stream.id === 'S23') path = `M${nodePort.x} ${nodePort.y} H1100 V${port.y} H${port.x}`;
+          const route = flotationCleanerBoundary(stream, node, port);
+          if (route) path = route.path;
         }
-        return <g key={`boundary-${stream.id}`} className={`ob-process-stream boundary ${stream.water_m3_h > 0 ? 'water' : 'material'}`}><path d={path} fill="none" stroke={color} strokeWidth={stream.water_m3_h > 0 ? 3.5 : 4.2} strokeDasharray={stream.nominal === 0 && stream.water_m3_h === 0 ? '9 7' : undefined} markerEnd="url(#ob-area-arrow)"/><BoundaryPort s={s} stream={stream} incoming={incoming} position={port} interactive={interactiveBoundaries}/></g>;
+        return <g key={`boundary-${stream.id}`} className={`ob-process-stream boundary ${stream.nominal === 0 && stream.water_m3_h === 0 ? 'no-flow' : ''}`} data-stream-id={stream.id} data-material={stream.material}><path d={path} fill="none" stroke={color} strokeWidth={stream.water_m3_h > 0 ? 3.5 : 4.2} strokeDasharray={stream.nominal === 0 && stream.water_m3_h === 0 ? '9 7' : undefined} markerEnd="url(#ob-area-arrow)"/><BoundaryPort s={s} stream={stream} incoming={incoming} position={port} interactive={interactiveBoundaries}/></g>;
       })}
       {model.coreAssets.map((asset, index) => <EquipmentNode key={asset.id} s={s} model={model} asset={asset} position={positions.get(asset.id) ?? sortedFallback(model, asset, index)}/>)}
+      {model.scope === 'flotation' && <>
+        {visibleInternalStreams.flatMap(stream => {
+          const route = flotationInternalRoute(stream, positions);
+          return route ? route.ports.map((p, i) => <circle key={`${stream.id}-port-${i}`} cx={p.x} cy={p.y} r="3.5" fill="var(--color-surface)" stroke={streamColor(stream)} strokeWidth="2"/>) : [];
+        })}
+        {boundaries.filter(stream => coreIds.has(stream.source)).map(stream => {
+          const node = positions.get(stream.source), port = {x:1250,y:portPositions.get(stream.id) ?? 390};
+          const route = node && flotationCleanerBoundary(stream,node,port);
+          return route ? <circle key={`${stream.id}-port`} cx={route.port.x} cy={route.port.y} r="3.5" fill="var(--color-surface)" stroke={streamColor(stream)} strokeWidth="2"/> : null;
+        })}
+      </>}
     </svg></div>
   </section>;
 }
