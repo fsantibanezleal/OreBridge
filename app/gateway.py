@@ -10,7 +10,7 @@ import math
 import os
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlparse
@@ -36,6 +36,8 @@ class GatewayConfig:
     milldem_config_path: str | None = None
     bedblend_config_path: str | None = None
     minehaul_config_path: str | None = None
+    site_graph_path: str | None = None
+    site_graph_data: dict | None = field(default=None, repr=False, compare=False)
 
     @classmethod
     def from_env(cls):
@@ -77,7 +79,18 @@ class GatewayConfig:
             milldem_config_path=os.environ.get("OREBRIDGE_MILLDEM_CONFIG"),
             bedblend_config_path=os.environ.get("OREBRIDGE_BEDBLEND_CONFIG"),
             minehaul_config_path=os.environ.get("OREBRIDGE_MINEHAUL_CONFIG"),
+            site_graph_path=os.environ.get("OREBRIDGE_SITE_GRAPH"),
         )
+
+    def plant_graph(self):
+        from .site_graph import load_site_graph, reference_graph
+        if self.site_graph_data is not None:
+            return self.site_graph_data
+        return load_site_graph(self.site_graph_path) if self.site_graph_path else reference_graph()
+
+    def snapshot_graph(self):
+        """Freeze the configured graph for the lifetime of this gateway."""
+        return replace(self, site_graph_data=self.plant_graph()) if self.site_graph_path else self
 
     def load_layout(self, graph):
         if not self.site_layout_path:
@@ -126,9 +139,7 @@ class GatewayConfig:
             raise ValueError("duplicate_node_binding")
         if "*" in self.origins:
             raise ValueError("wildcard_gateway_origin_forbidden")
-        if not (ROOT / "data/derived/plant.json").is_file():
-            raise ValueError("plant_graph_not_available")
-        graph = json.loads((ROOT / "data/derived/plant.json").read_text(encoding="utf-8"))
+        graph = self.plant_graph()
         self.load_layout(graph)
         tags = {t["tag_id"]: t for t in graph["tags"]}
         assets = {a["id"] for a in graph["assets"]}

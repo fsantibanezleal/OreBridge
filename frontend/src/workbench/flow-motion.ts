@@ -16,7 +16,7 @@ export function flowSpeeds(plant: Plant, trace: Trace|null, step: number, method
       rate=index!==undefined && trace ? snapshotValue(trace,step,method,index) : stream.nominal;
     }
     if (rate===null || !Number.isFinite(rate) || rate<=0) return 0;
-    return Math.max(.25,Math.min(3,rate/(stream.nominal>0?stream.nominal:1)));
+    return Math.max(.25,Math.min(3,rate/((stream.nominal ?? 0)>0?stream.nominal!:1)));
   });
 }
 

@@ -9,9 +9,19 @@ export type Readiness = Schemas['Readiness'];
 export type ReadinessEntry = Readiness['contracts'][number];
 export type ContractState = ReadinessEntry['state'];
 export type Provenance = NonNullable<ReadinessEntry['provenance']>;
-export type Plant = Schemas['PlantGraph'];
+export type ReferencePlant = Schemas['PlantGraph'];
+type ReferenceStream = ReferencePlant['streams'][number];
+export type Stream = Omit<ReferenceStream, 'nominal' | 'delay_s' | 'water_m3_h'> & {
+  nominal: number | null;
+  delay_s: number | null;
+  water_m3_h: number | null;
+  observation_tag?: string;
+};
+export type Plant = Omit<ReferencePlant, 'provenance' | 'streams'> & {
+  provenance: ReferencePlant['provenance'] | 'operator_supplied_unverified';
+  streams: Stream[];
+};
 export type Asset = Plant['assets'][number];
-export type Stream = Plant['streams'][number];
 export type EngineEvidence = Schemas['EngineEvidence'];
 export type Observation = Schemas['Observation'];
 export type LiveReconciliation = Schemas['LiveReconciliation'];

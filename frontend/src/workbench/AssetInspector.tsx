@@ -1,5 +1,5 @@
 import { useShellLang } from '@fasl-work/caos-app-shell';
-import { areaForAsset, PLANT_AREAS } from './areas';
+import { areaForAsset, plantAreas } from './areas';
 import type { ViewState } from './views';
 import { assetState, evidenceStep, formatValue, liveValue, refusalLabel, snapshotValue } from './model';
 import { streamMaterialLabel } from './stream-material';
@@ -30,7 +30,7 @@ export function AssetInspector({ s, assetId = s.selected, focus = false }: { s: 
   const asset = s.plant.assets.find((row) => row.id === assetId);
   if (!asset) return null;
   const assetAreaId = areaForAsset(s.plant, asset.id);
-  const assetArea = PLANT_AREAS.find((row) => row.id === assetAreaId);
+  const assetArea = plantAreas(s.plant).find((row) => row.id === assetAreaId);
   const catalog = s.plant.tags.filter((tag) => tag.asset_id === asset.id);
   const hasReplay = (tag: typeof catalog[number]) => s.trace.channels.some(c => c.asset_id === asset.id && c.id === tag.tag_id);
   const tags = s.live === null ? catalog.filter(hasReplay) : catalog;
@@ -75,7 +75,7 @@ export function AssetInspector({ s, assetId = s.selected, focus = false }: { s: 
       <ul className="ob-inspector-unbound">{siteOnly.map(tag => <li key={tag.tag_id}><i/> {tag.label[lang]} <code>{tag.tag_id}</code> ({tag.unit})</li>)}</ul></details>}
 
     <section className="ob-inspector-section"><h3>{lang === 'es' ? 'Conexiones de proceso' : 'Process connections'} <small>{relatedStreams.length}</small></h3>
-      {relatedStreams.length ? <div className="ob-inspector-streams">{relatedStreams.map((stream) => <div key={stream.id} className={stream.source === asset.id ? 'outgoing' : 'incoming'}><span>{stream.source === asset.id ? 'OUT' : 'IN'}</span><strong>{stream.source === asset.id ? stream.target : stream.source} · {streamMaterialLabel(stream.material, lang)}</strong><b>{formatValue(stream.nominal, lang, 1)} <small>{stream.unit}</small></b>{s.live !== null && <StreamObservation stream={stream} plant={s.plant} live={s.live} now={s.now} lang={lang}/>}<em>{lang === 'es' ? 'Tasa de referencia' : 'Reference rate'}{stream.water_m3_h > 0 ? ` · ${formatValue(stream.water_m3_h, lang, 1)} m³/h ${lang === 'es' ? 'aporte de agua' : 'water contribution'}` : ''}</em></div>)}</div> : <p className="ob-inspector-empty">{lang === 'es' ? 'No hay corrientes enlazadas en el grafo.' : 'No streams are linked in the graph.'}</p>}
+      {relatedStreams.length ? <div className="ob-inspector-streams">{relatedStreams.map((stream) => <div key={stream.id} className={stream.source === asset.id ? 'outgoing' : 'incoming'}><span>{stream.source === asset.id ? 'OUT' : 'IN'}</span><strong>{stream.source === asset.id ? stream.target : stream.source} · {streamMaterialLabel(stream.material, lang)}</strong><b>{formatValue(stream.nominal, lang, 1)} <small>{stream.unit}</small></b>{s.live !== null && <StreamObservation stream={stream} plant={s.plant} live={s.live} now={s.now} lang={lang}/>}<em>{lang === 'es' ? 'Tasa de referencia' : 'Reference rate'}{(stream.water_m3_h ?? 0) > 0 ? ` · ${formatValue(stream.water_m3_h, lang, 1)} m³/h ${lang === 'es' ? 'aporte de agua' : 'water contribution'}` : ''}</em></div>)}</div> : <p className="ob-inspector-empty">{lang === 'es' ? 'No hay corrientes enlazadas en el grafo.' : 'No streams are linked in the graph.'}</p>}
     </section>
 
     <section className="ob-inspector-section">

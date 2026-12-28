@@ -1,0 +1,22 @@
+{
+  "schema": "orebridge.plant/v1",
+  "id": "synthetic-site-test",
+  "revision": "test-1",
+  "provenance": "operator_supplied_unverified",
+  "coordinate_unit": "m",
+  "assets": [
+    {"id":"MILL_A","name":{"en":"Mill A","es":"Molino A"},"stage":"grinding","kind":"mill","position":[0,0,0],"size":[12,8,10],"description":{"en":"Synthetic test mill","es":"Molino sintético de prueba"}},
+    {"id":"CELL_A","name":{"en":"Cell A","es":"Celda A"},"stage":"flotation","kind":"flotation","position":[35,0,0],"size":[10,6,8],"description":{"en":"Synthetic test cell","es":"Celda sintética de prueba"}},
+    {"id":"TANK_A","name":{"en":"Water tank","es":"Estanque de agua"},"stage":"utilities","kind":"tank","position":[15,0,20],"size":[8,7,8],"description":{"en":"Synthetic test tank","es":"Estanque sintético de prueba"}},
+    {"id":"TAIL_A","name":{"en":"Tailings facility","es":"Depósito de relaves"},"stage":"tailings","kind":"tailings","position":[60,0,5],"size":[16,4,12],"description":{"en":"Synthetic test destination","es":"Destino sintético de prueba"}}
+  ],
+  "streams": [
+    {"id":"M_TO_C","source":"MILL_A","target":"CELL_A","material":"slurry","nominal":null,"unit":"t/h","delay_s":null,"water_m3_h":null,"observation_tag":"MILL_A.discharge"},
+    {"id":"W_TO_C","source":"TANK_A","target":"CELL_A","material":"water","nominal":null,"unit":"m3/h","delay_s":null,"water_m3_h":null},
+    {"id":"C_TO_T","source":"CELL_A","target":"TAIL_A","material":"tailings","nominal":null,"unit":"t/h","delay_s":null,"water_m3_h":null},
+    {"id":"C_RETURN","source":"CELL_A","target":"MILL_A","material":"slurry","nominal":null,"unit":"t/h","delay_s":null,"water_m3_h":null}
+  ],
+  "tags": [
+    {"tag_id":"MILL_A.discharge","asset_id":"MILL_A","label":{"en":"Discharge flow","es":"Caudal de descarga"},"unit":"t/h","minimum":0}
+  ]
+}

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.159] - 2026-12-28
+
+- Admit a validated operator plant topology through the read-only gateway and render its own area connections, equipment and bound stream observations.
+
 ## [0.02.158] - 2026-12-28
 
 - Compare redacted commissioning source and mapping fingerprints against a previous local report.

@@ -1,5 +1,10 @@
 # Software design document: OreBridge
 
+Operator-specific topology, its authenticated boundary and acceptance are
+specified in [site topology](features/site-topology/requirements.md),
+[design](features/site-topology/design.md) and
+[validation](features/site-topology/validation.md).
+
 The optional site-layout overlay binds operator-supplied metric geometry to
 every canonical asset at a specific graph revision. Gateway and browser
 validate the entire document before use. The overlay leaves reference

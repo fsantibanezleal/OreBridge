@@ -646,3 +646,20 @@
 .ob-stream-observation small, .ob-stream-observation time { color:var(--color-fg-subtle); font-size:.61rem; overflow-wrap:anywhere; }
 .ob-stream-observation[data-state="unavailable"] strong { color:var(--color-fg-subtle); font-weight:500; }
 .ob-inspector-streams > div > .ob-stream-observation { grid-column:1/-1; grid-row:auto; font:inherit; border-top:1px solid var(--color-border); padding-top:.25rem; }
+
+.ob-site-topology { display:grid; gap:.65rem; min-width:0; }
+.ob-site-topology > p { margin:0; color:var(--color-fg-subtle); font-size:.85rem; }
+.ob-site-topology-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.7rem; }
+.ob-site-topology-controls label { display:flex; align-items:center; gap:.4rem; font-size:.85rem; }
+.ob-site-topology-controls select, .ob-site-topology-controls button { max-width:100%; padding:.35rem .5rem; border:1px solid var(--color-border); border-radius:5px; background:var(--color-surface); color:var(--color-fg); }
+.ob-site-topology-scroll { overflow:auto; max-height:65vh; min-height:190px; border:1px solid var(--color-border); border-radius:10px; background:var(--color-surface); }
+.ob-site-topology-scroll svg { display:block; max-width:none; }
+.ob-site-topology-route { fill:none; stroke:#4397ac; stroke-width:2.5; stroke-linejoin:round; }
+.ob-site-topology-hit { fill:none; stroke:transparent; stroke-width:14; cursor:pointer; }
+.ob-site-topology-scroll g.active > .ob-site-topology-route { stroke:#e58b32; stroke-width:4; }
+.ob-site-topology-node { color:var(--color-fg); cursor:pointer; }
+.ob-site-topology-node > rect { fill:var(--color-surface); stroke:var(--color-border); stroke-width:2; }
+.ob-site-topology-node.active > rect, .ob-site-topology-node:focus > rect { stroke:#4397ac; stroke-width:3; }
+.ob-site-topology-node.context > rect { stroke-dasharray:5 3; }
+.ob-site-topology-node text { fill:currentColor; font-size:12px; }
+.ob-site-topology-node .ob-site-topology-id, .ob-site-topology-node .ob-site-topology-name { font-size:14px; font-weight:650; }

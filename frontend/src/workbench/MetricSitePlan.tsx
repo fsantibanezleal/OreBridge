@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useShellLang } from '@fasl-work/caos-app-shell';
-import { areaForAsset, buildAreaModel, PLANT_AREAS } from './areas';
+import { areaForAsset, buildAreaModel, availablePlantAreas } from './areas';
 import { metricSiteLayout } from './metric-site-layout';
 import { SpatialEquipment } from './SpatialEquipment';
 import { streamMaterialLabel } from './stream-material';
@@ -46,7 +46,7 @@ export function MetricSitePlan({ s }: { s: ViewState }) {
         <h2>{model.area?.name[lang] ?? t('Plant site plan', 'Plano de planta')}</h2></div>
         <span>{s.siteLayout?.site_label} · {t('Unverified', 'Sin verificar')}</span></div>
       {s.scope === 'global' && <nav className="ob-spatial-area-nav" aria-label={t('Plant areas', 'Áreas de planta')}>
-        {PLANT_AREAS.map(area => <button type="button" key={area.id} className="ob-plan-area"
+        {availablePlantAreas(s.plant).map(area => <button type="button" key={area.id} className="ob-plan-area"
           style={{ '--area-color': area.color } as CSSProperties} onClick={() => s.onScopeChange(area.id)}>{area.name[lang]}</button>)}
       </nav>}
       <div className="ob-metric-controls">

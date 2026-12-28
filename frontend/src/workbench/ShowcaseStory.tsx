@@ -19,8 +19,8 @@ const sourceLabel = {
 };
 const MILL_BASIS = 'https://www.metso.com/globalassets/insights/ebooks/ebook-mill-liners-4491-01-2022-en-cns-lores.pdf';
 
-function number(value: number, lang: 'en' | 'es') {
-  return value.toLocaleString(lang, { maximumFractionDigits: 1 });
+function number(value: number | null | undefined, lang: 'en' | 'es') {
+  return value == null ? (lang === 'es' ? 'sin dato' : 'no data') : value.toLocaleString(lang, { maximumFractionDigits: 1 });
 }
 
 function areaViewState(plant: Plant, trace: Trace, engines: EngineEvidence, scope: PlantScope, selected: string, step: number, onSelect: (id: string) => void, onLinkedSelect: (id: string) => void): ViewState {
@@ -35,10 +35,10 @@ function areaViewState(plant: Plant, trace: Trace, engines: EngineEvidence, scop
 
 function boundaries(plant: Plant) {
   const flotation = buildAreaModel(plant, 'flotation');
-  const feed = flotation.incoming.find((stream) => stream.unit === 't/h' && stream.nominal >= 700);
-  const water = flotation.incoming.find((stream) => /m3\/h/i.test(stream.unit) && (stream.water_m3_h ?? stream.nominal) >= 100);
-  const concentrate = flotation.outgoing.filter((stream) => stream.unit === 't/h' && stream.nominal > 0).find((stream) => stream.nominal < 100);
-  const tailings = flotation.outgoing.filter((stream) => stream.unit === 't/h').find((stream) => stream.nominal >= 500);
+  const feed = flotation.incoming.find((stream) => stream.unit === 't/h' && (stream.nominal ?? -1) >= 700);
+  const water = flotation.incoming.find((stream) => /m3\/h/i.test(stream.unit) && (stream.water_m3_h ?? stream.nominal ?? -1) >= 100);
+  const concentrate = flotation.outgoing.filter((stream) => stream.unit === 't/h' && (stream.nominal ?? -1) > 0).find((stream) => (stream.nominal ?? Infinity) < 100);
+  const tailings = flotation.outgoing.filter((stream) => stream.unit === 't/h').find((stream) => (stream.nominal ?? -1) >= 500);
   return { flotation, feed, water, concentrate, tailings };
 }
 
