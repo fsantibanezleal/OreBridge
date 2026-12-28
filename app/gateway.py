@@ -164,8 +164,10 @@ class OPCReader:
         self.sequence = 0
         self.previous = {}
         self._client = None
+        self._history_client = None
         self._alarm_monitor = None
         self._session_lock = asyncio.Lock()
+        self._history_lock = asyncio.Lock()
         self.last_timings_ms = {"connect": 0.0, "read": 0.0, "validate": 0.0, "total": 0.0}
 
     def _next_sequence(self):
@@ -197,6 +199,31 @@ class OPCReader:
         """Close the session after in-flight reads have finished."""
         async with self._session_lock:
             await self._disconnect()
+        async with self._history_lock:
+            await self._disconnect_history()
+
+    async def _disconnect_history(self):
+        client, self._history_client = self._history_client, None
+        if client is not None:
+            try:
+                await client.disconnect()
+            except Exception:
+                pass
+
+    async def _connected_history_client(self):
+        # History can be slow. Its session must never hold the live-read lock.
+        if self._history_client is None:
+            client = self._new_client()
+            try:
+                if self.config.security_string:
+                    await client.set_security_string(self.config.security_string)
+                await client.connect(auto_reconnect=False)
+            except BaseException:
+                self._history_client = client
+                await self._disconnect_history()
+                raise
+            self._history_client = client
+        return self._history_client
 
     async def _connected_client(self):
         if self._client is None:
@@ -225,9 +252,9 @@ class OPCReader:
         details.StartTime, details.EndTime = start, end
         details.NumValuesPerNode = limit + 1
         details.ReturnBounds = False
-        async with self._session_lock:
+        async with self._history_lock:
             try:
-                client = await self._connected_client()
+                client = await self._connected_history_client()
                 node = client.get_node(binding['node_id'])
                 result = await node.history_read(details)
                 result.StatusCode.check()
@@ -244,7 +271,7 @@ class OPCReader:
                     released = await node.session.history_read(params)
                     released[0].StatusCode.check()
             except BaseException:
-                await self._disconnect()
+                await self._disconnect_history()
                 raise
         samples = []
         for dv in values[:limit]:

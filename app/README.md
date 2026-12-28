@@ -32,7 +32,7 @@ Keep the service on loopback unless the site operator has configured an authenti
 
 For the binding schema, timestamp and quality rules, CORS requirements, and connection steps, follow [Configure the read-only source gateway](../docs/guides/04_run-the-api.md). The public app remains synthetic until a real source has been separately commissioned; local simulator tests do not establish a connection to an operating mine.
 
-The gateway reuses a serialized OPC UA session across reads and closes it on application shutdown. A failed connection or read discards the session; the next request reconnects.
+The gateway reuses a serialized OPC UA session for current observations and alarms. History uses a second session with the same certificate policy, opened on demand. Both close on shutdown. A failed or cancelled history read discards only the history session. A competing history request receives HTTP 409 with `history_busy`.
 
 Optionally set `OREBRIDGE_SITE_LAYOUT` to a local JSON file matching
 `docs/contracts/schemas/site-layout.schema.json`. Supply every canonical asset

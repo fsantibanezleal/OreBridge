@@ -37,6 +37,7 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
     )
     app.include_router(content.router)
     lock = asyncio.Lock()
+    history_lock = asyncio.Lock()
     model_lock = asyncio.Lock()
     analysis_lock = asyncio.Lock()
     bedblend_lock = asyncio.Lock()
@@ -122,8 +123,10 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
         if (start.tzinfo is None or end.tzinfo is None or not timedelta(0) < end - start <= timedelta(hours=1)
                 or end > datetime.now(UTC)):
             raise HTTPException(422, detail="invalid_history_window")
+        if history_lock.locked():
+            raise HTTPException(409, detail="history_busy")
         try:
-            async with lock:
+            async with history_lock:
                 result = await source_reader.read_history(tag_id, start.astimezone(UTC), end.astimezone(UTC), limit)
             return {**result, "graph_revision": document("plant.json")["revision"]}
         except Exception as exc:
@@ -162,10 +165,12 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
         if any(tag not in bindings or bindings[tag].get("freshness_basis") != "source" for tag in TAGS):
             raise HTTPException(422, detail="parcel_bindings_required")
         async def run_comparison():
-            async with lock:
+            async with history_lock:
                 histories, start, end = await read_histories(source_reader)
             return await asyncio.to_thread(compare, histories, settings, start, end)
 
+        if history_lock.locked():
+            raise HTTPException(409, detail="history_busy")
         try:
             async with bedblend_lock:
                 result = await asyncio.wait_for(run_comparison(), timeout=20)
