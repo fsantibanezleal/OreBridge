@@ -11,6 +11,7 @@ export function fitAreaSitePlan(
   equipment: readonly DiagramRect[],
   sheet: { width: number; height: number },
   padding = { x: 120, y: 110 },
+  minimumHeight = 420,
 ): DiagramRect {
   if (equipment.length === 0) return { x: 0, y: 0, ...sheet };
   const left = Math.min(...equipment.map((item) => item.x));
@@ -18,7 +19,7 @@ export function fitAreaSitePlan(
   const right = Math.max(...equipment.map((item) => item.x + item.width));
   const bottom = Math.max(...equipment.map((item) => item.y + item.height));
   const aspect = sheet.width / sheet.height;
-  const height = Math.min(sheet.height, Math.max(420, bottom - top + padding.y * 2, (right - left + padding.x * 2) / aspect));
+  const height = Math.min(sheet.height, Math.max(minimumHeight, bottom - top + padding.y * 2, (right - left + padding.x * 2) / aspect));
   const width = height * aspect;
   const centerX = (left + right) / 2;
   const centerY = (top + bottom) / 2;

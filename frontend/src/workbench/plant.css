@@ -48,6 +48,10 @@
 .ob-water-spatial-controls label{display:grid;gap:.25rem;max-width:100%;font-weight:600}
 .ob-water-spatial-controls select{max-width:100%;min-width:0;padding:.45rem;background:var(--color-surface);color:var(--color-fg);border:1px solid var(--color-border);border-radius:.4rem}
 .ob-water-spatial-controls p{margin:0;color:var(--color-fg-subtle);font-size:.85rem}
+.ob-water-plan-modes{display:flex;flex-wrap:wrap;gap:.3rem}
+.ob-water-plan-modes button{padding:.35rem .6rem;border:1px solid var(--color-border);border-radius:.35rem;background:var(--color-surface);color:var(--color-fg);cursor:pointer;font-size:.8rem}
+.ob-water-plan-modes button[aria-pressed=true]{border-color:var(--color-accent);color:var(--color-accent);background:var(--color-surface-2)}
+.ob-water-spatial-controls select{width:min(100%,35rem)}
 .ob-water-spatial-route{color:#2889ac;pointer-events:none}
 .ob-plan-asset-dot.water-endpoint .ob-site-footprint{stroke:#2889ac;stroke-width:3;vector-effect:non-scaling-stroke}
 .ob-process-stream path{stroke-linecap:round;opacity:.76}.ob-process-stream.water path{stroke:#39a8c8}.ob-process-stream.material path{stroke:#bd9967}.ob-process-stream.no-flow{opacity:.45}.ob-process-stream rect{fill:var(--color-surface);stroke:var(--color-border);stroke-width:1}.ob-stream-name{font-size:12px;font-weight:650}.ob-stream-value{font-size:10px}.ob-boundary-port{cursor:pointer}.ob-boundary-port rect{fill:var(--color-surface-2);stroke:var(--color-border);stroke-width:1.5}.ob-boundary-port[role=button]:hover rect,.ob-boundary-port[role=button]:focus rect{stroke:var(--color-accent);stroke-width:3}.ob-boundary-port:focus{outline:none}.ob-boundary-kicker{font:700 9px var(--font-mono,monospace);fill:var(--color-fg-subtle);letter-spacing:.06em}.ob-boundary-area{font:650 14px system-ui,sans-serif;fill:var(--color-fg)}.ob-boundary-route{font:700 12px var(--font-mono,monospace);fill:var(--color-fg)}.ob-boundary-material{font:650 12px system-ui,sans-serif;fill:var(--color-fg-subtle);text-transform:capitalize}.ob-boundary-flow{font:11px var(--font-mono,monospace);fill:var(--color-fg-subtle)}

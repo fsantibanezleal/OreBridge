@@ -2,6 +2,7 @@
 
 | requirement | adversarial check | gate |
 |---|---|---|
+| WB-108 | Check all water transfer endpoints and route points against the fitted frame. Exercise detail and plant context at desktop and phone widths. | `frontend/src/workbench/site-plan-spatial.test.ts::adversarial: fits every selected water transfer and its endpoint labels without moving equipment` |
 | WB-101 | Plant a cyclic stream graph and switch identity; verify traversal terminates and selection remains exact. | `frontend/src/workbench/model.test.ts::adversarial: keeps traversal bounded despite recirculation` |
 | WB-102 | Plant missing values and expired live timestamps; verify neither becomes a healthy zero. | `frontend/src/workbench/model.test.ts::adversarial: keeps source change age separate from server confirmation` |
 | WB-103 | Plant external glTF buffers and an unknown asset mapping; verify both are rejected. | `frontend/src/workbench/scene.test.ts::adversarial: external resources and unknown mappings are refused` |
