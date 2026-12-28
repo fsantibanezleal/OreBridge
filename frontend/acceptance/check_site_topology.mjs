@@ -79,5 +79,35 @@ try {
   await page.getByRole('tab', {name:'Areas', exact:true}).click();
   assert.equal(await area.locator('option[value="mine-extraction"]').count(), 1);
   assert.equal(await page.getByRole('region', {name:'Scrollable site schematic'}).count(), 0);
+
+  const large=structuredClone(site);
+  large.revision='large-test-1';
+  for(let i=0;i<25;i++) large.assets.push({...structuredClone(site.assets[0]),id:`MILL_EXTRA_${i}`,
+    name:{en:`Extra mill ${i}`,es:`Molino adicional ${i}`},position:[100+i*20,0,0]});
+  large.streams.push({id:'LARGE_LINK',source:'MILL_A',target:'MILL_EXTRA_24',material:'slurry',
+    nominal:42,unit:'t/h',delay_s:null,water_m3_h:null});
+  await page.route('**/qa-large/api/site-graph',route=>reply(route,large));
+  await page.route('**/qa-large/api/site-engine-bindings',route=>reply(route,{detail:'site_engine_bindings_not_configured'},404));
+  await page.route('**/qa-large/api/site-layout',route=>reply(route,{detail:'site_layout_not_configured'},404));
+  await page.route('**/qa-large/api/observations*',route=>{
+    const time=new Date().toISOString();
+    return reply(route,{schema:'orebridge.observations/v1',source:'site-opc-ua',graph_revision:large.revision,
+      records:[{tag_id:'MILL_A.discharge',asset_id:'MILL_A',unit:'t/h',value:720,quality:'good',
+        sequence:Date.now(),source_time:time,server_time:time,receipt_time:time,freshness_basis:'source'}]});
+  });
+  await page.getByRole('tab',{name:'Source',exact:true}).click();
+  await page.getByLabel('Gateway URL',{exact:true}).fill(base+'/qa-large');
+  await page.getByLabel('Access token',{exact:true}).fill('browser-test-token-123456789');
+  await page.getByRole('button',{name:'Connect read-only',exact:true}).click();
+  await page.getByText('Read-only plant source',{exact:true}).waitFor();
+  await page.getByRole('tab',{name:'Areas',exact:true}).click();
+  await page.getByLabel('Plant area',{exact:true}).selectOption('global');
+  await page.getByRole('tab',{name:'Process circuit',exact:true}).click();
+  await page.getByLabel('Inspect stream').selectOption('LARGE_LINK');
+  await page.locator('.ob-site-topology-node.linked-endpoint[aria-label^="MILL_EXTRA_24"]').waitFor();
+  assert.equal(await page.locator('.ob-site-topology-scroll g.active > .ob-site-topology-route').count(),1);
+  await page.getByRole('button',{name:'Next',exact:true}).click();
+  await page.locator('.ob-site-topology-node.linked-endpoint[aria-label^="MILL_A"]').waitFor();
+  assert.equal(await page.locator('.ob-site-topology-scroll g.active > .ob-site-topology-route').count(),1);
   console.log('Operator topology, directed stream evidence, area selection and disconnect passed.');
 } finally { await browser.close(); }
