@@ -1,3 +1,4 @@
+import pins from '../../../data/sources/live-engine-pins.json';
 import type { paths } from '../lib/contract.gen';
 import type { Plant } from '../lib/contract.types';
 
@@ -11,7 +12,7 @@ export function validateLiveBedblend(value: unknown, plant: Plant): LiveBedblend
     || r.graph_revision !== plant.revision || r.interpretation !== 'observed_window_comparison'
     || !Number.isFinite(end) || end > Date.now()+2000 || Date.now()-end > 15000
     || !Number.isFinite(r.parcel_tonnes) || r.parcel_tonnes <= 0 || r.parcel_tonnes > 1e6
-    || r.engine?.id !== 'bedblend' || r.engine.version !== '0.7.3' || !/^[0-9a-f]{64}$/.test(r.engine.source_sha256)
+    || r.engine?.id !== 'bedblend' || r.engine.version !== '0.7.3' || r.engine.source_sha256 !== pins.bedblend.module_sha256
     || !Array.isArray(r.histories) || r.histories.length !== 2 || !Array.isArray(r.stats) || r.stats.length !== 2) {
     throw new Error('Comparison contract mismatch');
   }

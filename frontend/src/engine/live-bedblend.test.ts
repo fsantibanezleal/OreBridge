@@ -23,7 +23,7 @@ describe('site BedBlend comparison', () => {
   it('adversarial: rejects wrong identities, support, timestamps and statistics', () => {
     const r=fixture();
     for (const bad of [
-      {...r, graph_revision:'old'}, {...r, parcel_tonnes:0}, {...r, variance_ratio:1},
+      {...r, engine:{...r.engine,source_sha256:'d'.repeat(64)}}, {...r, graph_revision:'old'}, {...r, parcel_tonnes:0}, {...r, variance_ratio:1},
       {...r, engine:{...r.engine,version:'0.0.0'}}, {...r, histories:[r.histories[1],r.histories[0]]},
       {...r, histories:[{...r.histories[0],truncated:true},r.histories[1]]},
       {...r, histories:[{...r.histories[0],freshness_basis:'server'},r.histories[1]]},

@@ -1,3 +1,4 @@
+import pins from '../../../data/sources/live-engine-pins.json';
 import type { paths } from '../lib/contract.gen';
 import type { Plant } from '../lib/contract.types';
 import { liveValue } from '../workbench/model';
@@ -15,7 +16,7 @@ export function validateLiveMilldem(value: unknown, plant: Plant): LiveMilldem {
     || !Number.isFinite(evaluated) || !Number.isFinite(completed) || completed < evaluated || completed - evaluated > 125000
     || completed > Date.now() + 2000 || Date.now() - completed > 15000
     || !hash(r.input_sha256) || r.engine?.id !== 'milldem' || r.engine.version !== '0.3.1'
-    || r.engine.seed !== 7 || r.engine.sim_time_s !== .75 || !hash(r.engine.source_sha256)
+    || r.engine.seed !== 7 || r.engine.sim_time_s !== .75 || r.engine.source_sha256 !== pins.milldem.tree_sha256
     || !Array.isArray(r.observations) || r.observations.length !== 2 || !r.inputs?.geometry || !r.metrics) {
     throw new Error('Model contract mismatch');
   }
