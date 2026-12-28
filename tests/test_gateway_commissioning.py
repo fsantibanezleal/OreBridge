@@ -18,7 +18,7 @@ CONFIG = GatewayConfig(endpoint="opc.tcp://127.0.0.1:4840", token="private-test-
     "node_id": "ns=2;s=private-node", "freshness_basis": "server"},))
 
 
-def test_engine_coverage_distinguishes_partial_mixed_and_unconfigured(monkeypatch):
+def test_adversarial_engine_coverage_distinguishes_partial_mixed_and_unconfigured(monkeypatch):
     bindings = [{'tag_id': tag, 'freshness_basis': basis} for tag, basis in (
         ('FL1.feed', 'source'), ('FL1.concentrate', 'server'), ('FL1.tailings', 'source'),
         ('SAG.speed', 'server'), ('SAG.fill', 'server'),
