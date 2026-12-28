@@ -4,6 +4,7 @@ The graph, scene and diagram share one selected asset and replay position. Sourc
 
 | ID | statement | gate |
 |---|---|---|
+| WB-109 | WHEN operator geometry is admitted, the 2D site plan SHALL preserve x/z coordinates and footprint dimensions at uniform scale, keep labels separate from equipment, and support global and area inspection without claiming reference links are surveyed pipes. | `frontend/src/workbench/metric-site-layout.test.ts::adversarial: preserves coincident equipment and unequal physical dimensions despite label collisions` |
 | WB-108 | WHEN viewing the water site plan, the workbench SHALL fit the selected transfer and both endpoint labels without moving equipment, preserve access to the full plant context, and update the inspector on transfer selection. | `frontend/src/workbench/site-plan-spatial.test.ts::adversarial: fits every selected water transfer and its endpoint labels without moving equipment` |
 | WB-101 | WHEN an asset is selected the scene, diagram, evidence and trend SHALL use its stable graph identity. | `frontend/src/workbench/model.test.ts` |
 | WB-102 | WHEN a source is absent, stale or malformed the display SHALL expose unavailable values and SHALL refuse a healthy state. | `frontend/src/workbench/model.test.ts` |

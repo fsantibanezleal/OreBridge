@@ -2,6 +2,7 @@
 
 | requirement | adversarial check | gate |
 |---|---|---|
+| WB-109 | Supply coincident equipment with unequal dimensions and verify label placement never moves or enlarges footprints. | `frontend/src/workbench/metric-site-layout.test.ts::adversarial: preserves coincident equipment and unequal physical dimensions despite label collisions` |
 | WB-108 | Check all water transfer endpoints and route points against the fitted frame. Exercise detail and plant context at desktop and phone widths. | `frontend/src/workbench/site-plan-spatial.test.ts::adversarial: fits every selected water transfer and its endpoint labels without moving equipment` |
 | WB-101 | Plant a cyclic stream graph and switch identity; verify traversal terminates and selection remains exact. | `frontend/src/workbench/model.test.ts::adversarial: keeps traversal bounded despite recirculation` |
 | WB-102 | Plant missing values and expired live timestamps; verify neither becomes a healthy zero. | `frontend/src/workbench/model.test.ts::adversarial: keeps source change age separate from server confirmation` |
