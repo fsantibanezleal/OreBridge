@@ -10,6 +10,12 @@ const base = reference as Plant;
 const site = () => structuredClone(example) as unknown as Plant;
 
 describe('operator site topology', () => {
+  it('adversarial: prevents reference equipment leaking into site areas', () => {
+    const plant = validateSiteGraph(site(), base);
+    expect(buildAreaModel(plant, 'grinding').coreAssets.map(a => a.id)).toEqual(['MILL_A']);
+    expect(buildAreaModel(plant, 'flotation').assets.some(a => a.id === 'SAG' || a.id === 'FL1')).toBe(false);
+    expect(availablePlantAreas(plant).some(a => a.id === 'mine-extraction')).toBe(false);
+  });
   it('uses actual area membership, directed boundaries and recycle, without reference assets', () => {
     const plant = validateSiteGraph(site(), base);
     expect(availablePlantAreas(plant).map(a => a.id)).toEqual(['grinding','flotation','water-balance','tailings','utilities']);
