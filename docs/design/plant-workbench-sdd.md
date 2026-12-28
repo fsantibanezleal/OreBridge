@@ -1,5 +1,13 @@
 # Software design: OreBridge workbench
 
+## Concurrent historian and live reads
+
+Current observations and alarm subscriptions share a reusable OPC UA session.
+Bounded historian reads use a second reusable session with the same configured
+certificate policy. One history operation is admitted at a time. A competing
+request receives a busy response. Cancellation or failure discards only the
+history session. Both sessions close on gateway shutdown.
+
 ## Operator geometry in the 2D site plan
 
 When a gateway supplies an admitted layout, the site plan projects x/z

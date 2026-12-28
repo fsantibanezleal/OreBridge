@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.136] - 2026-12-28
+
+- Isolate bounded OPC UA historian reads from the live observation session.
+
 ## [0.02.135] - 2026-12-28
 
 - Preserve operator metric coordinates and dimensions in the 2D site plan, with separate labels and zoomable inspection.

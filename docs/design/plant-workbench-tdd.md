@@ -1,5 +1,12 @@
 # Test-driven acceptance: OreBridge workbench
 
+## Concurrent historian and live reads
+
+`test_gateway_history.py` delays a real OPC UA history operation and verifies
+that current observations remain available, competing history is refused and
+cancellation leaves the live session usable. `test_gateway_secure.py` checks
+that the history session also uses the pinned encrypted channel.
+
 ## Operator geometry
 
 `metric-site-layout.test.ts` checks coincident footprints, unequal dimensions,

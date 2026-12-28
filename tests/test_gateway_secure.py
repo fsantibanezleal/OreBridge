@@ -61,6 +61,7 @@ def test_encrypted_channel_rejects_wrong_server_pin(tmp_path):
         server.set_security_policy([ua.SecurityPolicyType.Basic256Sha256_SignAndEncrypt])
         ns = await server.register_namespace("urn:orebridge:secure-test")
         node = await server.nodes.objects.add_variable(ua.NodeId("feed", ns), "feed", 720.0)
+        await server.historize_node_data_change(node, period=timedelta(hours=1))
         binding = {"tag_id": "ROM.feed", "asset_id": "ROM", "unit": "t/h",
                    "node_id": node.nodeid.to_string(), "freshness_basis": "source"}
 
@@ -76,6 +77,12 @@ def test_encrypted_channel_rejects_wrong_server_pin(tmp_path):
             try:
                 records = await good.read()
                 assert records[0]["quality"] == "good" and records[0]["value"] == 720
+                await node.write_value(721.0)
+                await asyncio.sleep(0.15)
+                end = datetime.now(UTC)
+                history = await good.read_history("ROM.feed", end - timedelta(minutes=1), end, 10)
+                assert any(sample["value"] == 721 for sample in history["samples"])
+                assert good._client is not good._history_client
             finally:
                 await good.close()
             bad = reader(wrong_cert)
