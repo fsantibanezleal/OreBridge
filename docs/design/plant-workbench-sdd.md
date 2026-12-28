@@ -289,3 +289,11 @@ tag asset and engineering unit. Missing, duplicate, stale or rejected
 observations remain unavailable. A total solids flow does not measure the
 water contribution of a mixed stream. Site operators must confirm physical
 equivalence when mapping canonical tags to source nodes.
+
+## Water site-plan network
+
+The water site plan opens in plant context with all authored water transfers
+routed between their equipment footprints. Select a route with pointer or
+keyboard to inspect its reference contribution and endpoints. Transfer detail
+remains available as an explicit fitted view. Routes are illustrative and avoid
+other equipment and labels; they do not establish surveyed pipe locations.

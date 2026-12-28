@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.157] - 2026-12-28
+
+- Open the water site plan in plant context with selectable, obstacle-aware transfer routes.
+
 ## [0.02.156] - 2026-12-28
 
 - Show fresh bound stream measurements alongside reference rates in area ledgers and equipment inspectors.
