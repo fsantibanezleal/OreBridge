@@ -364,10 +364,10 @@ Readiness is a typed availability statement for the application and its optional
 \bottomrule\end{longtable}}
 
 \subsection{api}\label{sec:contract-api}
-The API contract is the versioned boundary between the local read-only gateway and a browser client. schema release 3.2.0 defines request and response shapes, authorization, unit and observation semantics, plus typed unavailable responses. An unconfigured provider returns HTTP 503; an unauthorized reader receives HTTP 401; it never returns a fabricated healthy observation to make a panel look populated. Gateway and browser contract tests independently exercise these cases. This local adapter is optional and separate from the static public site: no live endpoint, site credential or production certificate is shipped in the published replay. The contract currently polls a bounded snapshot at its declared cadence; it does not imply a push subscription, write path or control capability. Client code must preserve explicit null and quality states from the response all the way through the inspector and trend layer. The contract owner is \url{app/} and the producer stage is \url{app}; the documented example is \url{docs/contracts/examples/api-unavailable.json} and the provider is \url{fixture:docs/contracts/fixtures/data/derived}. The producer check is \url{tests/test_live_gateway_reconciliation.py}, while the consumer check is \url{frontend/src/lib/api.contract.test.ts}; \url{tests/test_gateway.py} verifies that a compatible implementation can be substituted without changing this boundary. When data is absent, the required behavior is: missing: gateway returns 503 without a configured source; unauthorized readers receive 401. These properties make schema release \url{4.4.0} a typed interoperability boundary rather than a display hint. Table~\ref{tab:contract-api} lists the schema fields, presence requirement, JSON type, unit basis and machine-enforced bounds; semantic limits that are not expressible in JSON Schema remain enforced by the named producer/consumer tests. The contract's provenance is carried with every consumer-facing interpretation so that replay, model output and an unavailable provider remain distinguishable.
+The API contract is the versioned boundary between the local read-only gateway and a browser client. schema release 3.2.0 defines request and response shapes, authorization, unit and observation semantics, plus typed unavailable responses. An unconfigured provider returns HTTP 503; an unauthorized reader receives HTTP 401; it never returns a fabricated healthy observation to make a panel look populated. Gateway and browser contract tests independently exercise these cases. This local adapter is optional and separate from the static public site: no live endpoint, site credential or production certificate is shipped in the published replay. The contract currently polls a bounded snapshot at its declared cadence; it does not imply a push subscription, write path or control capability. Client code must preserve explicit null and quality states from the response all the way through the inspector and trend layer. The contract owner is \url{app/} and the producer stage is \url{app}; the documented example is \url{docs/contracts/examples/api-unavailable.json} and the provider is \url{fixture:docs/contracts/fixtures/data/derived}. The producer check is \url{tests/test_live_gateway_reconciliation.py}, while the consumer check is \url{frontend/src/lib/api.contract.test.ts}; \url{tests/test_gateway.py} verifies that a compatible implementation can be substituted without changing this boundary. When data is absent, the required behavior is: missing: gateway returns 503 without a configured source; unauthorized readers receive 401. These properties make schema release \url{4.5.0} a typed interoperability boundary rather than a display hint. Table~\ref{tab:contract-api} lists the schema fields, presence requirement, JSON type, unit basis and machine-enforced bounds; semantic limits that are not expressible in JSON Schema remain enforced by the named producer/consumer tests. The contract's provenance is carried with every consumer-facing interpretation so that replay, model output and an unavailable provider remain distinguishable.
 {\small\setlength{\tabcolsep}{3pt}
 \begin{longtable}{@{}p{.29\textwidth}p{.11\textwidth}p{.17\textwidth}p{.37\textwidth}@{}}
-\caption{Schema fields and constraints for the api schema release 4.4.0, used by the OreBridge pipeline and browser.}\label{tab:contract-api}\\
+\caption{Schema fields and constraints for the api schema release 4.5.0, used by the OreBridge pipeline and browser.}\label{tab:contract-api}\\
 \toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endfirsthead
 \toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endhead
 \bottomrule\end{longtable}}
@@ -701,6 +701,53 @@ This response binds a reduced two-dimensional SAG simulation to an admitted set 
 \url{metrics.n_particles} & required & integer & not applicable; min 1; max 501 \\
 \url{metrics.steps} & required & integer & not applicable; min 1 \\
 \url{interpretation} & required & constant uncalibrated\_\allowbreak{}reduced\_\allowbreak{}2d\_\allowbreak{}simulation & not applicable; fixed to uncalibrated\_\allowbreak{}reduced\_\allowbreak{}2d\_\allowbreak{}simulation \\
+\bottomrule\end{longtable}}
+
+\subsection{live-minehaul}\label{sec:contract-live-minehaul}
+This response binds a single-truck open-pit comparison to admitted TRK payload and cycle observations and an operator-confirmed scenario. Payload is expressed in tonnes and the complete cycle duration in seconds. Their ratio gives a cycle-equivalent hourly rate, while the simulated one-hour tonnes remain a separate scenario outcome. The input digest identifies the configured scenario without exposing its geometry. The engine version and source digest identify the pinned MineHaul implementation. Evaluation and completion times distinguish the observation snapshot from the finished calculation. Missing or incompatible observations and invalid scenario configuration prevent execution. A catalog payload comparison and structural scenario checks constrain interpretation, while the engine throughput sanity check is reported separately. The result does not calibrate a fleet or predict site production. The contract owner is \url{app/services/live_minehaul.py} and the producer stage is \url{app}; the documented example is \url{docs/contracts/examples/live-minehaul.json} and the provider is \url{fixture:docs/contracts/examples/live-minehaul.json}. The producer check is \url{tests/test_live_minehaul.py}, while the consumer check is \url{frontend/src/engine/live-minehaul.test.ts}; \url{tests/test_live_minehaul.py} verifies that a compatible implementation can be substituted without changing this boundary. When data is absent, the required behavior is: missing: no scenario without confirmed site configuration and admitted truck observations. These properties make schema release \url{1.0.0} a typed interoperability boundary rather than a display hint. Table~\ref{tab:contract-live-minehaul} lists the schema fields, presence requirement, JSON type, unit basis and machine-enforced bounds; semantic limits that are not expressible in JSON Schema remain enforced by the named producer/consumer tests. The contract's provenance is carried with every consumer-facing interpretation so that replay, model output and an unavailable provider remain distinguishable.
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{.29\textwidth}p{.11\textwidth}p{.17\textwidth}p{.37\textwidth}@{}}
+\caption{Schema fields and constraints for the live-minehaul schema release 1.0.0, used by the OreBridge pipeline and browser.}\label{tab:contract-live-minehaul}\\
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endfirsthead
+\toprule Field path & Presence & JSON type & Unit; range or values\\\midrule\endhead
+\url{schema} & required & constant orebridge.\allowbreak{}live-\allowbreak{}minehaul\allowbreak/v1 & not applicable; fixed to orebridge.\allowbreak{}live-\allowbreak{}minehaul\allowbreak/v1 \\
+\url{source} & required & constant site-\allowbreak{}opc-\allowbreak{}ua & not applicable; fixed to site-\allowbreak{}opc-\allowbreak{}ua \\
+\url{asset_id} & required & constant TRK & not applicable; fixed to TRK \\
+\url{evaluated_at} & required & string & not applicable; format date-\allowbreak{}time \\
+\url{completed_at} & required & string & not applicable; format date-\allowbreak{}time \\
+\url{graph_revision} & required & string & not applicable; min length 1 \\
+\url{inputs} & required & object & not applicable; not bounded by this schema \\
+\url{inputs.spec_sha256} & required & string & not applicable; pattern constraint \\
+\url{inputs.observed_payload_t} & required & number & not applicable; min 1; max 400 \\
+\url{inputs.observed_cycle_s} & required & number & not applicable; min 60; max 5400 \\
+\url{inputs.nominal_payload_t} & required & number & not applicable; min 1; max 400 \\
+\url{observations} & required & array & not applicable; min items 2; max items 2 \\
+\url{observations[].tag_id} & required & string & not applicable; min length 1 \\
+\url{observations[].asset_id} & required & string & not applicable; min length 1 \\
+\url{observations[].value} & required & number or null & sibling unit; not bounded by this schema \\
+\url{observations[].unit} & required & string & declared in this field; min length 1 \\
+\url{observations[].source_time} & required & string or null & not applicable; not bounded by this schema \\
+\url{observations[].server_time} & required & string or null & not applicable; not bounded by this schema \\
+\url{observations[].freshness_basis} & required & enumerated string & not applicable; one of source, server \\
+\url{observations[].receipt_time} & required & string & not applicable; format date-\allowbreak{}time \\ % voice-ok: exact schema field identifier
+\url{observations[].sequence} & required & integer & not applicable; min 0 \\
+\url{observations[].quality} & required & enumerated string & not applicable; one of good, uncertain, bad \\
+\url{observations[].rejection_reason} & optional & enumerated string & not applicable; one of timestamp\_\allowbreak{}missing, source\_\allowbreak{}quality, stale, out\_\allowbreak{}of\_\allowbreak{}order, engineering\_\allowbreak{}domain, invalid\_\allowbreak{}observation \\
+\url{input_sha256} & required & string & not applicable; pattern constraint \\
+\url{engine} & required & object & not applicable; not bounded by this schema \\
+\url{engine.id} & required & constant minehaulsim & not applicable; fixed to minehaulsim \\
+\url{engine.version} & required & constant 0.\allowbreak{}12.\allowbreak{}1 & not applicable; fixed to 0.\allowbreak{}12.\allowbreak{}1 \\
+\url{engine.source_sha256} & required & string & not applicable; pattern constraint \\
+\url{engine.seed} & required & constant 7 & not applicable; fixed to 7 \\
+\url{engine.duration_s} & required & constant 3600 & not applicable; fixed to 3600 \\
+\url{metrics} & required & object & not applicable; not bounded by this schema \\
+\url{metrics.tonnes} & required & number & not applicable; min 0; max 1000000.\allowbreak{}0 \\
+\url{metrics.cycles} & required & integer & not applicable; min 0; max 100000 \\
+\url{metrics.truck_wait_s} & required & number & not applicable; min 0; max 3600 \\
+\url{metrics.events_executed} & required & integer & not applicable; min 0; max 100000 \\
+\url{metrics.throughput_sanity_passed} & required & boolean & not applicable; not bounded by this schema \\
+\url{metrics.observed_equivalent_tph} & required & number & not applicable; min 0; max 24000 \\
+\url{interpretation} & required & constant uncalibrated\_\allowbreak{}single\_\allowbreak{}truck\_\allowbreak{}scenario & not applicable; fixed to uncalibrated\_\allowbreak{}single\_\allowbreak{}truck\_\allowbreak{}scenario \\
 \bottomrule\end{longtable}}
 
 \subsection{live-bedblend}\label{sec:contract-live-bedblend}
