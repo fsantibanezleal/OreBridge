@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.150] - 2026-12-28
+
+- Add contextual area, equipment, view and replay configuration in Focus mode.
+
 ## [0.02.149] - 2026-12-28
 
 - Correct the joint manuscript interpretation of time-step aggregated event F1.
