@@ -3,9 +3,10 @@ import { useShellLang } from '@fasl-work/caos-app-shell';
 import type { LiveMilldem as Result } from '../engine/live-milldem';
 import { formatValue } from './model';
 import type { ViewState } from './views';
+import { ModelSnapshotNotice } from './ModelSnapshotNotice';
 import { anglePoint } from './MillChargeAngles';
 
-export function LiveMilldem({ load }: { load: NonNullable<ViewState['loadMilldem']> }) {
+export function LiveMilldem({ load, s }: { s: ViewState; load: NonNullable<ViewState['loadMilldem']> }) {
   const lang = useShellLang();
   const [result, setResult] = useState<Result | null>(null);
   const [state, setState] = useState<'idle'|'loading'|'error'>('idle');
@@ -37,6 +38,7 @@ export function LiveMilldem({ load }: { load: NonNullable<ViewState['loadMilldem
       : error.includes('422') ? t('Fresh aligned inputs or the model resource limits were not satisfied.', 'Las entradas no están vigentes o alineadas, o se exceden los límites del modelo.')
       : t('Simulation unavailable or response rejected.', 'Simulación no disponible o respuesta rechazada.')}</p>}
     {result && <div>
+      <ModelSnapshotNotice inputs={result.observations} s={s}/>
       <p><strong>{t('Simulation snapshot', 'Muestra simulada')}</strong> · {result.evaluated_at}</p>
       <div className="ob-mill-angles"><svg viewBox="0 0 360 260" role="img"
         aria-label={t('Simulated toe and shoulder directions from downward vertical', 'Direcciones simuladas de pie y hombro desde la vertical inferior')}>
