@@ -41,6 +41,7 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
     model_lock = asyncio.Lock()
     analysis_lock = asyncio.Lock()
     bedblend_lock = asyncio.Lock()
+    minehaul_lock = asyncio.Lock()
     source_reader = reader
     configuration_error = None
     site_layout = None
@@ -145,6 +146,38 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
             return {**result, "graph_revision": document("plant.json")["revision"]}
         except Exception as exc:
             raise HTTPException(503, detail="alarm_source_unavailable") from exc
+
+    @app.get("/api/models/minehaul/trk")
+    async def live_minehaul(authorization: str | None = Header(default=None)):
+        from .services.live_minehaul import execute, load_config
+
+        token = authorization[7:] if authorization and authorization.startswith("Bearer ") else None
+        if not token_matches(token, config.token):
+            raise HTTPException(401, detail="bearer_token_required", headers={"WWW-Authenticate": "Bearer"})
+        if configuration_error is not None or source_reader is None:
+            raise HTTPException(503, detail="model_source_unavailable")
+        if not config.minehaul_config_path:
+            raise HTTPException(404, detail="model_not_configured")
+        try:
+            settings = load_config(config.minehaul_config_path)
+        except (OSError, ValueError, TypeError, KeyError, AttributeError):
+            raise HTTPException(503, detail="model_configuration_invalid") from None
+        if minehaul_lock.locked():
+            raise HTTPException(409, detail="model_busy")
+        async with minehaul_lock:
+            try:
+                async with lock:
+                    records = await source_reader.read()
+                return {**await execute(records, settings), "graph_revision": document("plant.json")["revision"]}
+            except asyncio.TimeoutError:
+                raise HTTPException(504, detail="model_timeout") from None
+            except ValueError as exc:
+                allowed = {"missing_or_duplicate_observation", "invalid_observation", "unaligned_observations",
+                           "operating_point_outside_model_domain", "payload_class_mismatch"}
+                reason = str(exc) if str(exc) in allowed else "model_unavailable"
+                raise HTTPException(422 if reason in allowed else 503, detail=reason) from None
+            except Exception:
+                raise HTTPException(503, detail="model_source_unavailable") from None
 
     @app.get("/api/models/bedblend/rom")
     async def live_bedblend(authorization: str | None = Header(default=None)):

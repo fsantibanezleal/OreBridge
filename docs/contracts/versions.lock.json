@@ -55,9 +55,9 @@
     "sha256": "5aa90783357f665332e12c59384f481e30cbd14e70ab5ea7e35242b311440f7e"
   },
   "api": {
-    "version": "4.4.0",
+    "version": "4.5.0",
     "schema": "docs/contracts/api.openapi.json",
-    "sha256": "36fc1953aa9aa0b325f828c4a35639b860f571566f97e155909f1accd63c427f"
+    "sha256": "cfa12f138f68e0f1aa1434952d120c1de2c18ca4bf0fc7f9870d1f1f15852798"
   },
   "benchmark": {
     "version": "2.0.0",
@@ -98,6 +98,11 @@
     "version": "1.0.0",
     "schema": "docs/contracts/schemas/live-milldem.schema.json",
     "sha256": "9b864cc2b89fe2882f0e33beccb3dd0e1be9360811cc15c44c75334c9bb7cb75"
+  },
+  "live-minehaul": {
+    "version": "1.0.0",
+    "schema": "docs/contracts/schemas/live-minehaul.schema.json",
+    "sha256": "991f3906cccaf237b4c5e4d82f79de6ee63061dd27913ee5f4621deed8d24795"
   },
   "live-bedblend": {
     "version": "1.0.0",

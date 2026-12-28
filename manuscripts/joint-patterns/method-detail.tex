@@ -1,0 +1,163 @@
+\subsection{Evidence construction and state estimation}
+The feature vector contains three blocks of sixteen standardized values,
+eleven conservation residuals and sixteen validity indicators. The first
+block gives the current level, and the next two give changes over one and
+four time steps. This produces seventy five features in the authored
+network. Standardization uses centers and scales fitted before evaluation.
+The residual block is formed from the same standardized levels and the
+declared conservation matrix. It can therefore convey information about
+relationships among channels even when the tree for one channel is the
+only classifier evaluated. A residual is not an independent measurement.
+When a coordinate is missing, its substituted center changes every residual
+that uses that coordinate. The validity indicators let the classifier
+distinguish this situation from a genuine observation at the center.
+
+For channel $j$, write $n_{js}$ for the number of valid training points
+with label $s$, $n_{jus}$ for adjacent transitions from label $u$ to $s$,
+and $n_{jsh}$ for observations in probability bin $h$ with label $s$.
+Write $n_{jshg}$ for adjacent observations with current label $s$, previous
+bin $h$ and current bin $g$. The initial and transition estimates are
+\begin{align}
+ \pi_{js}&=\frac{n_{js}+1}{\sum_v n_{jv}+2},\\
+ A_{jus}&=\frac{n_{jus}+1}{\sum_v n_{juv}+2}.
+\end{align}
+The unconditional emission estimate uses one pseudocount per bin,
+\begin{equation}
+ U_{jsg}=\frac{n_{jsg}+1}{\sum_b n_{jsb}+H},
+\end{equation}
+where $H$ is the number of bins. The conditional estimate shrinks each
+previous-bin row toward this distribution,
+\begin{equation}
+ B_{jshg}=\frac{n_{jshg}+10U_{jsg}}{\sum_b n_{jshb}+10}.
+\end{equation}
+An empty previous-bin row reduces exactly to the unconditional estimate.
+These estimates require labeled training trajectories. A gap contributes
+neither a transition count nor a conditional emission count. The recursion
+uses the unconditional emission at the first valid point following a gap.
+
+The conditional distribution of the next bin is modeled given the current
+state and the previous bin. This differs from the usual emission model that
+conditions only on the current hidden state. The additional conditioning can
+account for overlapping causal features, since successive classifier outputs
+share most of their input history. It cannot remove all serial dependence.
+In particular, a four-step difference shares its endpoints with observations
+outside the immediately preceding bin. Residual dependence can make the
+resulting posterior too concentrated. The mixture temperature addresses
+part of this effect numerically, and its value remains a modeling choice.
+
+The implementation stores the binary state probabilities separately for each
+channel. For an uninterrupted sequence the update can be represented as
+multiplication by a two by two matrix whose entries are transition probability
+times the appropriate emission probability. Normalizing after multiplication
+does not change the relative state weights. At a gap the two rows of the
+matrix become identical, so the new state no longer depends on the old
+state. This reset also allows an array implementation based on associative
+matrix products. The serial implementation provides an independent numerical
+comparison for the array recursion.
+
+\subsection{Finite pattern distribution}
+The training label vector describes the simultaneous state of all channels
+at one time. The pattern count is a statistic of that vector, with no
+distinction between the positions of two occurrences in a trajectory.
+Retaining complete vectors preserves higher-order combinations that cannot
+be reconstructed from pairwise frequencies alone. For example, three binary
+variables can have identical pairwise marginals under distributions that
+assign mass to different parity classes. A pairwise model would not distinguish
+those distributions. A list of full patterns can distinguish them when the
+relevant configurations occur sufficiently often in training.
+
+The finite representation has a cost. With sixteen channels there are
+$2^{16}$ possible binary configurations, and a list of at most 128 patterns
+cannot represent all empirical combinations separately. Ordering by frequency
+gives priority to common configurations. Ties are resolved deterministically
+so the same training input produces the same retained set. The weights are
+renormalized after selection. Consequently, the empirical part represents
+the distribution conditional on membership in the retained list, not the
+original unrestricted frequency distribution.
+
+The factorized component in Equation~\ref{eq:prior} prevents a pattern
+outside the retained list from having zero prior probability. This is
+important because an unseen pattern may be physically possible even if the
+generator rarely produces it. The independent component does not reproduce
+dependencies among unseen patterns. Its contribution increases when the
+evidence favors combinations that the retained list cannot explain. The
+normalizer measures the relative compatibility of the two components with
+the current channel evidence.
+
+Consider a two-channel illustration with prior probabilities one half and
+two retained patterns, both healthy and both faulty, of equal weight. Let the
+first channel have evidence $b_1=\log 3$ and the second have zero evidence.
+The empirical posterior weights are proportional to one half and three
+halves, so the second channel receives an empirical marginal of three
+quarters even though its direct evidence is neutral. The factorized marginal
+of the second channel remains one half. The combined marginal lies between
+these values. This example demonstrates how a correlated prior transfers
+evidence across channels. It also explains why an unavailable channel must
+remain an abstention even when a model can assign it a posterior probability.
+
+\subsection{Stack estimation and decision boundaries}
+The regularized objective adds a quadratic penalty to the coefficient
+vector. In a pooled fit, observations from each admitted channel and time
+contribute to the same objective. The channel indicators supply offsets,
+while the four numerical features share coefficients across channels.
+The intercept is unpenalized in the fitted logistic implementation. With
+design matrix $X$, probabilities $s$ and coefficient vector $\gamma$,
+the gradient of the penalized objective is
+\begin{equation}
+ \nabla\mathcal J=X^T(s-z)+\lambda\gamma.
+\end{equation}
+Here $\lambda$ represents the penalty strength under the chosen objective
+normalization. The Hessian of the data term is positive semidefinite
+because it is a sum of outer products weighted by $s_i(1-s_i)$. The
+penalty stabilizes directions in coefficient space that have nearly
+dependent features. A shared intercept and all channel indicators create
+another redundancy, which is resolved by the penalty on the indicators.
+
+The feature difference is exactly the second log odds minus the first.
+Its inclusion does not enlarge the linear span of the features, but it
+changes the penalty assigned to equivalent predictions. For example,
+adding a coefficient to the difference and compensating in the first two
+coefficients preserves the predictor. The fitted coefficient vector is
+therefore a property of the chosen parameterization and regularization.
+It cannot be interpreted as a unique decomposition of the evidence into
+independent physical effects.
+
+The product term changes the local sensitivity of the logit to each input.
+For example, differentiating the predictor with respect to the conditional
+log odds while holding the mixture log odds fixed gives the sum of the
+conditional coefficient, the negative difference coefficient and the
+product coefficient multiplied by the mixture log odds. This is a
+conditional mathematical derivative. In actual inference the two inputs
+are coupled through the mixture update, so the derivative does not
+describe an intervention on the underlying sensor.
+
+The stack takes the conditional probability and the mixture marginal as
+inputs. The log odds are clipped before transformation, which bounds the
+absolute magnitude of each transformed probability. Their difference measures
+the change introduced by the mixture on the log odds scale. Their product
+allows the direction and magnitude of the change to depend on the strength
+of the original evidence. A channel indicator accounts for systematic
+differences among the channels. None of these terms is a direct measure of
+physical fault severity.
+
+The stack uses a pooled penalized likelihood. For feature vector $x_i$,
+label $z_i$ and linear predictor $\eta_i=\gamma_0+x_i^T\gamma$, the
+unpenalized negative log likelihood is
+\begin{equation}
+ \mathcal L(\gamma)=\sum_i\left[\log(1+\exp\eta_i)-z_i\eta_i\right].
+\end{equation}
+An L2 penalty on the fitted coefficients regularizes the shared model.
+The independent stack block reduces reuse of the examples that determined
+the conditional model and pattern frequencies. Sampling every fourth time
+index limits the number of training rows and does not make adjacent retained
+rows independent. The seed block remains the appropriate unit for uncertainty
+estimation in the final comparison.
+
+The conditional comparator has its own threshold on the same healthy
+calibration partition. The two thresholds are numerically different because
+the stack rescales the scores. A threshold comparison therefore measures the
+complete decision procedures. To isolate ranking changes one would also need
+to compare the scores over a common range of false-positive rates. To isolate
+the mixture one would need a stack with identical capacity but without the
+empirical pattern term. Neither comparison is established by the reported
+single operating point.

@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "live-minehaul.schema.json",
+  "title": "LiveMinehaul",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "source",
+    "asset_id",
+    "evaluated_at",
+    "completed_at",
+    "graph_revision",
+    "inputs",
+    "observations",
+    "input_sha256",
+    "engine",
+    "metrics",
+    "interpretation"
+  ],
+  "properties": {
+    "schema": {
+      "const": "orebridge.live-minehaul/v1"
+    },
+    "source": {
+      "const": "site-opc-ua"
+    },
+    "asset_id": {
+      "const": "TRK"
+    },
+    "evaluated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "graph_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spec_sha256",
+        "observed_payload_t",
+        "observed_cycle_s",
+        "nominal_payload_t"
+      ],
+      "properties": {
+        "spec_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "observed_payload_t": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 400
+        },
+        "observed_cycle_s": {
+          "type": "number",
+          "minimum": 60,
+          "maximum": 5400
+        },
+        "nominal_payload_t": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 400
+        }
+      }
+    },
+    "observations": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tag_id",
+          "asset_id",
+          "value",
+          "unit",
+          "source_time",
+          "server_time",
+          "freshness_basis",
+          "receipt_time",
+          "sequence",
+          "quality"
+        ],
+        "properties": {
+          "tag_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "asset_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "server_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "freshness_basis": {
+            "enum": [
+              "source",
+              "server"
+            ]
+          },
+          "receipt_time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "quality": {
+            "enum": [
+              "good",
+              "uncertain",
+              "bad"
+            ]
+          },
+          "rejection_reason": {
+            "enum": [
+              "timestamp_missing",
+              "source_quality",
+              "stale",
+              "out_of_order",
+              "engineering_domain",
+              "invalid_observation"
+            ]
+          }
+        }
+      }
+    },
+    "input_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "source_sha256",
+        "seed",
+        "duration_s"
+      ],
+      "properties": {
+        "id": {
+          "const": "minehaulsim"
+        },
+        "version": {
+          "const": "0.12.1"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "seed": {
+          "const": 7
+        },
+        "duration_s": {
+          "const": 3600
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tonnes",
+        "cycles",
+        "truck_wait_s",
+        "events_executed",
+        "throughput_sanity_passed",
+        "observed_equivalent_tph"
+      ],
+      "properties": {
+        "tonnes": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000.0
+        },
+        "cycles": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "truck_wait_s": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3600
+        },
+        "events_executed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "throughput_sanity_passed": {
+          "type": "boolean"
+        },
+        "observed_equivalent_tph": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24000
+        }
+      }
+    },
+    "interpretation": {
+      "const": "uncalibrated_single_truck_scenario"
+    }
+  }
+}

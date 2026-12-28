@@ -1,0 +1,57 @@
+{
+  "schema": "orebridge.live-minehaul/v1",
+  "source": "site-opc-ua",
+  "asset_id": "TRK",
+  "evaluated_at": "2026-12-28T14:11:50.570834+00:00",
+  "completed_at": "2026-12-28T14:11:50.985425+00:00",
+  "inputs": {
+    "spec_sha256": "91d7ba86fe4b4451b2d094d8fdec6ff6abf739b2f4c2e86952e7aac8d409f733",
+    "observed_payload_t": 140.0,
+    "observed_cycle_s": 1200,
+    "nominal_payload_t": 140.0
+  },
+  "observations": [
+    {
+      "tag_id": "TRK.payload",
+      "asset_id": "TRK",
+      "unit": "t",
+      "value": 140.0,
+      "source_time": "2026-12-28T14:11:50.568953+00:00",
+      "server_time": "2026-12-28T14:11:50.568953+00:00",
+      "receipt_time": "2026-12-28T14:11:50.568953+00:00",
+      "freshness_basis": "server",
+      "sequence": 1,
+      "quality": "good"
+    },
+    {
+      "tag_id": "TRK.cycle",
+      "asset_id": "TRK",
+      "unit": "s",
+      "value": 1200,
+      "source_time": "2026-12-28T14:11:50.568953+00:00",
+      "server_time": "2026-12-28T14:11:50.568953+00:00",
+      "receipt_time": "2026-12-28T14:11:50.568953+00:00",
+      "freshness_basis": "server",
+      "sequence": 1,
+      "quality": "good"
+    }
+  ],
+  "input_sha256": "c73d4f784b9f3e4efd3fdf412a3096d7e5ccb1632b9a0c114bda5c02acb1e2ef",
+  "engine": {
+    "id": "minehaulsim",
+    "version": "0.12.1",
+    "source_sha256": "0dfeb917b91c018ed32bec6083f972d84fed5e9fd7a7ca972cd7cf54decea175",
+    "seed": 7,
+    "duration_s": 3600
+  },
+  "metrics": {
+    "tonnes": 549.5889010110059,
+    "cycles": 4,
+    "truck_wait_s": 0.0,
+    "events_executed": 18,
+    "throughput_sanity_passed": false,
+    "observed_equivalent_tph": 420.0
+  },
+  "interpretation": "uncalibrated_single_truck_scenario",
+  "graph_revision": "2.6.0"
+}
