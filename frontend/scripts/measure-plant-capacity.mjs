@@ -134,7 +134,8 @@ const browser = await chromium.launch(browserChannel === 'chrome'
         ...(forceHighPerformanceGpu ? ['--force_high_performance_gpu'] : []),
       ],
     }
-  : { headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-precise-memory-info'] });
+  : { headless: true, ...(process.env.OREBRIDGE_BROWSER_EXECUTABLE ? { executablePath: process.env.OREBRIDGE_BROWSER_EXECUTABLE } : {}),
+      args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-precise-memory-info'] });
 report.browser = browser.version();
 const browserCpuSession = await browser.newBrowserCDPSession();
 const browserCpuSeconds = async () => {
