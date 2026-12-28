@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.165] - 2026-12-28
+
+- Correct document bindings for live engine contracts.
+
 ## [0.02.164] - 2026-12-28
 
 - Read only the explicitly bound site engine inputs for each model execution.
