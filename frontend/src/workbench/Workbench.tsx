@@ -7,6 +7,7 @@ import { acceptSnapshot, assetState, linked, METHODS, safeStep } from './model';
 import { EvidenceView, ModelView, SceneView, TrendsView, type ViewState } from './views';
 import { AssetInspector } from './AssetInspector';
 import { FocusControls } from './FocusControls';
+import { CommissioningCoverage } from './CommissioningCoverage';
 import { AreaFocusMetrics, AreaInformation, AreaPreview, AreaProcessGuide, PlantOverviewView, ProcessSchematicView, SitePlanView, WaterBalanceFocusSummary } from './AreaVisuals';
 import type { AreaId, PlantScope } from './areas';
 import { buildAreaModel, PLANT_AREAS } from './areas';
@@ -211,6 +212,7 @@ export function Workbench() {
           {[2000,1000,500,100].map(ms=><option key={ms} value={ms}>{ms} ms · {1000/ms} Hz</option>)}
         </select></label>
         <p className="ob-note">{t('One request at a time. Slow responses reduce the effective rate. Higher rates increase gateway load.','Una solicitud a la vez. Las respuestas lentas reducen la frecuencia efectiva. Una frecuencia mayor aumenta la carga del gateway.')}</p>
+        {connected&&graph.state==='ready'&&<CommissioningCoverage url={url} token={token} revision={graph.data.revision} lang={lang}/>}
         {connected&&<section className="ob-side-section" aria-label={t('Connection measurements','Mediciones de conexión')}>
           <h3>{t('Connection measurements','Mediciones de conexión')}</h3>
           <dl>

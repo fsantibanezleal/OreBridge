@@ -231,6 +231,17 @@ The browser reference remains separately labeled when gateway evidence is absent
 The workbench requests gateway reconciliation only while the FL1 engine evidence
 view is selected. Other views request observations alone to limit solver load.
 
+## Live engine mapping inspection
+
+The Source workspace can explicitly inspect the authenticated gateway's declared
+input coverage for each executable model. The response binds the graph revision
+and reports missing canonical tags, incompatible or mixed clock policies, and
+local model configuration validity. The endpoint reads configuration only and
+does not access sensor values or run a model. The browser rejects inconsistent
+coverage and keeps configuration completeness separate from observed data,
+engine execution and site acceptance. The commissioning CLI remains the path
+for sampled and executed evidence.
+
 ## Reference site-plan connections
 
 Reference area plans show graph-derived connections by default. Orthogonal routing protects endpoint labels and unrelated equipment, trying progressively narrower clearances in constrained spaces. Route badges are placed after routing and avoid equipment, labels and other paths. These paths are illustrative, not surveyed pipes. Water transfer detail retains an explicit plant-context view.

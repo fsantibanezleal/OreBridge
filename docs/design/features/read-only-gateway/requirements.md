@@ -1,9 +1,11 @@
 # Read-only observation gateway
 
+
 The site-local gateway accepts no browser-supplied node IDs. A configured allow-list maps each source to plant identity and canonical units. Unconfigured access is a declared unavailable state.
 
 | ID | statement | gate |
 |---|---|---|
+| GW-131 | WHEN a connected operator explicitly inspects mappings, the authenticated gateway SHALL report redacted declared input coverage for each executable model. The workbench SHALL distinguish configuration completeness from sensor validity, execution and site acceptance. | `tests/test_gateway_coverage.py`, `frontend/src/workbench/commissioning-coverage.test.ts` |
 | GW-126 | WHEN explicitly requested, commissioning SHALL validate the configured operator layout and retained alarm refresh, record redacted evidence, and fail requested checks that are missing or incomplete. Layout validation SHALL retain unverified provenance. | `tests/test_gateway_commissioning_site.py::test_adversarial_layout_check_preserves_unverified_provenance_and_redacts`, `tests/test_gateway_commissioning_site.py::test_adversarial_real_opc_alarm_refresh_is_commissioned` |
 | GW-125 | WHEN a bound OPC UA value lacks a source timestamp, the gateway and browser SHALL preserve the null source time and admit it only under an explicit server freshness policy with a valid, fresh server confirmation. Source-time policies SHALL refuse it. | `tests/test_gateway_commissioning.py::test_adversarial_real_opc_server_time_only_executes_flotation`, `frontend/src/workbench/model.test.ts::adversarial: accepts a server confirmation without inventing a source timestamp` |
 | GW-124 | WHEN a historian request is pending, the gateway SHALL keep current observations responsive using a separate bounded read-only OPC UA session with the same certificate policy, and close that session on cancellation or shutdown. | `tests/test_gateway_history.py::test_adversarial_real_opc_history_uses_independent_session` |

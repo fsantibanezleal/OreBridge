@@ -99,7 +99,7 @@ type GatewayRequest = {
   timeoutMs?: number; fetcher?: typeof fetch; includeAnalysis?: boolean; huberSigma?: readonly number[]; cleanerSigma?: readonly number[];
 };
 
-function gatewayEndpoint(url: string) {
+export function gatewayEndpoint(url: string) {
   const endpoint = new URL(url);
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(endpoint.hostname);
   if (endpoint.protocol !== 'https:' && !(endpoint.protocol === 'http:' && local)) {

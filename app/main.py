@@ -98,6 +98,19 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
     def engines():
         return document("engine-evidence.json")
 
+    @app.get("/api/commissioning/coverage")
+    def commissioning_coverage(authorization: str | None = Header(default=None)):
+        from .services.commissioning import engine_input_coverage
+
+        token = authorization[7:] if authorization and authorization.startswith("Bearer ") else None
+        if not token_matches(token, config.token):
+            raise HTTPException(401, detail="bearer_token_required", headers={"WWW-Authenticate": "Bearer"})
+        if configuration_error is not None or source_reader is None:
+            raise HTTPException(503, detail="source_configuration_unavailable")
+        # Configuration inspection only. No source reads or model execution.
+        return {"schema": "orebridge.gateway-coverage/v1", "graph_revision": document("plant.json")["revision"],
+                "scope": "declared_configuration_only", "models": engine_input_coverage(config, config.validate())}
+
     @app.get("/api/site-layout")
     def layout(authorization: str | None = Header(default=None)):
         token = authorization[7:] if authorization and authorization.startswith("Bearer ") else None
