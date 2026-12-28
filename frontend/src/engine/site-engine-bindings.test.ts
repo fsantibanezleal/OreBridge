@@ -41,3 +41,15 @@ describe('operator engine bindings', () => {
       expect(() => validateSiteBindings(bad,plant)).toThrow();
   });
 });
+
+it('adversarial: isolates multiple assets using the same engine',()=>{
+  const {plant,binding}=fixture(), asset=plant.assets[0], tags=plant.tags;
+  const second={...binding,asset_id:'MILL_B',tags:{speed:'MILL_B.speed',fill:'MILL_B.fill'}};
+  const site={...plant,assets:[asset,{...asset,id:'MILL_B'}],
+    tags:[...tags,...tags.map(t=>({...t,asset_id:'MILL_B',tag_id:t.tag_id.replace('MILL_A','MILL_B')}))]};
+  const list={schema:'orebridge.site-engine-bindings/v2',graph_revision:site.revision,bindings:[binding,second]};
+  expect(validateSiteBindings(list,site).bindings).toHaveLength(2);
+  expect(()=>validateSiteBindings({...list,schema:'orebridge.site-engine-bindings/v1'},site)).toThrow();
+  expect(()=>validateSiteBindings({...list,bindings:[binding,{...second,tags:binding.tags}]},site)).toThrow();
+  expect(()=>validateSiteBindings({...list,bindings:[binding,binding]},site)).toThrow();
+});

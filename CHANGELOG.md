@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.163] - 2026-12-28
+
+- Select multiple operator assets independently for each engine, with explicit per-asset model settings.
+
 ## [0.02.162] - 2026-12-28
 
 - Retain validated site engine results across workbench views and identify bound equipment and evidence state in the spatial scene.

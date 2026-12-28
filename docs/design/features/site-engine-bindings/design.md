@@ -26,3 +26,10 @@ exact agreement with fresh observations. BedBlend remains a historical window
 comparison. The spatial engine layer marks mapped site equipment with matching
 evidence-state colours and an accessible equipment selector. Disconnect clears
 all mappings and results. Operator IDs never implicitly select reference engines.
+
+Multiple site assets may use the same model. The gateway returns the v2 binding
+list when model identities repeat, retaining the v1 response for unique models.
+The execution route accepts an explicit asset_id query parameter. A model-only
+request is refused when ambiguous. Equipment-specific settings are resolved
+from the private asset configuration map. Legacy settings apply only when the
+model has exactly one binding. Resource locks remain shared per model.
