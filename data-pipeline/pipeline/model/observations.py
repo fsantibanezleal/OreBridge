@@ -73,7 +73,7 @@ def validate_observation(
 ) -> ObservationVerdict:
     try:
         current = utc_time(now)
-        source = utc_time(record["source_time"])
+        source = utc_time(record["source_time"]) if record.get("source_time") is not None else None
         receipt = utc_time(record["receipt_time"])
         basis = binding.get("freshness_basis", "source")
         if basis not in ("source", "server"):
@@ -81,7 +81,7 @@ def validate_observation(
         server = utc_time(record["server_time"]) if record.get("server_time") else None
         fresh_time = server if basis == "server" else source
         if fresh_time is None:
-            raise ValueError("missing server confirmation time")
+            raise ValueError("missing required freshness time")
         age = (current - fresh_time).total_seconds()
         if (
             isinstance(record.get("sequence"), bool)
@@ -96,7 +96,7 @@ def validate_observation(
             return ObservationVerdict(False, "invalid", None, ("future_receipt_time",), age)
         if record["tag_id"] != binding["tag_id"] or record["asset_id"] != binding["asset_id"]:
             return ObservationVerdict(False, "unmapped", None, ("asset_identity_mismatch",), age)
-        if any((t - receipt).total_seconds() > future_tolerance_s for t in (source, fresh_time)):
+        if any((t - receipt).total_seconds() > future_tolerance_s for t in (source, fresh_time) if t is not None):
             return ObservationVerdict(False, "invalid", None, ("source_after_receipt",), age)
         if age < -future_tolerance_s:
             return ObservationVerdict(False, "invalid", None, ("future_source_time",), age)
@@ -104,7 +104,7 @@ def validate_observation(
             return ObservationVerdict(False, "uncertain", None, ("source_quality_not_good",), age)
         if previous and (
             record["sequence"] <= previous["sequence"]
-            or source < utc_time(previous["source_time"])
+            or (source and previous.get("source_time") and source < utc_time(previous["source_time"]))
             or (server and previous.get("server_time") and server < utc_time(previous["server_time"]))
         ):
             return ObservationVerdict(False, "out_of_order", None, ("older_sequence_or_time",), age)

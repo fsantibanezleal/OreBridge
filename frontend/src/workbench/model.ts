@@ -39,15 +39,15 @@ export function snapshotValue(trace: Trace, step: number, method: string, channe
 export function liveValue(record: Observation, now: number, plant: Plant): number | null {
   const binding = plant.tags.find(t => t.tag_id === record.tag_id);
   if (!binding || binding.asset_id !== record.asset_id || binding.unit !== record.unit ||
-      typeof record.source_time !== 'string' || !['source', 'server'].includes(record.freshness_basis)) return null;
+      !['source', 'server'].includes(record.freshness_basis)) return null;
   const zoned = (v: string) => /(?:Z|[+-]\d{2}:\d{2})$/.test(v);
-  if (!zoned(record.source_time) || !zoned(record.receipt_time) || (record.server_time !== null && !zoned(record.server_time))) return null;
-  const receipt = Date.parse(record.receipt_time), source = Date.parse(record.source_time);
+  if ((record.source_time !== null && !zoned(record.source_time)) || !zoned(record.receipt_time) || (record.server_time !== null && !zoned(record.server_time))) return null;
+  const receipt = Date.parse(record.receipt_time), source = record.source_time === null ? null : Date.parse(record.source_time);
   const server = record.server_time === null ? null : Date.parse(record.server_time);
   const fresh = record.freshness_basis === 'server' ? server : source;
-  if (!Number.isFinite(receipt) || !Number.isFinite(source) || (server !== null && !Number.isFinite(server)) ||
+  if (!Number.isFinite(receipt) || (source !== null && !Number.isFinite(source)) || (server !== null && !Number.isFinite(server)) ||
       fresh === null || !Number.isFinite(fresh) || receipt > now + 2000 || now - receipt > 15000 ||
-      source > receipt + 2000 || (server !== null && server > receipt + 2000) ||
+      (source !== null && source > receipt + 2000) || (server !== null && server > receipt + 2000) ||
       !Number.isSafeInteger(record.sequence) || record.sequence < 0) return null;
   const age = (now - fresh) / 1000;
   return record.quality === 'good' && typeof record.value === 'number' && Number.isFinite(record.value) &&

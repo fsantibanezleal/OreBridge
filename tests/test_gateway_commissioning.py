@@ -91,6 +91,36 @@ def test_commissioning_executes_flotation_on_real_loopback():
     assert '720.0' not in json.dumps(report['model_checks'])
 
 
+def test_adversarial_real_opc_server_time_only_executes_flotation():
+    async def run():
+        from asyncua import Server, ua
+        with socket.socket() as sock:
+            sock.bind(('127.0.0.1', 0))
+            port = sock.getsockname()[1]
+        server = Server()
+        await server.init()
+        server.set_endpoint(f'opc.tcp://127.0.0.1:{port}')
+        ns = await server.register_namespace('urn:orebridge:server-time-only-test')
+        bindings = []
+        for name, value in zip(('feed', 'concentrate', 'tailings'), (720., 20., 700.), strict=True):
+            node = await server.nodes.objects.add_variable(ua.NodeId(f'FL1.{name}', ns), name, value)
+            server.set_attribute_value_callback(node.nodeid, lambda _node, _attr, v=value: ua.DataValue(
+                Value=ua.Variant(v, ua.VariantType.Double), ServerTimestamp=datetime.now(UTC)))
+            bindings.append({'tag_id': f'FL1.{name}', 'asset_id': 'FL1', 'unit': 't/h',
+                             'node_id': node.nodeid.to_string(), 'freshness_basis': 'server'})
+        config = replace(CONFIG, endpoint=f'opc.tcp://127.0.0.1:{port}', bindings=tuple(bindings))
+        async with server:
+            reader = OPCReader(config)
+            try:
+                rows = await reader.read()
+                assert all(row['source_time'] is None and row['quality'] == 'good' for row in rows)
+                checks = await commissioning_models.check_models(config, reader, ['flotation_rougher'])
+                assert checks['flotation_rougher']['state'] == 'passed'
+            finally:
+                await reader.close()
+    asyncio.run(run())
+
+
 def test_adversarial_optional_pinned_models_execute_when_requested(tmp_path):
     import pytest
     if os.environ.get('OREBRIDGE_TEST_COMMISSION_PINNED') != '1':
