@@ -6,6 +6,7 @@ import type { Plant, EngineEvidence, Observation, SiteSample } from '../lib/cont
 import { acceptSnapshot, assetState, linked, METHODS, safeStep } from './model';
 import { EvidenceView, ModelView, SceneView, TrendsView, type ViewState } from './views';
 import { AssetInspector } from './AssetInspector';
+import { FocusControls } from './FocusControls';
 import { AreaFocusMetrics, AreaInformation, AreaPreview, AreaProcessGuide, PlantOverviewView, ProcessSchematicView, SitePlanView, WaterBalanceFocusSummary } from './AreaVisuals';
 import type { AreaId, PlantScope } from './areas';
 import { buildAreaModel, PLANT_AREAS } from './areas';
@@ -237,7 +238,26 @@ export function Workbench() {
     <p className="ob-note">{live===null?`${t('Synthetic replay','Reproducción sintética')} · ${step} s`:t('Read-only plant observations','Observaciones de planta de solo lectura')}</p>
   </aside>;
   const focusStage = <section className="ob-focus-workspace" aria-label={t('Focused plant visualization and selected data','Visualización enfocada y datos seleccionados')}>
-    <div className="ob-focus-drawing">{(view==='overview'||view==='site-plan')&&plantModeSelector('focus')}{renderView(view)}</div>
+    <div className="ob-focus-drawing">
+      <FocusControls lang={lang} area={scope} asset={selected} view={view}
+        areas={[{id:'global',label:t('Whole plant','Planta completa')},...PLANT_AREAS.map(a=>({id:a.id,label:a.name[lang]}))]}
+        assets={[...equipmentOptions,...(graph.state==='ready'&&!equipmentOptions.some(a=>a.id===selected)?graph.data.assets.filter(a=>a.id===selected):[])].map(a=>({id:a.id,label:a.id+' · '+a.name[lang]}))}
+        views={VIEWS.map(v=>({id:v.id,label:v[lang]}))}
+        onArea={chooseScope} onAsset={chooseAsset} onView={chooseView}>
+        <label className="ob-control">{t('Replay time','Tiempo de reproducción')} · {step} s
+          <input type="range" aria-label={t('Focus replay time','Tiempo de reproducción enfocado')} min="0" max="159" step="1" value={step}
+            disabled={live!==null} onChange={event=>{setStep(+event.target.value);setPlaying(false);}}/>
+        </label>
+        <div className="ob-toolbar"><button type="button" disabled={live!==null} onClick={()=>setPlaying(!playing)} aria-pressed={playing}>{playing?t('Pause','Pausar'):t('Play replay','Reproducir')}</button>
+          <button type="button" disabled={live!==null} onClick={()=>{setStep(0);setPlaying(false);}}>{t('Reset','Reiniciar')}</button></div>
+        <label className="ob-control">{t('Discrepancy method','Método de discrepancia')}
+          <select aria-label={t('Focus discrepancy method','Método de discrepancia enfocado')} value={method} disabled={live!==null}
+            onChange={event=>setMethod(event.target.value)}>{METHODS.map(item=><option key={item}>{item}</option>)}</select>
+        </label>
+        {view==='engines'&&<ProcessRail value={processControls} onChange={setProcessControls}/>}
+      </FocusControls>
+      {renderView(view)}
+    </div>
     {focusSelection}
   </section>;
   const groups: WorkbenchGroup[] = [
