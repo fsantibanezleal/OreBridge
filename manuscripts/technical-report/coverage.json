@@ -44,10 +44,6 @@
     "downstream": "sec:contract-downstream",
     "benchmark-analysis": "sec:contract-benchmark-analysis",
     "learned-comparison": "sec:contract-learned-comparison",
-    "model-registry": "sec:contract-model-registry",
-    "site-plant-graph": "sec:contract-site-plant-graph",
-    "site-engine-bindings": "sec:contract-site-engine-bindings",
-    "site-engine-bindings-v2": "sec:contract-site-engine-bindings-v2",
-    "site-engine-result": "sec:contract-site-engine-result"
+    "model-registry": "sec:contract-model-registry"
   }
 }
