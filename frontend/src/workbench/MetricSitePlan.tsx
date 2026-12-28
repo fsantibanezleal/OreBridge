@@ -107,7 +107,7 @@ export function MetricSitePlan({ s }: { s: ViewState }) {
       {stream && source && target && <div className="ob-note" role="status">{stream.id} · {source.id} {source.name[lang]} → {target.id} {target.name[lang]} ·
         {' '}{streamMaterialLabel(stream.material, lang)} · {formatValue(stream.nominal, lang, 1)} {stream.unit} ·
         {' '}{t('Authored reference rate', 'Tasa de referencia elaborada')}</div>}
-      <details className="ob-metric-streams">
+      <details>
         <summary>{t('Process streams and boundaries', 'Corrientes y límites de proceso')} · {model.streams.length}</summary>
         <div className="ob-site-flow-table-scroll" role="region" tabIndex={0} aria-label={t('Reference stream table', 'Tabla de corrientes de referencia')}>
           <table className="ob-site-flow-table"><thead><tr>
