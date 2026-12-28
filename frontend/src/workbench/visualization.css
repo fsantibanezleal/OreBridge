@@ -654,12 +654,14 @@
 .ob-site-topology-controls select, .ob-site-topology-controls button { max-width:100%; padding:.35rem .5rem; border:1px solid var(--color-border); border-radius:5px; background:var(--color-surface); color:var(--color-fg); }
 .ob-site-topology-scroll { overflow:auto; max-height:65vh; min-height:190px; border:1px solid var(--color-border); border-radius:10px; background:var(--color-surface); }
 .ob-site-topology-scroll svg { display:block; max-width:none; }
+.ob-site-topology-scroll .ob-site-compact-svg, .ob-site-topology-scroll .ob-site-map-svg { width:100%; height:auto; min-width:820px; }
 .ob-site-topology-route { fill:none; stroke:#4397ac; stroke-width:2.5; stroke-linejoin:round; }
 .ob-site-topology-hit { fill:none; stroke:transparent; stroke-width:14; cursor:pointer; }
-.ob-site-topology-scroll g.active > .ob-site-topology-route { stroke:#e58b32; stroke-width:4; }
+.ob-site-topology-scroll g.active > .ob-site-topology-route { stroke:#e58b32 !important; stroke-width:4; }
 .ob-site-topology-node { color:var(--color-fg); cursor:pointer; }
 .ob-site-topology-node > rect { fill:var(--color-surface); stroke:var(--color-border); stroke-width:2; }
 .ob-site-topology-node.active > rect, .ob-site-topology-node:focus > rect { stroke:#4397ac; stroke-width:3; }
 .ob-site-topology-node.context > rect { stroke-dasharray:5 3; }
 .ob-site-topology-node text { fill:currentColor; font-size:12px; }
 .ob-site-topology-node .ob-site-topology-id, .ob-site-topology-node .ob-site-topology-name { font-size:14px; font-weight:650; }
+.ob-site-route-label { font-size:12px; font-weight:650; fill:var(--color-fg); stroke:var(--color-surface); stroke-width:5; paint-order:stroke; pointer-events:none; }

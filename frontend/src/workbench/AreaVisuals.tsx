@@ -219,7 +219,7 @@ export function AreaPreview({ s, areaId }: { s: ViewState; areaId: AreaId | null
   const alerts = modelState.filter((status) => status === 'alarm' || status === 'unavailable').length;
   return <div className="ob-area-preview" role="status" aria-live="polite" data-preview-area={areaId}>
     <header><span>{area.name[lang]}</span><b>{s.live === null ? (lang === 'es' ? 'REPRODUCCIÓN DE REFERENCIA' : 'REFERENCE REPLAY') : (lang === 'es' ? 'FUENTE DE SOLO LECTURA' : 'READ-ONLY SOURCE')}</b></header>
-    <p>{guide.route[lang]}</p>
+    <p>{s.plant.provenance === 'operator_supplied_unverified' ? (lang === 'es' ? 'Topología declarada por el operador; consulte las conexiones del área.' : 'Operator-declared topology; inspect the area connections for evidence.') : guide.route[lang]}</p>
     <div className="ob-area-preview-facts">
       <span>{lang === 'es' ? 'Equipos' : 'Assets'} <strong>{model.coreAssets.length}</strong></span>
       <span>{lang === 'es' ? 'Estado de referencia' : 'Replay status'} <strong>{alerts ? `${alerts} ${lang === 'es' ? 'alertas' : 'alerts'}` : (lang === 'es' ? 'sin alertas' : 'no alerts')}</strong></span>
@@ -279,7 +279,7 @@ export function AreaInformation({ s, model }: { s: ViewState; model: AreaModel }
       <Metric label={lang === 'es' ? 'Vínculos de motores CAOS' : 'CAOS engine links'} value={engineCount} note={lang === 'es' ? 'evidencia ligada a equipos' : 'evidence bound to assets'}/>
       <Metric label={lang === 'es' ? 'Corrientes de límite' : 'Boundary streams'} value={model.incoming.length + model.outgoing.length} note={s.plant.provenance === 'operator_supplied_unverified' ? (lang === 'es' ? 'topología declarada' : 'declared topology') : (lang === 'es' ? 'tasas nominales de referencia' : 'authored reference rates')}/>
     </div>
-    <div className="ob-area-boundaries"><h3>{lang === 'es' ? 'Entradas y salidas de referencia' : 'Reference boundary flows'}</h3><ReferenceFlows model={model} lang={lang} max={3}/></div>
+    <div className="ob-area-boundaries"><h3>{s.plant.provenance === 'operator_supplied_unverified' ? (lang === 'es' ? 'Límites declarados sin verificar' : 'Declared boundaries · unverified') : (lang === 'es' ? 'Entradas y salidas de referencia' : 'Reference boundary flows')}</h3><ReferenceFlows model={model} lang={lang} max={3}/></div>
   </>;
 }
 
@@ -379,10 +379,12 @@ export function PlantOverviewView({ s, onPreviewArea }: { s: ViewState; onPrevie
   const isGlobal = s.scope === 'global';
   return <AtlasFrame s={s} title={{ en: isGlobal ? 'Connected plant overview' : `${model.area!.name.en} · area workspace`, es: isGlobal ? 'Vista general de planta conectada' : `${model.area!.name.es} · área de trabajo` }}>
     <div className="ob-atlas-view" data-scope={s.scope}>
-      <AlarmPanel s={s} assetIds={isGlobal ? undefined : new Set(model.coreAssets.map(asset => asset.id))}/>
       {!isGlobal && <AreaSelector s={s}/>}
       {!isGlobal && <header className="ob-atlas-heading"><div><span className="ob-eyebrow">{isGlobal ? (lang === 'es' ? 'MINA → PLANTA' : 'MINE → PLANT') : (lang === 'es' ? 'ÁREA DE PROCESO' : 'PROCESS AREA')}</span><h2>{isGlobal ? (lang === 'es' ? 'Operación minera y planta de procesos' : 'Mine and mineral processing plant') : model.area!.name[lang]}</h2><p>{isGlobal ? (lang === 'es' ? 'Seleccione un área para abrir su vista de proceso, información y evidencia.' : 'Select an area to open its process views, information and evidence.') : model.area!.purpose[lang]}</p></div><span className={`ob-source-badge ${s.live === null ? 'synthetic' : 'live'}`}><i/>{s.live === null ? (lang === 'es' ? 'REPRODUCCIÓN SINTÉTICA' : 'SYNTHETIC REPLAY') : (lang === 'es' ? 'GATEWAY SOLO LECTURA' : 'READ-ONLY GATEWAY')}</span></header>}
-      {isGlobal ? <><div className="ob-overview-body ob-overview-flowsheet"><div className="ob-overview-card"><GlobalProcessMap s={s} overview onPreview={onPreviewArea}/></div></div><LiveBalances s={s}/></> : <>
+      {isGlobal ? <><div className="ob-overview-body ob-overview-flowsheet"><div className="ob-overview-card"><GlobalProcessMap s={s} overview onPreview={onPreviewArea}/></div></div><LiveBalances s={s}/></> : s.plant.provenance === 'operator_supplied_unverified' ? <>
+        <SiteTopologySchematic key={s.plant.revision + ':' + s.scope} s={s} model={model}/>
+        <AreaInformation s={s} model={model}/><LiveBalances s={s} assets={model.coreAssets.map(a => a.id)}/>
+      </> : <>
         <AreaInformation s={s} model={model}/>
         <LiveBalances s={s} assets={model.coreAssets.map(a => a.id)}/>
         <section className="ob-area-overview-grid" aria-label={lang === 'es' ? 'Resumen del área' : 'Area overview'}>
@@ -394,6 +396,7 @@ export function PlantOverviewView({ s, onPreviewArea }: { s: ViewState; onPrevie
         <aside className="ob-area-workspace-side"><div className="ob-section-title"><h3>{lang === 'es' ? 'Límites del proceso' : 'Process boundaries'}</h3></div><div className="ob-boundary-list"><h4>{lang === 'es' ? 'Entradas' : 'Incoming'}</h4><ReferenceFlows model={{...model, outgoing: [], incoming: model.incoming}} lang={lang} max={5}/><h4>{lang === 'es' ? 'Salidas' : 'Outgoing'}</h4><ReferenceFlows model={{...model, incoming: [], outgoing: model.outgoing}} lang={lang} max={5}/></div><div className="ob-engine-summary"><span>{lang === 'es' ? 'Motores CAOS relacionados' : 'Related CAOS engines'}</span><strong>{areaEvidenceCount(s, model)}</strong><button type="button" onClick={() => Array.from(document.querySelectorAll<HTMLButtonElement>('[role="tab"]')).find((tab) => /Engine integrations|Integraciones de motores/i.test(tab.textContent ?? ''))?.click()}>{lang === 'es' ? 'Abrir evidencia' : 'Open engine evidence'}</button></div></aside>
         </section>
       </>}
+      <AlarmPanel s={s} assetIds={isGlobal ? undefined : new Set(model.coreAssets.map(asset => asset.id))}/>
     </div>
   </AtlasFrame>;
 }
@@ -1093,7 +1096,7 @@ export function ProcessSchematicView({ s }: { s: ViewState }) {
   const model = useMemo(() => buildAreaModel(s.plant, s.scope), [s.plant, s.scope]);
   return <AtlasFrame s={s} title={{ en: 'Process schematic', es: 'Esquema de proceso' }}>
     <div className="ob-atlas-view" data-scope={s.scope} data-view="schematic">{s.scope !== 'global' && <AreaFocusMetrics s={s} model={model}/>}
-      {s.scope === 'global' ? <GlobalProcessMap s={s}/> : s.plant.provenance === 'operator_supplied_unverified'
+      {s.scope === 'global' && s.plant.provenance !== 'operator_supplied_unverified' ? <GlobalProcessMap s={s}/> : s.plant.provenance === 'operator_supplied_unverified'
         ? <SiteTopologySchematic key={s.plant.revision + ':' + s.scope} s={s} model={model}/>
         : <><AreaSchematicDiagram s={s} model={model}/><AreaProcessGuide areaId={model.area!.id}/></>}
     </div>

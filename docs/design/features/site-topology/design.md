@@ -20,3 +20,12 @@ before accepting observations. Area membership follows declared stages.
 Reference rates in the graph are operator-supplied nominal values and never
 live measurements. Water scope uses declared positive water contributions.
 Disconnect clears the site graph and all connected observations.
+
+The plant overview groups cross-area transfers, while the process circuit
+shows individual equipment and directed streams. Compact circuits separate
+incoming and outgoing context and assign distinct ports to opposing streams.
+The drawing is schematic and does not represent surveyed pipe geometry.
+Selected streams expose declared values separately from bound observations.
+Alarm coverage follows the drawing so an unavailable alarm feed cannot displace
+the primary visualization. Site area summaries use declared provenance rather
+than reference-plant descriptions.

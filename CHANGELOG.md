@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.160] - 2026-12-28
+
+- Separate operator area maps from equipment circuits, improve stream routing and labels, and keep alarm coverage below the drawing.
+
 ## [0.02.159] - 2026-12-28
 
 - Admit a validated operator plant topology through the read-only gateway and render its own area connections, equipment and bound stream observations.
