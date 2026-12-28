@@ -1,6 +1,5 @@
 """Operator graph admission and read-only source identity."""
 import asyncio
-from copy import deepcopy
 from datetime import UTC, datetime
 import json
 from pathlib import Path
