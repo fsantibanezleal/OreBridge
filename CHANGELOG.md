@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.133] - 2026-12-27
+
+- Fit selected water transfers in the spatial site plan and retain full-plant context.
+
 ## [0.02.132] - 2026-12-27
 
 - Add explicitly requested read-only model execution checks to site commissioning reports.

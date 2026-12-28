@@ -2,11 +2,28 @@ import { describe, expect, it } from 'vitest';
 import plant from '../../../data/derived/plant.json';
 import type { Plant } from '../lib/contract.types';
 import { buildAreaModel, PLANT_AREAS } from './areas';
-import { sitePlanAssetBox, sitePlanTransferRoute, spatialFootprintSize, spatialPositions } from './site-plan-spatial';
+import { fitWaterTransferSitePlan, sitePlanAssetBox, sitePlanTransferRoute, spatialFootprintSize, spatialPositions, withinSitePlanFrame } from './site-plan-spatial';
 
 const reference = plant as Plant;
 
 describe('spatial site plans', () => {
+  it('adversarial: fits every selected water transfer and its endpoint labels without moving equipment', () => {
+    const model = buildAreaModel(reference, 'water-balance');
+    const positions = spatialPositions(model.coreAssets, asset => spatialFootprintSize(asset, true), true);
+    const boxes = model.coreAssets.map(asset => sitePlanAssetBox(asset, positions.get(asset.id)!, true));
+    let zoomed = 0;
+    for (const stream of model.streams) {
+      const route = sitePlanTransferRoute(boxes, stream.source, stream.target)!;
+      const frame = fitWaterTransferSitePlan(boxes, stream.source, stream.target, route.points);
+      const endpoints = boxes.filter(box => [stream.source, stream.target].includes(box.asset.id));
+      expect(endpoints).toHaveLength(2);
+      expect(endpoints.every(box => withinSitePlanFrame(box.occupied, frame)), stream.id).toBe(true);
+      expect(route.points.every(p => withinSitePlanFrame({ ...p, width: 0, height: 0 }, frame)), stream.id).toBe(true);
+      if (frame.width < 1480) zoomed++;
+    }
+    expect(zoomed).toBeGreaterThan(0);
+    expect(fitWaterTransferSitePlan(boxes, 'missing', 'PWT', [])).toEqual({ x: 0, y: 0, width: 1480, height: 760 });
+  });
   it('routes every authored water transfer between its equipment endpoints', () => {
     const model = buildAreaModel(reference, 'water-balance');
     const positions = spatialPositions(model.coreAssets, asset => spatialFootprintSize(asset, true), true);

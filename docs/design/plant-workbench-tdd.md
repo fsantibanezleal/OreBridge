@@ -1,5 +1,12 @@
 # Test-driven acceptance: OreBridge workbench
 
+## Water site-plan detail
+
+`site-plan-spatial.test.ts` checks the complete authored transfer set for
+endpoint and route containment. Run `node scripts/check-water-spatial.mjs <url>`
+from `frontend` to exercise all transfers in desktop and phone Focus mode,
+including switching back to the complete plant context.
+
 These are product acceptance tests, not only code checks. A test fails if a different area selection leaves the same complete asset/stream diagram on screen.
 
 ## A. Model and graph tests
