@@ -75,6 +75,10 @@ try {
       console.log(`${language}/${area}: ${result.nodeCount} ${area === 'water-balance' ? 'areas' : 'nodes'}, ${result.labelCount} ${area === 'water-balance' ? 'transfers' : 'labels'}, ${result.issues.length ? result.issues.join('; ') : 'clear'}`);
 
       await page.goto(`${baseUrl}/app?area=${area}&view=site-plan`, { waitUntil: 'networkidle' });
+      if (area === 'water-balance') {
+        await page.getByRole('button', { name: /Plant context|Contexto de planta/ }).click();
+        await page.locator('[data-water-plan-mode="context"]').waitFor();
+      }
       const plan = page.locator('.ob-site-plan');
       await plan.waitFor({ state: 'visible', timeout: 15000 });
       const kinds = await plan.locator('.ob-plan-asset-dot').evaluateAll(nodes => nodes.map(node => ({
@@ -116,7 +120,9 @@ try {
         const expectedStreams = referencePlant.streams.filter((stream) => areaAssetIds[area].includes(stream.source) || areaAssetIds[area].includes(stream.target));
         const expectedBoundaryIds = expectedStreams.filter((stream) => areaAssetIds[area].includes(stream.source) !== areaAssetIds[area].includes(stream.target)).map((stream) => stream.id);
         const routeToggle = page.getByRole('button', { name: /Reference streams|Corrientes de referencia/ });
-        if (await routeToggle.getAttribute('aria-pressed') !== 'false') errors.push(area + ': reference overlay should start disabled');
+        if (await routeToggle.getAttribute('aria-pressed') !== 'true') errors.push(area + ': reference connections should start visible');
+        await routeToggle.click();
+        if (await routeToggle.getAttribute('aria-pressed') !== 'false') errors.push(area + ': reference connections did not hide');
         await routeToggle.click();
         const routes = page.locator('.ob-area-stream-network');
         const routeResult = await routes.evaluate((root) => {
@@ -302,6 +308,10 @@ try {
     for (const area of areas) {
       await selectionPage.locator('.ob-spatial-area-nav .ob-plan-area').nth(areas.indexOf(area)).click();
       await selectionPage.waitForURL(new RegExp(`area=${area}.*view=site-plan|view=site-plan.*area=${area}`));
+      if (area === 'water-balance') {
+        await selectionPage.getByRole('button', { name: /Plant context|Contexto de planta/ }).click();
+        await selectionPage.locator('[data-water-plan-mode="context"]').waitFor();
+      }
       await selectionPage.locator(`.ob-atlas-view[data-scope="${area}"] .ob-plan-asset-dot.core`).first().waitFor({state:'visible'});
       const scopedPlanCount = await selectionPage.locator('.ob-plan-asset-dot.core').count();
       const expectedPlanCount = expectedPlanAssets[area];

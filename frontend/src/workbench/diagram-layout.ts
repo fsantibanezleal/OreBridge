@@ -64,6 +64,29 @@ export function labelRect(center: DiagramPoint, size: { width: number; height: n
   return { x: center.x - size.width / 2, y: center.y - size.height / 2, ...size };
 }
 
+/** Place a badge on its own route without covering equipment, labels or other routes. */
+export function placeRouteBadge(points: readonly DiagramPoint[], anchor: DiagramPoint,
+  blocked: readonly DiagramRect[], otherRoutes: readonly (readonly DiagramPoint[])[],
+  size = { width: 56, height: 24 }, bounds = { left: 36, top: 145, right: 1444, bottom: 724 }): DiagramPoint | null {
+  const strokes = otherRoutes.flatMap(route => route.slice(1).map((b, i) => {
+    const a = route[i];
+    return { x: Math.min(a.x, b.x) - 3, y: Math.min(a.y, b.y) - 3,
+      width: Math.abs(a.x - b.x) + 6, height: Math.abs(a.y - b.y) + 6 };
+  }));
+  const candidates = points.slice(1).flatMap((b, i) => {
+    const a = points[i];
+    return [.5, .25, .75, .125, .875].map(t => ({ x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) }));
+  }).sort((a, b) => (a.x - anchor.x) ** 2 + (a.y - anchor.y) ** 2 -
+    (b.x - anchor.x) ** 2 - (b.y - anchor.y) ** 2);
+  for (const point of candidates) {
+    const rect = labelRect(point, size);
+    if (rect.x < bounds.left || rect.y < bounds.top || rect.x + rect.width > bounds.right ||
+      rect.y + rect.height > bounds.bottom || [...blocked, ...strokes].some(other => overlaps(rect, other, 3))) continue;
+    return point;
+  }
+  return null;
+}
+
 /**
  * Route an authored process edge around equipment and previously routed edges.
  * The geometry is illustrative reference routing, not a surveyed pipe location.

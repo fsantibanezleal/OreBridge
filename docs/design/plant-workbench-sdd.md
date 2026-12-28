@@ -230,3 +230,7 @@ An estimate that fails to converge within the iteration limit is unavailable.
 The browser reference remains separately labeled when gateway evidence is absent.
 The workbench requests gateway reconciliation only while the FL1 engine evidence
 view is selected. Other views request observations alone to limit solver load.
+
+## Reference site-plan connections
+
+Reference area plans show graph-derived connections by default. Orthogonal routing protects endpoint labels and unrelated equipment, trying progressively narrower clearances in constrained spaces. Route badges are placed after routing and avoid equipment, labels and other paths. These paths are illustrative, not surveyed pipes. Water transfer detail retains an explicit plant-context view.
