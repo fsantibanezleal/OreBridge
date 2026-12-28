@@ -650,6 +650,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/site-graph": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Validated operator site topology */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SitePlantGraph"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Site graph not configured */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid site configuration */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1519,6 +1575,58 @@ export interface components {
             };
             /** @constant */
             interpretation: "uncalibrated_single_truck_scenario";
+        };
+        /** OperatorSitePlantGraph */
+        SitePlantGraph: {
+            /** @constant */
+            schema: "orebridge.plant/v1";
+            id: string;
+            revision: string;
+            /** @constant */
+            provenance: "operator_supplied_unverified";
+            /** @constant */
+            coordinate_unit: "m";
+            assets: {
+                id: string;
+                name: {
+                    en: string;
+                    es: string;
+                };
+                /** @enum {string} */
+                stage: "extraction" | "stockpiling" | "crushing" | "grinding" | "flotation" | "leaching" | "refining" | "thickening" | "tailings" | "utilities";
+                /** @enum {string} */
+                kind: "bin" | "cathode" | "conveyor" | "crusher" | "cyclone" | "electrowin" | "filter" | "flotation" | "heap" | "mill" | "motor" | "pit" | "pond" | "pump" | "screen" | "sensor" | "shovel" | "stockpile" | "substation" | "sx" | "tailings" | "thickener" | "truck" | "warehouse" | "tank" | "leach" | "other";
+                position: number[];
+                size: number[];
+                description: {
+                    en: string;
+                    es: string;
+                };
+            }[];
+            streams: {
+                id: string;
+                source: string;
+                target: string;
+                material: string;
+                nominal: number | null;
+                /** @enum {string} */
+                unit: "t/h" | "kg/s" | "m3/h" | "L/s" | "kW" | "MW" | "rpm" | "%" | "fraction" | "m" | "mm" | "degC" | "g/L" | "mg/L" | "t" | "kg" | "s" | "h" | "kPa" | "bar" | "t/m3" | "kg/m3" | "A" | "kA" | "V" | "pH";
+                delay_s: number | null;
+                water_m3_h: number | null;
+                observation_tag?: string;
+            }[];
+            tags: {
+                tag_id: string;
+                asset_id: string;
+                label: {
+                    en: string;
+                    es: string;
+                };
+                /** @enum {string} */
+                unit: "t/h" | "kg/s" | "m3/h" | "L/s" | "kW" | "MW" | "rpm" | "%" | "fraction" | "m" | "mm" | "degC" | "g/L" | "mg/L" | "t" | "kg" | "s" | "h" | "kPa" | "bar" | "t/m3" | "kg/m3" | "A" | "kA" | "V" | "pH";
+                minimum: number;
+                maximum?: number;
+            }[];
         };
         entry: {
             /** @description The catalog row id. */

@@ -87,7 +87,7 @@ describe('plant area model', () => {
     const water = typedPlant.streams.filter(stream => (stream.water_m3_h ?? 0) > 0);
     expect(new Set(ids).size).toBe(ids.length);
     expect([...ids].sort()).toEqual(water.map(stream => stream.id).sort());
-    expect(routes.reduce((sum, route) => sum + route.water_m3_h, 0))
+    expect(routes.reduce((sum, route) => sum + (route.water_m3_h ?? 0), 0))
       .toBeCloseTo(water.reduce((sum, stream) => sum + (stream.water_m3_h ?? 0), 0));
   });
 

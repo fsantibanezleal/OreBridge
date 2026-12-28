@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "OreBridge read-only local gateway",
-    "version": "4.5.0",
+    "version": "4.6.1",
     "description": "Local site adapter and static replay documents; no write or control operations."
   },
   "paths": {
@@ -502,6 +502,31 @@
           }
         }
       }
+    },
+    "/api/site-graph": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Validated operator site topology",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitePlantGraph"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Site graph not configured"
+          },
+          "503": {
+            "description": "Invalid site configuration"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -780,6 +805,9 @@
       },
       "LiveMinehaul": {
         "$ref": "schemas/live-minehaul.schema.json"
+      },
+      "SitePlantGraph": {
+        "$ref": "schemas/site-plant-graph.schema.json"
       }
     }
   }

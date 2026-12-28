@@ -45,13 +45,13 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
     source_reader = reader
     configuration_error = None
     site_layout = None
+    active_graph = None
     try:
+        config = config.snapshot_graph()
         config.validate()
+        active_graph = config.plant_graph()
         if config.site_layout_path:
-            from .gateway import ROOT
-            import json
-            graph = json.loads((ROOT / "data/derived/plant.json").read_text(encoding="utf-8"))
-            site_layout = config.load_layout(graph)
+            site_layout = config.load_layout(active_graph)
     except (ValueError, KeyError, TypeError, OSError):
         # Configuration may contain site-specific addresses and file paths.
         configuration_error = "invalid" if config.configuration_invalid or config.endpoint or config.bindings else "absent"
@@ -94,6 +94,17 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
     def plant():
         return document("plant.json")
 
+    @app.get("/api/site-graph")
+    def site_graph(authorization: str | None = Header(default=None)):
+        token = authorization[7:] if authorization and authorization.startswith("Bearer ") else None
+        if not token_matches(token, config.token):
+            raise HTTPException(401, detail="bearer_token_required", headers={"WWW-Authenticate": "Bearer"})
+        if configuration_error is not None:
+            raise HTTPException(503, detail="site_graph_unavailable")
+        if not config.site_graph_path:
+            raise HTTPException(404, detail="site_graph_not_configured")
+        return active_graph
+
     @app.get("/api/engines")
     def engines():
         return document("engine-evidence.json")
@@ -108,7 +119,7 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
         if configuration_error is not None or source_reader is None:
             raise HTTPException(503, detail="source_configuration_unavailable")
         # Configuration inspection only. No source reads or model execution.
-        return {"schema": "orebridge.gateway-coverage/v1", "graph_revision": document("plant.json")["revision"],
+        return {"schema": "orebridge.gateway-coverage/v1", "graph_revision": active_graph["revision"],
                 "scope": "declared_configuration_only", "models": engine_input_coverage(config, config.validate())}
 
     @app.get("/api/site-layout")
@@ -142,7 +153,7 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
         try:
             async with history_lock:
                 result = await source_reader.read_history(tag_id, start.astimezone(UTC), end.astimezone(UTC), limit)
-            return {**result, "graph_revision": document("plant.json")["revision"]}
+            return {**result, "graph_revision": active_graph["revision"]}
         except Exception as exc:
             raise HTTPException(503, detail="history_source_unavailable") from exc
 
@@ -156,7 +167,7 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
         try:
             async with lock:
                 result = await source_reader.read_alarms()
-            return {**result, "graph_revision": document("plant.json")["revision"]}
+            return {**result, "graph_revision": active_graph["revision"]}
         except Exception as exc:
             raise HTTPException(503, detail="alarm_source_unavailable") from exc
 
@@ -181,7 +192,7 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
             try:
                 async with lock:
                     records = await source_reader.read()
-                return {**await execute(records, settings), "graph_revision": document("plant.json")["revision"]}
+                return {**await execute(records, settings), "graph_revision": active_graph["revision"]}
             except asyncio.TimeoutError:
                 raise HTTPException(504, detail="model_timeout") from None
             except ValueError as exc:
@@ -220,7 +231,7 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
         try:
             async with bedblend_lock:
                 result = await asyncio.wait_for(run_comparison(), timeout=20)
-                return {**result, "graph_revision": document("plant.json")["revision"]}
+                return {**result, "graph_revision": active_graph["revision"]}
         except asyncio.TimeoutError:
             raise HTTPException(504, detail="history_timeout") from None
         except ValueError as exc:
@@ -251,7 +262,7 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
             try:
                 async with lock:
                     records = await source_reader.read()
-                return {**await execute(records, geometry), "graph_revision": document("plant.json")["revision"]}
+                return {**await execute(records, geometry), "graph_revision": active_graph["revision"]}
             except asyncio.TimeoutError:
                 raise HTTPException(504, detail="model_timeout") from None
             except ValueError as exc:
@@ -282,7 +293,7 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
                     "state": "missing",
                     "reason": {
                         "en": "Site gateway configuration is unavailable or invalid.",
-                        "es": "La configuración de la pasarela no está disponible o no es válida.",
+                        "es": "La configuraciÃ³n de la pasarela no estÃ¡ disponible o no es vÃ¡lida.",
                     },
                 },
             )
@@ -294,7 +305,7 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
             snapshot = {
                 "schema": "orebridge.observations/v1",
                 "source": "site-opc-ua",
-                "graph_revision": document("plant.json")["revision"],
+                "graph_revision": active_graph["revision"],
                 "records": records,
             }
             if analysis == "flotation":
@@ -313,7 +324,7 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
                     "state": "missing",
                     "reason": {
                         "en": "Plant source is unavailable.",
-                        "es": "La fuente de planta no está disponible.",
+                        "es": "La fuente de planta no estÃ¡ disponible.",
                     },
                 },
             ) from exc

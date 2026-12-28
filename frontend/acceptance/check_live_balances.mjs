@@ -31,6 +31,7 @@ function huberEvidence(sigma, time) {
     iterations: missing ? 0 : iterations, converged: !missing && converged };
 }
 try {
+  await page.route('**/qa-gateway/api/site-graph', route => route.fulfill({status:404, contentType:'application/json', body:JSON.stringify({detail:'site_graph_not_configured'})}));
   await page.route('**/qa-gateway/api/site-layout', route => route.fulfill({status:404, contentType:'application/json', body:JSON.stringify({detail:'site_layout_not_configured'})}));
   await page.route('**/qa-gateway/api/observations*', async route => {
     const query = new URL(route.request().url()).searchParams;
@@ -84,6 +85,11 @@ try {
   await section.getByRole('region', { name: 'Gateway WLS' }).getByText('Required observations are missing.').waitFor();
   await huber.getByText(/Observations missing, invalid or misaligned/).waitFor();
   console.log('Live balance values, provenance and missing-input refusal: OK');
+} catch (error) {
+  console.error('Alerts:', await page.getByRole('alert').allTextContents());
+  console.error((await page.locator('body').innerText()).split('\n')
+    .filter(line => /gateway|source|invalid|unavailable|failed|quality|connection/i.test(line)).slice(0, 20));
+  throw error;
 } finally {
   await browser.close();
 }

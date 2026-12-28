@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { launchAcceptanceBrowser } from './browser.mjs';
+
+const base = process.argv[2] || 'https://orebridge.fasl-work.com';
+const site = JSON.parse(await readFile(new URL('../../docs/contracts/examples/site-plant-graph.json', import.meta.url), 'utf8'));
+const browser = await launchAcceptanceBrowser();
+const page = await browser.newPage({viewport:{width:1280,height:800}});
+page.setDefaultTimeout(15000);
+const reply = (route, body, status = 200) => route.fulfill({status, contentType:'application/json', body:JSON.stringify(body)});
+try {
+  await page.route('**/qa-topology/api/site-graph', route => reply(route, site));
+  await page.route('**/qa-topology/api/site-layout', route => reply(route, {detail:'site_layout_not_configured'}, 404));
+  await page.route('**/qa-topology/api/observations*', route => {
+    const time = new Date().toISOString();
+    return reply(route, {schema:'orebridge.observations/v1', source:'site-opc-ua', graph_revision:site.revision,
+      records:[{tag_id:'MILL_A.discharge',asset_id:'MILL_A',unit:'t/h',value:720,quality:'good',
+        sequence:1,source_time:time,server_time:time,receipt_time:time,freshness_basis:'source'}]});
+  });
+  await page.goto(base + '/app?view=schematic');
+  await page.getByRole('tab', {name:'Source', exact:true}).click();
+  await page.getByLabel('Gateway URL', {exact:true}).fill(base + '/qa-topology');
+  await page.getByLabel('Access token', {exact:true}).fill('browser-test-token-123456789');
+  await page.getByRole('button', {name:'Connect read-only', exact:true}).click();
+  await page.getByText('Read-only plant source', {exact:true}).waitFor();
+  await page.getByRole('tab', {name:'Areas', exact:true}).click();
+  await page.getByRole('region', {name:'Scrollable area map'}).waitFor();
+  await page.getByLabel('Inspect stream').selectOption('M_TO_C');
+  await page.locator('.ob-site-topology [data-stream-observation="M_TO_C"][data-state="available"]').waitFor();
+  const area = page.getByLabel('Plant area', {exact:true});
+  assert.equal(await area.locator('option[value="mine-extraction"]').count(), 0);
+  await area.selectOption('flotation');
+  await page.getByRole('region', {name:'Scrollable site schematic'}).waitFor();
+  await page.getByLabel('Inspect stream').selectOption('M_TO_C');
+  await page.locator('.ob-schematic-stream-detail').getByText('M_TO_C ·', {exact:false}).waitFor();
+  await page.locator('.ob-site-topology [data-stream-observation="M_TO_C"][data-state="available"]').waitFor();
+  await page.getByRole('button', {name:'MILL_A', exact:true}).click();
+  await area.selectOption('grinding');
+  await page.getByRole('button', {name:'MILL_A · Mill A', exact:true}).waitFor();
+  await page.getByRole('tab', {name:'Plant layout', exact:true}).click();
+  await page.getByRole('button', {name:'2D site plan', exact:true}).first().click();
+  await page.getByRole('region', {name:'Scrollable operator site plan'}).waitFor();
+  assert.equal(await page.locator('[data-metric-footprint="MILL_A"]').count(), 1);
+  assert.equal(await page.locator('[data-metric-footprint="SAG"]').count(), 0);
+  await page.getByRole('tab', {name:'3D scene', exact:true}).click();
+  await page.getByTestId('plant-scene').locator('canvas').waitFor();
+  assert.equal(await page.locator('[data-scope="grinding"][data-visible-assets="1"]').count(), 1);
+  await page.getByRole('tab', {name:'Source', exact:true}).click();
+  await page.getByRole('button', {name:'Disconnect', exact:true}).click();
+  await page.getByText('Synthetic reference', {exact:true}).waitFor();
+  await page.getByRole('tab', {name:'Areas', exact:true}).click();
+  assert.equal(await area.locator('option[value="mine-extraction"]').count(), 1);
+  assert.equal(await page.getByRole('region', {name:'Scrollable site schematic'}).count(), 0);
+  console.log('Operator topology, directed stream evidence, area selection and disconnect passed.');
+} finally { await browser.close(); }

@@ -10,8 +10,9 @@ import type { ViewState } from './views';
 export function LiveBalances({ s, assets }: { s: ViewState; assets?: string[] }) {
   const lang = useShellLang();
   if (s.live === null) return null;
-  const definitions = LIVE_BALANCES.filter(d => !assets || assets.includes(d.asset));
-  const crusher = !assets || assets.includes('CR1');
+  const present = new Set(s.plant.assets.map(asset => asset.id));
+  const definitions = LIVE_BALANCES.filter(d => present.has(d.asset) && (!assets || assets.includes(d.asset)));
+  const crusher = present.has('CR1') && (!assets || assets.includes('CR1'));
   if (!definitions.length && !crusher) return null;
   const reasons = {
     missing: { en: 'Required observation missing', es: 'Falta una observación requerida' },

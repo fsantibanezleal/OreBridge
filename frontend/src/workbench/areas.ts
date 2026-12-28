@@ -30,6 +30,27 @@ export const PLANT_AREAS: PlantArea[] = [
   { id: 'utilities', name: { en: 'Utilities', es: 'Servicios' }, purpose: { en: 'Power, water return and acid services', es: 'Energía, retorno de agua y servicios de ácido' }, assetIds: ['PU2', 'PWT', 'MWT', 'ACD', 'SUB'], anchor: [62, -40], color: '#8292a2' },
 ];
 
+const STAGE_AREA: Record<string, AreaId> = {
+  extraction: 'mine-extraction', stockpiling: 'crushing-stockpiling', crushing: 'crushing-stockpiling',
+  grinding: 'grinding', flotation: 'flotation', leaching: 'leach-sx-ew', refining: 'leach-sx-ew',
+  thickening: 'thickening-filtration', tailings: 'tailings', utilities: 'utilities',
+};
+
+/** Reference areas retain their authored membership. Site areas use declared stages. */
+export function plantAreas(plant: Plant): PlantArea[] {
+  if (plant.provenance !== 'operator_supplied_unverified') return PLANT_AREAS;
+  return PLANT_AREAS.map(area => ({ ...area, assetIds: plant.assets
+    .filter(asset => STAGE_AREA[asset.stage] === area.id).map(asset => asset.id) }));
+}
+
+export function availablePlantAreas(plant: Plant): PlantArea[] {
+  const areas = plantAreas(plant);
+  if (plant.provenance !== 'operator_supplied_unverified') return areas;
+  return areas.filter(area => area.id === 'water-balance'
+    ? plant.streams.some(s => (s.water_m3_h ?? 0) > 0 || (s.water_m3_h === null && s.material === 'water'))
+    : area.assetIds.length > 0);
+}
+
 export interface AreaModel {
   scope: PlantScope;
   area: PlantArea | null;
@@ -46,22 +67,19 @@ export interface WaterRoute {
   id: string;
   sourceArea: AreaId;
   targetArea: AreaId;
-  water_m3_h: number;
+  water_m3_h: number | null;
   streamIds: string[];
 }
 
 export function aggregateWaterRoutes(plant: Plant): WaterRoute[] {
-  const stageArea = (assetId: string): AreaId | null => {
-    const asset = plant.assets.find((item) => item.id === assetId);
-    return asset ? PLANT_AREAS.find((area) => area.assetIds.includes(asset.id))?.id ?? null : null;
-  };
+  const owners = new Map(plantAreas(plant).flatMap(area => area.assetIds.map(id => [id, area.id] as const)));
   const routes = new Map<string, WaterRoute>();
-  for (const stream of plant.streams.filter((item) => (item.water_m3_h ?? 0) > 0)) {
-    const sourceArea = stageArea(stream.source), targetArea = stageArea(stream.target);
+  for (const stream of plant.streams.filter(isWaterStream)) {
+    const sourceArea = owners.get(stream.source), targetArea = owners.get(stream.target);
     if (!sourceArea || !targetArea) continue;
     const id = `${sourceArea}->${targetArea}`;
     const route = routes.get(id) ?? { id, sourceArea, targetArea, water_m3_h: 0, streamIds: [] };
-    route.water_m3_h += stream.water_m3_h ?? 0;
+    route.water_m3_h = route.water_m3_h === null || stream.water_m3_h === null ? null : route.water_m3_h + stream.water_m3_h;
     route.streamIds.push(stream.id);
     routes.set(id, route);
   }
@@ -69,14 +87,14 @@ export function aggregateWaterRoutes(plant: Plant): WaterRoute[] {
 }
 
 export function buildAreaModel(plant: Plant, scope: PlantScope): AreaModel {
-  const area = scope === 'global' ? null : PLANT_AREAS.find((item) => item.id === scope) ?? null;
+  const area = scope === 'global' ? null : plantAreas(plant).find((item) => item.id === scope) ?? null;
   if (scope !== 'global' && !area) throw new Error(`Unknown plant area: ${scope}`);
   let coreAssets = scope === 'global'
     ? plant.assets
     : plant.assets.filter((asset) => area!.assetIds.includes(asset.id));
 
   if (scope === 'water-balance') {
-    const waterStreams = plant.streams.filter((stream) => (stream.water_m3_h ?? 0) > 0);
+    const waterStreams = plant.streams.filter(isWaterStream);
     const ids = new Set(waterStreams.flatMap((stream) => [stream.source, stream.target]));
     coreAssets = plant.assets.filter((asset) => ids.has(asset.id));
   }
@@ -85,7 +103,7 @@ export function buildAreaModel(plant: Plant, scope: PlantScope): AreaModel {
   const streams = scope === 'global'
     ? plant.streams
     : scope === 'water-balance'
-      ? plant.streams.filter((stream) => (stream.water_m3_h ?? 0) > 0)
+      ? plant.streams.filter(isWaterStream)
       : plant.streams.filter((stream) => coreIds.has(stream.source) || coreIds.has(stream.target));
   const internalStreams = streams.filter((stream) => coreIds.has(stream.source) && coreIds.has(stream.target));
   const incoming = streams.filter((stream) => !coreIds.has(stream.source) && coreIds.has(stream.target));
@@ -97,9 +115,13 @@ export function buildAreaModel(plant: Plant, scope: PlantScope): AreaModel {
   return { scope, area, coreAssets, contextAssets, assets, streams, internalStreams, incoming, outgoing };
 }
 
+function isWaterStream(stream: Stream): boolean {
+  return (stream.water_m3_h ?? 0) > 0 || (stream.water_m3_h === null && stream.material === 'water');
+}
+
 export function areaForAsset(plant: Plant, assetId: string): AreaId | null {
   const asset = plant.assets.find((item) => item.id === assetId);
   if (!asset) return null;
-  return PLANT_AREAS.find((area) => area.assetIds.includes(asset.id))?.id ?? null;
+  return plantAreas(plant).find((area) => area.assetIds.includes(asset.id))?.id ?? null;
 }
 

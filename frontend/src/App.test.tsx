@@ -59,7 +59,8 @@ describe('the mineral plant workspace entry', () => {
     expect(workbench).toContain('className="ob-focus-workspace"');
     expect(workbench).not.toContain('<SurfacePage');
     expect(workbench).toContain("const view=asView(search.get('view'))");
-    expect(workbench).toContain("const scope=asScope(search.get('area'))");
+    expect(workbench).toContain("const requestedScope=asScope(search.get('area'))");
+    expect(workbench).toContain("areas.some(a=>a.id===requestedScope)");
     expect(workbench).toContain("id: 'plant-layout'");
     expect(workbench).toContain("id: 'process'");
     expect(workbench).toContain('<AssetInspector s={s} assetId={hoveredAsset??selected}/>');
