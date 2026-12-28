@@ -60,7 +60,10 @@ async def collect(config: GatewayConfig, reader, samples: int, interval: float, 
     bindings = {b["tag_id"]: b for b in config.validate()}
     expected = set(bindings)
     previous = {}
-    graph_hash = hashlib.sha256((ROOT / "data/derived/plant.json").read_bytes()).hexdigest()
+    graph = config.plant_graph()
+    graph_bytes = (json.dumps(graph, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+                   if config.site_graph_path else (ROOT / "data/derived/plant.json").read_bytes())
+    graph_hash = hashlib.sha256(graph_bytes).hexdigest()
     report = {"schema": "orebridge.gateway-commissioning/v1", "started_at": datetime.now(UTC).isoformat(),
               "plant_graph_sha256": graph_hash, "expected_tags": sorted(expected),
               "binding_manifest_sha256": binding_fingerprint(config, bindings.values()),
@@ -103,7 +106,7 @@ async def collect(config: GatewayConfig, reader, samples: int, interval: float, 
         if models:
             report['model_checks'] = await check_models(config, reader, models)
         if 'layout' in site_checks:
-            graph = json.loads((ROOT / 'data/derived/plant.json').read_text(encoding='utf-8'))
+            graph = config.plant_graph()
             report['site_checks']['layout'] = check_layout(config, graph)
         if 'alarms' in site_checks:
             report['site_checks']['alarms'] = await check_alarms(config, reader)
@@ -149,7 +152,7 @@ def main() -> int:
         if not isinstance(baseline, dict):
             parser.error("binding baseline must be a JSON report object")
     try:
-        config = GatewayConfig.from_env()
+        config = GatewayConfig.from_env().snapshot_graph()
         config.validate()
         reader = OPCReader(config)
     except (ValueError, OSError, KeyError, TypeError):

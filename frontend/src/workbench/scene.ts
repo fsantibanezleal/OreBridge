@@ -54,7 +54,8 @@ export function equipment(a: Asset): T.Group {
     case 'substation': box(w,.6,d,white);for(let i=0;i<3;i++){box(w*.2,h*.5,d*.5,steel,-w*.3+i*w*.3,h*.25);cyl(.2,.2,h*.5,yellow,-w*.3+i*w*.3,h*.65);}break;
     case 'sensor': cyl(.2,.2,h,steel);box(w,h*.25,d,yellow,0,h);break;
     case 'warehouse': box(w,h*.7,d,steel);{const roof=new T.Mesh(new T.CylinderGeometry(d*.57,d*.57,w,3),dark);roof.rotation.z=Math.PI/2;roof.position.y=h*.65;group.add(roof);}break;
-    default: cyl(w*.47,w*.47,h*.9,steel);cyl(w*.48,w*.48,.3,white,0,h*.92);pipe(new T.Vector3(0,h,0),new T.Vector3(w*.5,h,0),.3,water);
+    case 'tank': case 'leach': cyl(w*.47,w*.47,h*.9,steel);cyl(w*.48,w*.48,.3,white,0,h*.92);pipe(new T.Vector3(0,h,0),new T.Vector3(w*.5,h,0),.3,water);break;
+    default: box(w,h,d,steel,0,h/2);break;
   }
   if(!['pit','stockpile','heap','pond','tailings','truck','shovel','conveyor'].includes(a.kind)){const pad=box(w+1.2,.5,d+1.2,concrete,0,.25,0);pad.receiveShadow=true;}
   group.position.fromArray(a.position); return group;

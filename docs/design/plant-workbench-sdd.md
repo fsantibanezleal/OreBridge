@@ -1,5 +1,12 @@
 # Software design: OreBridge workbench
 
+When an operator configures a distinct site graph, area membership follows
+declared equipment stages. The global map aggregates directed area transfers
+and the detailed schematic displays actual equipment and boundary connections.
+The metric plan and 3D scene use the supplied geometry. Stream measurements
+require explicit unit-compatible tag bindings. See
+[site topology](features/site-topology/design.md).
+
 ## Concurrent historian and live reads
 
 Current observations and alarm subscriptions share a reusable OPC UA session.

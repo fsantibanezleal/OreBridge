@@ -15,6 +15,7 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 page.setDefaultTimeout(15000);
 const reply = (route, body) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
 try {
+  await page.route('**/qa-site/api/site-graph', route => route.fulfill({status:404, contentType:'application/json', body:JSON.stringify({detail:'site_graph_not_configured'})}));
   await page.route('**/qa-site/api/site-layout', route => reply(route, {
     schema: 'orebridge.site-layout/v1', graph_id: plant.id, graph_revision: plant.revision,
     site_label: 'Adversarial geometry', provenance: 'operator_supplied_unverified', assets,

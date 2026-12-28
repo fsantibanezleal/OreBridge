@@ -1,0 +1,364 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "site-plant-graph.schema.json",
+  "title": "OperatorSitePlantGraph",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "revision",
+    "provenance",
+    "coordinate_unit",
+    "assets",
+    "streams",
+    "tags"
+  ],
+  "properties": {
+    "schema": {
+      "const": "orebridge.plant/v1"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "provenance": {
+      "const": "operator_supplied_unverified"
+    },
+    "coordinate_unit": {
+      "const": "m"
+    },
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "stage",
+          "kind",
+          "position",
+          "size",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$",
+            "maxLength": 4096
+          },
+          "name": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "en",
+              "es"
+            ],
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "es": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            }
+          },
+          "stage": {
+            "type": "string",
+            "minLength": 1,
+            "enum": [
+              "extraction",
+              "stockpiling",
+              "crushing",
+              "grinding",
+              "flotation",
+              "leaching",
+              "refining",
+              "thickening",
+              "tailings",
+              "utilities"
+            ],
+            "maxLength": 4096
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "enum": [
+              "bin",
+              "cathode",
+              "conveyor",
+              "crusher",
+              "cyclone",
+              "electrowin",
+              "filter",
+              "flotation",
+              "heap",
+              "mill",
+              "motor",
+              "pit",
+              "pond",
+              "pump",
+              "screen",
+              "sensor",
+              "shovel",
+              "stockpile",
+              "substation",
+              "sx",
+              "tailings",
+              "thickener",
+              "truck",
+              "warehouse",
+              "tank",
+              "leach",
+              "other"
+            ],
+            "maxLength": 4096
+          },
+          "position": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number",
+              "minimum": -1000000,
+              "maximum": 1000000
+            }
+          },
+          "size": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000,
+              "exclusiveMinimum": 0
+            }
+          },
+          "description": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "en",
+              "es"
+            ],
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "es": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            }
+          }
+        }
+      },
+      "maxItems": 2000
+    },
+    "streams": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "source",
+          "target",
+          "material",
+          "nominal",
+          "unit",
+          "delay_s",
+          "water_m3_h"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$",
+            "maxLength": 4096
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "material": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "nominal": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "enum": [
+              "t/h",
+              "kg/s",
+              "m3/h",
+              "L/s",
+              "kW",
+              "MW",
+              "rpm",
+              "%",
+              "fraction",
+              "m",
+              "mm",
+              "degC",
+              "g/L",
+              "mg/L",
+              "t",
+              "kg",
+              "s",
+              "h",
+              "kPa",
+              "bar",
+              "t/m3",
+              "kg/m3",
+              "A",
+              "kA",
+              "V",
+              "pH"
+            ],
+            "maxLength": 4096
+          },
+          "delay_s": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "water_m3_h": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "observation_tag": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}\\.[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          }
+        }
+      },
+      "maxItems": 8000
+    },
+    "tags": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tag_id",
+          "asset_id",
+          "label",
+          "unit",
+          "minimum"
+        ],
+        "properties": {
+          "tag_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}\\.[A-Za-z][A-Za-z0-9_-]{0,63}$",
+            "maxLength": 4096
+          },
+          "asset_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "label": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "en",
+              "es"
+            ],
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "es": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            }
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "enum": [
+              "t/h",
+              "kg/s",
+              "m3/h",
+              "L/s",
+              "kW",
+              "MW",
+              "rpm",
+              "%",
+              "fraction",
+              "m",
+              "mm",
+              "degC",
+              "g/L",
+              "mg/L",
+              "t",
+              "kg",
+              "s",
+              "h",
+              "kPa",
+              "bar",
+              "t/m3",
+              "kg/m3",
+              "A",
+              "kA",
+              "V",
+              "pH"
+            ],
+            "maxLength": 4096
+          },
+          "minimum": {
+            "type": "number"
+          },
+          "maximum": {
+            "type": "number"
+          }
+        }
+      },
+      "maxItems": 2000
+    }
+  }
+}

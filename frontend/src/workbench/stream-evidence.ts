@@ -14,6 +14,11 @@ const bindings: Record<string, [string, string, string, string]> = {
 };
 
 export function streamTag(stream: Stream, plant: Plant): string | null {
+  if (plant.provenance === 'operator_supplied_unverified') {
+    const tags = plant.tags.filter(tag => tag.tag_id === stream.observation_tag);
+    return tags.length === 1 && tags[0].unit === stream.unit
+      && [stream.source, stream.target].includes(tags[0].asset_id) ? tags[0].tag_id : null;
+  }
   const binding = bindings[stream.id];
   if (!binding || binding[0] !== stream.source || binding[1] !== stream.target || binding[3] !== stream.unit) return null;
   const tags = plant.tags.filter(tag => tag.tag_id === binding[2]);

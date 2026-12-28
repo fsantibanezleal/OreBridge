@@ -23,6 +23,7 @@ let markSeen, release;
 const seen = new Promise(resolve => { markSeen = resolve; });
 const released = new Promise(resolve => { release = resolve; });
 try {
+  await page.route('**/qa-*/api/site-graph', route => route.fulfill({status:404, contentType:'application/json', body:JSON.stringify({detail:'site_graph_not_configured'})}));
   await page.route('**/qa-old/api/site-layout', async route => {
     markSeen();
     await released;

@@ -10,7 +10,8 @@ import { FocusControls } from './FocusControls';
 import { CommissioningCoverage } from './CommissioningCoverage';
 import { AreaFocusMetrics, AreaInformation, AreaPreview, AreaProcessGuide, PlantOverviewView, ProcessSchematicView, SitePlanView, WaterBalanceFocusSummary } from './AreaVisuals';
 import type { AreaId, PlantScope } from './areas';
-import { buildAreaModel, PLANT_AREAS } from './areas';
+import { availablePlantAreas, buildAreaModel, PLANT_AREAS } from './areas';
+import { readGatewaySiteGraph } from './site-graph';
 import { applySiteLayout, readGatewayLayout, type SiteLayout, GatewayConnectionAttempts, gatewayConnectionLabel, gatewayConnectionTransition, gatewayErrorCode, gatewayErrorLabel, historyWindowFromReceipt, readGatewayAlarms, readGatewayHistory, readGatewaySnapshot, snapshotConnectionEvent, type AlarmSnapshot, type GatewayConnectionState } from './gateway';
 import { needsFlotationGatewayAnalysis, scopeView, type PlantView } from './scope-view';
 import { ProcessRail, type ProcessControls } from './ProcessView';
@@ -40,18 +41,23 @@ export function Workbench() {
  const [search,setSearch]=useSearchParams();
  const index=useArtifact(s=>loadIndex(s),[]),baseGraph=useArtifact(s=>getJSON<Plant>('plant.json',s),[]),engines=useArtifact(s=>getJSON<EngineEvidence>('engine-evidence.json',s),[]);
  const [siteLayout,setSiteLayout]=useState<SiteLayout|null>(null);
- const graph=useMemo(()=>baseGraph.state==='ready'&&siteLayout?{state:'ready' as const,data:applySiteLayout(baseGraph.data,siteLayout)}:baseGraph,[baseGraph,siteLayout]);
+ const [siteGraph,setSiteGraph]=useState<Plant|null>(null);
+ const graph=useMemo(()=>baseGraph.state==='ready'&&siteLayout?{state:'ready' as const,data:applySiteLayout(siteGraph??baseGraph.data,siteLayout)}:baseGraph,[baseGraph,siteGraph,siteLayout]);
  const [caseId,setCaseId]=useState(()=>search.get('case')??'');
  const selectedCase=caseId||(index.state==='ready'?index.data.default_case:'');
  const loaded=useArtifact(s=>selectedCase?loadCase(selectedCase,s):new Promise<CaseData>(()=>undefined),[selectedCase]);
- const scope=asScope(search.get('area'));
+ const areas=graph.state==='ready'?availablePlantAreas(graph.data):PLANT_AREAS;
+ const requestedScope=asScope(search.get('area'));
+ const scope=requestedScope==='global'||areas.some(a=>a.id===requestedScope)?requestedScope:'global';
  const view=asView(search.get('view'));
  const [showingContext,setShowingContext]=useState(false);
  const [overviewPreviewArea,setOverviewPreviewArea]=useState<AreaId|null>(null);
  const requestedAsset=search.get('asset')||'SAG';
  const selected=useMemo(()=>{
-   if(graph.state!=='ready'||scope==='global')return requestedAsset;
-   const core=buildAreaModel(graph.data,scope).coreAssets;
+   if(graph.state!=='ready')return requestedAsset;
+   if(scope==='global')return graph.data.assets.some(a=>a.id===requestedAsset)?requestedAsset:graph.data.assets[0]?.id??requestedAsset;
+   const areaModel=buildAreaModel(graph.data,scope);
+   const core=graph.data.provenance==='operator_supplied_unverified'?areaModel.assets:areaModel.coreAssets;
    return core.some(asset=>asset.id===requestedAsset)?requestedAsset:core[0]?.id??requestedAsset;
  },[graph,scope,requestedAsset]);
  const [hoveredAsset,setHoveredAsset]=useState<string|null>(null);
@@ -72,9 +78,13 @@ export function Workbench() {
    setPlaying(false);setLive([]);setGatewayAnalysis(null);setGatewayHuber(null);setCleanerAnalysis(null);setCleanerHuber(null);setHistory([]);setSourceError('');
    setSourceState(current=>gatewayConnectionTransition(current,'connect'));
    try {
-     const layout=await readGatewayLayout({url,token,signal},baseGraph.data);
+     const site=await readGatewaySiteGraph({url,token,signal},baseGraph.data);
+     const layout=await readGatewayLayout({url,token,signal},site??baseGraph.data);
      if(!attempts.isCurrent(signal))return;
-     setSiteLayout(layout);setConnected(true);
+     setSiteGraph(site);
+     setSiteLayout(layout??(site?{schema:'orebridge.site-layout/v1',graph_id:site.id,graph_revision:site.revision,
+       site_label:site.id,provenance:'operator_supplied_unverified',
+       assets:site.assets.map(({id,position,size})=>({id,position,size}))}:null));setConnected(true);
    } catch(error){
      if(!attempts.isCurrent(signal))return;
      setSourceError(gatewayErrorCode(error));setSourceState(current=>gatewayConnectionTransition(current,'request-failed'));
@@ -83,7 +93,7 @@ export function Workbench() {
  const disconnectSource=()=>{
    connectionAttempts.current.cancel();
    previousObservations.current=new Map<string,Observation>();
-   setSiteLayout(null);setConnected(false);setSourceState(current=>gatewayConnectionTransition(current,'disconnect'));
+   setSiteGraph(null);setSiteLayout(null);setConnected(false);setSourceState(current=>gatewayConnectionTransition(current,'disconnect'));
    setLive(null);setGatewayAnalysis(null);setGatewayHuber(null);setCleanerAnalysis(null);setCleanerHuber(null);
    setHistory([]);setConnectionSamples([]);setToken('');setSourceError('');
  };
@@ -162,7 +172,7 @@ export function Workbench() {
    return <div className="ob-analysis-view"><div className="ob-area-nav" role="tablist" aria-label={t('Engine views','Vistas de motores')}><button type="button" role="tab" aria-selected={analysisMode==='engines'} className={`ob-area-chip ${analysisMode==='engines'?'active':''}`} onClick={()=>setAnalysisMode('engines')}>{t('CAOS engine evidence','Evidencia de motores CAOS')}</button><button type="button" role="tab" aria-selected={analysisMode==='models'} className={`ob-area-chip ${analysisMode==='models'?'active':''}`} onClick={()=>setAnalysisMode('models')}>{t('Method comparison','Comparar métodos')}</button></div>{analysisMode==='engines'?<EvidenceView s={s}/>:<ModelView s={s}/>}</div>;
  };
  const liveState=<span className={`ob-live-state ${sourceState==='connected'?'live':sourceState}`} data-source-state={sourceState} role="status" aria-live="polite"><i/>{gatewayConnectionLabel(sourceState,lang)}</span>;
- const areaControl=<label className="ob-area-control"><span>{t('Area','Área')}</span><select aria-label={t('Plant area','Área de planta')} value={scope} onChange={event=>chooseScope(event.target.value as PlantScope)}><option value="global">{t('Whole plant','Planta completa')}</option>{PLANT_AREAS.map(area=><option key={area.id} value={area.id}>{area.name[lang]}</option>)}</select></label>;
+ const areaControl=<label className="ob-area-control"><span>{t('Area','Área')}</span><select aria-label={t('Plant area','Área de planta')} value={scope} onChange={event=>chooseScope(event.target.value as PlantScope)}><option value="global">{t('Whole plant','Planta completa')}</option>{areas.map(area=><option key={area.id} value={area.id}>{area.name[lang]}</option>)}</select></label>;
  const replayCaseControl=index.state==='ready'?<label className="ob-control">{t('Reference replay case','Caso de reproducción')}<select data-control="case" aria-label={t('Replay case','Caso de reproducción')} value={selectedCase} onChange={event=>chooseCase(event.target.value)}>{index.data.cases.map(item=><option key={item.case_id} value={item.case_id}>{item.case_id} · {item.title[lang]}</option>)}</select></label>:null;
  const plantModeSelector = (className = '') => <div className={`ob-plant-mode-selector ${className}`} role="group" aria-label={t('Plant layout mode','Modo de plano de planta')}>
     {(['overview','site-plan'] as const).map(mode => <button key={mode} type="button" aria-pressed={view===mode} onClick={()=>chooseView(mode)}>{mode==='overview'?t('Global overview','Vista global'):t('2D site plan','Plano 2D')}</button>)}
@@ -239,13 +249,13 @@ export function Workbench() {
     {s&&<AssetInspector s={s} assetId={hoveredAsset??selected} focus/>}
     {s&&scope!=='global'&&view==='schematic'&&<AreaFocusMetrics s={s} model={buildAreaModel(s.plant,scope)}/>}
     {s&&scope==='water-balance'&&view==='schematic'&&<WaterBalanceFocusSummary s={s} model={buildAreaModel(s.plant,'water-balance')}/>}
-    {s&&view==='schematic'&&scope!=='global'&&<AreaProcessGuide areaId={scope as AreaId}/>}
+    {s&&view==='schematic'&&scope!=='global'&&s.plant.provenance!=='operator_supplied_unverified'&&<AreaProcessGuide areaId={scope as AreaId}/>}
     <p className="ob-note">{live===null?`${t('Synthetic replay','Reproducción sintética')} · ${step} s`:t('Read-only plant observations','Observaciones de planta de solo lectura')}</p>
   </aside>;
   const focusStage = <section className="ob-focus-workspace" aria-label={t('Focused plant visualization and selected data','Visualización enfocada y datos seleccionados')}>
     <div className="ob-focus-drawing">
       <FocusControls lang={lang} area={scope} asset={selected} view={view}
-        areas={[{id:'global',label:t('Whole plant','Planta completa')},...PLANT_AREAS.map(a=>({id:a.id,label:a.name[lang]}))]}
+        areas={[{id:'global',label:t('Whole plant','Planta completa')},...areas.map(a=>({id:a.id,label:a.name[lang]}))]}
         assets={[...equipmentOptions,...(graph.state==='ready'&&!equipmentOptions.some(a=>a.id===selected)?graph.data.assets.filter(a=>a.id===selected):[])].map(a=>({id:a.id,label:a.id+' · '+a.name[lang]}))}
         views={VIEWS.map(v=>({id:v.id,label:v[lang]}))}
         onArea={chooseScope} onAsset={chooseAsset} onView={chooseView}>
@@ -289,7 +299,7 @@ export function Workbench() {
       label: { en: 'Plant and data context', es: 'Contexto de planta y datos' },
       content: <section className="ob-case-context">
         <h2>{scopeName}</h2>
-        {siteLayout&&<p>{t('Operator-supplied geometry (unverified): ','Geometría aportada por el operador (sin verificar): ')}{siteLayout.site_label}. {t('Process topology and reference rates remain synthetic.','La topología y tasas de referencia siguen siendo sintéticas.')}</p>}
+        {siteLayout&&<p>{t('Operator-supplied geometry (unverified): ','Geometría aportada por el operador (sin verificar): ')}{siteLayout.site_label}. {siteGraph?t('Operator topology and declared rates remain unverified.','La topología y las tasas declaradas siguen sin verificar.'):t('Process topology and reference rates remain synthetic.','La topología y tasas de referencia siguen siendo sintéticas.')}</p>}
         <p>{selectedScope?.purpose[lang] ?? t('A connected mine-to-plant reference model with area-specific plans, process circuits, spatial scenes, trends and engine evidence.','Un modelo de referencia conectado mina-planta con planos por área, circuitos de proceso, escenas espaciales, tendencias y evidencia de motores.')}</p>
         <p>{t('The published plant model and replay are synthetic reference data. Configured source values remain read-only and retain their source, time, unit and quality. No control or setpoint writes are available.','El modelo de planta y la reproducción publicados son datos sintéticos de referencia. Los valores de una fuente configurada son de solo lectura y conservan origen, hora, unidad y calidad. No se permiten escrituras de control ni consignas.')}</p>
         <dl><div><dt>{t('Selected replay','Reproducción seleccionada')}</dt><dd>{selectedCase}</dd></div><div><dt>{t('Selected area','Área seleccionada')}</dt><dd>{scopeName}</dd></div><div><dt>{t('Replay time','Tiempo de reproducción')}</dt><dd>{step} s</dd></div><div><dt>{t('Data source','Fuente de datos')}</dt><dd>{live===null?t('Synthetic reference','Referencia sintética'):t('Read-only gateway','Gateway de solo lectura')}</dd></div></dl>

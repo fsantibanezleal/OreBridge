@@ -59,6 +59,29 @@ the layout on connection and restores the authored layout on disconnect.
 Operator-supplied geometry remains unverified until independently surveyed.
 Process topology, stream rates and replay remain synthetic.
 
+For a different plant topology, set `OREBRIDGE_SITE_GRAPH` to a local JSON
+file conforming to `docs/contracts/schemas/site-plant-graph.schema.json`.
+The synthetic example is `docs/contracts/examples/site-plant-graph.json`.
+Supply a distinct graph ID and revision, bilingual asset descriptions,
+declared stages, metre-based Y-up positions and sizes, directed streams,
+and tags with engineering units and bounds. Change the revision whenever
+the topology or bindings change. Unknown rates, water contributions and
+delays must be null. An optional stream `observation_tag` must identify
+one endpoint's tag in the same unit and may bind only one stream.
+
+Bind authorized OPC nodes in `OREBRIDGE_TAG_MAP` to the site's tag IDs.
+Existing canonical IDs retain their original equipment kind, stage,
+tag units and bounds. CAOS models require their specific canonical
+inputs and separately configured model parameters. New IDs support
+inspection and observations without automatically enabling a model.
+The gateway validates and freezes the graph at startup. Restart it to
+load changes. The authenticated `/api/site-graph` endpoint returns the
+operator document. An invalid configured graph prevents source admission.
+The browser restores the reference graph on disconnect. An optional
+separate site layout must match the configured graph ID, revision and
+complete asset set. Operator geometry remains unverified until independently
+surveyed. The public reference endpoint stays synthetic.
+
 The gateway reuses one OPC UA session across serialized polls. A failed read discards the session and returns unavailable; the next poll attempts a fresh connection. Shutdown closes the session. The session is local to each gateway process.
 
 ## Local end-to-end journey

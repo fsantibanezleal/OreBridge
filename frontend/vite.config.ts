@@ -27,6 +27,8 @@ const SHA = commit();
 
 export default defineConfig({
   base: process.env.VITE_BASE || '/',
+  publicDir: process.env.OREBRIDGE_PUBLIC_DIR || 'public',
+  ...(process.env.OREBRIDGE_VITE_CACHE ? { cacheDir: process.env.OREBRIDGE_VITE_CACHE } : {}),
   plugins: [
     react(),
     {
