@@ -26,6 +26,17 @@ try {
   await page.getByText('Read-only plant source', {exact:true}).waitFor();
   await page.getByRole('tab', {name:'Areas', exact:true}).click();
   await page.getByRole('region', {name:'Scrollable site schematic'}).waitFor();
+  const millNode=page.locator('.ob-site-topology-node[aria-label="MILL_A · Mill A"]');
+  await millNode.hover();
+  const equipmentPreview=page.locator('[data-asset-preview="MILL_A"]');
+  await equipmentPreview.getByText('MILL_A.discharge',{exact:true}).waitFor();
+  await equipmentPreview.getByText('720 t/h',{exact:false}).waitFor();
+  const streamNode=page.locator('.ob-site-topology-hit[aria-label^="M_TO_C"]');
+  await streamNode.focus();
+  await page.locator('.ob-site-stream-preview').getByText('M_TO_C ·',{exact:false}).waitFor();
+  await page.locator('.ob-site-stream-preview [data-stream-observation="M_TO_C"]').waitFor();
+  await streamNode.press('Enter');
+  assert.equal(await streamNode.getAttribute('aria-pressed'),'true');
   const clipped = await page.locator('.ob-site-topology-node').evaluateAll(nodes => nodes.flatMap(node => {
     const rect = node.querySelector('rect');
     if (!rect) return ['missing equipment outline'];

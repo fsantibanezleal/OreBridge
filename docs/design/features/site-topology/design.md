@@ -29,3 +29,5 @@ Selected streams expose declared values separately from bound observations.
 Alarm coverage follows the drawing so an unavailable alarm feed cannot displace
 the primary visualization. Site area summaries use declared provenance rather
 than reference-plant descriptions.
+
+Equipment hover and keyboard focus update the area inspector. In the global view a compact evidence preview appears in the rail. The site schematic provides a reserved stream preview above the drawing, with declared rate and separately admitted observations. Selecting a stream retains its detail below the drawing. Missing or stale readings never fall back to replay values.
