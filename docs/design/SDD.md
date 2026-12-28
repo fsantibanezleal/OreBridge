@@ -325,3 +325,7 @@ In water Focus mode, the schematic retains its aspect ratio and the complete exp
 ## Site truck scenario comparison
 
 The optional MineHaul gateway adapter runs a pinned, operator-supplied single-truck open-pit scenario. The configured route, loader and truck class are not inferred from telemetry. Fresh aligned TRK payload and complete cycle duration produce a cycle-equivalent rate of 3600 times payload divided by cycle seconds. The one-hour simulated tonnes are a separate scenario result, subject to startup transients and catalog defaults. A payload within 10% of the catalog mean is required. Structural scenario checks must pass. The engine's throughput sanity check is reported separately because a single truck may underutilize the loader. No calibration or plant prediction is implied. The isolated worker has a 30-second timeout, a bounded input and a fixed seed. The scenario and installed engine source hashes identify the computation without exposing site geometry.
+
+## Process schematic material and recycle routing
+
+Schematic stroke colors represent the stream material, independent of its water contribution. The flotation cleaner and regrind loop use separate directional ports and lanes. The product and tailings boundaries use distinct cleaner ports. The synthetic reference graph remains the source of stream identity and rates.
