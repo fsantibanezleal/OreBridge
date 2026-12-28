@@ -229,7 +229,9 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
                     result = await asyncio.to_thread(live_bedblend.compare, projected, settings, start, end)
                 else:
                     async with lock:
-                        records = await source_reader.read()
+                        selected_read = getattr(source_reader, "read_selected", None)
+                        records = (await selected_read(binding["tags"].values()) if selected_read
+                                   else await source_reader.read())
                     projected, evidence = project_records(binding, records, active_graph, datetime.now(UTC).isoformat())
                     if model == "milldem":
                         path = asset_config(binding, engine_bindings, engine_asset_configs, config.milldem_config_path)

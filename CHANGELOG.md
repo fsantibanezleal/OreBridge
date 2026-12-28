@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.164] - 2026-12-28
+
+- Read only the explicitly bound site engine inputs for each model execution.
+
 ## [0.02.163] - 2026-12-28
 
 - Select multiple operator assets independently for each engine, with explicit per-asset model settings.
