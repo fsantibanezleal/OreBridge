@@ -662,6 +662,7 @@
 .ob-site-topology-node > rect { fill:var(--color-surface); stroke:var(--color-border); stroke-width:2; }
 .ob-site-topology-node.active > rect, .ob-site-topology-node:focus > rect { stroke:#4397ac; stroke-width:3; }
 .ob-site-topology-node.context > rect { stroke-dasharray:5 3; }
+.ob-site-topology-node.linked-endpoint > rect { stroke:var(--color-accent); stroke-dasharray:5 3; }
 .ob-site-topology-node text { fill:currentColor; font-size:12px; }
 .ob-site-topology-node .ob-site-topology-id, .ob-site-topology-node .ob-site-topology-name { font-size:14px; font-weight:650; }
 .ob-site-route-label { font-size:12px; font-weight:650; fill:var(--color-fg); stroke:var(--color-surface); stroke-width:5; paint-order:stroke; pointer-events:none; }

@@ -7,6 +7,7 @@ import { formatValue } from './model';
 import { streamMaterialLabel } from './stream-material';
 import { StreamObservation } from './StreamObservation';
 import { materialStroke } from './process-schematic-routes';
+import { siteTopologyPage } from './site-topology-page';
 
 /** A scrollable, directed site flowsheet. Geometry here is schematic, never surveyed. */
 export function SiteTopologySchematic({ s, model }: { s: ViewState; model: AreaModel }) {
@@ -21,6 +22,7 @@ export function SiteTopologySchematic({ s, model }: { s: ViewState; model: AreaM
   const pageSize = 24;
   const pages = Math.max(1, Math.ceil(assets.length / pageSize));
   const page = Math.min(requestedPage, pages - 1);
+  const selected = model.streams.find(stream => stream.id === streamId);
   const selectStream = (id: string) => {
     setStreamId(id);
     const stream = model.streams.find(item => item.id === id);
@@ -43,19 +45,20 @@ export function SiteTopologySchematic({ s, model }: { s: ViewState; model: AreaM
       groups.forEach((group, col) => group.forEach((asset, row) => positions.set(asset.id, {
         x: 28 + col * 420, y: 42 + (row + (rows - group.length) / 2) * dy,
       })));
-      return { assets, core, positions, w, h, compact:true, width:1130, height:rows * dy + 34 };
+      return { assets, core, positions, w, h, pinned:new Set<string>(), compact:true, width:1130, height:rows * dy + 34 };
     }
-    const visible = assets.slice(page * pageSize, (page + 1) * pageSize);
+    const pageAssets = siteTopologyPage(assets.map(a => a.id), page, pageSize, selected);
+    const byId = new Map(assets.map(a => [a.id, a]));
+    const visible = pageAssets.ids.map(id => byId.get(id)!);
     const cols = Math.min(3, Math.max(1, visible.length));
     const w = 220, h = 128, dx = 310, dy = 224, margin = 32;
     const positions = new Map(visible.map((asset, index) => [asset.id, {
       x: margin + index % cols * dx, y: margin + Math.floor(index / cols) * dy,
     }]));
-    return { assets: visible, core, positions, w, h, compact:false,
+    return { assets: visible, core, positions, w, h, pinned:pageAssets.pinned, compact:false,
       width: margin * 2 + cols * dx - (dx - w) + 44,
       height: margin * 2 + Math.ceil(visible.length / cols) * dy - (dy - h) };
-  }, [model, assets, page]);
-  const selected = model.streams.find(stream => stream.id === streamId);
+  }, [model, assets, page, selected]);
   const preview = model.streams.find(stream => stream.id === hoveredStreamId);
   const assetName = (id: string) => s.plant.assets.find(asset => asset.id === id)?.name[lang] ?? id;
   const showAll = allRoutes || model.streams.length <= 24;
@@ -100,7 +103,7 @@ export function SiteTopologySchematic({ s, model }: { s: ViewState; model: AreaM
         {model.streams.map(stream => <option key={stream.id} value={stream.id}>{stream.id} · {stream.source} → {stream.target}</option>)}
       </select></label>
       {model.streams.length > 24 && <label><input type="checkbox" checked={allRoutes} onChange={e => setAllRoutes(e.target.checked)}/>
-        {t('Show all connections', 'Mostrar todas las conexiones')}</label>}
+        {t('Show all connections on this page', 'Mostrar todas las conexiones de esta página')}</label>}
       {pages > 1 && <div><button type="button" disabled={page === 0} onClick={() => setPage(page - 1)}>{t('Previous', 'Anterior')}</button>
         <span> {page + 1} / {pages} </span><button type="button" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>{t('Next', 'Siguiente')}</button></div>}
     </div>
@@ -136,7 +139,7 @@ export function SiteTopologySchematic({ s, model }: { s: ViewState; model: AreaM
           const p = layout.positions.get(asset.id)!;
           return <g key={asset.id} transform={`translate(${p.x} ${p.y})`} role="button" tabIndex={0}
             aria-label={`${asset.id} · ${asset.name[lang]}`} aria-pressed={s.selected === asset.id}
-            className={`ob-site-topology-node ${s.selected === asset.id ? 'active' : ''} ${layout.core.has(asset.id) ? '' : 'context'}`}
+            className={`ob-site-topology-node ${s.selected === asset.id ? 'active' : ''} ${layout.core.has(asset.id) ? '' : 'context'} ${layout.pinned.has(asset.id) ? 'linked-endpoint' : ''}`}
             onMouseEnter={() => s.onHoverAsset(asset.id)} onMouseLeave={() => s.onHoverAsset(null)}
             onFocus={() => s.onHoverAsset(asset.id)} onBlur={() => s.onHoverAsset(null)}
             onClick={() => s.onSelect(asset.id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); s.onSelect(asset.id); } }}>
@@ -145,7 +148,7 @@ export function SiteTopologySchematic({ s, model }: { s: ViewState; model: AreaM
             <text x="104" y="34" className="ob-site-topology-id">{asset.id}</text>
             <text x="104" y="54">{asset.kind}</text>
             <text x="12" y="92" className="ob-site-topology-name">{asset.name[lang].length > 31 ? asset.name[lang].slice(0, 30) + '…' : asset.name[lang]}</text>
-            <text x="12" y="114">{layout.core.has(asset.id) ? t('Area equipment', 'Equipo del área') : t('Boundary context', 'Contexto de límite')}</text>
+            <text x="12" y="114">{layout.pinned.has(asset.id) ? t('Linked endpoint on another page', 'Extremo vinculado en otra página') : layout.core.has(asset.id) ? t('Area equipment', 'Equipo del área') : t('Boundary context', 'Contexto de límite')}</text>
             <title>{asset.name[lang]} · {asset.description[lang]}</title>
           </g>;
         })}
