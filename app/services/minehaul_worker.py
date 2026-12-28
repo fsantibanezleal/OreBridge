@@ -1,18 +1,15 @@
 """Bounded MineHaul worker. The scenario is supplied by the site operator."""
-import hashlib
-import importlib.metadata
 import json
 import math
-from pathlib import Path
 import sys
 
+from .engine_pins import verify_package
 from .live_minehaul import MAX_CONFIG, VERSION, config_value
 
 
 def simulate(spec):
     config_value({"spec": spec, "same_truck_route_confirmed": True})
-    if importlib.metadata.version("minehaulsim") != VERSION:
-        raise ValueError("incompatible_package")
+    source_hash = verify_package("minehaulsim")
     import minehaulsim as mh
     from minehaulsim.equipment.catalog import TRUCKS
 
@@ -34,13 +31,9 @@ def simulate(spec):
     if (not all(math.isfinite(v) and v >= 0 for v in metrics.values())
             or metrics["events_executed"] > 100000):
         raise ValueError("invalid_result")
-    root = Path(mh.__file__).resolve().parent
-    source = hashlib.sha256()
-    for path in sorted(root.rglob("*.py")):
-        source.update(path.relative_to(root).as_posix().encode() + b"\0")
-        source.update(path.read_bytes() + b"\0")
+
     return {"nominal_payload_t": nominal, "metrics": metrics,
-            "engine": {"id": "minehaulsim", "version": VERSION, "source_sha256": source.hexdigest(),
+            "engine": {"id": "minehaulsim", "version": VERSION, "source_sha256": source_hash,
                        "seed": 7, "duration_s": 3600}}
 
 

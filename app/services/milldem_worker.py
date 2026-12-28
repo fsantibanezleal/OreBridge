@@ -1,12 +1,10 @@
 """Isolated, bounded worker for the pinned MillDEM package. No plant access."""
 
-import hashlib
-import importlib.metadata
 import json
 import math
-from pathlib import Path
 import sys
 
+from .engine_pins import verify_package
 from .live_milldem import VERSION, geometry_config
 
 
@@ -21,15 +19,9 @@ def simulate(inputs):
         raise ValueError("invalid_operating_point")
     if fill * (geometry["diameter_m"] / geometry["ball_diameter_m"]) ** 2 > 500:
         raise ValueError("particle_budget_exceeded")
-    if importlib.metadata.version("milldem") != VERSION:
-        raise ValueError("incompatible_package")
+    source_hash = verify_package("milldem")
     import milldem
 
-    root = Path(milldem.__file__).resolve().parent
-    source = hashlib.sha256()
-    for path in sorted(root.rglob("*.py")):
-        source.update(path.relative_to(root).as_posix().encode() + b"\0")
-        source.update(path.read_bytes() + b"\0")
     cfg = milldem.MillConfig(**geometry, phi_c=phi, fill=fill)
     result = milldem.simulate(cfg, sim_time=.75, seed=7)
     metrics = {key: float(getattr(result, key)) for key in (
@@ -38,7 +30,7 @@ def simulate(inputs):
     metrics.update(regime=str(result.regime), n_particles=int(result.n_particles), steps=int(result.steps))
     if not all(math.isfinite(v) for v in metrics.values() if isinstance(v, (int, float))):
         raise ValueError("nonfinite_result")
-    return {"engine": {"id": "milldem", "version": VERSION, "source_sha256": source.hexdigest(),
+    return {"engine": {"id": "milldem", "version": VERSION, "source_sha256": source_hash,
                        "seed": 7, "sim_time_s": .75}, "metrics": metrics}
 
 

@@ -1,0 +1,21 @@
+{
+  "minehaulsim": {
+    "version": "0.12.1",
+    "wheel_sha256": "cc8ea950106cbb0ffecdc3b7122f01ca9e1ed65c7c5fc2784eb18312a2fe18eb",
+    "tree_sha256": "0dfeb917b91c018ed32bec6083f972d84fed5e9fd7a7ca972cd7cf54decea175",
+    "source_url": "https://pypi.org/project/minehaulsim/0.12.1/"
+  },
+  "milldem": {
+    "version": "0.3.1",
+    "wheel_sha256": "774aead712f20b57ea9c21117c2686aaa64b8ea85da757c4a86eecc811272734",
+    "tree_sha256": "566345c84d206f62f19a8354abf79b371279cf9e488ba7c14f5ff68c38366cf4",
+    "source_url": "https://pypi.org/project/milldem/0.3.1/"
+  },
+  "bedblend": {
+    "version": "0.7.3",
+    "wheel_sha256": "b584a67856bdf671235657ec7d496f6ed4686e98a35f97e0d11b74edfc66f847",
+    "tree_sha256": "3776fc75f38611900e0f2097b72c66eaf6ab4121dc1b56283d7e7088f6017554",
+    "module_sha256": "93db36277ed09e22149d3de574edd2c0469989383f483a276aeb9e5bfd480e0e",
+    "source_url": "https://pypi.org/project/bedblend/0.7.3/"
+  }
+}

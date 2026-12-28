@@ -1,10 +1,10 @@
 """Bounded comparison of site-confirmed equal-mass parcel assays."""
 from datetime import UTC, datetime, timedelta
 import hashlib
-import importlib.metadata
 import json
 import math
 from pathlib import Path
+from .engine_pins import PINS, verify_package
 
 VERSION = "0.7.3"
 TAGS = ("ROM.stack_grade", "ROM.reclaim_grade")
@@ -73,12 +73,13 @@ def admit(histories, start, end):
 
 def compare(histories, config, start, end):
     admit(histories, start, end)
-    if importlib.metadata.version("bedblend") != VERSION:
-        raise ValueError("engine_unavailable")
+    verify_package("bedblend")
     import bedblend as bb
     import bedblend.blending as implementation
 
     source_hash = hashlib.sha256(Path(implementation.__file__).read_bytes()).hexdigest()
+    if source_hash != PINS["bedblend"]["module_sha256"]:
+        raise ValueError("engine_source_mismatch")
     mass = config["parcel_tonnes"]
     stats = []
     for history in histories:

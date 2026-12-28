@@ -1,3 +1,4 @@
+import pins from '../../../data/sources/live-engine-pins.json';
 import { describe, expect, it } from 'vitest';
 import graph from '../../../data/derived/plant.json';
 import type { Plant } from '../lib/contract.types';
@@ -15,7 +16,7 @@ function fixture(): LiveMilldem {
     evaluated_at:time, completed_at:time, graph_revision:plant.revision, observations,
     inputs:{geometry:{diameter_m:3,ball_diameter_m:.3,length_m:6,n_lifters:8,lifter_height_m:.06,rho_ball:7800},
       phi_c:.75, fill:.3}, input_sha256:'a'.repeat(64),
-    engine:{id:'milldem',version:'0.3.1',source_sha256:'b'.repeat(64),seed:7,sim_time_s:.75},
+    engine:{id:'milldem',version:'0.3.1',source_sha256:pins.milldem.tree_sha256,seed:7,sim_time_s:.75},
     metrics:{net_power_kw:35,torque_per_len_nm_m:-9000,toe_deg:-60,shoulder_deg:40,
       frac_cataracting:0,frac_centrifuging:0,mean_speed_ms:.5,regime:'cascading',n_particles:30,steps:15263},
     interpretation:'uncalibrated_reduced_2d_simulation'};
@@ -26,7 +27,7 @@ describe('live MillDEM snapshot', () => {
     const r = fixture();
     expect(validateLiveMilldem(r,plant)).toEqual(r);
     for (const bad of [
-      {...r, graph_revision:'old'}, {...r, engine:{...r.engine,version:'0.0.0'}},
+      {...r, engine:{...r.engine,source_sha256:'d'.repeat(64)}}, {...r, graph_revision:'old'}, {...r, engine:{...r.engine,version:'0.0.0'}},
       {...r, completed_at:'2020-01-01T00:00:00Z'}, {...r, input_sha256:'invalid'},
       {...r, inputs:{...r.inputs,fill:.4}},
       {...r, observations:[r.observations[0], {...r.observations[1],sequence:6}]},
