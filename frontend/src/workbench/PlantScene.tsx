@@ -15,6 +15,8 @@ import { createFlowInstances } from './flow-instances';
 import { flowPoint, flowSpeeds } from './flow-motion';
 import { prepareSceneAssets, replaceSceneAssets, sceneStreamAnchor } from './scene-import';
 import { createSceneInstances } from './scene-instances';
+import type { SiteBinding, SiteExecution } from '../engine/site-engine-bindings';
+import { SITE_MODEL_NAMES, SITE_RESULT_LABELS, siteResultState, type SiteResultState } from '../engine/site-engine-presentation';
 import { collectSceneEmphasis, updateSceneEmphasis, type SceneEmphasis } from './scene-emphasis';
 
 async function readSceneFile(file:File, plant:Plant, active:T.Object3D) {
@@ -32,8 +34,11 @@ async function readSceneFile(file:File, plant:Plant, active:T.Object3D) {
   return prepareSceneAssets(active,loaded.scene,expected);
 }
 
-export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAsset,highlight,playing,live,now,engines,overlay,onOverlay,scope,onScopeChange,sceneFiles,onSceneImport,onSceneReset}:{sceneFiles?:ReadonlyMap<string,File>;onSceneImport?:(ids:Iterable<string>,file:File)=>void;onSceneReset?:()=>void;engines:EngineEvidence;overlay:'observations'|'engines';onOverlay:(v:'observations'|'engines')=>void;plant:Plant;trace:Trace|null;step:number;method:string;selected:string;onSelect:(id:string)=>void;onHoverAsset:(id:string|null)=>void;highlight:Set<string>;playing:boolean;live:Observation[]|null;now:number;scope:PlantScope;onScopeChange:(scope:PlantScope)=>void}) {
+const SITE_STATE_COLORS:Record<SiteResultState,number>={configured:0x60a5fa,current:0x2dd4bf,earlier:0xfbbf24,unavailable:0x94a3b8,window:0xc084fc};
+
+export function PlantScene({siteBindings,siteResults,plant,trace,step,method,selected,onSelect,onHoverAsset,highlight,playing,live,now,engines,overlay,onOverlay,scope,onScopeChange,sceneFiles,onSceneImport,onSceneReset}:{siteBindings?:SiteBinding[];siteResults?:ReadonlyMap<string,SiteExecution>;sceneFiles?:ReadonlyMap<string,File>;onSceneImport?:(ids:Iterable<string>,file:File)=>void;onSceneReset?:()=>void;engines:EngineEvidence;overlay:'observations'|'engines';onOverlay:(v:'observations'|'engines')=>void;plant:Plant;trace:Trace|null;step:number;method:string;selected:string;onSelect:(id:string)=>void;onHoverAsset:(id:string|null)=>void;highlight:Set<string>;playing:boolean;live:Observation[]|null;now:number;scope:PlantScope;onScopeChange:(scope:PlantScope)=>void}) {
   const lang=useShellLang();
+  const syncSiteLayer=useRef<()=>void>(()=>{});
   const [liveMotion,setLiveMotion]=useState(false);
   const [reducedMotion,setReducedMotion]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   useEffect(()=>{const media=window.matchMedia('(prefers-reduced-motion: reduce)');const change=()=>{setReducedMotion(media.matches);if(media.matches)setLiveMotion(false);};media.addEventListener('change',change);return()=>media.removeEventListener('change',change);},[]);
@@ -50,7 +55,7 @@ export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAss
   const emphasis=useRef<SceneEmphasis>(new Map()),syncAppearance=useRef<()=>void>(()=>{}),syncInstances=useRef<()=>void>(()=>{});
   const [hovered,setHovered]=useState<string|null>(null);
   const hoveredRef=useRef<string|null>(null);
-  const state=useRef({selected,onSelect,onHoverAsset,onScopeChange,highlight,playing,trace,step,method,live,now,engines,overlay,lang,scope,hovered,areaAssetIds:new Set(areaModel.coreAssets.map(a=>a.id)),areaStreamIds:new Set(areaModel.internalStreams.map(e=>e.id))});state.current={selected,onSelect,onHoverAsset,onScopeChange,highlight,playing,trace,step,method,live,now,engines,overlay,lang,scope,hovered,areaAssetIds:new Set(areaModel.coreAssets.map(a=>a.id)),areaStreamIds:new Set(areaModel.internalStreams.map(e=>e.id))};
+  const state=useRef({siteBindings,siteResults,selected,onSelect,onHoverAsset,onScopeChange,highlight,playing,trace,step,method,live,now,engines,overlay,lang,scope,hovered,areaAssetIds:new Set(areaModel.coreAssets.map(a=>a.id)),areaStreamIds:new Set(areaModel.internalStreams.map(e=>e.id))});state.current={siteBindings,siteResults,selected,onSelect,onHoverAsset,onScopeChange,highlight,playing,trace,step,method,live,now,engines,overlay,lang,scope,hovered,areaAssetIds:new Set(areaModel.coreAssets.map(a=>a.id)),areaStreamIds:new Set(areaModel.internalStreams.map(e=>e.id))};
   const motion=useRef({active:motionActive,speeds});motion.current={active:motionActive,speeds};
   const draw=useRef<(elapsed:number)=>void>(()=>{});
   const {play:requestDraw,pause:pauseDraw}=usePausedViz((_dt,elapsed)=>{draw.current(elapsed);return motion.current.active;});
@@ -70,6 +75,26 @@ export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAss
     const ground=new T.Mesh(new T.PlaneGeometry(420,260),new T.MeshStandardMaterial({color:0x394a4a,roughness:.92}));ground.rotation.x=-Math.PI/2;ground.position.y=-.4;ground.receiveShadow=true;groundRef.current=ground;scene.add(ground);
     const grid=new T.GridHelper(280,56,0x73847d,0x53635f);grid.position.y=-.34;gridRef.current=grid;for(const gridMaterial of Array.isArray(grid.material)?grid.material:[grid.material]){gridMaterial.transparent=true;gridMaterial.opacity=.035;}scene.add(grid);
     const objects=buildPlant(plant);root.current=objects;scene.add(objects);assetObjects.current=new Map(objects.children.map(o=>[String(o.userData.assetId),o]));
+    // Rings identify the actual mapped site equipment. Their colour describes evidence state only.
+    const siteLayer=new T.Group(); scene.add(siteLayer);
+    const siteRings=new Map<string,T.Mesh<T.RingGeometry,T.MeshBasicMaterial>>();
+    if(plant.provenance==='operator_supplied_unverified')for(const b of state.current.siteBindings??[]){
+      const a=plant.assets.find(asset=>asset.id===b.asset_id);if(!a)continue;
+      const ring=new T.Mesh(new T.RingGeometry(.96,1,64),new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide,depthWrite:false}));
+      ring.rotation.x=-Math.PI/2;ring.position.set(a.position[0],a.position[1]+.12,a.position[2]);
+      ring.scale.set(Math.max(1,a.size[0]*.65),Math.max(1,a.size[2]*.65),1);
+      siteLayer.add(ring);siteRings.set(a.id,ring);
+    }
+    syncSiteLayer.current=()=>{
+      const s=state.current;siteLayer.visible=s.overlay==='engines'&&plant.provenance==='operator_supplied_unverified';
+      for(const [id,ring] of siteRings){
+        const status=siteResultState(s.siteResults?.get(id),s.live,plant,s.now);
+        ring.visible=s.areaAssetIds.has(id);
+        ring.material.color.setHex(SITE_STATE_COLORS[status]);
+      }
+      invalidate.current();
+    };
+    syncSiteLayer.current();
     let instances=plant.assets.length>100?createSceneInstances(objects):null;
     if(instances)scene.add(instances.group);
     syncInstances.current=()=>instances?.refresh();
@@ -122,8 +147,8 @@ export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAss
       });
       renderer.render(scene,camera);
     };draw.current=animate;invalidate.current=requestDraw;controls.addEventListener('change',requestDraw);requestDraw();
-    return()=>{releaseInstances.current();if(flow){scene.remove(flow.group);flow.dispose();}if(streamBatches){scene.remove(streamBatches.group);streamBatches.dispose();for(const edge of edges)edge.geometry.dispose();streamMaterials?.forEach(material=>material.dispose());}pauseDraw();draw.current=()=>{};resize.disconnect();theme.disconnect();controls.dispose();renderer.domElement.removeEventListener('pointerdown',down);renderer.domElement.removeEventListener('pointerup',click);renderer.domElement.removeEventListener('pointermove',hover);renderer.domElement.removeEventListener('pointerleave',leave);scene.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();}});renderer.dispose();renderer.domElement.remove();root.current=null;groundRef.current=null;gridRef.current=null;invalidate.current=()=>{};syncAnchors.current=()=>{};syncAppearance.current=()=>{};emphasis.current.clear();fitCamera.current=()=>{};};
-  },[plant,requestDraw,pauseDraw]);
+    return()=>{releaseInstances.current();if(flow){scene.remove(flow.group);flow.dispose();}if(streamBatches){scene.remove(streamBatches.group);streamBatches.dispose();for(const edge of edges)edge.geometry.dispose();streamMaterials?.forEach(material=>material.dispose());}pauseDraw();draw.current=()=>{};resize.disconnect();theme.disconnect();controls.dispose();renderer.domElement.removeEventListener('pointerdown',down);renderer.domElement.removeEventListener('pointerup',click);renderer.domElement.removeEventListener('pointermove',hover);renderer.domElement.removeEventListener('pointerleave',leave);scene.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();}});renderer.dispose();renderer.domElement.remove();root.current=null;groundRef.current=null;gridRef.current=null;invalidate.current=()=>{};syncAnchors.current=()=>{};syncAppearance.current=()=>{};syncSiteLayer.current=()=>{};emphasis.current.clear();fitCamera.current=()=>{};};
+  },[plant,siteBindings,requestDraw,pauseDraw]);
   useEffect(()=>{
     const files=savedFiles.current, active=root.current;
     if(!files?.size || !active)return;
@@ -143,7 +168,7 @@ export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAss
       } catch(e){if(attempt===importAttempt.current)setError(String(e));}
       finally {if(attempt===importAttempt.current)setRestoring(false);}
     })();
-  },[plant,requestDraw,pauseDraw]);
+  },[plant,siteBindings,requestDraw,pauseDraw]);
   useEffect(()=>{
     state.current.areaAssetIds=new Set(areaModel.coreAssets.map(a=>a.id));
     state.current.areaStreamIds=new Set(areaModel.streams.map(e=>e.id));
@@ -197,6 +222,7 @@ export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAss
     invalidate.current();
   },[areaModel,plant,scope,sceneRevision]);
   useEffect(()=>{syncAppearance.current();invalidate.current();},[selected,highlight]);
+  useEffect(()=>{syncSiteLayer.current();},[siteBindings,siteResults,live,now,overlay,scope]);
   useEffect(()=>{invalidate.current();},[hovered,playing,motionActive,speeds,trace,step,method,live,now,engines,overlay,lang,scope]);
   const go=(top=false)=>{frameView.current(top);invalidate.current();};
   async function exportScene(){if(!root.current)return;const result=await new GLTFExporter().parseAsync(root.current,{binary:true});const blob=new Blob([result as ArrayBuffer],{type:'model/gltf-binary'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='orebridge-reference.glb';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
@@ -228,5 +254,15 @@ export function PlantScene({plant,trace,step,method,selected,onSelect,onHoverAss
     applyAssets(replacements); importedIds.current.clear(); onSceneReset?.(); setImported(0); setError('');
   }
   const boundaries=[...areaModel.incoming.map(stream=>({stream,direction:lang==='es'?'Entrada':'Incoming',neighbor:stream.source})),...areaModel.outgoing.map(stream=>({stream,direction:lang==='es'?'Salida':'Outgoing',neighbor:stream.target}))];
-  const toolbar=<div className="ob-toolbar">{live!==null&&<label><input type="checkbox" checked={liveMotion&&!reducedMotion} disabled={reducedMotion} onChange={e=>setLiveMotion(e.target.checked)}/>{lang==='es'?'Animar flujos medidos enlazados':'Animate bound live flows'}</label>}{live!==null&&<small>{lang==='es'?'Solo flujos con medición válida enlazada.':'Only valid explicitly bound flow measurements move.'} · {visibleFlowCount} {lang==='es'?'flujos disponibles':'flows available'}</small>}<select aria-label={lang==='es'?'Capa de información':'Information layer'} value={overlay} onChange={e=>onOverlay(e.target.value as typeof overlay)}><option value="observations">{lang==='es'?'Observaciones de planta':'Plant observations'}</option><option value="engines">{lang==='es'?'Referencias de motores CAOS':'CAOS engine references'}</option></select><button onClick={()=>go()}>{lang==='es'?'Vista general':'Overview'}</button><button onClick={()=>go(true)}>{lang==='es'?'Planta superior':'Top view'}</button><button onClick={()=>void exportScene()}>{lang==='es'?'Exportar GLB':'Export GLB'}</button>{(imported>0||!!sceneFiles?.size)&&<button disabled={restoring} onClick={restoreScene}>{lang==='es'?'Restaurar referencia':'Restore reference'}</button>}<label className="ob-file">{lang==='es'?'Importar glTF':'Import glTF'}<input disabled={restoring} type="file" accept=".gltf,.glb" onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void importScene(file);}}/></label><small>{lang==='es'?'Solo se vinculan equipos con identidad explícita. Los demás conservan la geometría de referencia.':'Only explicitly identified assets are imported. Other equipment retains reference geometry.'}</small></div>; return <div className="ob-scene-wrap" data-scope={scope} data-selected-asset={selected} data-hovered-asset={hovered ?? ''} data-visible-assets={areaModel.coreAssets.length} data-imported-assets={imported} data-scene-assets={assetObjects.current.size}><Scene3DFrame label={lang==='es'?'Vista 3D del circuito de planta':'Plant circuit 3D scene'} legendLabel={lang==='es'?'Leyenda de escena':'Scene legend'} className="ob-scene-frame" controls={toolbar} legend={imported?(lang==='es'?'Geometría importada y de referencia':'Imported and reference geometry'):(lang==='es'?'Geometría de referencia · metros':'Reference geometry · metres')}><div className="ob-scene-stage"><div ref={host} className="ob-scene" data-testid="plant-scene"/></div></Scene3DFrame>{error&&<p role="alert" className="ob-scene-message">{error}</p>}{boundaries.length>0&&<section className="ob-scene-boundaries" aria-label={lang==='es'?'Conexiones de área':'Area connections'}><strong>{lang==='es'?'Conexiones con otras áreas':'Connections to adjacent areas'}</strong><div>{boundaries.map(({stream,direction,neighbor})=>{const adjacent=PLANT_AREAS.find(area=>area.id===areaForAsset(plant,neighbor))?.name[lang]??neighbor;return <article key={stream.id}><small>{direction} · {adjacent}</small><span>{stream.source} → {stream.target}</span><b>{formatValue(stream.nominal,lang,1)} {stream.unit}{stream.water_m3_h&&!/m[³3]\s*\/\s*h/i.test(stream.unit)?` · ${stream.water_m3_h.toLocaleString(lang)} m³/h`:''}</b></article>})}</div></section>}<div className="ob-scene-caption">{overlay==='engines'?(lang==='es'?'Casos externos de referencia; no son mediciones de esta planta.':'Upstream reference cases; these are not plant measurements.'):lang==='es'?'La escena muestra geometría de referencia, no una medición de planta.':'The scene shows reference geometry, not a plant measurement.'}<br/>{lang==='es'?'Arrastre para orbitar · rueda para acercar · pulse un equipo':'Drag to orbit · scroll to zoom · click equipment'}</div></div>;
+  const toolbar=<div className="ob-toolbar">{live!==null&&<label><input type="checkbox" checked={liveMotion&&!reducedMotion} disabled={reducedMotion} onChange={e=>setLiveMotion(e.target.checked)}/>{lang==='es'?'Animar flujos medidos enlazados':'Animate bound live flows'}</label>}{live!==null&&<small>{lang==='es'?'Solo flujos con medición válida enlazada.':'Only valid explicitly bound flow measurements move.'} · {visibleFlowCount} {lang==='es'?'flujos disponibles':'flows available'}</small>}<select aria-label={lang==='es'?'Capa de información':'Information layer'} value={overlay} onChange={e=>onOverlay(e.target.value as typeof overlay)}><option value="observations">{lang==='es'?'Observaciones de planta':'Plant observations'}</option><option value="engines">{lang==='es'?'Referencias de motores CAOS':'CAOS engine references'}</option></select><button onClick={()=>go()}>{lang==='es'?'Vista general':'Overview'}</button><button onClick={()=>go(true)}>{lang==='es'?'Planta superior':'Top view'}</button><button onClick={()=>void exportScene()}>{lang==='es'?'Exportar GLB':'Export GLB'}</button>{(imported>0||!!sceneFiles?.size)&&<button disabled={restoring} onClick={restoreScene}>{lang==='es'?'Restaurar referencia':'Restore reference'}</button>}<label className="ob-file">{lang==='es'?'Importar glTF':'Import glTF'}<input disabled={restoring} type="file" accept=".gltf,.glb" onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void importScene(file);}}/></label><small>{lang==='es'?'Solo se vinculan equipos con identidad explícita. Los demás conservan la geometría de referencia.':'Only explicitly identified assets are imported. Other equipment retains reference geometry.'}</small></div>; return <div className="ob-scene-wrap" data-scope={scope} data-selected-asset={selected} data-hovered-asset={hovered ?? ''} data-visible-assets={areaModel.coreAssets.length} data-imported-assets={imported} data-scene-assets={assetObjects.current.size}><Scene3DFrame label={lang==='es'?'Vista 3D del circuito de planta':'Plant circuit 3D scene'} legendLabel={lang==='es'?'Leyenda de escena':'Scene legend'} className="ob-scene-frame" controls={toolbar} legend={imported?(lang==='es'?'Geometría importada y de referencia':'Imported and reference geometry'):(lang==='es'?'Geometría de referencia · metros':'Reference geometry · metres')}><div className="ob-scene-stage"><div ref={host} className="ob-scene" data-testid="plant-scene"/></div></Scene3DFrame>{error&&<p role="alert" className="ob-scene-message">{error}</p>}{boundaries.length>0&&<section className="ob-scene-boundaries" aria-label={lang==='es'?'Conexiones de área':'Area connections'}><strong>{lang==='es'?'Conexiones con otras áreas':'Connections to adjacent areas'}</strong><div>{boundaries.map(({stream,direction,neighbor})=>{const adjacent=PLANT_AREAS.find(area=>area.id===areaForAsset(plant,neighbor))?.name[lang]??neighbor;return <article key={stream.id}><small>{direction} · {adjacent}</small><span>{stream.source} → {stream.target}</span><b>{formatValue(stream.nominal,lang,1)} {stream.unit}{stream.water_m3_h&&!/m[³3]\s*\/\s*h/i.test(stream.unit)?` · ${stream.water_m3_h.toLocaleString(lang)} m³/h`:''}</b></article>})}</div></section>}{overlay==='engines'&&plant.provenance==='operator_supplied_unverified'&&<section className="ob-site-scene-legend" aria-label={lang==='es'?'Motores vinculados':'Bound engines'}>
+      <strong>{lang==='es'?'Motores vinculados en la escena':'Bound engines in the scene'}</strong>
+      <div>{(siteBindings??[]).filter(b=>areaModel.coreAssets.some(a=>a.id===b.asset_id)).map(b=>{
+        const status=siteResultState(siteResults?.get(b.asset_id),live,plant,now);
+        return <button type="button" key={b.asset_id} aria-pressed={selected===b.asset_id} onClick={()=>onSelect(b.asset_id)}>
+          <i aria-hidden="true" style={{backgroundColor:'#'+SITE_STATE_COLORS[status].toString(16).padStart(6,'0')}}/>
+          <span><b>{b.asset_id} · {SITE_MODEL_NAMES[b.model]}</b><small>{SITE_RESULT_LABELS[status][lang]}</small></span>
+        </button>;
+      })}</div>
+      {!(siteBindings??[]).some(b=>areaModel.coreAssets.some(a=>a.id===b.asset_id))&&<small>{lang==='es'?'Sin motores vinculados en esta área.':'No engines bound in this area.'}</small>}
+    </section>}<div className="ob-scene-caption">{overlay==='engines'?(plant.provenance==='operator_supplied_unverified'?(lang==='es'?'Los anillos indican el estado de evidencia del modelo vinculado, no mediciones de planta.':'Rings show bound model evidence status, not plant measurements.'):(lang==='es'?'Casos externos de referencia; no son mediciones de esta planta.':'Upstream reference cases; these are not plant measurements.')):lang==='es'?'La escena muestra geometría de referencia, no una medición de planta.':'The scene shows reference geometry, not a plant measurement.'}<br/>{lang==='es'?'Arrastre para orbitar · rueda para acercar · pulse un equipo':'Drag to orbit · scroll to zoom · click equipment'}</div></div>;
 }

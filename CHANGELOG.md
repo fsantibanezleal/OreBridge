@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.162] - 2026-12-28
+
+- Retain validated site engine results across workbench views and identify bound equipment and evidence state in the spatial scene.
+
 ## [0.02.161] - 2026-12-28
 
 - Bind operator equipment and measurement identities explicitly to the connected read-only engines.
