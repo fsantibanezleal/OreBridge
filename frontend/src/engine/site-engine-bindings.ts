@@ -1,4 +1,4 @@
-import type { Observation, Plant } from '../lib/contract.types';
+import type { LiveHuber, LiveReconciliation, Observation, Plant } from '../lib/contract.types';
 import { liveValue } from '../workbench/model';
 import { validateLiveMilldem, type LiveMilldem } from './live-milldem';
 import { validateLiveMinehaul, type LiveMinehaul } from './live-minehaul';
@@ -47,7 +47,7 @@ export function validateSiteBindings(value: unknown, plant: Plant): SiteBindings
 
 /** Verify original site evidence before constructing a temporary canonical engine view. */
 export function validateSiteResult(value: unknown, binding: SiteBinding, plant: Plant):
-  { model:SiteModel; result:LiveMilldem|LiveMinehaul|LiveBedblend|{analysis:unknown;huber:unknown}; evidence:unknown[] } {
+  { model:SiteModel; result:LiveMilldem|LiveMinehaul|LiveBedblend|{analysis:LiveReconciliation;huber:LiveHuber}; evidence:unknown[] } {
   if (!object(value) || value.schema !== 'orebridge.site-engine-result/v1' || value.graph_revision !== plant.revision
     || stable(value.binding) !== stable(binding) || !Array.isArray(value.evidence) || !object(value.result))
     throw new Error('Invalid site result');
@@ -120,4 +120,11 @@ export async function readSiteEngine(url:string, token:string, plant:Plant, bind
     if (!response.ok) throw new Error('Site model HTTP '+response.status);
     return validateSiteResult(await response.json() as SiteResult,binding,plant);
   } finally { clearTimeout(timer); signal.removeEventListener('abort',abort); }
+}
+
+export type SiteExecution = Awaited<ReturnType<typeof readSiteEngine>>;
+
+/** Reject a response from a disconnected or superseded gateway session. */
+export function isActiveSiteRequest(started:number,current:number,signal:AbortSignal):boolean {
+  return started===current && !signal.aborted;
 }

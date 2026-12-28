@@ -52,5 +52,24 @@ try {
   await inspector.getByRole('button',{name:'Run MillDEM on snapshot'}).click();
   await inspector.getByRole('alert').waitFor();
   assert.equal(runs,2);
+  await page.getByRole('tab',{name:'CAOS engines',exact:true}).click();
+  const workspace=page.getByRole('region',{name:'Operator engine workspace'});
+  await workspace.getByRole('heading',{name:'Operator engine integrations'}).waitFor();
+  await workspace.getByText(/Matches current snapshot|Earlier snapshot/).first().waitFor();
+  await workspace.getByRole('button',{name:'MILL_A',exact:true}).waitFor();
+  assert.equal(await workspace.locator('[data-site-engine]').count(),1);
+  await page.getByRole('tab',{name:'3D scene',exact:true}).click();
+  await page.getByLabel('Information layer',{exact:true}).selectOption('engines');
+  const legend=page.getByRole('region',{name:'Bound engines'});
+  await legend.getByRole('button',{name:/MILL_A.*MillDEM/}).waitFor();
+  await legend.getByText(/Matches current snapshot|Earlier snapshot/).waitFor();
+  await page.getByLabel('Plant area',{exact:true}).selectOption('global');
+  await page.getByRole('tab',{name:'CAOS engines',exact:true}).click();
+  await workspace.getByText(/Matches current snapshot|Earlier snapshot/).first().waitFor();
+  await page.getByRole('tab',{name:'Source',exact:true}).click();
+  await page.getByRole('button',{name:'Disconnect',exact:true}).click();
+  await page.getByRole('tab',{name:'CAOS engines',exact:true}).click();
+  assert.equal(await page.getByRole('region',{name:'Operator engine workspace'}).count(),0);
+
   console.log('Operator asset model execution, evidence identity and mismatched revision refusal passed.');
 } finally { await browser.close(); }

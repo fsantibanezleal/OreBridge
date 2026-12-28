@@ -166,7 +166,7 @@ function liveCount(s: ViewState, model: AreaModel) {
 
 function areaEvidenceCount(s: ViewState, model: AreaModel) {
   const ids = new Set(model.coreAssets.map((asset) => asset.id));
-  return s.engines.records.filter((record) => ids.has(record.asset_id)).length;
+  return s.plant.provenance==='operator_supplied_unverified' ? (s.siteBindings??[]).filter(b=>ids.has(b.asset_id)).length : s.engines.records.filter((record) => ids.has(record.asset_id)).length;
 }
 
 function representativeAssets(model: AreaModel, limit: number) {
