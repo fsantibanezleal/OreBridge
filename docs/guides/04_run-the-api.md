@@ -210,3 +210,21 @@ The response includes the scenario, input and engine hashes. No plant writes
 or automatic control actions occur. Commission with
 `--model minehaul_trk` to verify execution. The included contract example
 is synthetic and does not establish site acceptance.
+
+## Detect source mapping changes between commissioning runs
+
+Commissioning reports include a `binding_manifest_sha256` over the configured
+endpoint, maximum observation age and validated tag-to-node mappings. The
+digest includes canonical and source units, engineering bounds and freshness
+policy. Mapping order does not affect it. The report does not contain the
+endpoint, node identifiers, credentials or raw values. Keep reports in the
+site's controlled data area because fingerprints can still be sensitive.
+
+To compare a new run against an earlier local report, add
+`--binding-baseline <previous-report.json>` to the commissioning command.
+The new report records whether the graph and source mapping match. A missing
+or invalid fingerprint, changed graph or changed mapping makes the command
+exit nonzero. Older reports without the fingerprint cannot be used as a
+baseline. This comparison does not establish that a mapping is semantically
+correct, that a sensor is healthy, or that a model or site has been accepted.
+It does not compare changing observations or model outputs.
