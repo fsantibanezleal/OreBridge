@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.156] - 2026-12-28
+
+- Show fresh bound stream measurements alongside reference rates in area ledgers and equipment inspectors.
+
 ## [0.02.155] - 2026-12-28
 
 - Preserve unmapped reference equipment and stream context during partial 3D scene imports.
