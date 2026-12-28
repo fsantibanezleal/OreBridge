@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.155] - 2026-12-28
+
+- Preserve unmapped reference equipment and stream context during partial 3D scene imports.
+
 ## [0.02.154] - 2026-12-28
 
 - Admit 3D flow motion from valid stream evidence and add opt-in live motion with reduced-motion support.
