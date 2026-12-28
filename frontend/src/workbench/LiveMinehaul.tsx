@@ -3,8 +3,9 @@ import { useShellLang } from '@fasl-work/caos-app-shell';
 import type { LiveMinehaul as Result } from '../engine/live-minehaul';
 import { formatValue } from './model';
 import type { ViewState } from './views';
+import { ModelSnapshotNotice } from './ModelSnapshotNotice';
 
-export function LiveMinehaul({load}: {load: NonNullable<ViewState['loadMinehaul']>}) {
+export function LiveMinehaul({load, s}: {s: ViewState; load: NonNullable<ViewState['loadMinehaul']>}) {
   const lang = useShellLang();
   const t = (en: string, es: string) => lang === 'es' ? es : en;
   const [result,setResult] = useState<Result|null>(null);
@@ -36,6 +37,7 @@ export function LiveMinehaul({load}: {load: NonNullable<ViewState['loadMinehaul'
       : error.includes('409') ? t('The gateway is running another scenario.','La pasarela está ejecutando otro escenario.')
       : t('Scenario unavailable or response rejected.','Escenario no disponible o respuesta rechazada.')}</p>}
     {result && <div>
+      <ModelSnapshotNotice inputs={result.observations} s={s}/>
       <p><strong>{t('Comparison snapshot','Muestra de comparación')}</strong> · {result.evaluated_at}</p>
       <table className="caos-table"><tbody>
         <tr><th>{t('Observed payload','Carga observada')}</th><td>{formatValue(result.inputs.observed_payload_t,lang)} t</td></tr>
