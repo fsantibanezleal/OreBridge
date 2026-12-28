@@ -6,6 +6,18 @@ import type { Plant, Trace, Observation } from '../lib/contract.types';
 const p=graph as Plant,t=trace as Trace,now=Date.parse('2026-10-31T12:00:00Z');
 const r:Observation={tag_id:'ROM.feed',asset_id:'ROM',unit:'t/h',value:720,quality:'good',sequence:100,source_time:'2026-10-31T11:57:00Z',server_time:'2026-10-31T12:00:00Z',receipt_time:'2026-10-31T12:00:00Z',freshness_basis:'server'};
 describe('connected plant state',()=>{
+ it('adversarial: accepts a server confirmation without inventing a source timestamp',()=>{
+   const row:Observation={...r,source_time:null};
+   const previous=new Map<string,Observation>();
+   expect(liveValue(row,now,p)).toBe(720);
+   expect(acceptSnapshot(p,[row],previous,now)[0].source_time).toBeNull();
+   expect(acceptSnapshot(p,[{...row,sequence:101}],previous,now)[0].quality).toBe('good');
+   expect(liveValue({...row,freshness_basis:'source'},now,p)).toBeNull();
+   expect(liveValue({...row,server_time:null},now,p)).toBeNull();
+   expect(liveValue(row,now+16000,p)).toBeNull();
+   expect(liveValue({...row,server_time:'2026-10-31T12:01:00Z'},now,p)).toBeNull();
+   expect(()=>acceptSnapshot(p,[row],previous,now)).toThrow('Out-of-order');
+ });
  it('preserves bounded refusal evidence and translates it without accepting the value',()=>{
    const rejected:Observation={...r,value:null,quality:'bad',rejection_reason:'stale'};
    expect(acceptSnapshot(p,[rejected],new Map(),now)[0].rejection_reason).toBe('stale');

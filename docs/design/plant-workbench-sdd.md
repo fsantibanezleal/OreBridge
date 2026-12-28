@@ -234,3 +234,7 @@ view is selected. Other views request observations alone to limit solver load.
 ## Reference site-plan connections
 
 Reference area plans show graph-derived connections by default. Orthogonal routing protects endpoint labels and unrelated equipment, trying progressively narrower clearances in constrained spaces. Route badges are placed after routing and avoid equipment, labels and other paths. These paths are illustrative, not surveyed pipes. Water transfer detail retains an explicit plant-context view.
+
+## Server-confirmed values without source timestamps
+
+An OPC UA source timestamp is optional. Under an explicitly configured server freshness policy, a good value with a valid server timestamp can be admitted while its source time remains null. Source-based policies still require a source timestamp. Both gateway and browser enforce freshness, sequence ordering and future-time limits. A server confirmation does not establish the sensor change time.

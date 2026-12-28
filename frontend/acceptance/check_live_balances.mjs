@@ -43,7 +43,7 @@ try {
     const records = Object.entries(values).filter(([id]) => !missing || id !== 'FL1.tailings').map(([id, value]) => {
       const tag = plant.tags.find(t => t.tag_id === id);
       return { tag_id: id, asset_id: tag.asset_id, unit: tag.unit, value, quality: 'good',
-        sequence, source_time: time, server_time: time, receipt_time: time, freshness_basis: 'server' };
+        sequence, source_time: null, server_time: time, receipt_time: time, freshness_basis: 'server' };
     });
     const analysis = { schema: 'orebridge.live-wls/v1', engine: {
       id: 'orebridge.reference.weighted_reconcile', version: 'test', source_sha256: 'a'.repeat(64) },
@@ -67,7 +67,7 @@ try {
   await section.getByText('5 t/h', { exact: true }).waitFor();
   await section.getByRole('cell', { name: 'FL1.tailings', exact: true }).first().waitFor();
   await section.getByRole('region', { name: 'Gateway WLS' }).getByText(/orebridge.reference.weighted_reconcile/).waitFor();
-  const huber = section.getByRole('region', { name: 'Huber reconciliation' });
+  const huber = section.getByRole('region', { name: 'Huber reconciliation' }).first();
   await huber.getByText(/Gateway-executed Huber/).waitFor();
   await huber.getByLabel('FL1.feed σ (t/h)').fill('4');
   await huber.getByText(/Gateway-executed Huber/).waitFor();

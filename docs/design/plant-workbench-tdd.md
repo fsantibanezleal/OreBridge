@@ -236,3 +236,7 @@ The optional CR1.power read-only tag uses kW. The comparison requires explicit c
 ## Reference site-plan connection acceptance
 
 The badge test supplies obstructed routes and verifies clearance or abstention. Browser acceptance checks every area in English and Spanish, verifies graph-derived routes and selectable endpoints, toggles connections, and explicitly opens water plant context.
+
+## Server-only timestamp acceptance
+
+A loopback OPC UA server returns values with null source timestamps and current server timestamps. Check live flotation execution, then reject missing required timestamps, stale or future confirmations and regressing sequences. Browser acceptance exercises the rendered flow differences and gateway evidence with null source times.
