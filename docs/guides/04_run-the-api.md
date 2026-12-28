@@ -67,6 +67,16 @@ Build the frontend, install the API and browser dependencies, then run `python s
 
 ## Site-local commissioning evidence
 
+The report includes `engine_input_coverage` for the rougher and cleaner flotation
+banks, SAG MillDEM and ROM BedBlend. It lists missing bindings, incompatible or
+mixed freshness policies, and whether optional model configuration can be read
+and validated. `declared_inputs_complete` covers configuration prerequisites
+only. It does not establish valid operating values, engine execution, model
+calibration or site acceptance. The top-level `state` describes the configured
+observation samples, so a passing sample report can still have incomplete model
+coverage. Review each model's coverage and run its own admission checks before
+using its results.
+
 After configuring the authorized gateway environment, run
 `python scripts/commission_readonly_gateway.py --output <new-file-in-device-data-root> --samples 3 --interval 1`.
 The command reads only the configured nodes, records the graph hash, tag coverage,
