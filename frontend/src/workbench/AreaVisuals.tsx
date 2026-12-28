@@ -15,6 +15,7 @@ import { LiveBalances } from './LiveBalances';
 import { AlarmPanel } from './AlarmPanel';
 import { routeGlobalOverview } from './global-overview-routing';
 import { MetricSitePlan } from './MetricSitePlan';
+import { StreamObservation } from './StreamObservation';
 
 const W = 1480;
 const H = 760;
@@ -637,6 +638,7 @@ function AreaPlanFlowLedger({ s, model, activeStreamId, onHoverStream, onSelectS
           <th scope="col">{lang === 'es' ? 'Dirección' : 'Direction'}</th>
           <th scope="col">{lang === 'es' ? 'Material' : 'Material'}</th>
           <th scope="col">{lang === 'es' ? 'Tasa de referencia' : 'Reference rate'}</th>
+          {s.live !== null && <th scope="col">{lang === 'es' ? 'Medición vinculada' : 'Bound measurement'}</th>}
           <th scope="col">{lang === 'es' ? 'Origen' : 'From'}</th>
           <th scope="col" aria-label={lang === 'es' ? 'Dirección del flujo' : 'Flow direction'}></th>
           <th scope="col">{lang === 'es' ? 'Destino' : 'To'}</th>
@@ -646,6 +648,9 @@ function AreaPlanFlowLedger({ s, model, activeStreamId, onHoverStream, onSelectS
           <th scope="row"><span className={`ob-site-flow-direction ${direction}`}>{direction === 'area' ? (lang === 'es' ? 'INTERNA' : 'IN-AREA') : direction === 'in' ? (lang === 'es' ? 'ENTRADA' : 'IN') : (lang === 'es' ? 'SALIDA' : 'OUT')}</span></th>
           <td>{streamMaterialLabel(stream.material, lang)}</td>
           <td className="ob-site-flow-rate">{formatValue(water ? stream.water_m3_h : stream.nominal, lang, 1)} <small>{water ? 'm³/h' : stream.unit}</small></td>
+          {s.live !== null && <td>{water && stream.unit !== 'm3/h'
+            ? <small>{lang === 'es' ? 'Sin medición del componente agua' : 'No water-component measurement'}</small>
+            : <StreamObservation stream={stream} plant={s.plant} live={s.live} now={s.now} lang={lang}/>}</td>}
           <td><button className="ob-site-flow-asset" data-asset-id={stream.source} type="button" aria-label={`${lang === 'es' ? 'Seleccionar equipo' : 'Select equipment'} ${label(stream.source)}`} aria-pressed={s.selected === stream.source} onClick={() => s.onSelect(stream.source)}>{label(stream.source)}</button></td>
           <td className="ob-site-flow-arrow" aria-hidden="true">→</td>
           <td><button className="ob-site-flow-asset" data-asset-id={stream.target} type="button" aria-label={`${lang === 'es' ? 'Seleccionar equipo' : 'Select equipment'} ${label(stream.target)}`} aria-pressed={s.selected === stream.target} onClick={() => s.onSelect(stream.target)}>{label(stream.target)}</button></td>
