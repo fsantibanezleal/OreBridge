@@ -253,12 +253,13 @@ def test_adversarial_site_binding_real_opc_ua_reconciliation(tmp_path):
         endpoint = f"opc.tcp://127.0.0.1:{port}"
         server.set_endpoint(endpoint)
         ns = await server.register_namespace("urn:orebridge:operator-binding-test")
-        source = []
+        source, nodes = [], []
         for row in records(graph)[:3]:
             node = await server.nodes.objects.add_variable(ua.NodeId(row["tag_id"], ns), row["tag_id"], float(row["value"]))
             value = ua.DataValue(ua.Variant(float(row["value"]), ua.VariantType.Double))
             value.SourceTimestamp = datetime.now(UTC)
             await node.write_value(value)
+            nodes.append(node)
             source.append({"tag_id": row["tag_id"], "asset_id": row["asset_id"], "unit": row["unit"],
                            "node_id": node.nodeid.to_string(), "freshness_basis": "source"})
         cfg = GatewayConfig(endpoint=endpoint, token=TOKEN, allow_local_test=True, bindings=tuple(source),
@@ -278,13 +279,32 @@ def test_adversarial_site_binding_real_opc_ua_reconciliation(tmp_path):
             app = create_app(cfg)
             async with app.router.lifespan_context(app):
                 async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+                    headers = {"Authorization": "Bearer "+TOKEN}
+                    # The test server and client may take longer than the freshness
+                    # window to start. Publish a fresh source batch after startup.
+                    for node, row in zip(nodes, records(graph)[:3], strict=True):
+                        value = ua.DataValue(ua.Variant(float(row["value"]), ua.VariantType.Double))
+                        value.SourceTimestamp = datetime.now(UTC)
+                        await node.write_value(value)
+                    observed = await client.get("/api/observations", headers=headers)
+                    assert observed.status_code == 200, observed.text
+                    assert all(r["quality"] == "good" for r in observed.json()["records"]), observed.json()["records"]
+                    sequence = observed.json()["records"][0]["sequence"]
+                    changed = ua.DataValue(ua.Variant(800.0, ua.VariantType.Double))
+                    changed.SourceTimestamp = datetime.now(UTC)
+                    await nodes[0].write_value(changed)
+                    bound = await client.get("/api/models/site/flotation_rougher",
+                                             params={"sequence": sequence}, headers=headers)
+                    assert bound.status_code == 200, bound.text
+                    assert bound.json()["evidence"] == observed.json()["records"]
                     response = await client.get("/api/models/site/flotation_rougher",
-                                                headers={"Authorization": "Bearer "+TOKEN})
+                                                headers=headers)
                     assert response.status_code == 200, response.text
                     data = response.json()
                     validate_result(data)
                     assert [r["tag_id"] for r in data["evidence"]] == list(bindings[0]["tags"].values())
-                    assert data["result"]["analysis"]["estimates"] == pytest.approx([720,18.6,701.4])
+                    assert data["evidence"][0]["value"] == 800
+                    assert data["evidence"][0]["sequence"] != sequence
     asyncio.run(run())
 
 
