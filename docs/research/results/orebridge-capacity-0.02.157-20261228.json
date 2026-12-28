@@ -1,0 +1,342 @@
+{
+  "schema": "orebridge.capacity-screen/v5",
+  "source": "synthetic parallel processing trains with shared authored ROM, water and tailings boundaries",
+  "topology": "shared-trains",
+  "scopeBoundary": "Scoped area navigation uses authored area membership; generated trains or modules are measured in the global scene. No surveyed geometry or balanced rates are implied.",
+  "app_url": "https://orebridge.fasl-work.com",
+  "buildCommit": "14392debfe59134c811e8455a147f9433f97f46d",
+  "harnessSha256": "b3e4449db54e775fb8002d29e09989942561200bd6402cb1213c1a25afcdc2e3",
+  "workloadSha256": "162913937d32338009d6b338a08ce58f9708670afd797bdb94e8d8c5dd757533",
+  "sourceGraphSha256": "89640260fbe107978b92405c9479abfc59198c2848d7b66bf6643390ad97c001",
+  "startedAtUtc": "2026-12-28T18:05:02.111Z",
+  "platform": "win32-x64",
+  "host": {
+    "osVersion": "Windows 11 Pro",
+    "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+    "logicalCpus": 32,
+    "physicalMemoryBytes": 51250061312
+  },
+  "browser": "159.0.8154.113",
+  "browserChannel": "chromium",
+  "forceHighPerformanceGpu": false,
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "update_rate": "paused reference replay; no site connector or network telemetry",
+  "runStatus": "interaction-failed",
+  "hostCpuLoad": {
+    "accounting": "estimated external/background CPU = total host CPU minus Chrome process-family CPU and Node harness CPU",
+    "maxPercent": 20,
+    "sampleWindowMs": 1000,
+    "preflightPercent": 15.2,
+    "preflightTotalHostPercent": 15.3,
+    "preflightHarnessProcessPercent": 0.1,
+    "samplesPercent": [
+      20.84,
+      26.48,
+      22.23,
+      20.23,
+      21.54,
+      18.4,
+      23.43,
+      24.65,
+      22.78,
+      21.79,
+      17.72
+    ],
+    "samples": [
+      {
+        "sampledAtUtc": "2026-12-28T18:05:04.703Z",
+        "totalHostPercent": 26.85,
+        "browserProcessPercent": 5.71,
+        "harnessProcessPercent": 0.29,
+        "backgroundPercent": 20.84
+      },
+      {
+        "sampledAtUtc": "2026-12-28T18:05:05.729Z",
+        "totalHostPercent": 29.74,
+        "browserProcessPercent": 3.21,
+        "harnessProcessPercent": 0.05,
+        "backgroundPercent": 26.48
+      },
+      {
+        "sampledAtUtc": "2026-12-28T18:05:06.745Z",
+        "totalHostPercent": 29.62,
+        "browserProcessPercent": 7.34,
+        "harnessProcessPercent": 0.05,
+        "backgroundPercent": 22.23
+      },
+      {
+        "sampledAtUtc": "2026-12-28T18:05:07.783Z",
+        "totalHostPercent": 37.02,
+        "browserProcessPercent": 16.7,
+        "harnessProcessPercent": 0.09,
+        "backgroundPercent": 20.23
+      },
+      {
+        "sampledAtUtc": "2026-12-28T18:05:08.814Z",
+        "totalHostPercent": 48.14,
+        "browserProcessPercent": 26.45,
+        "harnessProcessPercent": 0.14,
+        "backgroundPercent": 21.54
+      },
+      {
+        "sampledAtUtc": "2026-12-28T18:05:09.824Z",
+        "totalHostPercent": 48.83,
+        "browserProcessPercent": 29.94,
+        "harnessProcessPercent": 0.49,
+        "backgroundPercent": 18.4
+      },
+      {
+        "sampledAtUtc": "2026-12-28T18:05:10.860Z",
+        "totalHostPercent": 52.9,
+        "browserProcessPercent": 28.03,
+        "harnessProcessPercent": 1.44,
+        "backgroundPercent": 23.43
+      },
+      {
+        "sampledAtUtc": "2026-12-28T18:05:11.873Z",
+        "totalHostPercent": 42.65,
+        "browserProcessPercent": 17.85,
+        "harnessProcessPercent": 0.14,
+        "backgroundPercent": 24.65
+      },
+      {
+        "sampledAtUtc": "2026-12-28T18:05:12.907Z",
+        "totalHostPercent": 42.75,
+        "browserProcessPercent": 19.92,
+        "harnessProcessPercent": 0.05,
+        "backgroundPercent": 22.78
+      },
+      {
+        "sampledAtUtc": "2026-12-28T18:05:13.923Z",
+        "totalHostPercent": 44.77,
+        "browserProcessPercent": 22.92,
+        "harnessProcessPercent": 0.05,
+        "backgroundPercent": 21.79
+      },
+      {
+        "sampledAtUtc": "2026-12-28T18:05:14.954Z",
+        "totalHostPercent": 46.42,
+        "browserProcessPercent": 28.7,
+        "harnessProcessPercent": 0,
+        "backgroundPercent": 17.72
+      }
+    ],
+    "maximumObservedPercent": 26.48,
+    "maximumTotalHostPercent": 52.9,
+    "maximumBrowserProcessPercent": 29.94,
+    "maximumHarnessProcessPercent": 1.44,
+    "measurementError": null,
+    "passed": false
+  },
+  "scales": [
+    {
+      "assets": 36,
+      "streams": 47,
+      "coldLoadMs": 3431.96,
+      "selectionAfterTwoFramesMs": [
+        69.72,
+        60.98,
+        153.47,
+        96.66,
+        92.85,
+        95.37,
+        95.13,
+        88.02,
+        93.54,
+        96.84,
+        94.49,
+        102
+      ],
+      "selectionP95Ms": 153.47,
+      "selectionDistributionMs": {
+        "count": 12,
+        "p50": 94.48520000000008,
+        "p95": 153.46680000000015,
+        "p99": 153.46680000000015,
+        "samples": [
+          69.71929999999975,
+          60.98210000000017,
+          153.46680000000015,
+          96.66079999999965,
+          92.84839999999986,
+          95.37029999999959,
+          95.13180000000011,
+          88.01580000000013,
+          93.54270000000088,
+          96.83539999999994,
+          94.48520000000008,
+          102.0002000000004
+        ]
+      },
+      "navigation": [
+        {
+          "area": "global",
+          "ms": 65.41849999999977
+        },
+        {
+          "area": "mine-extraction",
+          "ms": 135.1913999999997
+        },
+        {
+          "area": "crushing-stockpiling",
+          "ms": 87.27570000000014
+        },
+        {
+          "area": "grinding",
+          "ms": 77.86620000000039
+        },
+        {
+          "area": "flotation",
+          "ms": 75.7994000000017
+        },
+        {
+          "area": "leach-sx-ew",
+          "ms": 66.935300000001
+        },
+        {
+          "area": "thickening-filtration",
+          "ms": 88.98229999999967
+        },
+        {
+          "area": "water-balance",
+          "ms": 76.40289999999914
+        },
+        {
+          "area": "tailings",
+          "ms": 93.98829999999907
+        },
+        {
+          "area": "utilities",
+          "ms": 112.44939999999951
+        }
+      ],
+      "navigationDistributionMs": {
+        "count": 10,
+        "p50": 77.86620000000039,
+        "p95": 135.1913999999997,
+        "p99": 135.1913999999997,
+        "samples": [
+          65.41849999999977,
+          135.1913999999997,
+          87.27570000000014,
+          77.86620000000039,
+          75.7994000000017,
+          66.935300000001,
+          88.98229999999967,
+          76.40289999999914,
+          93.98829999999907,
+          112.44939999999951
+        ]
+      },
+      "streamSelectionMs": 92.51040000000103,
+      "camera": {
+        "zoomMs": 33.66220000000067,
+        "panMs": 243.40020000000004,
+        "beforeCamera": "0d8ab0d6bf5a8aa50484e332636ff39a08089f1b442762f43d648a276c2e711e",
+        "afterZoom": "c5fc94503f3c28986d6cd0e0a4fa34fb975b1e519dbcf396d2d6b084954f1877",
+        "afterPan": "a42c1f7929b881c9923db06fc7a2aefe8f49cef959799e6c6df59ae97434fdaf"
+      },
+      "animationSamples": 24,
+      "frameIntervalDistributionMs": {
+        "count": 24,
+        "p50": 66.59999999999991,
+        "p95": 70.90000000000009,
+        "p99": 75,
+        "samples": [
+          66.60000000000036,
+          66.69999999999982,
+          62.40000000000009,
+          66.69999999999982,
+          62.5,
+          66.70000000000027,
+          62.5,
+          66.59999999999991,
+          66.69999999999982,
+          62.40000000000009,
+          66.80000000000018,
+          66.69999999999982,
+          66.59999999999991,
+          66.70000000000027,
+          62.5,
+          70.79999999999973,
+          66.59999999999991,
+          62.600000000000364,
+          66.5,
+          66.69999999999982,
+          70.90000000000009,
+          66.59999999999991,
+          75,
+          66.59999999999991
+        ]
+      },
+      "animationIntervalP50Ms": 66.6,
+      "animationIntervalP95Ms": 70.9,
+      "animationIntervalsOver50ms": 24,
+      "rendererCaption": "The scene shows reference geometry, not a plant measurement.\nDrag to orbit · scroll to zoom · click equipment",
+      "hostCpuLoadPercent": [
+        20.84,
+        26.48,
+        22.23,
+        20.23,
+        21.54,
+        18.4,
+        23.43,
+        24.65,
+        22.78,
+        21.79,
+        17.72
+      ],
+      "totalHostCpuPercent": [
+        26.85,
+        29.74,
+        29.62,
+        37.02,
+        48.14,
+        48.83,
+        52.9,
+        42.65,
+        42.75,
+        44.77,
+        46.42
+      ],
+      "browserProcessCpuPercent": [
+        5.71,
+        3.21,
+        7.34,
+        16.7,
+        26.45,
+        29.94,
+        28.03,
+        17.85,
+        19.92,
+        22.92,
+        28.7
+      ],
+      "harnessProcessCpuPercent": [
+        0.29,
+        0.05,
+        0.05,
+        0.09,
+        0.14,
+        0.49,
+        1.44,
+        0.14,
+        0.05,
+        0.05,
+        0
+      ],
+      "memory": {
+        "jsHeapBytes": 32319668,
+        "hardwareConcurrency": 32,
+        "deviceMemoryGiB": 32,
+        "webgl": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "errors": [],
+      "capacityEvidenceValid": false
+    }
+  ],
+  "interactionError": "Error: Capacity screen invalidated: sampled host CPU load exceeded 20%"
+}
