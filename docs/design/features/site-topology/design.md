@@ -31,3 +31,5 @@ the primary visualization. Site area summaries use declared provenance rather
 than reference-plant descriptions.
 
 Equipment hover and keyboard focus update the area inspector. In the global view a compact evidence preview appears in the rail. The site schematic provides a reserved stream preview above the drawing, with declared rate and separately admitted observations. Selecting a stream retains its detail below the drawing. Missing or stale readings never fall back to replay values.
+
+Large site schematics page equipment in groups of 24. Selecting a stream pins its off-page endpoint as linked context so the directed route remains visible. Navigation to an unrelated page does not pin either endpoint. The all-connections control applies to the current page and its pinned context.

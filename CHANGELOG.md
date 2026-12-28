@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.168] - 2026-12-28
+
+- Keep selected operator streams and their linked endpoints visible across schematic pages.
+
 ## [0.02.167] - 2026-12-28
 
 - Preview operator equipment and stream evidence on hover and keyboard focus.
