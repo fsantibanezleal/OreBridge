@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.145] - 2026-12-28
+
+- Separate shared schematic boundary ports and leach recycle tracks.
+
 ## [0.02.144] - 2026-12-28
 
 - Separate flotation recycle and boundary tracks and restore material-specific schematic colors.

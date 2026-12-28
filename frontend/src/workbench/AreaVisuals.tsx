@@ -8,7 +8,7 @@ import { SpatialEquipment } from './SpatialEquipment';
 import type { ViewState } from './views';
 import { assetReading, assetState, formatValue, liveValue } from './model';
 import { fitAreaSitePlan, labelRect, placeDiagramLabel, placeRouteBadge, routeOrthogonalPath, type DiagramPoint, type DiagramRect } from './diagram-layout';
-import { flotationInternalRoute, flotationCleanerBoundary, materialStroke } from './process-schematic-routes';
+import { flotationInternalRoute, flotationCleanerBoundary, materialStroke, boundaryPortOffsets, leachRecycleRoute, toggleStreamSelection } from './process-schematic-routes';
 import { streamMaterialLabel } from './stream-material';
 import { AREA_GUIDE } from './area-content';
 import { LiveBalances } from './LiveBalances';
@@ -715,6 +715,21 @@ function BoundaryPort({ s, stream, incoming, position, interactive = true }: { s
 export function AreaSchematicDiagram({ s, model, interactiveBoundaries = true }: { s: ViewState; model: AreaModel; interactiveBoundaries?: boolean }) {
   const lang = useShellLang();
   const diagramScroll = useRef<HTMLDivElement>(null);
+  const [selectedStreamId, setSelectedStreamId] = useState<string|null>(null);
+  const [hoveredStreamId, setHoveredStreamId] = useState<string|null>(null);
+  useEffect(() => { setSelectedStreamId(null); setHoveredStreamId(null); }, [s.scope]);
+  const activeStreamId = hoveredStreamId ?? selectedStreamId;
+  const selectedStream = model.streams.find(stream => stream.id === selectedStreamId);
+  const streamInteraction = (stream: Stream) => ({
+    role: 'button' as const, tabIndex: 0, 'aria-pressed': selectedStreamId === stream.id,
+    'aria-label': `${stream.id} · ${stream.source} → ${stream.target} · ${streamMaterialLabel(stream.material,lang)}`,
+    onMouseEnter: () => setHoveredStreamId(stream.id), onMouseLeave: () => setHoveredStreamId(null),
+    onFocus: () => setHoveredStreamId(stream.id), onBlur: () => setHoveredStreamId(null),
+    onClick: () => setSelectedStreamId(id => toggleStreamSelection(id,stream.id)),
+    onKeyDown: (event: React.KeyboardEvent<SVGGElement>) => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelectedStreamId(id => toggleStreamSelection(id,stream.id)); }
+    },
+  });
   const [detailScale, setDetailScale] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 720px)').matches);
   useEffect(() => {
     if (!detailScale) return;
@@ -746,12 +761,14 @@ export function AreaSchematicDiagram({ s, model, interactiveBoundaries = true }:
     ...model.coreAssets.map((asset) => { const p = positions.get(asset.id) ?? sortedFallback(model, asset, 0); return { x: p.x - 82, y: p.y - 68, width: 164, height: 206 }; }),
     ...boundaries.map((stream) => { const incoming = coreIds.has(stream.target); return { x: incoming ? 10 : 1250, y: (portPositions.get(stream.id) ?? 390) - 56, width: 220, height: 112 }; }),
   ];
+  const boundaryOffsets = model.scope === 'flotation' ? new Map<string,number>() :
+    boundaryPortOffsets(boundaries,coreIds,visibleInternalStreams);
   const occupiedLabels: DiagramRect[] = [];
   return <section className="ob-area-inline-schematic" data-diagram-size={detailScale ? 'detail' : 'fit'} aria-label={lang === 'es' ? 'Esquema detallado del área' : 'Detailed area schematic'}>
     <div className="ob-section-title"><h3>{lang === 'es' ? 'Esquema de proceso del área' : 'Area process schematic'}</h3><span>{model.coreAssets.length} {lang === 'es' ? 'equipos internos' : 'in-area assets'} · {visibleInternalStreams.length} {lang === 'es' ? 'corrientes internas activas' : 'active internal streams'} · {boundaries.length} {lang === 'es' ? 'conectores entre áreas' : 'inter-area connectors'}</span></div>
     <div className="ob-process-legend" aria-label={lang === 'es' ? 'Leyenda del esquema' : 'Schematic legend'}><span><i className="ob-solid"/>{lang === 'es' ? 'Mineral y concentrado' : 'Ore and concentrate'}</span><span><i className="water"/>{lang === 'es' ? 'Agua y solución' : 'Water and solution'}</span><span><i className="tailings"/>{lang === 'es' ? 'Relaves' : 'Tailings'}</span><span>{lang === 'es' ? 'Tasas sintéticas de referencia' : 'Synthetic reference rates'}</span></div>
     <div className="ob-diagram-size-control"><button type="button" aria-pressed={detailScale} onClick={() => setDetailScale(value => !value)}>{detailScale ? (lang === 'es' ? 'Ajustar al ancho' : 'Fit to width') : (lang === 'es' ? 'Ampliar detalles' : 'Enlarge details')}</button><span>{detailScale ? (lang === 'es' ? 'Deslice para recorrer el esquema completo' : 'Scroll to inspect the full schematic') : (lang === 'es' ? 'Esquema completo' : 'Complete schematic')}</span></div>
-    <div ref={diagramScroll} className="ob-diagram-scroll" role="region" tabIndex={0} aria-label={lang === 'es' ? 'Esquema desplazable' : 'Scrollable process schematic'}><svg className="ob-process-schematic" viewBox="0 0 1480 640" role="img" aria-label={`${areaName(s.scope, lang)} ${lang === 'es' ? 'esquema detallado' : 'detailed process schematic'}`} data-testid={`area-schematic-${s.scope}`}>
+    <div ref={diagramScroll} className="ob-diagram-scroll" role="region" tabIndex={0} aria-label={lang === 'es' ? 'Esquema desplazable' : 'Scrollable process schematic'}><svg className="ob-process-schematic" viewBox="0 0 1480 640" role="group" aria-label={`${areaName(s.scope, lang)} ${lang === 'es' ? 'esquema detallado' : 'detailed process schematic'}`} data-testid={`area-schematic-${s.scope}`}>
       <defs><marker id="ob-area-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="context-stroke"/></marker></defs>
       <rect className="ob-schematic-sheet" x="8" y="8" width="1464" height="624" rx="18"/>
 
@@ -767,13 +784,16 @@ export function AreaSchematicDiagram({ s, model, interactiveBoundaries = true }:
             : `M${a.x + 78} ${a.y} C${a.x + Math.max(90, dx * .34)} ${a.y},${b.x - Math.max(90, dx * .34)} ${b.y},${b.x - 78} ${b.y}`;
         let labelX = backflow && Math.abs(dx) <= 30 ? a.x - 130 : vertical ? a.x + 118 : (a.x + b.x) / 2;
         let labelY = backflow ? laneY - 24 : (a.y + b.y) / 2 + (vertical ? 0 : ((index % 3) - 1) * 31);
-        const recycle = model.scope === 'flotation' ? flotationInternalRoute(stream, positions) : null;
+        const recycle = model.scope === 'flotation' ? flotationInternalRoute(stream, positions) :
+          model.scope === 'leach-sx-ew' ? leachRecycleRoute(stream,positions) : null;
         if (recycle) { path = recycle.path; labelX = recycle.label.x; labelY = recycle.label.y; }
-        const label = recycle?.label ?? placeDiagramLabel({ x: labelX, y: labelY }, blockedLabels, occupiedLabels, { width: 156, height: 40 }, { left: 230, top: 58, right: 1250, bottom: 590 });
+        const label = model.scope === 'flotation' && recycle ? recycle.label : placeDiagramLabel({ x: labelX, y: labelY }, blockedLabels, occupiedLabels, { width: 156, height: 40 }, { left: 230, top: 58, right: 1250, bottom: 590 });
         occupiedLabels.push(labelRect(label, { width: 156, height: 40 }));
         const color = streamColor(stream), noFlow = stream.nominal === 0 && stream.water_m3_h === 0;
-        return <g key={stream.id} className={`ob-process-stream ${noFlow ? 'no-flow' : ''}`} data-stream-id={stream.id} data-material={stream.material}>
-          <path d={path} fill="none" stroke={color} strokeWidth={stream.water_m3_h > 0 ? 3.5 : 4.2} strokeDasharray={stream.material === 'organic' || noFlow ? '9 7' : undefined} markerEnd="url(#ob-area-arrow)"/>
+        return <g key={stream.id} className={`ob-process-stream ${noFlow ? 'no-flow' : ''}`} data-stream-id={stream.id} data-material={stream.material}
+          data-muted={!!activeStreamId && activeStreamId !== stream.id} {...streamInteraction(stream)}>
+          <path d={path} fill="none" style={{stroke:'transparent',strokeWidth:18,pointerEvents:'stroke'}} aria-hidden="true"/>
+          <path data-schematic-line="true" d={path} fill="none" stroke={color} strokeWidth={stream.water_m3_h > 0 ? 3.5 : 4.2} strokeDasharray={stream.material === 'organic' || noFlow ? '9 7' : undefined} markerEnd="url(#ob-area-arrow)"/>
           <text x={label.x} y={label.y - 3} textAnchor="middle" className="ob-stream-name">{streamMaterialLabel(stream.material, lang)}</text><text x={label.x} y={label.y + 13} textAnchor="middle" className="ob-stream-value">{streamValue(stream, lang)} · {stream.id}</text>
         <title>{stream.id} · {stream.source} → {stream.target} · {streamMaterialLabel(stream.material, lang)} · {streamValue(stream, lang)}{stream.water_m3_h > 0 ? ` · ${formatValue(stream.water_m3_h, lang, 1)} m³/h ${lang === 'es' ? 'agua' : 'water'}` : ''} · ${stream.delay_s} s</title>
         </g>;
@@ -782,7 +802,7 @@ export function AreaSchematicDiagram({ s, model, interactiveBoundaries = true }:
         const incoming = coreIds.has(stream.target), assetId = incoming ? stream.target : stream.source, node = positions.get(assetId);
         if (!node) return null;
         const port = { x: incoming ? 230 : 1250, y: portPositions.get(stream.id) ?? 390 };
-        const nodePort = { x: incoming ? node.x - 44 : node.x + 44, y: node.y };
+        const nodePort = { x: incoming ? node.x - 44 : node.x + 44, y: node.y + (boundaryOffsets.get(stream.id) ?? 0) };
         const midX = (port.x + nodePort.x) / 2, color = streamColor(stream);
         let path = incoming ? `M${port.x} ${port.y} C${midX} ${port.y},${midX} ${nodePort.y},${nodePort.x} ${nodePort.y}` : `M${nodePort.x} ${nodePort.y} C${midX} ${nodePort.y},${midX} ${port.y},${port.x} ${port.y}`;
         if (model.scope === 'flotation') {
@@ -790,9 +810,20 @@ export function AreaSchematicDiagram({ s, model, interactiveBoundaries = true }:
           const route = flotationCleanerBoundary(stream, node, port);
           if (route) path = route.path;
         }
-        return <g key={`boundary-${stream.id}`} className={`ob-process-stream boundary ${stream.nominal === 0 && stream.water_m3_h === 0 ? 'no-flow' : ''}`} data-stream-id={stream.id} data-material={stream.material}><path d={path} fill="none" stroke={color} strokeWidth={stream.water_m3_h > 0 ? 3.5 : 4.2} strokeDasharray={stream.nominal === 0 && stream.water_m3_h === 0 ? '9 7' : undefined} markerEnd="url(#ob-area-arrow)"/><BoundaryPort s={s} stream={stream} incoming={incoming} position={port} interactive={interactiveBoundaries}/></g>;
+        return <g key={`boundary-${stream.id}`} className={`ob-process-stream boundary ${stream.nominal === 0 && stream.water_m3_h === 0 ? 'no-flow' : ''}`} data-stream-id={stream.id} data-material={stream.material}
+          data-muted={!!activeStreamId && activeStreamId !== stream.id}>
+          <g {...streamInteraction(stream)}>
+          <path d={path} fill="none" style={{stroke:'transparent',strokeWidth:18,pointerEvents:'stroke'}} aria-hidden="true"/>
+          <path data-schematic-line="true" d={path} fill="none" stroke={color} strokeWidth={stream.water_m3_h > 0 ? 3.5 : 4.2} strokeDasharray={stream.nominal === 0 && stream.water_m3_h === 0 ? '9 7' : undefined} markerEnd="url(#ob-area-arrow)"/></g><BoundaryPort s={s} stream={stream} incoming={incoming} position={port} interactive={interactiveBoundaries}/></g>;
       })}
       {model.coreAssets.map((asset, index) => <EquipmentNode key={asset.id} s={s} model={model} asset={asset} position={positions.get(asset.id) ?? sortedFallback(model, asset, index)}/>)}
+      {boundaries.map(stream => {
+        const offset=boundaryOffsets.get(stream.id) ?? 0;
+        if (!offset) return null;
+        const incoming=coreIds.has(stream.target), node=positions.get(incoming ? stream.target : stream.source);
+        return node ? <circle key={`${stream.id}-boundary-port`} cx={node.x+(incoming ? -44 : 44)} cy={node.y+offset}
+          r="3.5" fill="var(--color-surface)" stroke={streamColor(stream)} strokeWidth="2"/> : null;
+      })}
       {model.scope === 'flotation' && <>
         {visibleInternalStreams.flatMap(stream => {
           const route = flotationInternalRoute(stream, positions);
@@ -805,6 +836,16 @@ export function AreaSchematicDiagram({ s, model, interactiveBoundaries = true }:
         })}
       </>}
     </svg></div>
+    {selectedStream && <section className="ob-schematic-stream-detail" aria-label={lang === 'es' ? 'Corriente seleccionada' : 'Selected stream'}>
+      <div><strong>{selectedStream.id} · {streamMaterialLabel(selectedStream.material,lang)}</strong>
+        <span>{formatValue(selectedStream.nominal,lang,1)} {selectedStream.unit} · {lang === 'es' ? 'aporte de agua' : 'water contribution'} {formatValue(selectedStream.water_m3_h,lang,1)} m³/h · {selectedStream.delay_s} s</span></div>
+      <div><button type="button" onClick={() => s.onSelect(selectedStream.source)}>{selectedStream.source}</button>
+        <span aria-hidden="true">→</span><button type="button" onClick={() => s.onSelect(selectedStream.target)}>{selectedStream.target}</button>
+        <button type="button" onClick={() => setSelectedStreamId(null)}>{lang === 'es' ? 'Limpiar' : 'Clear'}</button></div>
+      <small>{lang === 'es' ? 'Tasas de referencia sintéticas' : 'Synthetic reference rates'}</small>
+    </section>}
+    <AreaPlanFlowLedger s={s} model={model} activeStreamId={activeStreamId} onHoverStream={setHoveredStreamId}
+      onSelectStream={id => setSelectedStreamId(previous => toggleStreamSelection(previous,id))}/>
   </section>;
 }
 
