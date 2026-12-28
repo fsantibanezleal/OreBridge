@@ -13,6 +13,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 
 from .config import VERSION
 from .gateway import GatewayConfig, OPCReader, token_matches
+from .observation_snapshots import ObservationSnapshots
 from .routers import content
 from .services.content import Unreadable, _read
 
@@ -42,6 +43,7 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
     analysis_lock = asyncio.Lock()
     bedblend_lock = asyncio.Lock()
     minehaul_lock = asyncio.Lock()
+    snapshots = ObservationSnapshots(config.max_age_s)
     source_reader = reader
     configuration_error = None
     site_layout = None
@@ -196,6 +198,7 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
 
     @app.get("/api/models/site/{model}")
     async def site_engine(model: str, asset_id: str | None = Query(default=None, min_length=1, max_length=64),
+                          sequence: int | None = Query(default=None, ge=0, lt=2**53),
                           authorization: str | None = Header(default=None)):
         from .site_engine_bindings import asset_config, project_histories, project_records, select_binding
         from .services import live_bedblend, live_milldem, live_minehaul, live_reconciliation
@@ -211,6 +214,11 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
             raise HTTPException(409, detail="engine_asset_required") from None
         if binding is None:
             raise HTTPException(404, detail="model_not_configured")
+        if sequence is not None and model == "bedblend":
+            raise HTTPException(422, detail="historical_model_requires_window")
+        retained = snapshots.get(sequence) if sequence is not None else None
+        if sequence is not None and retained is None:
+            raise HTTPException(409, detail="observation_snapshot_unavailable")
         locks = {"milldem": model_lock, "minehaul": minehaul_lock, "bedblend": bedblend_lock,
                  "flotation_rougher": analysis_lock, "flotation_cleaner": analysis_lock}
         if locks[model].locked():
@@ -228,10 +236,12 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
                     projected = project_histories(binding, evidence)
                     result = await asyncio.to_thread(live_bedblend.compare, projected, settings, start, end)
                 else:
-                    async with lock:
-                        selected_read = getattr(source_reader, "read_selected", None)
-                        records = (await selected_read(binding["tags"].values()) if selected_read
-                                   else await source_reader.read())
+                    records = retained
+                    if records is None:
+                        async with lock:
+                            selected_read = getattr(source_reader, "read_selected", None)
+                            records = (await selected_read(binding["tags"].values()) if selected_read
+                                       else await source_reader.read())
                     projected, evidence = project_records(binding, records, active_graph, datetime.now(UTC).isoformat())
                     if model == "milldem":
                         path = asset_config(binding, engine_bindings, engine_asset_configs, config.milldem_config_path)
@@ -400,6 +410,8 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
                     snapshot["huber"] = await asyncio.to_thread(flotation_huber, records, uncertainties)
                     snapshot["cleaner_analysis"] = await asyncio.to_thread(flotation_wls, records, asset="FL2")
                     snapshot["cleaner_huber"] = await asyncio.to_thread(flotation_huber, records, cleaner_uncertainties, asset="FL2")
+            if engine_bindings:
+                snapshots.remember(records)
             return snapshot
         except Exception as exc:
             # Source addresses, certificate paths and server errors stay local.
