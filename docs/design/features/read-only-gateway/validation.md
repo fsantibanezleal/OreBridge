@@ -2,6 +2,7 @@
 
 | requirement | adversarial check | gate |
 |---|---|---|
+| GW-122 | Refuse invalid engine provenance and sanitize timeouts and source errors. Exercise actual flotation against loopback OPC UA and the opt-in pinned BedBlend and MillDEM checks. | `tests/test_gateway_commissioning.py::test_adversarial_model_checks_refuse_invalid_provenance_and_redact_errors` |
 | GW-121 | Omit model bindings, mix clock policies and invalidate optional model configuration. Verify coverage is incomplete without exposing configuration paths. | `tests/test_gateway_commissioning.py::test_adversarial_engine_coverage_distinguishes_partial_mixed_and_unconfigured` |
 | GW-101 | Plant an invalid token and a node outside the allow-list; verify the token is rejected and extra nodes are never read. | `tests/test_gateway.py::test_adversarial_token_and_allowlist` |
 | GW-102 | Supply a remote unencrypted endpoint; verify configuration refusal. | `tests/test_gateway.py::test_adversarial_remote_security` |
