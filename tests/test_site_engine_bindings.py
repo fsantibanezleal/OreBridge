@@ -114,7 +114,7 @@ def test_adversarial_projection_refuses_missing_and_duplicate_inputs():
             project_records(b, invalid, graph, now)
 
 
-def test_site_gateway_executes_real_reconciliation_and_refuses_bad_configuration(tmp_path):
+def test_adversarial_site_gateway_binds_displayed_snapshot_and_refuses_bad_configuration(tmp_path):
     graph, bindings, _ = site()
     gp, bp = tmp_path/"graph.json", tmp_path/"bindings.json"
     gp.write_text(json.dumps(graph), encoding="utf-8")
