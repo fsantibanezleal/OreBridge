@@ -329,8 +329,19 @@ class OPCReader:
             await self._alarm_monitor.refresh_if_needed(client)
             return self._alarm_monitor.snapshot()
 
-    async def read_profiled(self):
+    async def read_selected(self, tag_ids):
+        """Read only explicitly allow-listed tags for a site engine snapshot."""
+        records, _ = await self.read_profiled(tag_ids)
+        return records
+
+    async def read_profiled(self, tag_ids=None):
         """Read one allow-listed batch over a serialized, reusable session."""
+        selected = self.bindings
+        if tag_ids is not None:
+            ids = set(tag_ids)
+            selected = [b for b in self.bindings if b["tag_id"] in ids]
+            if not ids or len(selected) != len(ids):
+                raise ValueError("invalid_read_selection")
         async with self._session_lock:
             total_started = time.perf_counter()
             connect_started = time.perf_counter()
@@ -338,14 +349,14 @@ class OPCReader:
                 client = await self._connected_client()
                 connected = time.perf_counter()
                 self._next_sequence()
-                nodes = [client.get_node(binding["node_id"]) for binding in self.bindings]
+                nodes = [client.get_node(binding["node_id"]) for binding in selected]
                 values = await client.read_attributes(nodes)
                 read_finished = time.perf_counter()
             except BaseException:
                 await self._disconnect()
                 raise
             records = []
-            for binding, dv in zip(self.bindings, values, strict=True):
+            for binding, dv in zip(selected, values, strict=True):
                 now = datetime.now(UTC).isoformat()
                 source = dv.SourceTimestamp
                 record = {

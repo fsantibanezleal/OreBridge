@@ -17,3 +17,4 @@ that missing or stale observations cannot become valid model evidence.
 | EB-009 | Omit the asset identity for two matching banks or request an unknown asset. | `tests/test_site_engine_bindings.py::test_adversarial_multiple_assets_select_exact_binding_and_private_config` |
 | EB-010 | Give two mills distinct geometry and remove the second configuration while a legacy default exists. | `tests/test_site_engine_bindings.py::test_adversarial_multiple_mills_never_share_implicit_geometry` |
 | EB-011 | Duplicate asset identities and cross-bind the second asset to the first asset tags. | `frontend/src/engine/site-engine-bindings.test.ts::adversarial: isolates multiple assets using the same engine` |
+| EB-012 | Request an unknown or empty selection against a real loopback OPC UA source. | `tests/test_site_engine_bindings.py::test_adversarial_site_binding_real_opc_ua_reconciliation` |
