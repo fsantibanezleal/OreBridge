@@ -39,6 +39,15 @@ try {
   await mapping.getByText('Rougher flotation', {exact:true}).waitFor();
   await mapping.getByText('Declared inputs complete', {exact:true}).first().waitFor();
   await mapping.getByText('Mapping incomplete', {exact:true}).first().waitFor();
+  await page.getByRole('tab',{name:'3D scene',exact:true}).click();
+  const motion=page.getByRole('checkbox',{name:'Animate bound live flows'});
+  await motion.check();
+  await page.getByText(/flows available/).waitFor();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.waitForFunction(()=>document.querySelector('input[type="checkbox"]:disabled')!==null);
+  assert.equal(await motion.isChecked(),false);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.getByRole('tab',{name:'Trends',exact:true}).click();
   const health = page.getByRole('region', {name:'Connection measurements'});
   await health.getByText('Last request duration', {exact:true}).waitFor();
   await health.getByText('Usable tags in latest response', {exact:true}).waitFor();

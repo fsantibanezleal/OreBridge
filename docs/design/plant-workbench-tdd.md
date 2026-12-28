@@ -241,6 +241,14 @@ The badge test supplies obstructed routes and verifies clearance or abstention. 
 
 A loopback OPC UA server returns values with null source timestamps and current server timestamps. Check live flotation execution, then reject missing required timestamps, stale or future confirmations and regressing sequences. Browser acceptance exercises the rendered flow differences and gateway evidence with null source times.
 
+## Stream motion acceptance
+
+`frontend/src/workbench/flow-motion.test.ts` checks zero, stale, missing,
+wrong-unit, changed-endpoint and invalid replay evidence, bounded integration
+and pause/resume. `frontend/src/workbench/stream-batches.test.ts` checks the
+instanced path. The real loopback browser journey checks live opt-in and
+reduced-motion behavior in the 3D scene.
+
 ## Site commissioning acceptance
 
 Test invalid and missing layouts, incomplete and timed-out alarm refreshes, redaction and a real loopback retained condition. Requested checks must fail the command when unconfigured or incomplete. A successful refresh does not establish site alarm coverage beyond the configured sources.

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.154] - 2026-12-28
+
+- Admit 3D flow motion from valid stream evidence and add opt-in live motion with reduced-motion support.
+
 ## [0.02.153] - 2026-12-28
 
 - Inspect declared live engine input coverage in the authenticated gateway workspace, with explicit configuration-only evidence.
