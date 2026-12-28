@@ -1,4 +1,4 @@
-import type { Asset } from '../lib/contract.types';
+import type { Asset, Stream } from '../lib/contract.types';
 import { fitAreaSitePlan, placeDiagramLabel, routeOrthogonalPath, type DiagramPoint, type DiagramRect } from './diagram-layout';
 
 export interface SitePlanAssetBox {
@@ -31,7 +31,8 @@ export function sitePlanAssetBox(asset: Asset, center: { x: number; y: number },
 }
 
 /** Illustrative route for one water transfer, clear of other equipment and labels. */
-export function sitePlanTransferRoute(boxes: readonly SitePlanAssetBox[], source: string, target: string) {
+export function sitePlanTransferRoute(boxes: readonly SitePlanAssetBox[], source: string, target: string,
+  occupied: readonly DiagramPoint[][] = []) {
   const from = boxes.find(box => box.asset.id === source);
   const to = boxes.find(box => box.asset.id === target);
   if (!from || !to || from === to) return null;
@@ -40,10 +41,20 @@ export function sitePlanTransferRoute(boxes: readonly SitePlanAssetBox[], source
   // The overview is dense. Reduce the illustrative clearance only when necessary,
   // while continuing to protect all equipment and label rectangles.
   for (const clearance of [18, 8, 3, 1]) {
-    const route = routeOrthogonalPath(from.body, to.body, obstacles, bounds, [], true, clearance);
+    const route = routeOrthogonalPath(from.body, to.body, obstacles, bounds, occupied, true, clearance);
     if (route) return route;
   }
   return null;
+}
+
+/** Route the complete water network in stable order, penalizing shared tracks. */
+export function waterTransferNetwork(boxes: readonly SitePlanAssetBox[], streams: readonly Stream[]) {
+  const routes: { stream: Stream; points: DiagramPoint[] }[] = [];
+  for (const stream of [...streams].sort((a, b) => a.id.localeCompare(b.id))) {
+    const route = sitePlanTransferRoute(boxes, stream.source, stream.target, routes.map(r => r.points));
+    if (route) routes.push({ stream, points: route.points });
+  }
+  return routes;
 }
 
 /** Convex envelope of displayed footprints, used only as a reference area extent. */

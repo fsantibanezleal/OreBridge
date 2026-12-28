@@ -2,11 +2,20 @@ import { describe, expect, it } from 'vitest';
 import plant from '../../../data/derived/plant.json';
 import type { Plant } from '../lib/contract.types';
 import { buildAreaModel, PLANT_AREAS } from './areas';
-import { fitWaterTransferSitePlan, sitePlanAssetBox, sitePlanTransferRoute, spatialFootprintSize, spatialPositions, withinSitePlanFrame } from './site-plan-spatial';
+import { fitWaterTransferSitePlan, sitePlanAssetBox, sitePlanTransferRoute, spatialFootprintSize, spatialPositions, waterTransferNetwork, withinSitePlanFrame } from './site-plan-spatial';
 
 const reference = plant as Plant;
 
 describe('spatial site plans', () => {
+  it('routes every water transfer in stable order for the complete context', () => {
+    const model = buildAreaModel(reference, 'water-balance');
+    const positions = spatialPositions(model.coreAssets, asset => spatialFootprintSize(asset, true), true);
+    const boxes = model.coreAssets.map(asset => sitePlanAssetBox(asset, positions.get(asset.id)!, true));
+    const routes = waterTransferNetwork(boxes, model.streams);
+    expect(routes.map(route => route.stream.id)).toEqual(model.streams.map(s => s.id).sort());
+    expect(routes.every(route => route.points.length >= 2)).toBe(true);
+    expect(waterTransferNetwork(boxes, [...model.streams].reverse())).toEqual(routes);
+  });
   it('adversarial: fits every selected water transfer and its endpoint labels without moving equipment', () => {
     const model = buildAreaModel(reference, 'water-balance');
     const positions = spatialPositions(model.coreAssets, asset => spatialFootprintSize(asset, true), true);

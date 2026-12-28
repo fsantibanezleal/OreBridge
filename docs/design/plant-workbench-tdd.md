@@ -268,3 +268,10 @@ units and stale or bad observations. Zero is a valid measurement. The loopback
 browser journey verifies the area ledger and selected equipment inspector show
 the bound value and timestamp, and an unbound stream remains unavailable.
 Reference water contributions are never replaced by total solids measurements.
+
+## Water site-plan network acceptance
+
+The default context includes each authored water transfer exactly once.
+The spatial test checks deterministic routing under reordered inputs.
+The desktop and phone browser check selects a route with the keyboard,
+iterates every transfer in detail mode and returns to the full context.

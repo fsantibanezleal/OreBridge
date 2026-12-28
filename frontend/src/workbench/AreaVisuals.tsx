@@ -3,7 +3,7 @@ import { useShellLang } from '@fasl-work/caos-app-shell';
 import type { Asset, Plant, Stream } from '../lib/contract.types';
 import { aggregateWaterRoutes, AreaId, AreaModel, PLANT_AREAS, PlantScope, areaForAsset, buildAreaModel } from './areas';
 import { EquipmentGlyph } from './EquipmentGlyph';
-import { fitWaterTransferSitePlan, spatialEnvelope, spatialPositions, sitePlanAssetBox, sitePlanTransferRoute, withinSitePlanFrame } from './site-plan-spatial';
+import { fitWaterTransferSitePlan, spatialEnvelope, spatialPositions, sitePlanAssetBox, sitePlanTransferRoute, waterTransferNetwork, withinSitePlanFrame } from './site-plan-spatial';
 import { SpatialEquipment } from './SpatialEquipment';
 import type { ViewState } from './views';
 import { assetReading, assetState, formatValue, liveValue } from './model';
@@ -402,7 +402,7 @@ function ReferenceSitePlanView({ s }: { s: ViewState }) {
   const [activeStreamId, setActiveStreamId] = useState<string | null>(null);
   const [hoveredStreamId, setHoveredStreamId] = useState<string | null>(null);
   const [waterStreamId, setWaterStreamId] = useState<string | null>(null);
-  const [waterPlanMode, setWaterPlanMode] = useState<'detail' | 'context'>('detail');
+  const [waterPlanMode, setWaterPlanMode] = useState<'detail' | 'context'>('context');
   const model = useMemo(() => buildAreaModel(s.plant, s.scope), [s.plant, s.scope]);
   const selectedArea = s.scope === 'global' ? null : model.area;
   const overviewPlan = s.scope === 'global' || s.scope === 'water-balance';
@@ -419,6 +419,10 @@ function ReferenceSitePlanView({ s }: { s: ViewState }) {
     if (!waterStream) return null;
     return sitePlanTransferRoute(assetBoxes, waterStream.source, waterStream.target);
   }, [assetBoxes, waterStream]);
+  const waterNetwork = useMemo(() => {
+    if (s.scope !== 'water-balance' || waterPlanMode !== 'context') return [];
+    return waterTransferNetwork(assetBoxes, model.streams);
+  }, [assetBoxes, model.streams, s.scope, waterPlanMode]);
   const boundaryPorts = useMemo(() => sitePlanBoundaryPorts(model), [model]);
   const geometry = useMemo(() => {
     if (overviewPlan || !showRoutes) return { routes: [], routedIds: new Set<string>() };
@@ -469,10 +473,14 @@ function ReferenceSitePlanView({ s }: { s: ViewState }) {
   const sitePlanFrame = useMemo(() => {
     if (s.scope === 'water-balance' && waterPlanMode === 'detail' && waterStream && waterPath)
       return fitWaterTransferSitePlan(assetBoxes, waterStream.source, waterStream.target, waterPath.points);
+    if (s.scope === 'water-balance' && waterPlanMode === 'context') {
+      const routes = waterNetwork.flatMap(route => route.points.map(point => ({ ...point, width: 0, height: 0 })));
+      return fitAreaSitePlan([...assetBoxes.map(box => box.occupied), ...routes], { width: W, height: H }, { x: 38, y: 30 });
+    }
     if (s.scope === 'global' || s.scope === 'water-balance') return { x: 0, y: 0, width: W, height: H };
     const equipment = [...assetBoxes.map((box) => box.occupied), ...(showRoutes ? boundaryPorts.map((port) => port.rect) : [])];
     return fitAreaSitePlan(equipment, { width: W, height: H });
-  }, [assetBoxes, boundaryPorts, s.scope, showRoutes, waterPath, waterPlanMode, waterStream]);
+  }, [assetBoxes, boundaryPorts, s.scope, showRoutes, waterNetwork, waterPath, waterPlanMode, waterStream]);
   const areaExtent = useMemo(() => {
     const boxes = assetBoxes.map((box) => box.occupied);
     if (!boxes.length) return { x: 220, y: 160, width: 1040, height: 500 };
@@ -540,7 +548,26 @@ function ReferenceSitePlanView({ s }: { s: ViewState }) {
             rx="8" fill="url(#ob-site-grid)" opacity=".45" pointerEvents="none"/>
           <text className="ob-site-building-label" x={areaExtent.x + 14} y={areaExtent.y + 20}>{areaName(s.scope, lang).toLocaleUpperCase(lang)} · {lang === 'es' ? 'DISTRIBUCIÓN ESPACIAL · NO ES LEVANTAMIENTO' : 'AUTHORED SPATIAL LAYOUT · NOT SURVEYED'}</text>
         </g>}
-        {waterStream && waterPath && <g className="ob-area-stream-route ob-water-spatial-route material-water"
+        {waterPlanMode === 'context' && waterNetwork.length > 0 && <g className="ob-water-network"
+          aria-label={lang === 'es' ? 'Red de transferencias de agua' : 'Water transfer network'}>
+          {[...waterNetwork].sort((a, b) => Number(a.stream.id === waterStream?.id) - Number(b.stream.id === waterStream?.id)).map(({stream, points}) => {
+            const selected = stream.id === waterStream?.id;
+            const choose = () => { setWaterStreamId(stream.id); s.onSelect(stream.source); };
+            return <g key={stream.id} className={'ob-area-stream-route ob-water-spatial-route material-water ' + (selected ? 'selected' : 'secondary')}
+              data-water-route={stream.id} data-water-stream={selected ? stream.id : undefined}
+              role="button" tabIndex={0} aria-pressed={selected}
+              aria-label={stream.id + ' · ' + stream.source + ' → ' + stream.target + ' · ' +
+                formatValue(stream.water_m3_h, lang, 1) + ' m³/h · ' + (lang === 'es' ? 'referencia' : 'reference')}
+              onClick={choose} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); choose(); } }}>
+              <path className="ob-water-route-hit" d={pathToSvg(points)}/>
+              <path className="ob-area-stream-casing" d={pathToSvg(points)}/>
+              <path className="ob-area-stream-core" d={pathToSvg(points)}/>
+              {routeArrowPoints(points) && <polygon className="ob-area-stream-arrow" points={routeArrowPoints(points)!}/>}
+              <title>{stream.id} · {stream.source} → {stream.target}</title>
+            </g>;
+          })}
+        </g>}
+        {waterPlanMode === 'detail' && waterStream && waterPath && <g className="ob-area-stream-route ob-water-spatial-route material-water"
           data-water-stream={waterStream.id} aria-label={`${waterStream.source} → ${waterStream.target}`}>
           <path className="ob-area-stream-casing" d={pathToSvg(waterPath.points)}/>
           <path className="ob-area-stream-core" d={pathToSvg(waterPath.points)}/>
