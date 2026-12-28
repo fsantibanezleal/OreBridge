@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.153] - 2026-12-28
+
+- Inspect declared live engine input coverage in the authenticated gateway workspace, with explicit configuration-only evidence.
+
 ## [0.02.152] - 2026-12-28
 
 - Verify live engine source fingerprints against the published wheel pins.
