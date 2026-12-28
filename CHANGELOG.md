@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.151] - 2026-12-28
+
+- Identify retained MineHaul and MillDEM results when current observations change or become unavailable.
+
 ## [0.02.150] - 2026-12-28
 
 - Add contextual area, equipment, view and replay configuration in Focus mode.

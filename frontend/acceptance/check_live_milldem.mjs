@@ -29,6 +29,12 @@ try {
   await panel.getByRole('img',{name:'Simulated toe and shoulder directions from downward vertical'}).waitFor();
   await panel.getByText('SAG.speed:',{exact:false}).waitFor();
   await panel.getByText(/MillDEM 0.3.1/).waitFor();
+  await panel.locator('[data-model-snapshot-state]').waitFor();
+  await panel.locator('[data-model-snapshot-state="earlier"], [data-model-snapshot-state="current"]').waitFor();
+  await page.route('**/api/observations*', route => route.abort());
+  await panel.locator('[data-model-snapshot-state="unavailable"]').waitFor({timeout:15000});
+  assert.ok(await panel.getByText('Current inputs are unavailable or invalid. This result is historical.').isVisible());
+
   assert.deepEqual(errors,[]);
   console.log('Loopback OPC UA, pinned MillDEM worker and browser visualization passed.');
 } catch (error) {

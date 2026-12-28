@@ -24,6 +24,12 @@ try {
   await panel.getByText('Cycle-equivalent rate',{exact:true}).waitFor();
   await panel.getByText('Simulated tonnes in 1 h',{exact:true}).waitFor();
   await panel.getByText(/MineHaul 0.12.1/).waitFor();
+  await panel.locator('[data-model-snapshot-state]').waitFor();
+  await panel.locator('[data-model-snapshot-state="earlier"], [data-model-snapshot-state="current"]').waitFor();
+  await page.route('**/api/observations*', route => route.abort());
+  await panel.locator('[data-model-snapshot-state="unavailable"]').waitFor({timeout:15000});
+  assert.ok(await panel.getByText('Current inputs are unavailable or invalid. This result is historical.').isVisible());
+
   assert.deepEqual(errors,[]);
   console.log('Loopback OPC UA, pinned MineHaul scenario and browser comparison passed.');
 } finally {
