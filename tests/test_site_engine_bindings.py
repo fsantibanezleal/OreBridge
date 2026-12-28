@@ -219,7 +219,7 @@ def test_site_model_adapters_preserve_engine_contracts(tmp_path, monkeypatch):
         assert all(row["asset_id"] == result["binding"]["asset_id"] for row in result["evidence"])
 
 
-def test_site_binding_real_opc_ua_reconciliation(tmp_path):
+def test_adversarial_site_binding_real_opc_ua_reconciliation(tmp_path):
     import asyncio
     import socket
     import httpx
@@ -249,6 +249,17 @@ def test_site_binding_real_opc_ua_reconciliation(tmp_path):
         cfg = GatewayConfig(endpoint=endpoint, token=TOKEN, allow_local_test=True, bindings=tuple(source),
                             site_graph_path=str(gp), engine_bindings_path=str(bp))
         async with server:
+            from app.gateway import OPCReader
+            reader = OPCReader(cfg)
+            try:
+                subset = await reader.read_selected([source[0]["tag_id"]])
+                assert [r["tag_id"] for r in subset] == [source[0]["tag_id"]]
+                with pytest.raises(ValueError):
+                    await reader.read_selected([source[0]["tag_id"], "unknown"])
+                with pytest.raises(ValueError):
+                    await reader.read_selected([])
+            finally:
+                await reader.close()
             app = create_app(cfg)
             async with app.router.lifespan_context(app):
                 async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
