@@ -329,3 +329,7 @@ The optional MineHaul gateway adapter runs a pinned, operator-supplied single-tr
 ## Process schematic material and recycle routing
 
 Schematic stroke colors represent the stream material, independent of its water contribution. The flotation cleaner and regrind loop use separate directional ports and lanes. The product and tailings boundaries use distinct cleaner ports. The synthetic reference graph remains the source of stream identity and rates.
+
+Shared equipment boundaries distribute stream ports by stable stream identity. Leach extraction and recycle loops use separate tracks. The geometry remains illustrative and preserves the authored stream endpoints.
+
+Schematic streams can be selected with pointer or keyboard. The selected stream shows its authored rate, water contribution, delay and endpoints. The full stream table remains available below the drawing.
