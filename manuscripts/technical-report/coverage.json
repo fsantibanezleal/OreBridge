@@ -6,6 +6,15 @@
     "tab:sources"
   ],
   "methods": {
+    "BS-6": "sec:claim-bs6",
+    "BS-7": "sec:claim-bs7",
+    "BS-8": "sec:claim-bs8",
+    "M-6": "sec:method-m6",
+    "M-7": "sec:method-m7",
+    "BS-2": "sec:claim-bs2",
+    "BS-3": "sec:claim-bs3",
+    "BS-4": "sec:claim-bs4",
+    "BS-5": "sec:claim-bs5",
     "M-1": "sec:method-m1",
     "M-2": "sec:method-m2",
     "M-3": "sec:method-m3",
@@ -14,6 +23,12 @@
     "BS-1": "sec:claim-bs1"
   },
   "contracts": {
+    "cctf-research-result": "sec:contract-cctf-research-result",
+    "joint-runtime-model": "sec:contract-joint-runtime-model",
+    "joint-runtime-replay": "sec:contract-joint-runtime-replay",
+    "live-bedblend": "sec:contract-live-bedblend",
+    "live-milldem": "sec:contract-live-milldem",
+    "site-layout": "sec:contract-site-layout",
     "params-record": "sec:contract-params-record",
     "case-index": "sec:contract-case-index",
     "case-manifest": "sec:contract-case-manifest",

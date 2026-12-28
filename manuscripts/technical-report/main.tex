@@ -10,16 +10,16 @@
 \emergencystretch=2em
 \setlength{\parskip}{4pt}
 \setlength{\parindent}{0pt}
-\newcommand{\doctype}{Technical report}
-\newcommand{\docversion}{v0.01.001}
-\newcommand{\docdate}{1 November 2026}
+\newcommand{\doctype}{Working manuscript}
+\newcommand{\docversion}{v0.02.133-draft}
+\newcommand{\docdate}{27 December 2026}
 \newcommand{\versiondoi}{10.5281/zenodo.23851639}
 \newcommand{\conceptdoi}{10.5281/zenodo.23851364}
 \newcommand{\docrepo}{github.com/fsantibanezleal/CAOS\_OreBridge}
 \newcommand{\headerblock}{\begin{center}\fbox{\parbox{0.94\textwidth}{\small\raggedright
 \textbf{\doctype}\quad$\cdot$\quad\docversion, \docdate\quad$\cdot$\quad Licence CC BY 4.0\\[2pt]
 CAOS open-research programme\quad$\cdot$\quad OreBridge\\[2pt]
-Version DOI: \href{https://doi.org/\versiondoi}{\texttt{\versiondoi}}\\
+Previous published version DOI: \href{https://doi.org/\versiondoi}{\texttt{\versiondoi}}\\
 Concept DOI (always latest): \href{https://doi.org/\conceptdoi}{\texttt{\conceptdoi}}\\[2pt]
 Not peer reviewed. Source code, data and computational results:\\
 \href{https://github.com/fsantibanezleal/CAOS_OreBridge}{\texttt{\docrepo}}
@@ -31,7 +31,34 @@ Not peer reviewed. Source code, data and computational results:\\
 \maketitle
 \headerblock
 \begin{abstract}
-Plant observations are difficult to interpret when equipment identity, engineering units, process relationships and time support are fragmented across views. OreBridge connects an authored copper-processing complex of 36 assets and 47 streams to synchronized three-dimensional geometry, diagrams, trends and source evidence. Four released Python engines are executed and ten public CAOS artifacts verified at immutable source identifiers. An optional authenticated read-only OPC UA adapter preserves source-change, server-confirmation and arrival times. A controlled sixteen-channel network compares thresholds, constrained reconciliation, a fitted causal histogram predictor and transport-aware fusion over 6144 method/scenario cells. TASC recall is 0.3419, compared with 0.8399 for the predictor and 0.5191 without topology. An additional regularized linear causal model is fitted separately and evaluated on the same already-known test slots: 768 new ridge evaluations accompany 768 reused histogram rows. Ridge recall is 0.9204, with false-positive rate 0.02921 versus 0.01591 for the histogram predictor. Seed-block intervals preserve dependence; the extension is not prospectively untouched validation. Independent constrained and linear-algebra checks, source recomputation, timestamp tests and a settling-grid study distinguish numerical consistency from applicability. The evidence supports working integration and reproducible controlled models, without establishing field detection, automatic diagnosis or facility safety. The report also records the global and nine area-specific visualization requirements, the versioned interfaces used to join their evidence, and the release-time gates applied to the public application. All public plant state remains authored reference or seeded synthetic replay; operational telemetry requires a separately configured read-only source.
+Plant observations need stable equipment identity, engineering units, process
+relationships and time support to be interpreted across views. OreBridge
+connects an authored copper-processing complex of 36 assets and 47 streams
+to spatial plans, three-dimensional scenes, diagrams, trends and source
+evidence. An optional authenticated read-only OPC UA gateway preserves
+source-change, server-confirmation and arrival times and can execute
+bounded models when their required observations and configuration are
+admitted. The public plant is synthetic and has not been validated
+at an operating site.
+
+A sixteen-channel controlled network compares engineering thresholds,
+constrained and robust reconciliation, causal predictors and
+transport-aware fusion. The fusion method attained recall 0.3419
+against 0.8399 for the histogram predictor. Further experiments
+examined transformer reconstruction, adaptive conformal scoring,
+graph-conditioned innovations, sequential evidence, covariance
+shrinkage, operating-mode limits and supervised channel classifiers.
+Several candidates failed their frozen statistical or resource limits.
+A joint fault-pattern mixture was evaluated without refitting on a
+fresh synthetic block. Recall was 0.9725 against 0.9715 for the
+conditional filter, with a paired 95 percent recall-difference interval
+from 0.00040625 to 0.001625. False-positive rate rose from 0.00961602
+to 0.00988164, and precision and event F1 decreased. This evidence
+supports a bounded pointwise recall gain under the declared protocol.
+It does not establish field detection, causal diagnosis or facility
+safety. The contract and numerical checks specify how to reproduce
+the comparison and distinguish measured observations from model
+outputs and unavailable evidence.
 \end{abstract}
 \clearpage
 \tableofcontents
@@ -202,7 +229,7 @@ The scene renders on demand after state, camera, geometry, resize or theme chang
 
 \section{Actual CAOS engine evidence}
 \subsection{Released packages and immutable artifacts}
-Four exact released packages are executed: minehaulsim 0.12.1, bedblend 0.7.3, milldem 0.3.1 and oreblocks 0.6.6. Their public APIs respectively produce a constrained haulage reference, truck-dumped stockpile terrain, a short reduced-resolution charge transient and an authored porphyry pit solution. Configuration, seed, package identifier and result digest accompany the numeric outputs. The short charge calculation is qualitative context, not an industrial mill-power prediction.
+Six exact released packages are executed: minehaulsim 0.12.1, bedblend 0.7.3, milldem 0.3.1, oreblocks 0.6.6, blastfrag 0.8.0 and crushdem 0.12.0. Their public APIs produce haulage, stockpile terrain, charge motion, pit, fragmentation and crusher contact reference evidence. Configuration, seed, package identifier and result digest accompany the numeric outputs. The short charge calculation is qualitative context, not an industrial mill-power prediction. The crusher contact check is bounded synthetic evidence and does not validate industrial throughput.
 
 Ten companion applications contribute exact public artifacts: ChancaDEM, OreFlow, PitForge, CutoffGrade, FragmentIQ, FrothSeg, TailWatch, RotorVitals, StockTwin and DispatchLab. Each is pinned by immutable source identifier, expected schema, bytes, SHA-256 and actual numeric path. A missing path, changed hash or non-finite metric refuses the import. Private or unpublished capabilities remain explicitly unavailable.
 
@@ -220,6 +247,57 @@ The selected examples are synthetic or analytic. The ten application sources use
 
 The benchmark's uncertain prior is a fixed dry-solids relation anchored to one OreFlow operating reference. It is not a runtime merger of all fourteen external outputs. The visual integration can display each actual source while the numerical experiment remains intentionally narrower. This separation prevents the breadth of the interface from being mistaken for breadth of physical validation.
 The compact external artifacts provide integration evidence, not representative sampling. A verified source can prove that the application parses a released file and binds its metrics to the intended asset; it cannot prove that the source's process assumptions match the authored plant. Likewise a license permits the stated use but does not establish scientific validity. Each engine panel therefore exposes product/version, provenance, units and evidence class, and the manuscript summarizes integration separately from calibration, performance and field applicability.
+
+\subsection{Site-local execution boundaries}
+The optional gateway can calculate a ROM parcel comparison from two
+admitted histories. The operator must confirm equal parcel mass and
+assay basis. Each history must contain between eight and 120 good
+percent-grade samples over at least five minutes, with a recent
+endpoint and at least five minutes of overlap. The gateway requests
+one hour of history and refuses truncation, invalid quality,
+nonmonotone time or incompatible identity. These requirements are
+additional to the static reference terrain calculation.
+
+For grades $g_i$ in percent and confirmed parcel masses $m_i$ in
+tonnes, the package computes a weighted mean and variance:
+\begin{equation}
+ \bar g=\frac{\sum_i m_i g_i}{\sum_i m_i},\qquad
+ V=\frac{\sum_i m_i(g_i-\bar g)^2}{\sum_i m_i}.
+\end{equation}
+The current adapter uses equal $m_i$ within the selected windows.
+The two variances and their ratio describe observed dispersion
+in those windows. A zero input variance refuses the comparison;
+a zero output variance can leave the mixing effect unavailable.
+The returned engine digest and package version bind the response
+to BedBlend 0.7.3. Window overlap does not establish that the
+same physical material traversed the stockpile. A causal mixing
+claim would require parcel tracking and a residence-time model.
+
+The SAG adapter accepts a coherent pair of speed and fill
+observations and an operator-supplied geometry. Its critical-speed
+reference converts revolutions per minute to a dimensionless
+speed fraction:
+\begin{equation}
+ N_c=\frac{42.3}{\sqrt{D-d}},\qquad \phi_c=N/N_c .
+\end{equation}
+Here $D$ and $d$ are mill and ball diameters in metres, and
+$N$ is the observed rotation speed in revolutions per minute.
+The gateway checks the geometry, the speed fraction and the
+fill domain before starting an isolated worker. A particle
+budget bounds the reduced simulation. The worker has a 120 s
+timeout and receives no gateway credentials. The response
+records the input digest, observations, completion time and
+the MillDEM 0.3.1 source identity.
+
+The simulation is an uncalibrated two-dimensional model.
+Its computed contact and motion metrics cannot establish
+industrial power, liner wear or safe operating limits.
+The source gateway does not write to the control system.
+When the model configuration or admitted input is missing,
+the associated result is unavailable. The public static
+application uses authored reference and synthetic replay
+records, so successful local worker tests do not demonstrate
+commissioning at an operating site.
 
 \section{Bounded downstream physical models}
 \subsection{Settling transport and numerical resolution}
@@ -500,6 +578,8 @@ For $p=16$ channels and $r=11$ independent factors, each outer reweighting step 
 \end{algorithmic}
 \end{algorithm}
 
+\input{extended-methods.tex}
+
 \section{Experimental protocol}
 \subsection{Families, splits and dependence}
 The experiment spans twelve families: healthy load transition, feed bias, cyclone drift, frozen source, incompatible unit, incorrect binding, missing observation, out-of-order sequence, concentrate imbalance, changed recovery relation, water discrepancy and unmodeled transport delay. Known quality masks emulate an ingestion decision; they are not a learned source-fault detector.
@@ -586,7 +666,7 @@ This result is a concrete counterexample to the intuition that adding more graph
 \section{Independent numerical and software verification}
 Weighted solutions were compared with independent constrained/KKT calculations. Forty-eight robust systems were independently optimized in constraint null spaces; maximum objective differences were at numerical precision. Aggregate counts were recomputed over all 6144 cells. Scored-point counts match numerical denominators, and wholly missed events have no finite latency.
 
-All four released package configurations were re-executed and their result digests reproduced. The ten exact public artifacts matched expected bytes, SHA-256, schema and extracted metrics. This substantiates actual source consumption separately from any claim about the synthetic plant's applicability.
+The released package configurations and their result digests are checked by the adapter gates. The ten exact public artifacts matched expected bytes, SHA-256, schema and extracted metrics. These checks substantiate source consumption separately from any claim about the synthetic plant's applicability. Site-local execution additionally requires admitted inputs and the installed pinned package; a static evidence record does not establish a running site service.
 
 Channel snapshot checks resolved 245760 method/channel/time values to their exact evidence indices. Imported hierarchy transforms moved labels and stream endpoints together; omitted mappings removed their spatial overlays. Wrong tag/asset/unit tuples, decreasing sequences, timezone-naive times, conversion overflow and invalid stream dimensions were refused. Real local OPC UA server/client tests and separate browser transport tests examine different parts of the source boundary.
 

@@ -1,0 +1,899 @@
+\subsection{Self-conditioned transformer reconstruction}\label{sec:method-m6}
+The TranAD comparator~\cite{tranad} reconstructs the latest multichannel observation from a
+trailing window. Its purpose in this experiment is to test whether attention
+over a short history separates the authored faults at the same evaluation
+support as the forecasting methods. The published method uses a second
+reconstruction conditioned on the first reconstruction error. The adapter
+follows the inspected released-code dimensions and uses the project's
+disjoint healthy calibration protocol in place of the paper's peak-over-
+threshold decision rule. This difference matters: the reported scores test
+the adapter and its fixed operating point, not the full published protocol.
+
+Let $Y_{t-w+1:t}$ be a window of $w=10$ observations and let $y_t$ be its
+last row. Channel scaling uses extrema estimated on healthy training
+trajectories only. The input representation concatenates each scaled
+channel vector with its positional encoding. Values outside the training
+range remain outside that range at inference. Clipping them would erase
+one of the signals that the reconstruction error is meant to expose.
+Windows are formed independently within each scenario. A window may use
+the current observation because this is reconstruction, not a forecast of
+an observation that has not arrived.
+\begin{equation}
+  \widehat y_t^{(1)}=f_{\theta}(Y_{t-w+1:t}),\qquad
+  E_t=(y_t-\widehat y_t^{(1)})^{\odot 2}.
+\end{equation}
+The superscript $\odot 2$ denotes elementwise squaring. The second decoder
+receives the focus representation derived from $E_t$ and the encoded window.
+The two decoders share the encoder representation, so the second stage
+does not provide independent evidence. Attention weights describe the
+internal aggregation of a window and are not a causal attribution to a
+physical asset. The exported decision uses the reconstruction error on
+the target row, with the validity mask carried separately.
+\begin{equation}
+  \widehat y_t^{(2)}=g_{\phi}(Y_{t-w+1:t},E_t),\qquad
+  s_{tj}=|y_{tj}-\widehat y_{tj}^{(2)}|.
+\end{equation}
+Here $j$ indexes the channel and $s_{tj}$ is in the scaled channel basis.
+The adapter has a 32 dimensional representation and 16 attention heads,
+one encoder and two decoders, a 16 unit feed-forward block and dropout
+of 0.1. The output uses a sigmoid. These dimensions describe the
+implemented profile; the paper's 64 unit feed-forward setting is a
+different configuration. Attention operates only over the available
+window, and the target is always its final row. A sequence that crosses
+a scenario boundary would invalidate this interpretation.
+
+The training procedure uses healthy seeds 100--107 and checkpoint selection
+uses healthy seeds 200--203. Thresholds are calibrated on healthy seeds
+304--307. The frozen comparison spans twelve families, four severities
+and sixteen held-out seeds. The shared scoring start is sample fourteen,
+even though the attention window is shorter. This keeps the comparison
+denominator aligned with the other methods. Missing and invalid channel
+points remain unscorable; a numeric value used to prepare a tensor does
+not authorize an alarm at that position. Calibration and evaluation
+must use the same admissibility rule.
+
+The implementation in \url{pipeline.model.tranad} and
+\url{pipeline.stages.tranad_experiment} separates training, calibration
+and evaluation. The verifier independently checks the 768 unique rows,
+seed separation, aggregate counts and paired intervals, and replays the
+first case from the saved checkpoint. The checkpoint is identified by
+its digest in the research record. Rebuilding a model with different
+dimensions or a different threshold is a new experiment. The reported
+recall was 0.324031 and the point false-positive rate was 0.017515.
+The paired recall difference against the forecast reference was
+$-0.515906$, with a 95 percent seed-block interval from $-0.598970$ to
+$-0.417999$. Both the recall target and false-positive cap failed.
+The final run recorded 24.38 ms scoring p95 per scenario and a peak
+working set of 459632640 bytes on the measured workstation.
+
+For a window of length $w$ and embedding width $d$, attention has a
+quadratic $O(w^2d)$ term and projections add $O(wd^2)$ work per layer.
+Overlapping windows repeat work; batching can reduce framework overhead
+without changing the causal input boundary. The observed timing includes
+the implemented profile and should not be extrapolated to a continuous
+site stream. The negative result does not show that attention cannot
+detect process faults. It shows that this reconstruction, calibration
+and synthetic fault protocol did not meet the frozen comparison gate.
+
+The residual-focus mechanism changes what the second decoder sees.
+For example, a large error on a single channel increases its
+conditioning signal even if the other channels reconstruct well.
+Because the signal is computed from the target, it cannot be used
+as a forecast issued before the target arrives. The source
+implementation's training objective and the adapter's calibration
+rule must therefore be distinguished from a one-step predictor's
+error. In the evaluation, a point decision is counted only on
+the common admitted support. Event metrics group contiguous
+fault labels and can change when a detector fragments an event,
+even if the point count is unchanged.
+
+\subsection{Adaptive weighted conformal anomaly scoring}\label{sec:method-m7}
+W1-ACAS~\cite{w1acas} transforms an anomaly score into a weighted conformal tail
+probability and adapts the calibration weights using a Wasserstein
+distance to the uniform distribution. The OreBridge adapter uses the
+absolute error of the frozen histogram forecast as its nonconformity
+score. It implements the source equations in a bounded CPU profile
+audited against the pinned Granite TSFM implementation. The score
+calibration is distinct from training the forecast. A threshold on a
+conformal probability is not a calibrated probability that a mine asset
+has failed, particularly when observations are dependent or the
+reference distribution changes.
+
+For a new score $s$ and past scores $r_k$ with nonnegative weights $w_k$,
+the upper-tail probability includes a finite-sample correction:
+\begin{equation}
+ p(s)=\frac{1+\sum_{k=1}^{n}w_k\,\mathbf{1}\{r_k\geq s\}}
+ {1+\sum_{k=1}^{n}w_k}.
+\end{equation}
+The numerator counts weighted reference scores at least as large as the
+new score. The added unit prevents a zero probability at finite sample
+size. The denominator changes with the total weight, so reducing all
+weights is not equivalent to preserving their normalized proportions.
+The adapter constrains the weight mass to at least 99 for the fixed
+significance level of 0.01. Ties use the same inclusive tail comparison
+as the source equation. These details are consequential near the
+decision boundary.
+
+Let $p_1,\ldots,p_m$ denote the calibration probabilities evaluated by
+the adaptive procedure and $F_m$ their empirical distribution function.
+The optimization compares that distribution to a uniform distribution
+on the unit interval:
+\begin{equation}
+ W_1(F_m,U)=\int_0^1 |F_m(u)-u|\,du.
+\end{equation}
+The implementation evaluates the piecewise objective and its weight
+gradient, then applies a bounded AdamW update with learning rate 0.001
+and weight decay 0.01. A scalar projection enforces the box and mass
+constraints. Its 48 iteration solution was checked against an independent
+64 iteration bisection reference. The adaptation runs every ten valid
+observations, rather than on every observation in the source example.
+Each channel has its own bounded buffer of 256 scores. Invalid
+observations do not receive numerical alarms and must not enter the
+reference distribution as healthy scores.
+
+The calibration trajectory contains 5200 healthy synthetic steps from
+seed 50000, excluding the common fourteen step warmup. The example's
+first hundred observations cannot serve as a healthy calibration
+prefix here because the authored fault begins at step 65. The held-out
+comparison uses seeds 60000--60015 across twelve families and four
+severity levels. Before scoring, the forecast checkpoint must match
+the manifest or satisfy the documented behavioral replay contract.
+The latter requires matching package versions, training and calibration
+identities, rounded scales and thresholds, and exact reproduction of
+all 768 forecast count and coverage rows. A refitted checkpoint with a
+different serialized digest is recorded as behaviorally replayed.
+
+The independent verifier recomputes point and event counts, coverage and
+the paired seed-block interval from the retained result. The conformal
+adapter attained recall 0.23646875 and false-positive rate
+0.01440739, compared with 0.83809375 and 0.01354144 for the same-block
+forecast. The paired recall difference was $-0.601625$, with a 95
+percent interval from $-0.63128125$ to $-0.56912344$. Both methods
+scored 1778048 points and excluded 16000. A vectorized replay reproduced
+all 768 paired count rows and the interval. These results refute
+substitution at this operating point even though the false-positive rate
+stayed under the fixed cap.
+
+The implementation in \url{pipeline.model.w1acas} uses NumPy and SciPy
+on the CPU. Sorting a buffer for the empirical distribution and
+maintaining optimizer state incur work beyond a simple fixed threshold.
+The reference 5000-score pilot took 3.64 seconds per scenario and
+projected beyond the five minute matrix budget. A 256-score pilot
+took 0.219 seconds for a representative scenario; this pilot was
+not itself an acceptance result. The bounded profile limits memory
+and data movement, but also changes the adaptation history. No
+statement about the authors' default configuration or industrial
+deployment follows from the adapted comparison.
+
+The conformal score is small when the new residual exceeds
+most of the weighted reference scores. Its finite sample
+resolution depends on the total weight, not just the number
+of stored observations. A fixed significance level does not
+guarantee a corresponding empirical false-positive rate in
+dependent process data. The implementation therefore reports
+the realized rate on the same admitted points as the forecast
+reference. The independent scalar checks exercise tied scores,
+weight constraints and the Wasserstein objective. They establish
+equation parity for the bounded adapter, while the paired
+experiment measures the consequence of changing the buffer
+and update stride. These are separate validation questions.
+
+\subsection{Graph-conditioned residual coherence}\label{sec:claim-bs2}
+The graph-conditioned experiment asks whether a channel's forecast
+innovation can be explained by simultaneous innovations on channels
+that share an authored conservation factor. The graph is derived from
+the nonzero structure of the conservation matrix. It is not a learned
+causal graph: two channels can share a factor without one causing the
+other. The forecast is the frozen histogram model, and its residuals
+retain their signs before the conditional fit. A large residual can
+arise from a local fault, a shared disturbance or a prediction error.
+The conditional model tests whether the neighboring residuals help
+distinguish these cases on the controlled benchmark.
+
+Let $A$ be the factor matrix and let $N_j$ denote the other channels
+appearing in any row containing channel $j$. The diagonal is excluded.
+For normalized signed innovation $e_{tj}$, the fitted local model
+uses an intercept $b_j$ and coefficients $\beta_j$:
+\begin{equation}
+ G_{jk}=\mathbf{1}\{j\ne k,\ \exists r:A_{rj}A_{rk}\ne0\},
+ \qquad N_j=\{k:G_{jk}=1\}.
+\end{equation}
+\begin{equation}
+ (\hat b_j,\hat\beta_j)=\arg\min_{b,\beta}
+ \sum_t(e_{tj}-b-e_{t,N_j}^{\mathsf T}\beta)^2+
+ \alpha\|\beta\|_2^2,\qquad \alpha=1.
+\end{equation}
+The intercept is unpenalized. The implementation uses the singular
+value decomposition in the scikit-learn Ridge estimator. The
+residual standard deviation is estimated on the fit set with one
+degree of freedom removed. A nonfinite or effectively constant
+conditional residual invalidates the model. Empty neighborhoods
+retain the marginal score instead of estimating an intercept from
+the target channel alone.
+\begin{equation}
+ s_{tj}=\max\left(|e_{tj}|,
+ \frac{|e_{tj}-\hat b_j-e_{t,N_j}^{\mathsf T}\hat\beta_j|}
+ {\hat\sigma_j}\right),\quad N_j\ne\varnothing.
+\end{equation}
+The maximum preserves a large marginal deviation even when the
+neighbors predict it. The conditional term can consequently add
+alarms, so its benefit depends on recalibration rather than on
+monotonic improvement at a fixed marginal threshold. The algorithm
+fits each neighborhood on healthy seeds 300 through 303, selects
+channel limits from the higher empirical quantile at 0.995 on
+healthy seeds 304 through 307, and scores the fixed test cases.
+The shared fourteen step warmup is excluded. An invalid observation
+is excluded from scoring even if a prepared history exists for
+the forecast. No test label selects a graph or threshold.
+
+The empty graph ablation retains only marginal innovations. The
+second ablation swaps edges while preserving the degree sequence,
+using a fixed random seed. This tests whether physical adjacency
+matters beyond the number of available predictors. It does not
+preserve the signs or magnitudes of conservation coefficients.
+The largest authored degree is four, so the local fits are small.
+Scoring requires work proportional to the total number of graph
+edges per time step, plus the marginal scores. The forecast cost is
+shared with the reference and is excluded from the incremental
+scoring timing.
+
+On the fixed 768 scenarios the candidate's paired recall difference
+from the forecast was $-0.0199375$, with a 95 percent seed-block
+interval from $-0.0256563$ to $-0.0143750$. It also exceeded the
+false-positive cap of 0.0159102. The degree-preserving permutation
+reached recall 0.85175 with false-positive rate 0.01976. Its
+additional detections cannot justify the graph mechanism at the
+required operating point. The full candidate run took 15.76 s
+and used a peak working set of 351510528 bytes on the measured
+workstation. The result is retained with checkpoint identity checks
+in the research artifact. It does not establish operating-site
+fault localization.
+
+The distinction between a factor and an edge matters in a
+branched mass balance. A factor can contain several inlet
+and outlet quantities; its induced graph connects every pair.
+The resulting regression can use a contemporaneous observation
+that would not be available at the instant an earlier source
+sample was acquired. Here the score is evaluated on the
+prepared, aligned vector. It is not a causal forecast of
+the target innovation. A site implementation would need
+an explicit availability policy for each neighbor and
+would have to invalidate the conditional term when that
+policy fails. The benchmark's shared validity mask does
+not validate such a site policy.
+
+The identity control and degree-preserving control answer
+different questions. The first removes conditional evidence
+entirely; the second retains the number of predictors per
+channel while changing their identities. A comparison at
+the same threshold would confound graph choice with the
+distribution of the maximum score. Each arm therefore
+receives its own healthy calibration limit. The full
+candidate took 0.307 ms incremental scoring at scenario
+p95, compared with 0.072 ms for the empty graph and
+0.377 ms for the permutation. These exclude the shared
+forecast calculation.
+
+\subsection{Sequential residual evidence fusion}\label{sec:claim-bs3}
+Sequential fusion tests whether persistent evidence from two causal
+forecasters can preserve sensitivity without turning isolated
+excursions into alarms. The two inputs are the absolute normalized
+innovations of the histogram and regularized linear predictors.
+Their normalizers come from their respective frozen calibration
+sets. The predictors have different error distributions and share
+observations, so their scores are neither independent likelihoods
+nor directly comparable physical measurements. Normalization
+provides a common dimensionless reference for this experiment.
+Taking the maximum admits evidence from either forecast.
+\begin{equation}
+ x_{tj}=\max(|e^{H}_{tj}|,|e^{R}_{tj}|)-\kappa,\qquad \kappa=1.
+\end{equation}
+The superscripts identify the histogram and ridge innovations.
+The allowance subtracts the nominal alarm boundary from each
+score. A one-sided cumulative statistic retains positive evidence
+and discards a negative excursion when it would drive the state
+below zero:
+\begin{equation}
+ g_{tj}=\max(0,g_{t-1,j}+x_{tj}),\qquad
+ a_{tj}=\mathbf{1}\{g_{tj}>h\}.
+\end{equation}
+Here $h$ is a pooled healthy calibration limit. A missing or
+nonfinite score resets the corresponding state and yields no
+numeric decision. The state also resets at a scenario boundary
+and at the end of the common warmup. This policy prevents a
+previous case from producing an alarm in the next case. It can
+also interrupt evidence for a real fault when a source becomes
+unavailable. Such interruptions remain visible in coverage.
+
+The algorithm first obtains the two frozen predictions for each
+healthy calibration trajectory. It computes the cumulative state
+without using fault labels, then pools finite post-warmup states
+across channels and seeds 300 through 307. The higher empirical
+quantile at 0.995 defines the threshold. A zero or nonfinite
+calibration limit is rejected. The source predictors retain their
+own training and calibration groups. The test block contains
+seeds 1000 through 1015 across twelve families and four
+severities. Threshold selection never sees those outcomes.
+
+The ablations use the same update with only histogram evidence
+or only ridge evidence. A third variant takes the maximum
+without accumulation and retains the source threshold of one.
+This distinction separates the effect of combining forecasters
+from the effect of remembering previous exceedances. It does not
+isolate a causal effect of the physical process, since the
+forecasters respond to overlapping histories. Computing the
+state takes $O(TC)$ operations for $T$ times and $C$ channels,
+with $O(C)$ persistent storage if scores are streamed. The
+implementation materializes arrays for reproducible offline
+evaluation, so its peak memory also includes the forecasters
+and the scenario batch.
+
+The fused cumulative arm reached recall 0.93800 and false-positive
+rate 0.06562. The fixed histogram reference reached 0.83994 and
+0.01591 respectively. The paired recall gain was 0.09806 with
+95 percent interval 0.06738 to 0.13431. The fused event F1
+was 0.48017, compared with 0.66838 for the reference.
+Both single-source cumulative arms and the memoryless fusion
+also exceeded the false-positive cap. The result fails the
+joint gate even though the recall interval is positive.
+The fused update took 3.092 ms at scenario p95, excluding the
+source prediction work. The complete run took 21.31 s with
+404520960 bytes peak working set. These timings describe the
+local synthetic experiment.
+
+For a short arithmetic example, successive normalized maxima
+of 1.4, 1.3 and 0.6 produce cumulative states 0.4, 0.7 and
+0.3 from an initial zero. A missing fourth value resets the
+state to zero; a fifth value of 1.2 then produces 0.2.
+This hand calculation describes the update, not an observed
+fault trajectory. If the threshold were 0.5, the second
+point would alarm and the third would not. The implementation
+uses a strict comparison, so equality would not trigger.
+The calibration distribution consists of states after the
+update, not the original residuals. This is why a threshold
+from a memoryless predictor cannot be transferred directly.
+
+Taking a maximum increases the chance that one source
+contributes a positive increment. Repeated modest excursions
+can then cross the pooled limit, including during normal
+load transitions. The memoryless fusion control shows that
+combining sources alone changes the false-alarm rate; the
+accumulator adds a further persistence effect. Neither
+comparison identifies which physical instrument caused an
+excursion. The reported event F1 is lower even though
+point recall increases, so the extra detections cannot
+be read as an improvement in event localization.
+
+\subsection{Dense shrinkage precision residuals}\label{sec:claim-bs4}
+The dense precision experiment replaces the authored factor
+neighborhood with a fitted joint covariance of signed forecast
+innovations. The hypothesis is that conditional residuals
+estimated from the whole channel vector can expose a deviation
+that appears ordinary in its marginal coordinate. The approach
+assumes the healthy covariance is informative at the time of
+scoring. A covariance learned from one operating regime can
+misrepresent another, and a non-Gaussian tail need not follow
+the conditional scale implied by a precision matrix.
+
+Let $e_t$ be the $C$ dimensional innovation vector, $\mu$ its
+fit mean and $S$ its empirical covariance. Ledoit and Wolf
+shrinkage forms a convex combination with a scaled identity:
+\begin{equation}
+ \hat\Sigma=(1-\lambda)S+\lambda\tau I,\qquad
+ \tau=\operatorname{tr}(S)/C.
+\end{equation}
+The estimator chooses $\lambda$ from the fit data~\cite{ledoit-wolf}. The
+implementation requires a finite positive definite matrix
+with condition number at most $10^{12}$. It rejects a
+degenerate covariance rather than silently replacing it with
+the identity. With $\Omega=\hat\Sigma^{-1}$, the coordinate
+score is
+\begin{equation}
+ s_{tj}=\frac{|[\Omega(e_t-\mu)]_j|}{\sqrt{\Omega_{jj}}}.
+\end{equation}
+For a multivariate normal vector this expression is the
+standardized conditional residual of coordinate $j$ given
+the others. The formula is still computable outside that
+distribution, but the Gaussian interpretation is then only
+a modeling approximation. The empirical threshold is therefore
+calibrated on healthy observations rather than inferred from
+a Gaussian tail probability.
+
+The method fits the covariance on healthy seeds 300 through
+303 and calibrates each channel on seeds 304 through 307.
+The common fourteen step warmup is excluded. Each threshold
+is the higher 0.995 quantile of the corresponding score.
+Nonfinite post-warmup fit or calibration values invalidate
+the calculation. Evaluation uses the fixed twelve families,
+four severities and sixteen test seeds. Invalid channel
+observations remain excluded from the metrics. The source
+checkpoint is verified before the run so a different
+forecast cannot be mistaken for a covariance improvement.
+
+Three controls change the covariance while retaining the
+scoring protocol. A diagonal model removes cross-channel
+dependence, an empirical covariance removes shrinkage, and
+a seeded permutation changes channel identity in the
+precision matrix. The permutation tests correspondence
+between the fitted structure and the actual coordinates.
+It does not establish whether the covariance describes
+physical coupling. Dense fitting requires $O(TC^2)$ work
+and matrix inversion requires $O(C^3)$ work. Scoring
+requires $O(C^2)$ per observation and $O(C^2)$ stored
+parameters. At sixteen channels these matrices are small;
+the forecast and data preparation can dominate runtime.
+
+The shrinkage arm attained recall 0.90622, false-positive
+rate 0.02361 and event F1 0.66572. The fixed forecast
+had recall 0.83994, false-positive rate 0.01591 and event
+F1 0.66838. The recall gain did not meet the joint gate
+because the false-positive rate exceeded its cap. The
+diagonal arm reached 0.85016 recall and 0.01633 false-positive
+rate, which also exceeded the cap. The permuted and empirical
+arms reached false-positive rates 0.02789 and 0.02737.
+The shrinkage score p95 was 0.0316 ms per scenario after
+the forecast. This incremental cost excludes model prediction
+and cannot be treated as the end-to-end latency.
+
+The independent artifact check retains all case counts,
+paired intervals and resource evidence. A positive recall
+interval cannot compensate for an operating-point violation.
+In particular, the observed result does not authorize
+substituting the dense scorer in the public application.
+
+The conditional interpretation follows by partitioning the
+quadratic form into coordinate $j$ and all other coordinates.
+The conditional mean displacement is
+$-\Omega_{jj}^{-1}\sum_{k\ne j}\Omega_{jk}(e_k-\mu_k)$,
+and the conditional variance is $\Omega_{jj}^{-1}$.
+Dividing the displacement from that mean by its conditional
+standard deviation yields the stated score. A large
+off-diagonal precision coefficient can make a modest marginal
+deviation unusual conditional on other coordinates. The same
+coefficient can amplify a shared forecast error or a change
+in operating mode. This is why the covariance condition
+number is checked before inversion.
+
+Shrinkage trades bias for stability by moving the estimate
+toward a scaled identity. The empirical arm tests the cost
+of removing that stabilization; the diagonal arm tests the
+cost of discarding correlations. Neither is a control for
+all possible operating states. The permuted arm preserves
+the eigenvalues while changing the mapping to channels,
+which helps distinguish useful channel alignment from
+generic numerical regularization. Calibration uses the
+same quantile rule independently for each arm, so an
+improvement in recall at a different realized false-positive
+rate is not an equal-budget comparison.
+
+\subsection{Mode-conditioned residual envelopes}\label{sec:claim-bs5}
+The mode-conditioned experiment tests whether a single
+forecast-error limit spends its false-alarm budget unevenly
+across recurring operating states. The proposed mechanism
+assigns a state from the preceding observations and applies
+a residual limit specific to that state and channel. The
+state is an unsupervised cluster of normalized histories.
+It is not an operator's declared operating mode, and it
+does not identify a physical cause. A fault can alter the
+history used for assignment, moving the observation to
+a different cluster and changing the threshold.
+
+For a four-lag history $x_t$, normalized by frozen
+channel scales, the assignment is the nearest centroid:
+\begin{equation}
+ z_t=\arg\min_{k\in\{1,\ldots,8\}}\|x_t-c_k\|_2^2.
+\end{equation}
+The target observation is excluded from $x_t$. Centroids
+are fitted with eight clusters, twenty initializations and
+fixed random seed 614. The fit uses healthy seeds 700
+through 707. The implementation uses the Lloyd algorithm
+with a maximum of 300 iterations. The objective measures
+distance in normalized feature space, which can emphasize
+channels with different temporal correlations even after
+scale normalization.
+
+For normalized absolute forecast error $r_{tj}$, the
+limit in mode $k$ is
+\begin{equation}
+ h_{kj}=Q^{\mathrm{higher}}_{0.995}
+       (\{r_{tj}:z_t=k,\ t\in\mathcal C\}),\qquad
+ a_{tj}=\mathbf{1}\{r_{tj}>h_{z_tj}\}.
+\end{equation}
+The set $\mathcal C$ contains separate healthy calibration
+trajectories from seeds 4000 through 4255. Every mode and
+channel cell must have at least 1000 finite values. Missing
+support is a refusal, not permission to use the held-out
+data or substitute a global limit. The calibrated thresholds
+range from 0.26590 to 2.01889 in normalized residual
+units. Cell support ranged from 1185 to 7596 in the
+recorded fit.
+
+The test uses seeds 2000 through 2015, which were not
+used to select centroids or limits. The fixed histogram
+reference uses its original global threshold. Both methods
+are scored on the same valid channel-time cells after
+the fourteen step warmup. The two methods share the
+forecast, so this comparison isolates the decision rule
+only to the extent that their admitted support remains
+identical. A future state assignment or a mode label
+derived from the fault taxonomy would break that boundary.
+
+The mode-conditioned arm scored 1778048 points and
+excluded 16000, matching the reference. Recall was
+0.82644 versus 0.82181 and false-positive rate was
+0.01703 versus 0.01679. The paired recall gain was
+0.004625 with a 95 percent seed-block interval from
+0.002656 to 0.006532. The absolute recall target
+of 0.8399375 and false-positive cap of 0.0159102
+both failed. Event F1 was 0.65630 compared with
+0.65677 for the reference. A positive paired gain
+does not imply either absolute requirement was met.
+
+The full run took 15.40 s and peak working set
+was 375484416 bytes. Assignment and scoring took
+0.4273 ms at scenario p95 on the measured host.
+Assignment requires $O(KD)$ work for $K$ centroids
+of dimension $D$ per time step, and the threshold
+lookup is constant time per channel. Training and
+calibration require separate storage and computation.
+The result supports retaining the candidate as a
+refuted experiment, with its complete counts and
+checkpoint provenance, rather than adapting limits to
+the exposed test block.
+
+The nearest-centroid partition uses squared Euclidean distance.
+Correlated features can therefore contribute repeatedly to the
+distance even when they describe the same underlying load change.
+The four lags of a slowly varying flow channel can dominate
+one rapidly changing quantity with the same marginal scale.
+The cluster index is consequently a convenient partition of
+feature space, not an identified operating state. A different
+distance or a different normalization would change the method
+and require a fresh evaluation.
+
+The calibration procedure maintains a separate collection of
+absolute innovations for each pair of cluster and channel.
+For $K$ clusters and $C$ channels, the limit matrix contains
+$KC$ entries. The implementation stores the centroids, the
+limits and the support counts; it need not retain all calibration
+trajectories at inference. A point is compared against exactly
+one limit per channel. A small calibration cell can have a
+noisy upper quantile despite passing the support guard because
+adjacent observations share process history. This motivates
+reporting the result by independent seed blocks rather than
+using the number of channel-time points as the sample size.
+
+The measured family differences were not uniform. The bias-family
+recall rose from 0.7075 to 0.7191, while drift recall fell
+from 0.6225 to 0.6169. False-positive rates for frozen tags,
+unit errors and mapping errors remained above the global cap
+in the candidate. These differences describe the frozen cases.
+They do not justify choosing a different rule for each family
+at inference, where the family label is unknown.
+
+\subsection{Fault-assisted channel diagnosis}\label{sec:claim-bs6}
+The fault-assisted experiment asks how much labeled synthetic fault
+data can improve channel diagnosis relative to a normal-only
+forecast detector. Its additional information is substantial:
+the training generator supplies a binary fault label for each
+channel and time. A classifier trained on these labels can learn
+the particular fault mechanisms represented by the generator.
+The result therefore measures a supervised learning setting.
+It cannot be interpreted as evidence that an unlabeled operating
+plant has the same fault distribution or that all failure modes
+are represented.
+
+The feature vector contains normalized observations, differences
+at lags one and four, conservation-factor residuals and the
+validity mask. For channel $j$, let $m_{tj}$ indicate an
+admitted observation and let $\mu_j,\sigma_j$ be the healthy
+training mean and scale. A missing value is neutralized for
+feature construction, while its mask remains explicit:
+\begin{equation}
+ z_{tj}=m_{tj}(y_{tj}-\mu_j)/\sigma_j,\qquad
+ d^{(k)}_{tj}=m_{tj}m_{t-k,j}(z_{tj}-z_{t-k,j}).
+\end{equation}
+The expression is evaluated with a safe replacement before
+arithmetic so that a missing value cannot propagate a numerical
+NaN into the feature matrix. A difference across an invalid
+pair is zero. The mask distinguishes that zero from a valid
+unchanged signal. The factor features apply the authored
+conservation matrix to the normalized vector. These features
+are statistical inputs and should not be mistaken for a
+dimensional mass balance in tonnes per hour.
+
+Each supported channel has a histogram gradient-boosted
+classifier. If $f_j$ is its fitted logit, the predicted
+probability is
+\begin{equation}
+ p_{tj}=(1+\exp(-f_j(x_t)))^{-1},\qquad
+ a_{tj}=\mathbf{1}\{p_{tj}>h\}\,m_{tj}.
+\end{equation}
+The implementation uses 75 iterations, at most 15 leaves,
+learning rate 0.1, regularization 1, 64 bins and a minimum
+leaf size of 20. Training balances the available positive
+and negative examples within each channel using the frozen
+sampling rule. A channel without any authored positive labels
+has no fitted classifier and emits no alarm. This is an
+explicit unsupported channel, not evidence of normal operation.
+The healthy calibration block sets one global threshold from
+the upper empirical quantile at the specified false-alarm
+budget. The threshold is frozen before evaluation.
+
+Fit seeds 71000 through 71015, healthy calibration seeds
+72000 through 72031 and test seeds 73000 through 73015 are
+disjoint. The test contains twelve families and four
+severities per seed. All arms use the same valid channel-time
+cells after the fourteen step warmup. The label permutation
+control shuffles labels within each channel on the fit set
+and recalibrates its own threshold. Its purpose is to test
+whether the result depends on the alignment of features and
+labels, not whether the original labels represent real faults.
+
+The candidate reached recall 0.94222 and false-positive rate
+0.01385. The paired recall gain over the same-block forecast
+was 0.09456, with a 95 percent seed-block interval from
+0.05800 to 0.13450. Event F1 was 0.57123 compared with
+0.63715 for the corrected forecast. Permuting the fit labels
+reduced recall to 0.04625. The original scoring profile had
+16.984 ms scenario p95 against the fixed 10 ms limit.
+Its full run took 34.61 s with 354578432 bytes peak working
+set. Thus statistical point criteria passed while the
+resource criterion failed.
+
+Independent channel estimators allow parallel prediction
+without changing the mathematical score. The subsequent
+profile study compared two, four and eight workers against
+sequential execution and checked bitwise score identity.
+Its first screen ran under high host load and did not
+qualify any profile. The resource decision must include
+actual host load and thread counts; a faster observation on
+a busy machine is not a reproducible capacity guarantee.
+The implementation retains the original failed decision
+and the subsequent profile evidence. No operating-site
+performance follows from either result.
+
+The feature construction uses the current normalized vector,
+two lag differences and the validity indicators. The
+classifier can combine these with the conservation residuals
+through tree splits. Separate channel models do not represent
+a joint probability distribution over all fault configurations.
+Their outputs need not sum to one because multiple channels
+can be faulty simultaneously. Class balancing also changes
+the relation between a fitted probability and the natural
+prevalence of faults. The healthy threshold calibration
+controls the chosen operating point empirically rather than
+making the outputs calibrated site probabilities.
+
+The scorer can schedule independent models concurrently.
+This preserves the mathematical decision if each model sees
+the same feature rows and produces identical probabilities.
+The profile experiment compares score arrays before examining
+any detection metric. It records both native thread limits
+and executor worker counts because nested parallelism can
+increase contention. A profile that fails the host-load
+precondition cannot qualify the resource envelope, even
+when its numerical output agrees exactly with the sequential
+implementation. The original statistical result remains
+bound to its original resource measurement.
+
+\subsection{Causal channel temporal factorization}\label{sec:claim-bs7}
+The temporal factorizer tests a shared causal representation
+of the same supervised channel diagnosis problem. Unlike
+the separate channel classifiers, a convolution can share
+local patterns across channels and across adjacent time
+steps. This can help when a disturbance evolves through
+several observed quantities. It can also propagate a
+misleading shared feature to multiple outputs. The
+experimental question is whether the shared representation
+improves the fixed pointwise decision while satisfying the
+resource and negative-control limits.
+
+The input has 75 features: sixteen normalized values, sixteen
+one-step differences, sixteen four-step differences, eleven
+factor residuals and sixteen validity indicators. Feature
+preparation follows the supervised comparator and uses only
+current or earlier observations. Let $x_t$ be this vector.
+Two left-padded convolutions produce the hidden sequence:
+\begin{equation}
+ u_t=\operatorname{GELU}\left(b_1+\sum_{k=0}^{2}W_{1k}x_{t-k}\right),
+\quad
+ v_t=\operatorname{GELU}\left(b_2+\sum_{k=0}^{2}W_{2k}u_{t-2k}\right).
+\end{equation}
+The matrices map the 75 inputs to 16 hidden channels and
+then 16 to 16. The left padding supplies zeros before the
+start of a scenario. The receptive field spans seven
+feature rows. Because the features themselves include
+four-step differences, the underlying observation history
+extends beyond those seven rows. No future target enters
+the representation. The output projection yields one logit
+per channel:
+\begin{equation}
+ \ell_{tj}=b_{3j}+W_{3j}v_t,\qquad
+ p_{tj}=(1+\exp(-\ell_{tj}))^{-1}.
+\end{equation}
+The fit objective is masked weighted binary cross entropy.
+Only admitted labels contribute; the positive weight is
+the smaller of the negative to positive count ratio and
+30. The optimizer is AdamW with learning rate 0.001 and
+weight decay 0.0001. The fixed run uses 20 epochs,
+32 complete scenarios per batch and gradient clipping at
+one. Channel support is determined on the fit split. A
+channel without positive fit labels is not assigned a
+learned fault decision.
+
+The fit block uses seeds 81000 through 81015, calibration
+uses 82000 through 82031 and evaluation uses 83000 through
+83015. The global threshold is fitted on healthy calibration
+only. The experiment compares the same admitted points
+against the corrected forecast and supervised classifier.
+The label-permutation control repeats training with shuffled
+labels, preserving channel counts. Other controls remove
+factor features or shuffle temporal order. The latter
+changes the temporal structure and cannot be interpreted
+as an online scoring procedure.
+
+The recorded recall was 0.971250, compared with 0.816594
+for the corrected forecast and 0.956375 for the supervised
+comparator. The paired gain over the supervised comparator
+was 0.014875, with a 95 percent interval from 0.005375 to
+0.025438. The label-permutation recall was 0.0538125,
+above the preregistered maximum of 0.05. The negative
+control therefore failed even though the main recall and
+false-positive conditions passed. The run recorded 1.450
+ms scenario p95, 610754560 bytes peak working set and
+69.287 s elapsed. Those resource observations do not
+override the failed control.
+
+The small network requires approximately 0.74 million
+multiply-accumulates per 160-row scenario, excluding
+feature preparation and framework overhead. Its 4672
+float32 parameters occupy approximately 18.7 kB. Training
+activations and the PyTorch runtime account for more
+memory than the weights. The independent verifier checks
+the stored model and comparator digests and reconstructs
+the decision from case rows. The rejected result remains
+available for comparison with later hypotheses.
+
+The masked binary cross entropy weights the positive term
+separately from the negative term. For a predicted probability
+$p$, label $z$ and admission indicator $m$, one contribution
+to the training objective is
+\begin{equation}
+ m[-wz\log p-(1-z)\log(1-p)].
+\end{equation}
+The weight $w$ is computed from fit labels only. Masking
+removes invalid targets from the loss; it does not remove
+all effects of earlier prepared input values from later
+convolution features. A missing-data policy must therefore
+be evaluated at both the target and history boundaries.
+The source implementation fixes the CPU random seed and
+uses deterministic algorithms, so that a reproduced fit
+can be compared against its stored checkpoint.
+
+The seven-row receptive field follows from the first
+kernel's offsets zero through two and the second kernel's
+offsets zero, two and four. Their sums cover offsets zero
+through six. A feature at offset six may itself depend on
+an observation four steps earlier through the lag difference.
+This gives a maximum ten-step observation offset for the
+declared feature construction. A time-shuffle control breaks
+the normal ordering deliberately and is not a permissible
+online inference path. The factor-removal control tests
+whether the explicit conservation inputs contribute beyond
+the normalized values and differences. Neither control
+identifies a physical cause of an alarm.
+
+\subsection{Joint fault-pattern mixture}\label{sec:claim-bs8}
+The joint mixture tests whether recurring combinations of
+faulted channels carry information beyond separate channel
+decisions. The mechanism combines a bounded empirical
+distribution over binary fault patterns with an independent
+Bernoulli component. The empirical component represents
+frequent higher-order combinations; the independent component
+gives support to patterns not retained in the empirical
+table. The model assumes that the learned pattern frequencies
+are relevant to the evaluated scenarios. A new physical
+fault combination may violate that assumption.
+
+Let $z$ be a binary vector of sixteen channel states and
+$\pi_j$ the training prior for channel $j$. The model
+retains at most 128 patterns $z^{(k)}$ with normalized
+frequency weights $q_k$. Its prior is
+\begin{equation}
+ P(z)=0.9\sum_k q_k\mathbf{1}\{z=z^{(k)}\}
+ +0.1\prod_j\pi_j^{z_j}(1-\pi_j)^{1-z_j}.
+\end{equation}
+The conditional temporal filter supplies probabilities $p_{tj}$.
+The mixture converts them to tempered log likelihood ratios
+relative to the training prior:
+\begin{equation}
+ r_{tj}=\tfrac12\left[
+ \log\frac{p_{tj}}{1-p_{tj}}-\log\frac{\pi_j}{1-\pi_j}
+ \right].
+\end{equation}
+Missing channels contribute zero log evidence. Probability
+clipping bounds the logarithms. Tempering reduces the
+influence of correlated evidence but does not prove that
+the channel likelihoods are independent. For each retained
+pattern the log weight is its prior log mass plus
+the dot product of the pattern with $r_t$. The independent
+component has normalizer equal to the product of its
+per-channel normalizers. Log-sum-exp combines both
+components without multiplying very small probabilities.
+
+The posterior marginal is the normalized weighted sum of
+retained pattern indicators and the independent component's
+updated Bernoulli probabilities. A pooled logistic stack
+then combines the conditional and mixture log odds, their
+difference and product, and channel identity. The final
+sigmoid yields the score. The exported model contains
+the frozen forest, filter, mixture and stack parameters.
+The Python and browser implementations use the same
+parameter representation and explicit admission mask.
+Unsupported channels and the warmup prefix abstain.
+The replay fixture checks computation against independently
+exported scores; a fixture alone is not an execution.
+
+The pattern and filter fit uses seeds 1801000 through
+1801015. The stack uses 1804000 through 1804015,
+and healthy calibration uses 1802000 through 1802023.
+Exploration uses 1803000 through 1803015. The frozen
+confirmation uses 1903000 through 1903015 without
+refitting or changing thresholds. Each evaluation includes
+768 scenarios per arm. The fixed comparison requires
+positive paired recall bounds against the conditional
+filter, supervised classifier and forecast, a false-positive
+rate at most 0.0159102, and a paired false-positive increase
+upper bound at most 0.002 against the conditional filter.
+The runtime limits are 10 ms scenario p95, 2 GiB peak
+working set and 300 s total elapsed.
+
+On confirmation recall was 0.9725 compared with 0.9715
+for the conditional filter. The paired 95 percent recall
+difference interval was 0.00040625 to 0.001625.
+The false-positive rates were 0.00988164 and 0.00961602,
+and the paired increase upper bound was 0.00089504.
+Precision and event F1 decreased. Scenario p95 was
+8.89 ms, peak working set 282271744 bytes and elapsed
+37.00 s. The result supports a bounded pointwise gain
+on fresh synthetic seeds. It does not establish a
+better event detector or field performance.
+
+For $K$ retained patterns and $C$ channels, evaluating
+the empirical part requires $O(KC)$ work per frame.
+The independent normalizer requires $O(C)$ work.
+The bounded representation avoids enumerating all
+$2^C$ configurations. Its approximation discards
+rare patterns and uses a tempered per-frame likelihood.
+The temporal filter can already contain evidence from
+earlier observations, so the mixture can double count
+correlated evidence. The portable scorer retains
+the declared synthetic scope and refuses incompatible
+parameters or invalid inputs. Site validation would
+require independent labeled observations and a
+separate commissioning protocol.
+
+For each time point the assignment compares the normalized
+four-lag vector with all eight centroids. The target is
+excluded from that vector, which prevents a current fault
+from directly selecting its own limit. A persistent fault
+can still enter the lagged history at later times and change
+the assigned mode. Consequently a causal assignment is not
+equivalent to a fault-invariant assignment. The nearest
+centroid rule also assigns a point far from all healthy
+centroids unless a separate support test rejects it.
+No such additional rejection is introduced in this experiment.
+Changing the assignment rule after the test would change
+both coverage and the comparison denominator.
+
+The minimum cell support is a guard against estimating an
+extreme quantile from a very small sample. It does not
+make 1000 temporally correlated values independent. The
+quantile at 0.995 can depend on only a few observations
+near the upper tail, especially in sparsely occupied modes.
+The fit and calibration seed groups are therefore retained
+with the centroids and limits. The test block cannot be
+used to select a different number of modes or a different
+minimum support. A future candidate would require a new
+protocol and fresh test seeds.
