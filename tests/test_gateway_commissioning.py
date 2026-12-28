@@ -87,6 +87,10 @@ def test_commissioning_executes_flotation_on_real_loopback():
     for model in ('flotation_rougher', 'flotation_cleaner'):
         assert report['model_checks'][model]['state'] == 'passed'
         assert len(report['model_checks'][model]['engines']) == 2
+        evidence = report['model_checks'][model]['evidence']
+        assert len(evidence) == 2
+        assert all(set(row) == {'engine_id', 'input_sha256', 'result_sha256'} for row in evidence)
+        assert all(len(row['input_sha256']) == len(row['result_sha256']) == 64 for row in evidence)
     assert report['model_checks']['bedblend_rom']['state'] == 'refused'
     assert '720.0' not in json.dumps(report['model_checks'])
 
@@ -153,6 +157,7 @@ def test_adversarial_optional_pinned_models_execute_when_requested(tmp_path):
     assert all(row['state'] == 'passed' for row in result.values()), result
     assert result['bedblend_rom']['engines'][0]['version'] == '0.7.3'
     assert result['milldem_sag']['engines'][0]['version'] == '0.3.1'
+    assert all(len(row['evidence']) == 1 for row in result.values())
 
 
 class Reader:
