@@ -3,10 +3,10 @@
 import asyncio
 import re
 
-from . import live_bedblend, live_milldem, live_reconciliation
+from . import live_bedblend, live_milldem, live_minehaul, live_reconciliation
 
-MODEL_IDS = ('flotation_rougher', 'flotation_cleaner', 'bedblend_rom', 'milldem_sag')
-TIMEOUTS = {'flotation_rougher': 15, 'flotation_cleaner': 15, 'bedblend_rom': 25, 'milldem_sag': 135}
+MODEL_IDS = ('flotation_rougher', 'flotation_cleaner', 'bedblend_rom', 'milldem_sag', 'minehaul_trk')
+TIMEOUTS = {'flotation_rougher': 15, 'flotation_cleaner': 15, 'bedblend_rom': 25, 'milldem_sag': 135, 'minehaul_trk': 35}
 
 
 def _provenance(result, expected_id, expected_version):
@@ -37,6 +37,10 @@ async def _execute(model, config, reader):
         records = await reader.read()
         result = await live_milldem.execute(records, geometry)
         return [_provenance(result, 'milldem', live_milldem.VERSION)]
+    if model == 'minehaul_trk':
+        settings = live_minehaul.load_config(config.minehaul_config_path)
+        result = await live_minehaul.execute(await reader.read(), settings)
+        return [_provenance(result, 'minehaulsim', live_minehaul.VERSION)]
     raise ValueError('unknown_model')
 
 

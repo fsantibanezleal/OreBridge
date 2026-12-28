@@ -186,3 +186,27 @@ The report keeps observation `state` separate from `requested_checks_state`. The
 ## Server-time-only browser journey
 
 Run `python scripts/check_live_browser_journey.py --server-time-only` with a built frontend or `OREBRIDGE_JOURNEY_BASE` pointing to the deployed app. The loopback OPC UA server returns good values with null source timestamps and current server timestamps. The browser verifies the gateway response, flotation evidence, trends, Focus and disconnect. This is synthetic loopback evidence, not an operating-site connection.
+
+## On-demand MineHaul truck comparison
+
+Set `OREBRIDGE_MINEHAUL_CONFIG` to a local UTF-8 JSON file containing
+`same_truck_route_confirmed: true` and `spec`, a complete
+`minehaulsim.minespec/v1` open-pit scenario with one truck, one loader and
+one dump. Use the site's authorized route and catalog truck class. The
+confirmation means TRK refers to that same truck and route, payload is in
+tonnes and cycle duration covers loading, haul, dumping and return. The
+scenario is limited to 100 nodes, 150 segments, 6,000 polyline points and
+256 KiB. Remove underground, material and zone models. Structural checks
+must pass. The engine's throughput sanity result is displayed even when
+the single-truck match factor is low.
+
+Map `TRK.payload` in t and `TRK.cycle` in s to authorized read-only nodes
+with the same freshness basis. The gateway requires a good aligned snapshot
+within five seconds and payload within 10% of the catalog mean. Select TRK
+and run the comparison. The measured cycle-equivalent rate and simulated
+one-hour tonnes have different observation bases. The engine uses catalog
+parameters and the configured route, without fitting the measured cycle.
+The response includes the scenario, input and engine hashes. No plant writes
+or automatic control actions occur. Commission with
+`--model minehaul_trk` to verify execution. The included contract example
+is synthetic and does not establish site acceptance.

@@ -1,6 +1,6 @@
 """Declared input coverage for the read-only gateway's executable models."""
 
-from . import live_bedblend, live_milldem, live_reconciliation
+from . import live_bedblend, live_milldem, live_minehaul, live_reconciliation
 
 
 def engine_input_coverage(config, bindings):
@@ -33,6 +33,8 @@ def engine_input_coverage(config, bindings):
         'flotation_cleaner': coverage(tuple(f'FL2.{name}' for name in ('feed', 'concentrate', 'tailings'))),
         'milldem_sag': coverage(tuple(tag[0] for tag in live_milldem.TAGS), config_state=configuration(
             config.milldem_config_path, live_milldem.load_geometry)),
+        'minehaul_trk': coverage(tuple(tag[0] for tag in live_minehaul.TAGS), config_state=configuration(
+            config.minehaul_config_path, live_minehaul.load_config)),
         'bedblend_rom': coverage(live_bedblend.TAGS, basis='source', config_state=configuration(
             config.bedblend_config_path, live_bedblend.load_config)),
     }

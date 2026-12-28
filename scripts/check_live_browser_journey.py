@@ -24,7 +24,7 @@ def bound_socket():
     return sock
 
 
-async def main():
+async def main(minehaul_path=None):
     from asyncua import Server, ua
     import uvicorn
 
@@ -40,15 +40,21 @@ async def main():
     await server.init()
     server.set_endpoint(f"opc.tcp://127.0.0.1:{opc_port}")
     ns = await server.register_namespace("urn:orebridge:browser-journey")
+    minehaul = minehaul_path is not None
     milldem = "--milldem" in sys.argv[1:]
     faraday = "--faraday" in sys.argv[1:]
     bedblend = "--bedblend" in sys.argv[1:]
     server_time_only = "--server-time-only" in sys.argv[1:]
-    if server_time_only and (milldem or faraday or bedblend):
+    if server_time_only and (milldem or faraday or bedblend or minehaul):
         raise ValueError('server-time-only is a separate flotation journey')
     specs = [("FL1.feed", 720.0), ("FL1.concentrate", 18.6), ("FL1.tailings", 701.4),
              ("FL2.feed", 18.6), ("FL2.concentrate", 2.0), ("FL2.tailings", 16.4),
              ("PWT.in", 420.0), ("PWT.out", 410.0), ("CTH.feed", 20.0), ("CTH.underflow", 18.0)]
+    if minehaul:
+        import json
+        nominal = json.loads(Path(minehaul_path).read_text(encoding="utf-8"))["spec"]["trucks"][0]["unit_name"]
+        from minehaulsim.equipment.catalog import TRUCKS
+        specs = [("TRK.payload", TRUCKS[nominal].payload_mean_t), ("TRK.cycle", 1200.0)]
     if milldem:
         import math
         specs = [("SAG.speed", .75 * 42.3 / math.sqrt(2.7)), ("SAG.fill", 30.0),
@@ -73,13 +79,14 @@ async def main():
             await server.historize_node_data_change(node, period=timedelta(hours=1))
         unit = {"EW1.current": "A", "EW1.voltage": "V", "CAT.production": "t/h",
                 "SAG.speed": "rpm", "SAG.fill": "%", "SAG.power": "kW",
-                "SAG.dry_feed": "t/h", "ROM.stack_grade": "%", "ROM.reclaim_grade": "%"}.get(tag, "m3/h" if tag.startswith("PWT.") else "t/h")
+                "SAG.dry_feed": "t/h", "TRK.payload": "t", "TRK.cycle": "s", "ROM.stack_grade": "%", "ROM.reclaim_grade": "%"}.get(tag, "m3/h" if tag.startswith("PWT.") else "t/h")
         bindings.append({"tag_id": tag, "asset_id": tag.split(".")[0], "unit": unit,
                          "node_id": node.nodeid.to_string(), "minimum": 0,
                          "freshness_basis": "server" if server_time_only else "source"})
     config = GatewayConfig(endpoint=f"opc.tcp://127.0.0.1:{opc_port}", token=TOKEN,
                            bindings=tuple(bindings), origins=(origin,), allow_local_test=True,
                            milldem_config_path=str(ROOT / "docs/contracts/examples/milldem-geometry.json") if milldem else None,
+                           minehaul_config_path=minehaul_path,
                            bedblend_config_path=str(ROOT / "docs/contracts/examples/bedblend-site-config.json") if bedblend else None)
     api = uvicorn.Server(uvicorn.Config(create_app(config), log_level="error", lifespan="on"))
     node = "node"
@@ -136,7 +143,7 @@ async def main():
                 else:
                     raise TimeoutError("Local services did not start")
                 browser = await asyncio.create_subprocess_exec(
-                    node, ("acceptance/check_live_bedblend.mjs" if bedblend else "acceptance/check_live_faraday.mjs" if faraday else
+                    node, ("acceptance/check_live_minehaul.mjs" if minehaul else "acceptance/check_live_bedblend.mjs" if bedblend else "acceptance/check_live_faraday.mjs" if faraday else
                            "acceptance/check_live_milldem.mjs" if milldem else "acceptance/check_live_journey.mjs"),
                     origin, f"http://127.0.0.1:{api_port}",
                     cwd=ROOT / "frontend", env={**os.environ, "OREBRIDGE_TEST_TOKEN": TOKEN,
@@ -163,4 +170,17 @@ async def main():
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    if "--minehaul" in sys.argv[1:]:
+        import json
+        import tempfile
+        import minehaulsim
+        with tempfile.TemporaryDirectory(prefix="orebridge-minehaul-") as folder:
+            spec = json.loads(minehaulsim.generate_open_pit(seed=7).to_json())
+            for key in ("trucks", "loaders", "dumps"):
+                spec[key] = spec[key][:1]
+            spec.pop("topo", None)
+            path = Path(folder) / "synthetic.json"
+            path.write_text(json.dumps({"spec": spec, "same_truck_route_confirmed": True}), encoding="utf-8")
+            asyncio.run(main(str(path)))
+    else:
+        asyncio.run(main())
