@@ -2,6 +2,7 @@
 
 | requirement | adversarial check | gate |
 |---|---|---|
+| GW-126 | Reject missing or invalid geometry and incomplete or timed-out alarm refreshes. Verify a real loopback retained condition without exposing messages or site paths. | `tests/test_gateway_commissioning_site.py::test_adversarial_layout_check_preserves_unverified_provenance_and_redacts`, `tests/test_gateway_commissioning_site.py::test_adversarial_alarm_check_refuses_incomplete_and_redacts`, `tests/test_gateway_commissioning_site.py::test_adversarial_real_opc_alarm_refresh_is_commissioned` |
 | GW-125 | Serve real OPC UA values with a server timestamp and no source timestamp. Execute flotation and verify the browser refuses missing, stale or future required times and regressing sequences. | `tests/test_gateway_commissioning.py::test_adversarial_real_opc_server_time_only_executes_flotation`, `frontend/src/workbench/model.test.ts::adversarial: accepts a server confirmation without inventing a source timestamp` |
 | GW-124 | Delay a real OPC UA history request, read current observations concurrently, then cancel history and verify the live session remains usable. | `tests/test_gateway_history.py::test_adversarial_real_opc_history_uses_independent_session` |
 | GW-123 | Deliver a layout after cancellation and after a newer attempt starts. Confirm the old signal is aborted and cannot retire the new attempt. | `frontend/src/workbench/site-layout.test.ts::adversarial: ignores a late layout response after cancellation and preserves the newer attempt` |

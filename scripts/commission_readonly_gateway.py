@@ -14,13 +14,16 @@ sys.path.insert(0, str(ROOT))
 from app.gateway import GatewayConfig, OPCReader  # noqa: E402
 from app.services.commissioning import engine_input_coverage  # noqa: E402
 from app.services.commissioning_models import MODEL_IDS, check_models  # noqa: E402
+from app.services.commissioning_site import check_alarms, check_layout  # noqa: E402
 from pipeline.model.observations import validate_observation  # noqa: E402
 
 
-async def collect(config: GatewayConfig, reader, samples: int, interval: float, models=()) -> dict:
+async def collect(config: GatewayConfig, reader, samples: int, interval: float, models=(), site_checks=()) -> dict:
     """Read configured nodes only. Omit values, credentials and source addresses."""
     if not 1 <= samples <= 30 or not 0.2 <= interval <= 10:
         raise ValueError("invalid_collection_bounds")
+    if len(set(site_checks)) != len(site_checks) or any(check not in ('layout', 'alarms') for check in site_checks):
+        raise ValueError('invalid_site_checks')
     bindings = {b["tag_id"]: b for b in config.validate()}
     expected = set(bindings)
     previous = {}
@@ -29,7 +32,7 @@ async def collect(config: GatewayConfig, reader, samples: int, interval: float, 
               "plant_graph_sha256": graph_hash, "expected_tags": sorted(expected),
               "engine_input_coverage": engine_input_coverage(config, bindings.values()),
               "coverage_scope": "declared mappings and local configuration only; not engine execution or site acceptance",
-              "model_checks": {}, "samples": [], "state": "passed"}
+              "model_checks": {}, "site_checks": {}, "samples": [], "state": "passed"}
     try:
         for index in range(samples):
             try:
@@ -65,6 +68,16 @@ async def collect(config: GatewayConfig, reader, samples: int, interval: float, 
                 await asyncio.sleep(interval)
         if models:
             report['model_checks'] = await check_models(config, reader, models)
+        if 'layout' in site_checks:
+            graph = json.loads((ROOT / 'data/derived/plant.json').read_text(encoding='utf-8'))
+            report['site_checks']['layout'] = check_layout(config, graph)
+        if 'alarms' in site_checks:
+            report['site_checks']['alarms'] = await check_alarms(config, reader)
+        models_passed = all(item['state'] == 'passed' for item in report['model_checks'].values())
+        site_passed = all(item['state'] == ('validated_unverified' if name == 'layout' else 'passed')
+                          for name, item in report['site_checks'].items())
+        report['requested_checks_state'] = ('passed' if report['state'] == 'passed' and models_passed and site_passed
+                                             else 'incomplete')
     finally:
         await reader.close()
     return report
@@ -77,6 +90,8 @@ def main() -> int:
     parser.add_argument("--interval", type=float, default=1.0, help="Seconds between reads, 0.2 to 10")
     parser.add_argument('--model', action='append', choices=MODEL_IDS, default=[],
                         help='Execute this read-only model check; repeat to select more. MillDEM runs a bounded simulation.')
+    parser.add_argument('--check-layout', action='store_true', help='Validate the operator-supplied geometry overlay.')
+    parser.add_argument('--check-alarms', action='store_true', help='Wait for a bounded retained-alarm refresh.')
     args = parser.parse_args()
     if len(set(args.model)) != len(args.model):
         parser.error('each model may be requested only once')
@@ -92,13 +107,13 @@ def main() -> int:
     except (ValueError, OSError, KeyError, TypeError):
         print("Gateway configuration invalid or unavailable. Check the local configuration.", file=sys.stderr)
         return 2
-    report = asyncio.run(collect(config, reader, args.samples, args.interval, args.model))
+    site_checks = [name for name, requested in (('layout', args.check_layout), ('alarms', args.check_alarms)) if requested]
+    report = asyncio.run(collect(config, reader, args.samples, args.interval, args.model, site_checks))
     with output.open("x", encoding="utf-8") as f:
         json.dump(report, f, indent=2, allow_nan=False)
         f.write("\n")
     print(f"Commissioning evidence: {report['state']}; {len(report['samples'])} samples")
-    return 0 if report["state"] == "passed" and all(
-        item['state'] == 'passed' for item in report['model_checks'].values()) else 1
+    return 0 if report['requested_checks_state'] == 'passed' else 1
 
 
 if __name__ == "__main__":
