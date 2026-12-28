@@ -19,6 +19,7 @@ import { connectionHealth, recordConnectionSample, type ConnectionSample } from 
 import { readLiveMinehaul } from '../engine/live-minehaul';
 import { readLiveMilldem } from '../engine/live-milldem';
 import { readLiveBedblend } from '../engine/live-bedblend';
+import { readSiteBindings, type SiteBinding } from '../engine/site-engine-bindings';
 import './plant.css';
 import './visualization.css';
 
@@ -42,6 +43,7 @@ export function Workbench() {
  const index=useArtifact(s=>loadIndex(s),[]),baseGraph=useArtifact(s=>getJSON<Plant>('plant.json',s),[]),engines=useArtifact(s=>getJSON<EngineEvidence>('engine-evidence.json',s),[]);
  const [siteLayout,setSiteLayout]=useState<SiteLayout|null>(null);
  const [siteGraph,setSiteGraph]=useState<Plant|null>(null);
+ const [siteBindings,setSiteBindings]=useState<SiteBinding[]>([]);
  const graph=useMemo(()=>baseGraph.state==='ready'&&siteLayout?{state:'ready' as const,data:applySiteLayout(siteGraph??baseGraph.data,siteLayout)}:baseGraph,[baseGraph,siteGraph,siteLayout]);
  const [caseId,setCaseId]=useState(()=>search.get('case')??'');
  const selectedCase=caseId||(index.state==='ready'?index.data.default_case:'');
@@ -80,8 +82,9 @@ export function Workbench() {
    try {
      const site=await readGatewaySiteGraph({url,token,signal},baseGraph.data);
      const layout=await readGatewayLayout({url,token,signal},site??baseGraph.data);
+     const bindings=site?await readSiteBindings(url,token,site,signal):[];
      if(!attempts.isCurrent(signal))return;
-     setSiteGraph(site);
+     setSiteBindings(bindings);setSiteGraph(site);
      setSiteLayout(layout??(site?{schema:'orebridge.site-layout/v1',graph_id:site.id,graph_revision:site.revision,
        site_label:site.id,provenance:'operator_supplied_unverified',
        assets:site.assets.map(({id,position,size})=>({id,position,size}))}:null));setConnected(true);
@@ -93,7 +96,7 @@ export function Workbench() {
  const disconnectSource=()=>{
    connectionAttempts.current.cancel();
    previousObservations.current=new Map<string,Observation>();
-   setSiteGraph(null);setSiteLayout(null);setConnected(false);setSourceState(current=>gatewayConnectionTransition(current,'disconnect'));
+   setSiteBindings([]);setSiteGraph(null);setSiteLayout(null);setConnected(false);setSourceState(current=>gatewayConnectionTransition(current,'disconnect'));
    setLive(null);setGatewayAnalysis(null);setGatewayHuber(null);setCleanerAnalysis(null);setCleanerHuber(null);
    setHistory([]);setConnectionSamples([]);setToken('');setSourceError('');
  };
@@ -159,7 +162,7 @@ export function Workbench() {
  const setStep=(next:number)=>{const safe=safeStep(next,160);setStepState(safe);updateQuery({step:String(safe)});};
  const setMethod=(next:string)=>{setMethodState(next);updateQuery({method:next});};
  const chooseCase=(id:string)=>{setCaseId(id);setPlaying(false);setStep(80);updateQuery({case:id});};
- const s:ViewState|null=graph.state==='ready'&&engines.state==='ready'&&data?{sceneFiles,onSceneImport,onSceneReset,siteLayout,plant:graph.data,trace:data.trace,engines:engines.data,selected,hoveredAsset,onHoverAsset:setHoveredAsset,step,method,highlight,playing,live,alarms,gatewayAnalysis,gatewayHuber,cleanerAnalysis,cleanerHuber,cleanerSigma,onCleanerSigma:values=>{setCleanerHuber(null);setCleanerSigma(values);},huberSigma,onHuberSigma:values=>{setGatewayHuber(null);setHuberSigma(values);},now,onSelect:chooseAsset,history,loadMinehaul:connected?(signal)=>readLiveMinehaul(url,token,graph.data,signal):undefined,loadMilldem:connected?(signal)=>readLiveMilldem(url,token,graph.data,signal):undefined,loadBedblend:connected?(signal)=>readLiveBedblend(url,token,graph.data,signal):undefined,loadHistory:connected?async(tagId,signal)=>{const tag=graph.data.tags.find(t=>t.tag_id===tagId&&t.asset_id===selected);if(!tag)throw new Error('Unknown tag');const record=live?.find(r=>r.tag_id===tagId&&r.asset_id===selected);if(!record)throw new Error('Gateway receipt unavailable');const {start,end}=historyWindowFromReceipt(record.receipt_time,Date.now());return readGatewayHistory({url,token,graphRevision:graph.data.revision,tagId,assetId:tag.asset_id,unit:tag.unit,minimum:tag.minimum,maximum:tag.maximum,freshnessBasis:record.freshness_basis,start,end,signal});}:undefined,processControls,overlay,onOverlay:setOverlay,scope,onScopeChange:chooseScope}:null;
+ const s:ViewState|null=graph.state==='ready'&&engines.state==='ready'&&data?{sceneFiles,onSceneImport,onSceneReset,siteLayout,siteBindings,siteEngineConnection:connected?{url,token}:undefined,plant:graph.data,trace:data.trace,engines:engines.data,selected,hoveredAsset,onHoverAsset:setHoveredAsset,step,method,highlight,playing,live,alarms,gatewayAnalysis,gatewayHuber,cleanerAnalysis,cleanerHuber,cleanerSigma,onCleanerSigma:values=>{setCleanerHuber(null);setCleanerSigma(values);},huberSigma,onHuberSigma:values=>{setGatewayHuber(null);setHuberSigma(values);},now,onSelect:chooseAsset,history,loadMinehaul:connected?(signal)=>readLiveMinehaul(url,token,graph.data,signal):undefined,loadMilldem:connected?(signal)=>readLiveMilldem(url,token,graph.data,signal):undefined,loadBedblend:connected?(signal)=>readLiveBedblend(url,token,graph.data,signal):undefined,loadHistory:connected?async(tagId,signal)=>{const tag=graph.data.tags.find(t=>t.tag_id===tagId&&t.asset_id===selected);if(!tag)throw new Error('Unknown tag');const record=live?.find(r=>r.tag_id===tagId&&r.asset_id===selected);if(!record)throw new Error('Gateway receipt unavailable');const {start,end}=historyWindowFromReceipt(record.receipt_time,Date.now());return readGatewayHistory({url,token,graphRevision:graph.data.revision,tagId,assetId:tag.asset_id,unit:tag.unit,minimum:tag.minimum,maximum:tag.maximum,freshnessBasis:record.freshness_basis,start,end,signal});}:undefined,processControls,overlay,onOverlay:setOverlay,scope,onScopeChange:chooseScope}:null;
  const pending=<p data-state={loaded.state==='error'?'unavailable':'loading'} className="caos-pending" role="status">{loaded.state==='error'?loaded.error:t('Loading plant and verified replay artifacts…','Cargando planta y artefactos verificados…')}</p>;
  const scopeName=scope==='global'?t('Whole plant','Planta completa'):PLANT_AREAS.find(area=>area.id===scope)?.name[lang]??scope;
  const renderView=(active:PlantView):React.ReactNode=>{

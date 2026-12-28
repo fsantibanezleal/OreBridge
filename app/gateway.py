@@ -37,6 +37,7 @@ class GatewayConfig:
     bedblend_config_path: str | None = None
     minehaul_config_path: str | None = None
     site_graph_path: str | None = None
+    engine_bindings_path: str | None = None
     site_graph_data: dict | None = field(default=None, repr=False, compare=False)
 
     @classmethod
@@ -80,6 +81,7 @@ class GatewayConfig:
             bedblend_config_path=os.environ.get("OREBRIDGE_BEDBLEND_CONFIG"),
             minehaul_config_path=os.environ.get("OREBRIDGE_MINEHAUL_CONFIG"),
             site_graph_path=os.environ.get("OREBRIDGE_SITE_GRAPH"),
+            engine_bindings_path=os.environ.get("OREBRIDGE_ENGINE_BINDINGS"),
         )
 
     def plant_graph(self):
