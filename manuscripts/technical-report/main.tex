@@ -11,18 +11,18 @@
 \setlength{\parskip}{4pt}
 \setlength{\parindent}{0pt}
 \newcommand{\doctype}{Working manuscript}
-\newcommand{\docversion}{v0.02.133-draft}
-\newcommand{\docdate}{27 December 2026}
+\newcommand{\docversion}{v0.02.156-draft}
+\newcommand{\docdate}{28 December 2026}
 \newcommand{\versiondoi}{10.5281/zenodo.23851639}
 \newcommand{\conceptdoi}{10.5281/zenodo.23851364}
-\newcommand{\docrepo}{github.com/fsantibanezleal/CAOS\_OreBridge}
+\newcommand{\docrepo}{github.com/fsantibanezleal/OreBridge}
 \newcommand{\headerblock}{\begin{center}\fbox{\parbox{0.94\textwidth}{\small\raggedright
 \textbf{\doctype}\quad$\cdot$\quad\docversion, \docdate\quad$\cdot$\quad Licence CC BY 4.0\\[2pt]
 CAOS open-research programme\quad$\cdot$\quad OreBridge\\[2pt]
 Previous published version DOI: \href{https://doi.org/\versiondoi}{\texttt{\versiondoi}}\\
 Concept DOI (always latest): \href{https://doi.org/\conceptdoi}{\texttt{\conceptdoi}}\\[2pt]
 Not peer reviewed. Source code, data and computational results:\\
-\href{https://github.com/fsantibanezleal/CAOS_OreBridge}{\texttt{\docrepo}}
+\href{https://github.com/fsantibanezleal/OreBridge}{\texttt{\docrepo}}
 }}\end{center}\vspace{4pt}}
 \title{Connected plant visualization with timestamped observations and versioned process-engine evidence}
 \author{Felipe Santibáñez-Leal\\\small CAOS open-research programme, Santiago, Chile\\\small ORCID: 0000-0002-0150-3246}
@@ -227,6 +227,7 @@ The import boundary accepts glTF 2.0 within a 10\,MB file limit, 5000 nodes and 
 
 The scene renders on demand after state, camera, geometry, resize or theme changes. Continuous flow animation runs only during explicit replay. A paused model does not imply an active instrument connection, and a render-duration overlay is a measurement of the current browser rather than guaranteed plant latency. Keyboard asset selection and the process diagram remain available when spatial picking or WebGL is unsuitable.
 
+\input{connected-evidence.tex}
 \section{Actual CAOS engine evidence}
 \subsection{Released packages and immutable artifacts}
 Six exact released packages are executed: minehaulsim 0.12.1, bedblend 0.7.3, milldem 0.3.1, oreblocks 0.6.6, blastfrag 0.8.0 and crushdem 0.12.0. Their public APIs produce haulage, stockpile terrain, charge motion, pit, fragmentation and crusher contact reference evidence. Configuration, seed, package identifier and result digest accompany the numeric outputs. The short charge calculation is qualitative context, not an industrial mill-power prediction. The crusher contact check is bounded synthetic evidence and does not validate industrial throughput.
@@ -694,7 +695,7 @@ The public repository supplies source, source lock, compact observations, metada
 
 The numerical environment uses Python 3.12.10, NumPy 2.2.6, SciPy 1.18.1 and scikit-learn 1.9.1 with numerical thread counts bounded to one. The full comparison using the fitted checkpoint took approximately 80.3\,s on the recorded workstation. Transfer size, render duration and numerical runtime describe that configuration, not arbitrary larger facilities.
 
-The source and model commands are \texttt{run.py sources}, \texttt{run.py all --benchmark}, and the separately available infer/evaluate/export stages. Training, both calibration groups and test seeds are separated before inference. Scientific source, compact data and computational material are available at \url{https://github.com/fsantibanezleal/CAOS_OreBridge}. The software release supplies the external checkpoint separately from the scientific articles.
+The source and model commands are \texttt{run.py sources}, \texttt{run.py all --benchmark}, and the separately available infer/evaluate/export stages. Training, both calibration groups and test seeds are separated before inference. Scientific source, compact data and computational material are available at \url{https://github.com/fsantibanezleal/OreBridge}. The software release supplies the external checkpoint separately from the scientific articles.
 
 \section{Conclusions}
 A connected plant view can preserve equipment identity, dimensional meaning, source quality and causal evidence time while consuming actual independent process-engine outputs. The implementation provides synchronized geometry, directed diagrams, observations and provenance, together with a bounded read-only source path.

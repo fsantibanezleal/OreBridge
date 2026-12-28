@@ -1,0 +1,77 @@
+\subsection{Identity and evidence in connected spatial views}
+
+Let $G=(V,E)$ denote the authored directed plant graph. An edge
+$e=(i,j)$ identifies a material transfer between equipment identities
+$i$ and $j$. Its reference rate $q_e^0$ has an engineering unit and
+its water contribution $w_e^0$ has units of cubic metres per hour.
+These quantities describe the authored graph. In particular, a dry
+solids rate in tonnes per hour cannot be substituted for the water
+contribution of a slurry. Site geometry and process identity are
+separate inputs. A metric layout can change the displayed positions
+without changing the graph or establishing that its rates were measured.
+
+For a subset of edges, a declared association $b(e)$ identifies a
+canonical tag. Admission requires agreement of the edge identity,
+endpoints, engineering unit and the tag's equipment identity. A
+configured source node must represent the same physical quantity.
+Agreement of names and units alone cannot establish that equivalence
+at a site. With $r$ the observation for the tag and $t$ the current
+time, define the accepted value
+\begin{equation}
+ q_e(t)=
+ \begin{cases}
+ r_{\mathrm{value}},& b(e)\text{ is unique and } A(r,t)=1,\\
+ \bot,&\text{otherwise}.
+ \end{cases}
+\end{equation}
+Here $A$ checks identity, units, quality, engineering bounds, sequence
+and timestamp validity. The symbol $\bot$ denotes an unavailable
+measurement. The display keeps $q_e^0$ available as reference context
+when $q_e(t)$ is unavailable. A measured zero remains a valid value.
+The process table and selected-equipment connections expose the tag
+and the time basis alongside an admitted value.
+
+The freshness clock is selected by the gateway configuration. For
+source-time policy the relevant time is the source timestamp, and
+for server-time policy it is the server confirmation. The latter
+does not establish when the instrument value changed. Gateway arrival time
+is checked independently so a stopped connection cannot keep an
+apparently fresh value indefinitely. Future times beyond the allowed
+clock tolerance and observations older than the freshness interval
+are refused. Quality and engineering bounds are applied to each
+observation before it can contribute to a calculation.
+
+For a visual flow marker, the normalized speed is a bounded display
+quantity. For a positive admitted rate and positive reference rate,
+\begin{equation}
+ s_e=\min\{3,\max\{0.25,q_e(t)/q_e^0\}\}.
+\end{equation}
+The display suppresses motion for missing or nonpositive observations.
+The normalization is dimensionless and does not estimate fluid
+velocity or residence time. Motion requires explicit activation for
+connected observations and respects reduced-motion preferences.
+Reference edges without a canonical live association do not acquire
+a measured rate through geometric proximity.
+
+Partial scene import preserves the equipment graph. For an imported
+object with world transform $W$ and a scene root with invertible
+world transform $R$, the local transform is
+\begin{equation}
+ L=R^{-1}W,\qquad RL=W .
+\end{equation}
+This relation preserves placement when an object is detached from
+its original parent. Only mapped equipment subtrees are replaced.
+The remaining equipment and stream connections retain their identities.
+Shared geometry, material and texture resources are released only
+when no retained scene object uses them. Imported files remain in
+browser memory during workbench navigation and are discarded on reset
+or page reload. The geometry is not a survey or an equipment calibration.
+
+The loopback OPC UA browser experiment checks the flotation concentrate
+measurement against its bound tag and checks an unbound edge for an
+unavailable result. It also checks the equipment inspector, partial
+scene replacement, navigation and restoration. Unit tests vary
+endpoints, units, timestamps, quality and duplicate identities.
+These experiments establish software behavior for the supplied
+synthetic source. They do not establish instrument calibration,
+physical tag equivalence or plant operating benefit.
