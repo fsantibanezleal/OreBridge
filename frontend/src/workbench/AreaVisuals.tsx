@@ -7,7 +7,7 @@ import { fitWaterTransferSitePlan, spatialEnvelope, spatialPositions, sitePlanAs
 import { SpatialEquipment } from './SpatialEquipment';
 import type { ViewState } from './views';
 import { assetReading, assetState, formatValue, liveValue } from './model';
-import { fitAreaSitePlan, labelRect, placeDiagramLabel, routeOrthogonalPath, type DiagramPoint, type DiagramRect } from './diagram-layout';
+import { fitAreaSitePlan, labelRect, placeDiagramLabel, placeRouteBadge, routeOrthogonalPath, type DiagramPoint, type DiagramRect } from './diagram-layout';
 import { streamMaterialLabel } from './stream-material';
 import { AREA_GUIDE } from './area-content';
 import { LiveBalances } from './LiveBalances';
@@ -395,7 +395,7 @@ export function SitePlanView({ s }: { s: ViewState }) {
 
 function ReferenceSitePlanView({ s }: { s: ViewState }) {
   const lang = useShellLang();
-  const [showRoutes, setShowRoutes] = useState(false);
+  const [showRoutes, setShowRoutes] = useState(true);
   const [previewArea, setPreviewArea] = useState<AreaId | null>(null);
   const [activeStreamId, setActiveStreamId] = useState<string | null>(null);
   const [hoveredStreamId, setHoveredStreamId] = useState<string | null>(null);
@@ -422,7 +422,6 @@ function ReferenceSitePlanView({ s }: { s: ViewState }) {
     if (overviewPlan || !showRoutes) return { routes: [], routedIds: new Set<string>() };
     const coreById = new Map(assetBoxes.map((box) => [box.asset.id, box]));
     const portByStream = new Map(boundaryPorts.map((port) => [port.stream.id, port]));
-    const labelRects: DiagramRect[] = [];
     const routed: SitePlanStreamRoute[] = [];
     const ordered = [...model.streams].sort((a, b) => {
       const aInternal = coreById.has(a.source) && coreById.has(a.target) ? 0 : 1;
@@ -441,17 +440,27 @@ function ReferenceSitePlanView({ s }: { s: ViewState }) {
       const blocked = [
         ...assetBoxes.filter((box) => box !== source && box !== target).map((box) => box.occupied),
         ...boundaryPorts.filter((port) => port.stream.id !== stream.id).map((port) => port.rect),
+        ...[source, target].flatMap(box => box ? [{
+          x: box.occupied.x, y: box.body.y + box.body.height, width: box.occupied.width,
+          height: box.occupied.y + box.occupied.height - box.body.y - box.body.height,
+        }] : []),
       ];
-      const route = routeOrthogonalPath(from, to, blocked, { x: 36, y: 150, width: 1408, height: 574 }, priorPaths);
+      let route: ReturnType<typeof routeOrthogonalPath> = null;
+      for (const clearance of [18, 8, 3]) {
+        route = routeOrthogonalPath(from, to, blocked, { x: 36, y: 150, width: 1408, height: 574 }, priorPaths, true, clearance);
+        if (route) break;
+      }
       if (!route) continue;
       priorPaths.push(route.points);
-      let badge: DiagramPoint | null = null;
-      if (direction === 'area') {
-        const anchor = pathMidpoint(route.points);
-        badge = placeDiagramLabel(anchor, [...blocked, ...labelRects], [], { width: 48, height: 22 }, { left: 72, top: 145, right: 1408, bottom: 724 });
-        labelRects.push(labelRect(badge, { width: 48, height: 22 }));
-      }
-      routed.push({ stream, direction, sourceAssetId: source?.asset.id ?? null, targetAssetId: target?.asset.id ?? null, points: route.points, badge });
+      routed.push({ stream, direction, sourceAssetId: source?.asset.id ?? null, targetAssetId: target?.asset.id ?? null, points: route.points, badge: null });
+    }
+    const labelRects: DiagramRect[] = [];
+    const obstacles = [...assetBoxes.map(box => box.occupied), ...boundaryPorts.map(port => port.rect)];
+    for (const route of routed) {
+      if (route.direction !== 'area') continue;
+      route.badge = placeRouteBadge(route.points, pathMidpoint(route.points), [...obstacles, ...labelRects],
+        routed.filter(other => other !== route).map(other => other.points));
+      if (route.badge) labelRects.push(labelRect(route.badge, { width: 56, height: 24 }));
     }
     return { routes: routed, routedIds: new Set(routed.map((route) => route.stream.id)) };
   }, [assetBoxes, boundaryPorts, model, overviewPlan, showRoutes]);
