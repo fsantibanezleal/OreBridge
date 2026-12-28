@@ -15,7 +15,7 @@ try {
     const time = new Date().toISOString();
     return reply(route, {schema:'orebridge.observations/v1', source:'site-opc-ua', graph_revision:site.revision,
       records:[{tag_id:'MILL_A.discharge',asset_id:'MILL_A',unit:'t/h',value:720,quality:'good',
-        sequence:1,source_time:time,server_time:time,receipt_time:time,freshness_basis:'source'}]});
+      sequence:Date.now(),source_time:time,server_time:time,receipt_time:time,freshness_basis:'source'}]});
   });
   await page.goto(base + '/app?view=schematic');
   await page.getByRole('tab', {name:'Source', exact:true}).click();
@@ -24,9 +24,25 @@ try {
   await page.getByRole('button', {name:'Connect read-only', exact:true}).click();
   await page.getByText('Read-only plant source', {exact:true}).waitFor();
   await page.getByRole('tab', {name:'Areas', exact:true}).click();
+  await page.getByRole('region', {name:'Scrollable site schematic'}).waitFor();
+  const clipped = await page.locator('.ob-site-topology-node').evaluateAll(nodes => nodes.flatMap(node => {
+    const rect = node.querySelector('rect');
+    if (!rect) return ['missing equipment outline'];
+    const width = Number(rect.getAttribute('width')), height = Number(rect.getAttribute('height'));
+    return [...node.querySelectorAll(':scope > text')].filter(text => {
+      const b = text.getBBox(); return b.x < 0 || b.y < 0 || b.x + b.width > width || b.y + b.height > height;
+    }).map(text => text.textContent);
+  }));
+  assert.deepEqual(clipped, [], 'Equipment labels must fit their outlines');
+  await page.getByRole('tab', {name:'Plant layout', exact:true}).click();
+  await page.getByRole('button', {name:'Global overview', exact:true}).first().click();
   await page.getByRole('region', {name:'Scrollable area map'}).waitFor();
   await page.getByLabel('Inspect stream').selectOption('M_TO_C');
+  assert.equal(await page.locator('.ob-site-topology-scroll g.active > .ob-site-topology-route').count(), 1);
+  await page.locator('.ob-schematic-stream-detail').getByText('M_TO_C ·', {exact:false}).waitFor();
   await page.locator('.ob-site-topology [data-stream-observation="M_TO_C"][data-state="available"]').waitFor();
+  await page.getByRole('tab', {name:'Process circuit', exact:true}).click();
+  await page.getByRole('tab', {name:'Areas', exact:true}).click();
   const area = page.getByLabel('Plant area', {exact:true});
   assert.equal(await area.locator('option[value="mine-extraction"]').count(), 0);
   await area.selectOption('flotation');

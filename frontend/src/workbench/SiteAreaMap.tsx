@@ -5,6 +5,8 @@ import type { ViewState } from './views';
 import { formatValue } from './model';
 import { StreamObservation } from './StreamObservation';
 import { streamMaterialLabel } from './stream-material';
+import { EquipmentGlyph } from './EquipmentGlyph';
+import { materialStroke } from './process-schematic-routes';
 
 /** Area-level view of the configured graph, with exact streams available for inspection. */
 export function SiteAreaMap({ s, onPreview }: { s: ViewState; onPreview?: (id: AreaId | null) => void }) {
@@ -22,7 +24,10 @@ export function SiteAreaMap({ s, onPreview }: { s: ViewState; onPreview?: (id: A
       const group = groups.get(key) ?? { source, target, streams: [] };
       group.streams.push(stream); groups.set(key, group);
     }
-    const positions = new Map(areas.map((a, i) => [a.id, {x:32 + i % 3 * 310, y:32 + Math.floor(i / 3) * 215}]));
+    const positions = new Map(areas.map((a, i) => {
+      const slot = areas.length === 4 && i === 3 ? 4 : i;
+      return [a.id, {x:24 + slot % 3 * 360, y:28 + Math.floor(slot / 3) * 254}] as const;
+    }));
     return { areas, groups:[...groups.entries()], positions };
   }, [s.plant]);
   const stream = s.plant.streams.find(item => item.id === selected);
@@ -34,15 +39,24 @@ export function SiteAreaMap({ s, onPreview }: { s: ViewState; onPreview?: (id: A
     <p>{t('Operator topology · unverified. Open an area for equipment detail or inspect an individual transfer.',
       'Topología del operador · sin verificar. Abra un área para ver equipos o inspeccione una transferencia.')}</p>
     <div className="ob-site-topology-scroll" tabIndex={0} role="region" aria-label={t('Scrollable area map', 'Mapa de áreas desplazable')}>
-      <svg width="1000" height={rows * 215 + 32} role="group" aria-label={t('Directed plant areas', 'Áreas de planta dirigidas')}>
-        <defs><marker id="ob-site-area-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8z" fill="context-stroke"/></marker></defs>
+      <svg className="ob-site-map-svg" viewBox={`0 0 1100 ${rows * 254 + 28}`} width="1100" height={rows * 254 + 28} role="group" aria-label={t('Directed plant areas', 'Áreas de planta dirigidas')}>
+        <defs><marker id="ob-site-area-arrow" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0 8 4 0 8z" fill="context-stroke"/></marker></defs>
         {graph.groups.map(([key, group], i) => {
           const a = graph.positions.get(group.source)!, b = graph.positions.get(group.target)!;
-          const lane = 137 + i % 4 * 13, ax = a.x + 105, bx = b.x + 155, gutter = 977;
-          const d = a.y === b.y ? `M ${ax} ${a.y+112} V ${a.y+lane} H ${bx} V ${b.y+112}`
-            : `M ${ax} ${a.y+112} V ${a.y+lane} H ${gutter} V ${b.y+lane} H ${bx} V ${b.y+112}`;
+          const adjacent = a.y === b.y && Math.abs(a.x - b.x) < 400;
+          const forward = b.x > a.x, offset = (i % 3 - 1) * 15;
+          const ax = a.x + 110 + offset, bx = b.x + 150 + offset;
+          const lane = 163 + i % 5 * 13, gutter = 1070 - i % 5 * 9;
+          const vertical = a.x === b.x && Math.abs(a.y - b.y) < 300;
+          const d = vertical
+            ? `M ${a.x+130+offset} ${a.y+(b.y>a.y?144:0)} V ${b.y+(b.y>a.y?0:144)}`
+            : adjacent
+            ? `M ${a.x+(forward?260:0)} ${a.y+78+offset} H ${(a.x+b.x+260)/2+offset} V ${b.y+78+offset} H ${b.x+(forward?0:260)}`
+            : `M ${ax} ${a.y+144} V ${a.y+lane} H ${gutter} V ${b.y+lane} H ${bx} V ${b.y+144}`;
+          const color = group.streams.every(s => materialStroke(s.material) === materialStroke(group.streams[0].material))
+            ? materialStroke(group.streams[0].material) : '#788795';
           return <g key={key} className={group.streams.some(item => item.id === selected) ? 'active' : ''}>
-            <path d={d} className="ob-site-topology-route" markerEnd="url(#ob-site-area-arrow)"/>
+            <path d={d} className="ob-site-topology-route" style={{stroke:color}} markerEnd="url(#ob-site-area-arrow)"/>
             <path d={d} className="ob-site-topology-hit" onClick={() => setSelected(group.streams[0].id)}>
               <title>{key} · {group.streams.length} {t('streams','corrientes')}</title></path></g>;
         })}
@@ -53,10 +67,14 @@ export function SiteAreaMap({ s, onPreview }: { s: ViewState; onPreview?: (id: A
             onMouseEnter={() => onPreview?.(area.id)} onMouseLeave={() => onPreview?.(null)}
             onFocus={() => onPreview?.(area.id)} onBlur={() => onPreview?.(null)}
             onClick={() => s.onScopeChange(area.id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); s.onScopeChange(area.id); } }}>
-            <rect width="260" height="112" rx="9"/><path d="M0 9 Q0 0 9 0 H251 Q260 0 260 9" stroke={area.color} strokeWidth="4" fill="none"/>
-            <text x="15" y="35" className="ob-site-topology-name">{area.name[lang]}</text>
-            <text x="15" y="61">{area.assetIds.length} {t('equipment assets', 'equipos')}</text>
-            <text x="15" y="88">{t('Open process area', 'Abrir área de proceso')} →</text></g>;
+            <rect width="260" height="144" rx="4"/><path d="M0 2 H260" stroke={area.color} strokeWidth="4" fill="none"/>
+            <text x="13" y="28" className="ob-site-topology-name">{area.name[lang]}</text>
+            <text x="13" y="47">{area.assetIds.length} {t('assets', 'equipos')} · {t('open area', 'abrir área')} →</text>
+            {area.assetIds.slice(0,3).map((id,i) => {
+              const asset=s.plant.assets.find(a=>a.id===id)!;
+              return <g key={id} transform={`translate(${14+i*76} 58)`}><EquipmentGlyph asset={asset} compact/>
+                <text x="29" y="62" textAnchor="middle" className="ob-site-topology-id">{id}</text></g>;
+            })}</g>;
         })}
       </svg>
     </div>
