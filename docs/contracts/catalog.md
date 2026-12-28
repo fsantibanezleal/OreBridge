@@ -94,6 +94,5 @@ Use the base vocabulary available, partial, stale, provider, training and missin
 | api | 4.4.0 | 2026-12-27 | add snapshot-bound cleaner flotation reconciliation and uncertainty | minor |
 | joint-runtime-model | 1.0.0 | 2026-12-27 | frozen portable synthetic detector | initial |
 | joint-runtime-replay | 1.0.0 | 2026-12-27 | synthetic observations and independent score references | initial |
-
 | live-minehaul | 1.0.0 | 2026-12-28 | initial bounded truck scenario comparison | initial |
 | api | 4.5.0 | 2026-12-28 | add authenticated MineHaul scenario comparison | minor |
