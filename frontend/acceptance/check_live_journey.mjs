@@ -34,6 +34,11 @@ try {
     const alerts = await page.getByRole('alert').allTextContents();
     throw new Error('Connection state: ' + state + '; alerts: ' + alerts.join(' | ') + ' network: ' + networkErrors.join(' | '), {cause:error});
   }
+  const mapping = page.getByRole('region', {name:'Engine mapping readiness'});
+  await mapping.getByRole('button', {name:'Inspect mappings'}).click();
+  await mapping.getByText('Rougher flotation', {exact:true}).waitFor();
+  await mapping.getByText('Declared inputs complete', {exact:true}).first().waitFor();
+  await mapping.getByText('Mapping incomplete', {exact:true}).first().waitFor();
   const health = page.getByRole('region', {name:'Connection measurements'});
   await health.getByText('Last request duration', {exact:true}).waitFor();
   await health.getByText('Usable tags in latest response', {exact:true}).waitFor();

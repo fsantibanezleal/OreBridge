@@ -1,7 +1,10 @@
 # Adversarial validation
 
+GW-131 checks authorization, source-read isolation, missing mappings, invalid local settings and redaction. Browser tests reject inconsistent coverage and incompatible graph revisions. The real OPC UA journey inspects the rendered mapping report.
+
 | requirement | adversarial check | gate |
 |---|---|---|
+| GW-131 | Reject unauthenticated access, invalid configurations, inconsistent coverage and wrong graph revisions. Verify no source read or private path disclosure and inspect the report in the loopback browser journey. | `tests/test_gateway_coverage.py::test_adversarial_coverage_is_authenticated_redacted_and_never_reads_source`, `frontend/src/workbench/commissioning-coverage.test.ts` |
 | GW-129 | Check matching and advanced snapshots, stale and missing observations, duplicate identities and sequence reuse after restart. | `frontend/src/engine/model-snapshot.test.ts::adversarial: distinguishes matching, changed, stale and missing current inputs` |
 | GW-130 | Reject altered or additional source files with the same package version and reject valid-format mismatched browser fingerprints. | `tests/test_engine_pins.py::test_adversarial_rejects_changed_source_with_same_version`, `frontend/src/engine/live-minehaul.test.ts`, `frontend/src/engine/live-milldem.test.ts`, `frontend/src/engine/live-bedblend.test.ts` |
 | GW-128 | Mutate inputs, outputs and engine identity. Check real loopback flotation and pinned MineHaul. Optional BedBlend and MillDEM checks use the same report path. Fingerprints remain sensitive for low-entropy inputs. | `tests/test_gateway_commissioning.py::test_adversarial_real_opc_server_time_only_executes_flotation`, `tests/test_gateway_commissioning.py::test_adversarial_optional_pinned_models_execute_when_requested`, `tests/test_live_minehaul.py::test_adversarial_real_engine_and_authenticated_route` |
