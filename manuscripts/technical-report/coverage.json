@@ -14,6 +14,12 @@
     "BS-1": "sec:claim-bs1"
   },
   "contracts": {
+    "cctf-research-result": "sec:contract-cctf-research-result",
+    "joint-runtime-model": "sec:contract-joint-runtime-model",
+    "joint-runtime-replay": "sec:contract-joint-runtime-replay",
+    "live-bedblend": "sec:contract-live-bedblend",
+    "live-milldem": "sec:contract-live-milldem",
+    "site-layout": "sec:contract-site-layout",
     "params-record": "sec:contract-params-record",
     "case-index": "sec:contract-case-index",
     "case-manifest": "sec:contract-case-manifest",
