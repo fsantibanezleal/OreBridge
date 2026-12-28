@@ -1,0 +1,719 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,algorithm,algpseudocode,xurl}
+\usepackage[colorlinks=true,breaklinks=true]{hyperref}
+\emergencystretch=2em
+\newcommand{\doctype}{Working manuscript}
+\newcommand{\docversion}{v0.01}
+\newcommand{\docdate}{28 December 2026}
+\newcommand{\versiondoi}{Unassigned}
+\newcommand{\conceptdoi}{Unassigned}
+\newcommand{\docrepo}{github.com/fsantibanezleal/OreBridge}
+\newcommand{\headerblock}{\begin{center}\fbox{\parbox{0.94\textwidth}{\small\raggedright
+\textbf{\doctype}\quad$\cdot$\quad\docversion, \docdate\quad$\cdot$\quad Licence CC BY 4.0\\[2pt]
+CAOS open-research programme\quad$\cdot$\quad OreBridge\\[2pt]
+Version DOI: \versiondoi\quad$\cdot$\quad Concept DOI (always latest): \conceptdoi\\[2pt]
+Not peer reviewed. Source code, data and computational results: \\
+\url{https://github.com/fsantibanezleal/OreBridge}}}\end{center}}
+\title{Joint fault-pattern mixtures increase synthetic pointwise recall with a precision and event-quality tradeoff}
+\author{Felipe Santibáñez-Leal\\CAOS open-research programme, Santiago, Chile}
+\date{}
+\begin{document}
+\maketitle
+\headerblock
+\begin{abstract}
+Channel-wise fault scores can miss dependencies between simultaneous faults in a
+connected process. We combine conditional hidden-state evidence with a bounded
+empirical distribution of joint fault patterns and an independent fallback.
+Tempered likelihood ratios update the pattern weights, and a logistic stack
+combines the resulting marginal scores with the conditional scores. Training,
+stack fitting, healthy calibration and evaluation use disjoint synthetic seed
+blocks. A frozen confirmation on sixteen further seeds compares the mixture
+with a conditional hidden Markov model, a supervised channel classifier and a
+histogram gradient-boosting predictor. Pointwise recall rises from 0.9715 to
+0.9725 relative to the conditional model, with a paired seed-block interval
+of 0.00040625 to 0.001625 for the difference. The false-positive rate rises
+from 0.00961602 to 0.00988164, while precision and event F1 decrease. The
+result supports a limited pointwise gain on the authored process. It does not
+establish operational fault localization or transfer to independent plants.
+The uncertainty estimates retain dependence within each synthetic seed block.
+\end{abstract}
+
+\section{Introduction}
+Measurements in a mineral-processing circuit are coupled by material flows and
+shared operating conditions. A disturbance can affect several sensors at once,
+while a biased instrument can make a physically consistent process appear
+inconsistent. A channel score therefore has two distinct sources of dependence.
+Its time history changes its own evidential strength, and concurrent faults
+change the prior probability of other channels being affected. Reconciliation
+methods use process constraints to improve estimates, but their corrections
+need not identify the source of a discrepancy~\cite{himmelblau,sadeghi,albuquerque-biegler}.
+
+We study the second dependence after constructing causal channel evidence. The
+mixture represents frequent full binary fault patterns and retains an
+independent component for configurations not present in training. The update
+uses evidence from each observed channel and produces marginal probabilities.
+A separately fitted stack translates these probabilities into a decision score.
+The comparison holds the data generator, validity masks and evaluation points
+fixed across methods. Its principal contribution is a test of whether a bounded
+joint prior adds useful information after a temporal filter has already used
+the observations.
+
+The experiment separates the gain in pointwise recall from the cost in false
+alerts and event fragmentation. The conditional model is the closest comparison
+because it shares the temporal evidence. The supervised channel and forecast
+comparators provide different reference points for the size of the gain.
+The process is synthetic and the labels are injected, so neither a causal
+diagnosis nor a plant-wide deployment claim follows from these numbers.
+
+The distinction matters for the interpretation of a connected plant display.
+An equipment symbol can inherit several observations, and a stream can be
+related to more than one process area. A score attached to a measurement
+must remain associated with the measurement and its evidence time. A
+joint prediction about a missing measurement cannot replace the observation.
+For this reason the experiment keeps the validity mask as part of the
+input and reports the number of points for which a decision is available.
+The mask is supplied by the simulator and is not itself a learned detector.
+
+The question is narrower than identifying a physical root cause. A sensor
+bias can produce a persistent discrepancy, but a physical change can
+propagate through the circuit and generate similar residuals. A detector
+trained on injected labels can distinguish the patterns represented by the
+generator without resolving that ambiguity in an operating plant. We evaluate
+the classifier against those labels and preserve the distinction between a
+pointwise decision and a sustained event. Both are needed because an
+isolated false alert and a long false episode can have different consequences
+for an operator reviewing the same equipment history.
+
+Three comparisons organize the analysis. The conditional filter shares the
+channel evidence with the mixture and provides the closest reference for the
+combined change. The supervised channel classifier omits the temporal and
+joint updates. The histogram predictor represents a different causal
+forecasting approach. Their ranking can change when the scoring mask changes,
+so the comparison uses the intersection of admitted points. This restriction
+improves comparability while narrowing the population to which the reported
+rates apply. The analysis therefore presents coverage alongside the rates.
+
+\section{Related work}
+Process diagnosis connects residuals to equipment and sensor hypotheses.
+Himmelblau describes fault signatures and the ambiguity of measurements in
+chemical processes~\cite{himmelblau}. Dynamic reconciliation incorporates time
+into estimation~\cite{albuquerque-biegler,hodouin-dynamic-2012}, while mineral
+balances constrain material and component flows~\cite{sadeghi,hodouin-makni-1996}.
+Correlated measurement errors alter the weighting of reconciliation residuals
+~\cite{correlated-mineral-errors}. Robust losses limit the influence of large
+residuals~\cite{huber,hampel}, and contaminated distributions provide another
+approach to gross-error identification~\cite{singh-contaminated}.
+
+Temporal models exploit dependence across observations. Hidden Markov models
+propagate latent-state probabilities through transitions and emissions
+~\cite{rabiner}. Boosted trees approximate nonlinear functions by sequential
+additive updates~\cite{friedman-boosting}. Graph-based forecasting couples
+variables through learned relationships~\cite{gdn}, while recurrent and
+transformer reconstruction approaches encode temporal context
+~\cite{omni,tranad}. These approaches differ in their information sets and
+training objectives. A comparison across unrelated benchmarks cannot isolate
+the effect of adding a joint fault prior.
+
+Multilabel classifiers can represent dependence through a sequence of
+conditional decisions~\cite{read}. Our finite mixture instead sums over
+observed configurations and one factorized component. It does not require a
+fixed ordering of channel decisions. Evaluation of temporal systems must
+respect dependence within trajectories~\cite{roberts-cv,bergmeir-tscv}.
+Point adjustment and event scoring can change conclusions about a detector
+~\cite{tsbad}. We therefore retain numerical and event counts separately.
+
+Simultaneous reconciliation and gross-error detection have been studied in
+chemical and mineral systems~\cite{ozyurt-pike,singh-rage}. Robust reactor
+reconciliation~\cite{cunha-robust} and correntropy-based dynamic estimation
+~\cite{zhang-correntropy} use different losses to limit the impact of large
+residuals. Neither loss alone specifies a probability distribution over
+simultaneous sensor faults. Industrial monitoring also includes data-driven
+diagnosis~\cite{qin} and observation design~\cite{hodouin-control-2011}.
+These perspectives motivate separating the measurement model from the
+decision rule applied to its output.
+
+Graph process monitoring uses relationships among variables in its
+representation~\cite{gstpro,ren-graph-process}. Such relationships can
+change the quality of the channel evidence before the mixture is applied.
+Benchmark comparisons also depend on the definition of an event and the
+choice of datasets~\cite{tab}. The experiments here hold the underlying
+channel evidence fixed when comparing the mixture to the conditional model.
+They do not compare the graph architectures on their original benchmarks.
+
+The distinctions among these approaches define what the comparison can
+measure. A residual model asks whether observations agree with a process
+or forecasting relation. A supervised classifier asks whether features
+resemble examples carrying a label. A conditional state model combines
+successive classifier outputs under a transition and emission model.
+The joint mixture adds a distribution over concurrent labels. Each step
+changes the information available to the decision rule. A comparison
+between the first and last steps therefore cannot isolate the benefit of
+the joint distribution.
+
+The closest comparator uses the same fitted channel evidence and state
+filter. Its decision threshold is calibrated independently on healthy
+trajectories. This design controls the upstream evidence but leaves the
+stack and threshold as part of the treatment. A stricter comparison would
+fit the same stack with an independent-only marginal and calibrate it on
+the same healthy block. The current evidence supports the combined
+procedure and does not resolve that narrower comparison.
+
+\section{Problem formulation}
+At time $t$, let $y_{tj}$ denote the observation for channel $j$ and
+$m_{tj}$ its validity indicator. Let $z_{tj}\in\{0,1\}$ denote the injected
+fault label. The predictor estimates a score $s_{tj}$ from the prefix through
+$t$. A threshold $\tau$ produces the decision $\hat z_{tj}=1$ when
+$s_{tj}>\tau$ on admitted channels. Missing or unsupported channels
+abstain. There are sixteen channels in the authored network. The labels are
+available for fitting and scoring but never enter inference.
+
+The conditional filter produces $p_{tj}$ from causal features and a finite
+state recursion. Let $q_j$ be the training prevalence and let $b_{tj}$ be
+the tempered log odds correction. The model assumes that evidence factors
+can be combined approximately across channels conditional on the label
+configuration. Shared process inputs can violate that assumption. The
+correction is consequently a scoring construction whose usefulness must be
+measured on independent trajectories.
+
+The causal classifier receives standardized channel levels, changes over one
+and four steps, conservation residuals and validity indicators. A missing
+coordinate contributes its training center to the level representation while
+the validity indicator records the substitution. Differences involving a
+missing endpoint are set to zero. Thus a zero difference can describe either
+a stable signal or an unavailable difference, and the accompanying validity
+features matter. The classifier is a collection of channel-specific boosted
+trees fitted on labeled synthetic scenarios. Its probability output is the
+input to the conditional filter, not the final joint decision.
+
+Let $h_{tj}$ be the bin of the classifier probability. For each channel,
+the filter estimates a binary-state transition matrix $A$, an initial
+distribution $\pi$ and conditional emission probabilities $B$. For consecutive
+valid observations, the recursion is
+\begin{equation}
+ \bar f_t(s)=\sum_{u=0}^1 f_{t-1}(u)A_{us},\qquad
+ f_t(s)=\frac{\bar f_t(s)B_{s,h_{t-1},h_t}}
+ {\sum_{v=0}^1\bar f_t(v)B_{v,h_{t-1},h_t}}.
+\end{equation}
+When continuity breaks, $\bar f_t=\pi$ and the unconditional emission
+distribution is used. This reset prevents a gap from being interpreted as
+an observed transition. The probability passed to the mixture is $f_t(1)$.
+Counts are accumulated only on valid points and valid adjacent pairs.
+Unit pseudocounts smooth the initial distribution and transitions. The
+conditional emission count for a previous bin receives ten observations
+distributed according to the smoothed unconditional emission. This shrinks
+poorly sampled transitions toward the channel's unconditional distribution.
+
+The bin boundaries are 0.01, 0.03, 0.07, 0.15, 0.3, 0.5, 0.7, 0.85, 0.93,
+0.97 and 0.99. They resolve the extremes more finely than a uniform
+partition. Changing these boundaries changes the sufficient counts and
+requires refitting the filter on training data. The serial recursion gives a
+direct interpretation of the state update. The array implementation uses
+normalized products of two by two matrices and resets at gaps. Its result
+can be checked against the serial recursion without using evaluation labels.
+
+\section{Proposed method}\label{sec:proposed-method}
+Let $Z$ be a binary vector of length $d$, and let $v_k$ be a distinct
+training pattern with normalized frequency $w_k$. The empirical component
+retains at most $K=128$ patterns, ordered by frequency with deterministic
+tie breaking. The independent component assigns positive mass to every
+configuration when $0<q_j<1$. With mixture weight $\alpha=0.9$, the prior is
+\begin{equation}\label{eq:prior}
+ P(Z=v)=\alpha\sum_{k=1}^{K'}w_k\mathbf1(v=v_k)
+ +(1-\alpha)\prod_{j=1}^d q_j^{v_j}(1-q_j)^{1-v_j}.
+\end{equation}
+Here $K'$ is the number of retained patterns. Renormalization makes the
+weights sum to one even when the empirical tail is truncated. The fallback
+assigns nonzero mass to configurations omitted by truncation.
+
+For an admitted channel, define a clipped probability $\tilde p$ and
+\begin{equation}\label{eq:lr}
+ b_j=\beta\left[\log\frac{\tilde p_j}{1-\tilde p_j}
+       -\log\frac{q_j}{1-q_j}\right],\qquad \beta=0.5.
+\end{equation}
+Set $b_j=0$ when the channel is unavailable. Subtraction removes the prior
+odds under the working interpretation that $p_j$ is a posterior under prior
+$q_j$. Tempering reduces the magnitude of repeated evidence. The finite
+filter and supervised classifier do not guarantee that interpretation, so
+the correction is not an exact likelihood ratio for the physical plant.
+
+For a configuration $v$ the evidence multiplier is
+\begin{equation}\label{eq:mult}
+ L(v)=\exp\left(\sum_j v_j b_j\right).
+\end{equation}
+The empirical normalizer and independent normalizer are
+\begin{align}
+ E&=\alpha\sum_k w_k L(v_k),\\
+ I&=(1-\alpha)\prod_j(1-q_j+q_j e^{b_j}).
+\end{align}
+The independent expression follows by distributing the product over binary
+choices. No enumeration of the $2^d$ configurations is required. The
+posterior marginal under this working model is
+\begin{equation}\label{eq:marginal}
+ r_j=\frac{\alpha\sum_k w_k L(v_k)v_{kj}
+   + I\,\frac{q_j e^{b_j}}{1-q_j+q_j e^{b_j}}}{E+I}.
+\end{equation}
+The implementation evaluates sums in logarithmic space. It computes features
+from the conditional log odds $a_j$ and mixture log odds $c_j$, including
+$a_j,c_j,c_j-a_j,a_jc_j$ and a channel indicator. A pooled penalized logistic
+regression maps the features to $s_j=\{1+\exp(-\eta_j)\}^{-1}$, where
+\begin{equation}\label{eq:stack}
+ \eta_j=\gamma_0+\gamma_1 a_j+\gamma_2 c_j+\gamma_3(c_j-a_j)
+       +\gamma_4a_jc_j+u_j.
+\end{equation}
+Probabilities are clipped before computing log odds. The channel term $u_j$
+is the coefficient for the channel indicator. The stack is fitted on a
+separate block and the decision threshold is calibrated on healthy data.
+
+The clipping interval is $[10^{-6},1-10^{-6}]$. The mixture is evaluated
+through log sums to avoid overflow when several channels have large evidence.
+The empirical terms use the log mixture weight, the log pattern weight and
+the sum of the active channel evidence. A log-sum-exp over the terms gives
+the full normalizer. The posterior weight of each pattern is obtained by
+subtracting this normalizer before taking the exponential. This procedure
+also avoids enumerating configurations outside the retained set.
+
+The stack includes one indicator per channel and four shared numerical
+features. Training uses the admitted points at every fourth time index in
+the stack block. The logistic fit uses an L2 penalty with inverse strength
+one and a maximum of 200 iterations. The shared coefficients permit a
+different intercept for each channel while pooling evidence about the
+relationship between the two scores. Because the difference feature is a
+linear combination of two other features, its coefficient is not separately
+identifiable without the penalty. Individual coefficients should therefore
+not be read as independent physical effects. Predictions depend on the
+combined linear predictor.
+
+The stack threshold is determined from healthy calibration trajectories.
+The corresponding conditional threshold is calibrated separately on the
+same block. Their numerical values differ because the scores have different
+scales. The final comparison uses a strict exceedance of each method's
+threshold. A score equal to the threshold does not trigger an alert. This
+distinction matters for discrete scores with ties and for exact replay
+between implementations.
+
+\input{method-detail.tex}
+
+\begin{algorithm}[htbp]
+\caption{Causal joint-pattern scoring for one observation frame}\label{alg:joint}
+\begin{algorithmic}[1]
+\Require Current valid observations, previous filter state, frozen parameters
+\State Form causal features and evaluate channel classifiers
+\State Update each admitted channel's conditional state probabilities
+\State Set unavailable channels' log evidence to zero
+\State Compute empirical and independent log normalizers
+\State Compute admitted marginal probabilities using Equation~\ref{eq:marginal}
+\State Apply the logistic stack and frozen threshold
+\State Return scores and explicit abstentions
+\end{algorithmic}
+\end{algorithm}
+
+\section{Theory}
+For finite evidence, positive prior probabilities and positive retained weights,
+both normalizers are positive. Equation~\ref{eq:marginal} is a convex
+combination of empirical and independent posterior marginals. To see this,
+define $\lambda=E/(E+I)$ and normalized empirical weights
+$\pi_k=\alpha w_k L(v_k)/E$. Then
+\begin{equation}
+ r_j=\lambda\sum_k\pi_k v_{kj}+(1-\lambda)
+ \frac{q_j e^{b_j}}{1-q_j+q_j e^{b_j}}.
+\end{equation}
+Since $\sum_k\pi_k=1$ and $0\leq\lambda\leq1$, the result lies in the
+unit interval. At zero evidence the normalizer is one and the expression
+reduces to the mixture prior marginal. That marginal need not equal $q_j$
+because the retained empirical distribution can have a different marginal.
+This distinction matters when interpreting a neutral observation.
+
+If a channel is missing, setting its evidence to zero removes its direct
+contribution to the likelihood multiplier. Other channels can still change
+its inferred marginal through the joint prior. The application abstains on
+that channel because the inferred marginal is not a measurement. If every
+channel is missing, the distribution returns to its prior and no score is
+admitted. The filter also resets its channel continuity when validity breaks.
+
+Computing the empirical multipliers and marginals requires order $K'd$
+arithmetic operations per frame. The independent normalizer requires order
+$d$ operations. The stored binary patterns require order $K'd$ memory, in
+addition to the temporal classifiers and filter state. These bounds describe
+the mixture step alone. The classifier tree traversal and the cost of data
+preparation must be included in end-to-end latency measurements.
+
+\input{theory-detail.tex}
+
+\section{Experimental design}
+The authored generator supplies sixteen channels with known injected labels,
+multiple fault families and severity slots. The fitting block uses seeds
+1801000 through 1801015. Stack fitting uses 1804000 through 1804015, and
+healthy calibration uses 1802000 through 1802023. Exploratory evaluation uses
+1803000 through 1803015. Confirmation uses 1903000 through 1903015 with the
+same fitted parameters and thresholds. Seed blocks keep related frames out
+of different partitions. The confirmation includes 768 cases per method.
+
+\begin{table}[htbp]\centering
+\caption{Disjoint seed ranges for fitting, stack estimation, healthy calibration and frozen confirmation in the authored synthetic plant.}
+\label{tab:splits}\input{split-table.tex}\end{table}
+Table~\ref{tab:splits} separates parameter estimation from threshold selection.
+Each confirmation seed contributes multiple scenarios, so treating each frame
+as an independent experimental replicate would understate dependence.
+
+The primary hypothesis is higher pointwise recall than each comparator on
+identical admitted points. The false-positive rate must remain below
+0.0159102 and the paired increase over the conditional model must have an
+upper interval bound at most 0.002. Recall differences use 5,000 paired
+seed-block bootstrap resamples~\cite{bootstrap}. The sampling unit is the
+seed rather than the individual time point. For counts $T_P,T_N,F_P,F_N$,
+\begin{align}
+ R&=T_P/(T_P+F_N),\\
+ F&=F_P/(F_P+T_N),\\
+ P&=T_P/(T_P+F_P),\\
+ F_1&=2T_P/(2T_P+F_P+F_N).
+\end{align}
+Event counts use the product's event scoring definition and are distinct
+from pointwise counts. The resource limits are 10 milliseconds at scenario
+percentile 95, two GiB peak working set and 300 seconds elapsed.
+
+The matrix crosses the scenario families with four severity slots and the
+sixteen confirmation seeds. The same seed is reused across related cases.
+This creates a block of observations that share a generated operating
+trajectory and random conditions. The paired comparison resamples whole
+blocks and pools their confusion counts before computing each recall.
+It does not average the recall of individual time points. Cases without
+positive labels contribute negative counts but do not define a case-level
+recall. Pooling counts avoids assigning an arbitrary recall to such cases.
+The percentile interval is obtained from the lower and upper quantiles of
+the paired differences. It describes variation across the observed seed
+blocks under the resampling approximation.
+
+All four methods are evaluated on the intersection of the valid channel
+points admitted by the conditional and joint procedures. The intersection
+also requires finite scores. A missing measurement does not become a
+negative prediction. This is important for a comparison with the forecast
+method, whose availability can otherwise differ from that of the temporal
+classifier. The resulting counts answer a conditional question about the
+common support. An operational comparison would also need the cost of
+abstention and the performance of each method on its own support.
+
+The exploratory experiment used a separate evaluation block. Its fitted
+pattern weights, channel classifier, state parameters, stack coefficients
+and decision thresholds were fixed before the confirmation outcomes were
+examined. The confirmation procedure checks equality of the frozen
+parameters and source identifiers. The fresh seeds test repeatability under
+the same generator, not transfer to a different data-generating mechanism.
+The earlier exploratory result is therefore not pooled into the
+confirmation interval.
+
+The elapsed computation includes fitting and calibration as well as the
+evaluation procedure. Scenario timing covers the channel evidence, the
+conditional update and the joint score. Forecast innovations are computed
+separately in batches. The reported scenario percentile is not a browser
+rendering time or a complete end-to-end gateway latency. Peak working set
+depends on the process and platform measurement used by the implementation.
+These quantities characterize the recorded computation and do not establish
+a throughput guarantee for an operating plant.
+
+\section{Results}
+Table~\ref{tab:results} pools the same admitted points for all four methods.
+The joint mixture gains 32 true positives over the conditional model and
+adds 257 false positives. The reduction in precision and event F1 shows why
+the recall difference alone cannot determine operational value.
+
+\begin{table}[htbp]\centering
+\caption{Numerical confusion counts pooled over all admitted confirmation points for each of the four evaluated methods.}
+\label{tab:counts}\input{counts-table.tex}\end{table}
+The counts in Table~\ref{tab:counts} reproduce the rates in
+Table~\ref{tab:results}. Each method scores 999552 points and withholds
+966528 points. These withheld points include missing and unsupported
+coordinates, so the pooled rates do not describe performance on every
+generated coordinate.
+
+\begin{table}[htbp]\centering
+\caption{Paired recall differences and percentile interval endpoints from resampling complete confirmation seed blocks across the four methods.}
+\label{tab:paired}\input{paired-table.tex}\end{table}
+Table~\ref{tab:paired} shows the smallest difference against the conditional
+filter, which shares the underlying channel evidence. The larger differences
+against the other comparators combine changes in the evidence model and the
+decision procedure.
+\begin{table}[htbp]\centering\small
+\caption{Pooled pointwise and event metrics on the independent synthetic confirmation block with matched scoring coverage.}
+\label{tab:results}\resizebox{\textwidth}{!}{\input{results-table.tex}}
+\end{table}
+\begin{figure}[htbp]\centering\includegraphics[width=.68\textwidth]{figures/recall.pdf}
+\caption{Pointwise recall for each method on the frozen confirmation cases with identical admitted observation points.}\label{fig:recall}\end{figure}
+Figure~\ref{fig:recall} shows that the difference between the two temporal
+models is small on the full recall scale. The paired estimates in
+Figure~\ref{fig:paired} resolve the differences at the seed-block level.
+\begin{figure}[htbp]\centering\includegraphics[width=.68\textwidth]{figures/paired.pdf}
+\caption{Paired recall differences between the mixture and each comparator with percentile intervals from seed-block resampling.}\label{fig:paired}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=.68\textwidth]{figures/false_positive_rate.pdf}
+\caption{Pointwise false-positive rates for the four methods on the same confirmation observations used to estimate recall.}\label{fig:fpr}\end{figure}
+Figure~\ref{fig:fpr} shows the false-alert cost of the mixture relative to
+the conditional model. The paired increase is 0.00026562 with interval
+from negative 0.00035350 to 0.00089504. The interval does not establish a
+reduction in false positives.
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{figures/family-recall.pdf}
+\caption{Recall by injected fault family for the confirmation cases, pooling numerical counts within each family.}\label{fig:family-r}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{figures/family-fpr.pdf}
+\caption{False-positive rate by injected fault family for the matched confirmation cases and all four methods.}\label{fig:family-f}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{figures/severity-recall.pdf}
+\caption{Recall across severity slots after pooling admitted numerical counts over the confirmation seeds and families.}\label{fig:severity}\end{figure}
+Figures~\ref{fig:family-r} and~\ref{fig:family-f} separate family-specific
+behavior that pooled metrics can conceal. Figure~\ref{fig:severity} pools
+different mechanisms at each severity slot, so its slope is not a physical
+response curve for one fault. A family with no positive labels has no
+defined recall and is omitted from that trace.
+
+The joint method has 31120 true positive points and 880 false negatives.
+The conditional model has 31088 true positives and 912 false negatives.
+Both are evaluated against 32000 positive points. The extra 32 detections
+therefore change recall by exactly one thousandth. The corresponding
+negative population contains 967552 points. The increase from 9304 to 9561
+false positives changes the false-positive rate by approximately 0.000266.
+The small absolute increase can matter when a deployment processes a much
+larger number of normal observations than fault observations.
+
+Precision weights the additional alerts against the total number of alerts.
+It decreases from approximately 0.7697 to 0.7650. Event F1 decreases from
+approximately 0.7738 to 0.7613. The event result uses a different counting
+unit and cannot be derived by substituting the pointwise counts into the
+F1 formula. The recorded event counts show an increase in both true and
+false events. This is consistent with a detector that covers more fault
+points while also producing more distinct false episodes.
+
+Against the channel classifier, the recall difference is approximately
+0.01147, with paired interval 0.00372 to 0.02019. Against the histogram
+predictor it is approximately 0.12878, with interval 0.10353 to 0.15569.
+These larger differences cannot be attributed solely to the mixture.
+The methods differ in their feature histories and their training targets.
+The conditional comparison is more informative about the incremental
+change because it retains the same channel evidence.
+
+The family plot shows that drift is harder for the mixture than the
+imbalance and engine families in the authored cases. The pooled recall
+for drift is 0.8125, compared with 0.99687 for imbalance and 1.0 for the
+engine family. The healthy, missingness and ordering controls do not all
+define positive fault points, so a recall curve cannot be interpreted for
+every family. The delay control has a higher false-positive rate than the
+healthy control. A transport change can violate learned relationships even
+when the sensor fault label remains negative.
+
+The severity plot increases from 0.935 at the lowest slot to about 0.9906
+at the highest. This is a pooled comparison across mechanisms. It does not
+establish monotonicity for every channel or every seed. The plotted rates
+are ratios of pooled counts, and a family with more positive points can
+contribute more to a severity estimate. A channel-level analysis would
+require the corresponding individual counts and a specified weighting rule.
+
+\input{results-detail.tex}
+
+\section{Ablation}
+\begin{table}[htbp]\centering\small
+\caption{Component differences between the joint procedure and the conditional comparator in the synthetic confirmation experiment.}
+\label{tab:components}
+\begin{tabular}{p{.25\textwidth}p{.60\textwidth}}\toprule
+Component & Comparison condition \\\midrule
+Channel evidence & Shared fitted classifier and conditional temporal filter \\
+Joint prior & Present in the mixture, absent from the conditional comparator \\
+Logistic stack & Present in the mixture, absent from the conditional comparator \\
+Threshold & Separately calibrated on the same healthy partition \\\bottomrule
+\end{tabular}\end{table}
+Table~\ref{tab:components} describes the measured bundled comparison.
+The nearest comparison removes the joint mixture and its stack, retaining
+the conditional temporal model. It therefore estimates the combined effect
+of these changes. It does not isolate the contribution of the empirical
+prior from that of the stack. A separate experiment with matched stack
+capacity and an independent-only prior would be required for that attribution.
+The observed recall difference must not be interpreted as the effect of
+the joint prior alone.
+
+The comparison changes two mechanisms at once. The conditional probability
+is converted into a binary decision using its calibrated threshold. The
+joint procedure first combines that probability with a mixture marginal,
+then uses a fitted stack and its own threshold. The stack can improve
+ranking even if the empirical component contributes no information. It
+can also change the allocation of alerts across channels. The comparison
+therefore supports the combined procedure on the tested cases.
+
+An independent-only control would replace the empirical component with
+the factorized distribution while retaining the same stack feature form,
+training split, regularization and calibration rule. A second control
+could set the temperature to zero while keeping the fitted stack protocol.
+These controls answer different questions. The former tests whether joint
+patterns contribute beyond marginal evidence. The latter tests how much
+the stack can accomplish with a neutral mixture input. Neither control
+was measured in the confirmation comparison.
+
+The conditional filter itself contains a design choice about temporal
+dependence. Replacing its conditional emissions by unconditional ones
+would test the contribution of the previous probability bin. Such a change
+also alters the distribution of the mixture input. A fair experiment would
+refit the downstream stack on the designated stack block and recalibrate
+on healthy cases before evaluating fresh seeds. Reusing the original
+threshold after changing the score distribution would confound the
+mechanism with a change in the operating point.
+
+The comparison with the supervised channel classifier provides an
+additional reference for the value of temporal processing. Its difference
+also includes the effect of threshold calibration and the mixture stack.
+The forecast comparator has a different objective and input construction.
+Neither comparison is a controlled removal of a single component. These
+distinctions matter when deciding which mechanism to retain in a smaller
+implementation or which component merits further measurement.
+
+\section{Discussion}
+The frozen mixture changes a small number of decisions relative to the
+conditional model. A different alert threshold can redistribute errors even
+when the ranking is unchanged. The precision and event F1 reductions show
+that improved pointwise recall does not imply more useful event reports.
+The result is most relevant when the cost of missing an individual labeled
+point is high and the stated false-positive constraint is appropriate.
+
+The relevant tradeoff depends on prevalence. In a population with fault
+prevalence $\rho$, sensitivity $R$ and false-positive rate $F$, the
+expected fraction of alerts that are true is
+\begin{equation}
+ \operatorname{PPV}=\frac{\rho R}{\rho R+(1-\rho)F}.
+\end{equation}
+This expression assumes that the measured rates transfer to the population.
+It shows why a small increase in false-positive rate can reduce precision
+when faults are uncommon. The synthetic precision in Table~\ref{tab:results}
+reflects the experiment's mixture of positive and negative points. It is
+not a prediction of the precision in an operating plant with a different
+fault prevalence.
+
+The difference against the conditional filter is small in absolute counts
+relative to the total scored population. The paired interval is positive
+because it compares methods on the same seed blocks. Pairing removes some
+variation shared by the two methods, but it cannot remove systematic errors
+in the generator or in the label definition. A confidence interval for the
+synthetic difference is therefore compatible with substantial uncertainty
+about field performance.
+
+The event metric adds a second interpretation. An event can be fragmented
+by gaps in the score or by decisions crossing a threshold repeatedly. A
+method can detect more individual points while creating more false episodes.
+The observed reduction in event F1 is consistent with this possibility, but
+the pooled counts do not identify fragmentation as its cause. An explicit
+comparison of event boundaries and durations would be needed to distinguish
+fragmentation from newly detected short events.
+
+The strongest claim supported by the comparison concerns the complete
+decision procedure at its calibrated operating point. It does not establish
+uniform dominance across thresholds. A receiver operating characteristic
+comparison on fresh data could examine whether the gain persists at equal
+false-positive rates. A cost-sensitive analysis would additionally need a
+specified cost for missed points, false episodes and delayed detection.
+Those costs are absent from the synthetic experiment.
+
+The physical interpretation remains constrained by the label mechanism.
+Joint patterns are useful when co-occurrence carries information beyond
+the channel history. They can also transfer a spurious signal when several
+channels respond to a common unmodeled source. The covariance identity in
+the theory explains the direction of this transfer under the working
+distribution. It does not establish a causal path between the channels.
+
+\section{Limitations}
+The generator supplies fault configurations and validity masks. Field labels
+can be delayed or incomplete, and the distribution of joint faults may shift.
+Shared source errors violate the working factorization of evidence. The
+finite pattern list can underrepresent rare combinations. Neither a marginal
+score nor an injected label establishes a physical root cause. The bootstrap
+interval describes variation across the sixteen synthetic seed blocks.
+
+The authored process fixes the relationships among its sixteen channels.
+An operating plant can have changing ore properties, variable transport
+delays, unrecorded inventory and instrument calibration changes. These
+effects can modify both the conditional score distribution and the joint
+frequency of fault labels. A model trained on the authored pattern list
+may then transfer evidence to a channel that is healthy. The independent
+component prevents zero support for a configuration, but it does not
+estimate the new plant's distribution.
+
+The evaluation uses injected labels and supplied validity masks. Real
+fault onset is often uncertain, and a maintenance record may describe the
+time of inspection rather than the start of a disturbance. A label derived
+from the same alarm that the model predicts would create circular evidence.
+Independent field labels and an agreed time tolerance are needed before
+event detection can be assessed in an operating plant. Missing data may
+also be informative, whereas the current procedure abstains when a channel
+is unavailable.
+
+The likelihood multiplier treats channel evidence as separable. Shared
+conservation features and common process inputs violate this assumption.
+The conditional filter also reuses overlapping temporal features. The
+temperature is a fixed attenuation rather than an estimated correction for
+all such dependence. The posterior marginal should be interpreted as a
+feature of the decision procedure. Its numerical value is not a validated
+probability of a physical fault.
+
+Common-support scoring excludes a substantial fraction of generated points.
+The results do not quantify the performance of a policy that acts on
+abstentions, nor do they establish performance on channels unsupported by
+the fitted classifier. The comparison is pointwise and event based under
+the generator's label definitions. It does not measure operator response
+time, maintenance cost or avoided production loss. Those outcomes require
+an independent design with explicit decisions and consequences.
+
+The frozen confirmation is independent in seed space but shares the same
+generator and modeling assumptions as the exploratory experiment. It does
+not provide independent evidence about another plant. Repeatedly changing
+the method after inspecting these outcomes would invalidate the stated
+confirmation interpretation. A revised method should be evaluated on a
+newly specified partition or an independently collected data source.
+
+\section{Reproducibility}
+The confirmation data and frozen model are stored with their source hashes.
+The confirmation contains 999552 scored and 966528 unscorable points per
+method. The measured scenario percentile 95 was 8.89 milliseconds, peak
+working set 282271744 bytes and elapsed time 37.00 seconds. These values
+describe the recorded computation and depend on hardware and runtime.
+Run \texttt{python manuscripts/joint-patterns/build\_results.py} from the
+repository root to regenerate the figures and result table. The generator
+checks the confirmation artifact SHA-256 and recomputes pooled counts.
+
+The numerical source is the confirmation artifact in the research results
+directory. Its rows identify the family, seed and severity for each case.
+The generator verifies the expected number of rows and checks that the
+sum of numerical confusion counts equals the stored aggregate for each
+method. It uses those rows for the family and severity plots, while the
+paired interval plot reads the recorded seed-block estimates. The
+result tables contain no independently retyped measurements.
+
+The fitting and confirmation scripts require the trusted external model
+root and the compiled native channel classifier. The model registry
+records checkpoint hashes. Recomputing the full confirmation also checks
+that the fitted parameters and thresholds match the exploratory artifact.
+The count verification script independently recomputes the aggregate and
+paired statistics from the stored rows. Rendering the figures requires
+Matplotlib. The LaTeX source uses the vector outputs of that generator.
+
+\section{Conclusions}
+The mixture increased synthetic pointwise recall by 0.001 relative to the
+conditional model while lowering precision and event F1. Further evaluation
+requires independent process data and an experiment separating the effect
+of the prior from the effect of the stack.
+
+The comparison establishes a small increase in pointwise sensitivity on
+the independent synthetic seed block, accompanied by a higher false-positive
+rate and lower precision and event F1. The result is conditional on the
+common scoring support and the authored fault distribution. It does not
+show that the joint prior alone caused the increase. A matched component
+comparison and independently labeled operating data would change the
+strength of the conclusion. Until such evidence is available, the
+mixture is a synthetic scoring method with a measured tradeoff.
+
+The nearest comparison controls the channel evidence and temporal filter,
+while allowing the final decision procedure to change. The gain is 32
+additional true positive points on 32000 positive points. The same
+comparison produces 257 additional false positive points. These counts
+describe net changes and cannot identify which individual alerts changed.
+For applications where false episodes trigger costly inspections, the
+lower event F1 is a reason to evaluate a different operating point
+before adopting the procedure. For applications concerned with individual
+missed points, the recall difference motivates a fresh comparison with
+matched alert costs. Both evaluations require a decision rule and a
+population specified independently of the synthetic confirmation.
+
+\input{references.tex}
+\end{document}

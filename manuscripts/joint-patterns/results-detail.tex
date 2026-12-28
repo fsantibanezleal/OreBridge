@@ -1,0 +1,44 @@
+The confirmation comparison can also be expressed as a change in the
+number of alerts. The conditional filter produces 40392 positive point
+decisions, while the mixture produces 40681. Of the 289 additional
+positive decisions, 32 correspond to positive labels and 257 to negative
+labels. These are differences between aggregate counts. They do not
+establish that the set of conditional alerts is a subset of the mixture
+alerts. The methods can exchange decisions in both directions while
+producing the same net difference. A pointwise transition table would be
+needed to count the individual additions and removals.
+
+The paired interval in Figure~\ref{fig:paired} concerns the difference
+between pooled recalls under resampling of the observed seed blocks.
+The intervals against the other comparators are wider because the
+differences vary across blocks. They do not compare independently drawn
+methods or independent time points. The false-positive difference has
+an interval that includes zero, even though its point estimate is
+positive. The stated acceptance condition concerns the upper endpoint
+of that interval. It does not require a reduction in false positives.
+
+The family rates in Figures~\ref{fig:family-r} and~\ref{fig:family-f}
+give different information from the pooled result. A delay control can
+produce a mismatch in the learned temporal relationships without an
+injected sensor fault. Its elevated false-positive rate indicates a
+boundary of the label definition. The missingness control can also
+change the population that remains available for scoring. A low rate
+on that control does not establish that the method detects missingness.
+The validity mask determines which points enter the denominator.
+
+Figure~\ref{fig:severity} pools positive points across families at each
+severity. The lowest severity has a larger fraction of missed points
+than the highest. A severity slot is a generator parameter, and its
+physical meaning differs across fault mechanisms. A value of two in a
+drift scenario is not a calibrated equivalent of the same value in an
+imbalance scenario. The figure compares the designed slots under a
+common scoring rule. It does not define a universal fault magnitude.
+
+The event counts show 15153 true and 8653 false events for the mixture,
+compared with 15121 true and 7959 false events for the conditional model.
+The resulting event precision and recall have different denominators
+from the pointwise metrics. A long correctly detected interval can add
+many true points without adding another true event. Conversely, a
+short false interval can contribute one false event while adding few
+false points. This distinction explains why an improvement in one
+measure does not imply an improvement in the other.
