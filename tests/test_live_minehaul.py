@@ -74,6 +74,11 @@ def test_adversarial_real_engine_and_authenticated_route(tmp_path):
     assert result["input_sha256"] == model.digest(result["inputs"])
     schema = Path(__file__).resolve().parents[1] / "docs/contracts/schemas/live-minehaul.schema.json"
     Draft202012Validator(json.loads(schema.read_text(encoding="utf-8")), format_checker=FormatChecker()).validate(result)
+    from app.services.commissioning_models import check_models
+    checks = asyncio.run(check_models(config, Reader(), ['minehaul_trk']))
+    assert checks['minehaul_trk']['state'] == 'passed', checks
+    assert checks['minehaul_trk']['evidence'][0]['engine_id'] == 'minehaulsim'
+    assert len(checks['minehaul_trk']['evidence'][0]['input_sha256']) == 64
     path.write_text("{}", encoding="utf-8")
     assert client.get("/api/models/minehaul/trk", headers=headers).status_code == 503
 

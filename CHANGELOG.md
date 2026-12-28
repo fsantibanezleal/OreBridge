@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.148] - 2026-12-28
+
+- Bind commissioning results to redacted input and output fingerprints.
+
 ## [0.02.147] - 2026-12-28
 
 - Verify frozen CCTF tensor metadata without a PyTorch training installation.
