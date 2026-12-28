@@ -52,6 +52,7 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(VERSION),
     __BUILD_ID__: JSON.stringify(SHA.slice(0, 7)),
   },
+  cacheDir: process.env.OREBRIDGE_VITE_CACHE || undefined,
   resolve: { dedupe: ['react', 'react-dom', 'react-router'] },
   build: {
     rolldownOptions: {
