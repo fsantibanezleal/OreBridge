@@ -4,7 +4,7 @@ import type { LiveBedblend as Result } from '../engine/live-bedblend';
 import { formatValue } from './model';
 import type { ViewState } from './views';
 
-export function LiveBedblend({load}: {load: NonNullable<ViewState['loadBedblend']>}) {
+export function LiveBedblend({load, assetLabel = 'ROM'}: {load: NonNullable<ViewState['loadBedblend']>; assetLabel?: string}) {
   const lang = useShellLang();
   const t = (en:string, es:string) => lang === 'es' ? es : en;
   const [result,setResult] = useState<Result|null>(null);
@@ -30,7 +30,7 @@ export function LiveBedblend({load}: {load: NonNullable<ViewState['loadBedblend'
   const low = samples.length ? Math.max(0,Math.min(...samples.map(s=>s.value))-.05) : 0;
   const high = samples.length ? Math.min(100,Math.max(...samples.map(s=>s.value))+.05) : 1;
   return <section className="ob-inspector-section" aria-label={t('Site BedBlend comparison','Comparación BedBlend del sitio')}>
-    <h3>BedBlend · ROM</h3>
+    <h3>BedBlend · {assetLabel}</h3>
     <p className="ob-inspector-note">{t('Compare stacked and reclaimed copper assays over the last hour. The site must confirm equal-mass parcels and the same assay basis. Residence time and inventory can confound the comparison.',
       'Compare ensayes de cobre apilado y recuperado durante la última hora. El sitio debe confirmar lotes de igual masa y la misma base de ensaye. La residencia y el inventario pueden afectar la comparación.')}</p>
     <button type="button" disabled={state==='loading'} onClick={()=>void run()}>{state==='loading' ? t('Reading history…','Leyendo historial…') : t('Compare parcel histories','Comparar historiales de lotes')}</button>

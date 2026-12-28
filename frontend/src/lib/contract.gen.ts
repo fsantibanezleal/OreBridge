@@ -706,6 +706,164 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/site-engine-bindings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Declared operator engine bindings */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Declared operator engine bindings */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SiteEngineBindings"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not configured */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Model busy */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Inputs or configuration rejected */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Source or model unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Model timeout */
+                504: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/models/site/{model}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Bound engine result with original site evidence */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    model: "flotation_rougher" | "flotation_cleaner" | "milldem" | "minehaul" | "bedblend";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Bound engine result with original site evidence */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SiteEngineResult"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not configured */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Model busy */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Inputs or configuration rejected */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Source or model unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Model timeout */
+                504: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1628,6 +1786,39 @@ export interface components {
                 maximum?: number;
             }[];
         };
+        /** SiteEngineBindings */
+        SiteEngineBindings: {
+            /** @constant */
+            schema: "orebridge.site-engine-bindings/v1";
+            graph_revision: string;
+            bindings: {
+                /** @enum {unknown} */
+                model: "flotation_rougher" | "flotation_cleaner" | "milldem" | "minehaul" | "bedblend";
+                asset_id: string;
+                tags: {
+                    [key: string]: string;
+                };
+            }[];
+        };
+        /** SiteEngineResult */
+        SiteEngineResult: {
+            /** @constant */
+            schema: "orebridge.site-engine-result/v1";
+            graph_revision: string;
+            binding: {
+                /** @enum {unknown} */
+                model: "flotation_rougher" | "flotation_cleaner" | "milldem" | "minehaul" | "bedblend";
+                asset_id: string;
+                tags: {
+                    [key: string]: string;
+                };
+            };
+            evidence: (components["schemas"]["Observation"] | components["schemas"]["SiteHistory"])[];
+            result: {
+                analysis: components["schemas"]["LiveReconciliation"];
+                huber: components["schemas"]["LiveHuber"];
+            } | components["schemas"]["LiveMilldem"] | components["schemas"]["LiveMinehaul"] | components["schemas"]["LiveBedblend"];
+        };
         entry: {
             /** @description The catalog row id. */
             id: string;
@@ -1661,6 +1852,32 @@ export interface components {
         };
         /** @description The product version format X.XX.XXX. */
         version: string;
+        /** SiteHistory */
+        SiteHistory: {
+            /** @constant */
+            schema: "orebridge.history/v1";
+            /** @constant */
+            source: "site-opc-ua";
+            tag_id: string;
+            asset_id: string;
+            /** @constant */
+            unit: "%";
+            /** @constant */
+            freshness_basis: "source";
+            /** Format: date-time */
+            start: string;
+            /** Format: date-time */
+            end: string;
+            /** @constant */
+            truncated: false;
+            samples: {
+                /** Format: date-time */
+                time: string;
+                value: number;
+                /** @constant */
+                quality: "good";
+            }[];
+        };
     };
     responses: never;
     parameters: never;

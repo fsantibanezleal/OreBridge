@@ -10,6 +10,7 @@ page.setDefaultTimeout(15000);
 const reply = (route, body, status = 200) => route.fulfill({status, contentType:'application/json', body:JSON.stringify(body)});
 try {
   await page.route('**/qa-topology/api/site-graph', route => reply(route, site));
+  await page.route('**/qa-topology/api/site-engine-bindings', route => reply(route, {detail:'site_engine_bindings_not_configured'}, 404));
   await page.route('**/qa-topology/api/site-layout', route => reply(route, {detail:'site_layout_not_configured'}, 404));
   await page.route('**/qa-topology/api/observations*', route => {
     const time = new Date().toISOString();

@@ -6,7 +6,7 @@ import type { ViewState } from './views';
 import { ModelSnapshotNotice } from './ModelSnapshotNotice';
 import { anglePoint } from './MillChargeAngles';
 
-export function LiveMilldem({ load, s }: { s: ViewState; load: NonNullable<ViewState['loadMilldem']> }) {
+export function LiveMilldem({ load, s, assetLabel = 'SAG' }: { s: ViewState; load: NonNullable<ViewState['loadMilldem']>; assetLabel?: string }) {
   const lang = useShellLang();
   const [result, setResult] = useState<Result | null>(null);
   const [state, setState] = useState<'idle'|'loading'|'error'>('idle');
@@ -27,7 +27,7 @@ export function LiveMilldem({ load, s }: { s: ViewState; load: NonNullable<ViewS
     }
   }
   return <section className="ob-inspector-section" aria-label={t('Live MillDEM simulation', 'Simulación MillDEM con datos de planta')}>
-    <h3>MillDEM · SAG</h3>
+    <h3>MillDEM · {assetLabel}</h3>
     <p className="ob-inspector-note">{t('Run a reduced 2D simulation using a fresh speed and charge-fill snapshot and operator-configured geometry. Results are uncalibrated model outputs, not measured power or a plant prediction.',
       'Ejecute una simulación 2D reducida con velocidad y llenado vigentes y geometría configurada por el operador. Los resultados son del modelo sin calibrar y no son potencia medida ni una predicción de planta.')}</p>
     <button type="button" disabled={state === 'loading'} onClick={() => void run()}>

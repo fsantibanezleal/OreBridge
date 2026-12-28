@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "OreBridge read-only local gateway",
-    "version": "4.6.1",
+    "version": "4.7.0",
     "description": "Local site adapter and static replay documents; no write or control operations."
   },
   "paths": {
@@ -527,6 +527,93 @@
           }
         }
       }
+    },
+    "/api/site-engine-bindings": {
+      "get": {
+        "description": "Declared operator engine bindings",
+        "responses": {
+          "200": {
+            "description": "Declared operator engine bindings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteEngineBindings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Not configured"
+          },
+          "409": {
+            "description": "Model busy"
+          },
+          "422": {
+            "description": "Inputs or configuration rejected"
+          },
+          "503": {
+            "description": "Source or model unavailable"
+          },
+          "504": {
+            "description": "Model timeout"
+          }
+        }
+      }
+    },
+    "/api/models/site/{model}": {
+      "get": {
+        "description": "Bound engine result with original site evidence",
+        "responses": {
+          "200": {
+            "description": "Bound engine result with original site evidence",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteEngineResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Not configured"
+          },
+          "409": {
+            "description": "Model busy"
+          },
+          "422": {
+            "description": "Inputs or configuration rejected"
+          },
+          "503": {
+            "description": "Source or model unavailable"
+          },
+          "504": {
+            "description": "Model timeout"
+          }
+        },
+        "parameters": [
+          {
+            "name": "model",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "flotation_rougher",
+                "flotation_cleaner",
+                "milldem",
+                "minehaul",
+                "bedblend"
+              ]
+            }
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -808,6 +895,12 @@
       },
       "SitePlantGraph": {
         "$ref": "schemas/site-plant-graph.schema.json"
+      },
+      "SiteEngineBindings": {
+        "$ref": "schemas/site-engine-bindings.schema.json"
+      },
+      "SiteEngineResult": {
+        "$ref": "schemas/site-engine-result.schema.json"
       }
     }
   }

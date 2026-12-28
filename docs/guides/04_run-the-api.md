@@ -251,3 +251,44 @@ exit nonzero. Older reports without the fingerprint cannot be used as a
 baseline. This comparison does not establish that a mapping is semantically
 correct, that a sensor is healthy, or that a model or site has been accepted.
 It does not compare changing observations or model outputs.
+
+## Bind operator equipment to connected engines
+
+Set `OREBRIDGE_ENGINE_BINDINGS` to a local UTF-8 JSON file containing an
+array of explicit bindings. Configure `OREBRIDGE_SITE_GRAPH` and
+`OREBRIDGE_TAG_MAP` for the same site first. For example
+
+```json
+[
+  {
+    "model": "milldem",
+    "asset_id": "MILL_A",
+    "tags": {"speed": "MILL_A.speed", "fill": "MILL_A.fill"}
+  }
+]
+```
+
+The named asset and tags must exist in the operator graph. Confirm the
+physical meaning and engineering units at the site before configuring them.
+The supported models and required roles are
+
+| Model | Equipment kind / stage | Roles and units |
+|---|---|---|
+| flotation_rougher | flotation / flotation | feed, concentrate, tailings in t/h |
+| flotation_cleaner | flotation / flotation | feed, concentrate, tailings in t/h |
+| milldem | mill / grinding | speed in rpm, fill in % |
+| minehaul | truck / extraction | payload in t, cycle in s |
+| bedblend | stockpile / stockpiling | stack_grade, reclaim_grade in % |
+
+Each model and asset can be bound once. The gateway validates the mappings
+against the frozen graph at startup. Restart after changing the file.
+MillDEM, MineHaul and BedBlend also require their existing operator model
+configuration. BedBlend requires comparable source-timestamped parcel histories.
+Flotation uses the fixed 10 / 2 / 10 t/h Huber uncertainty configuration.
+No node identifiers are exposed by the binding endpoint.
+
+Connect the workbench to the authenticated gateway, select the site equipment
+and run its model in the equipment inspector. The response includes the site
+binding and original evidence. Missing, stale, unaligned or invalid inputs
+are refused. Model outputs retain the limitations of the underlying engines.
+The public reference replay does not establish operating-site acceptance.
