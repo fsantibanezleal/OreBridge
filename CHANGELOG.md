@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.02.161] - 2026-12-28
+
+- Bind operator equipment and measurement identities explicitly to the connected read-only engines.
+
 ## [0.02.160] - 2026-12-28
 
 - Separate operator area maps from equipment circuits, improve stream routing and labels, and keep alarm coverage below the drawing.

@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SiteEngineResult",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "graph_revision",
+    "binding",
+    "evidence",
+    "result"
+  ],
+  "properties": {
+    "schema": {
+      "const": "orebridge.site-engine-result/v1"
+    },
+    "graph_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "asset_id",
+        "tags"
+      ],
+      "properties": {
+        "model": {
+          "enum": [
+            "flotation_rougher",
+            "flotation_cleaner",
+            "milldem",
+            "minehaul",
+            "bedblend"
+          ]
+        },
+        "asset_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "tags": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "minProperties": 2,
+          "maxProperties": 3
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "observation.schema.json"
+          },
+          {
+            "$ref": "#/$defs/SiteHistory"
+          }
+        ]
+      }
+    },
+    "result": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "analysis",
+            "huber"
+          ],
+          "properties": {
+            "analysis": {
+              "$ref": "live-reconciliation.schema.json"
+            },
+            "huber": {
+              "$ref": "live-huber.schema.json"
+            }
+          }
+        },
+        {
+          "$ref": "live-milldem.schema.json"
+        },
+        {
+          "$ref": "live-minehaul.schema.json"
+        },
+        {
+          "$ref": "live-bedblend.schema.json"
+        }
+      ]
+    }
+  },
+  "$id": "site-engine-result.schema.json",
+  "$defs": {
+    "SiteHistory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "source",
+        "tag_id",
+        "asset_id",
+        "unit",
+        "freshness_basis",
+        "start",
+        "end",
+        "truncated",
+        "samples"
+      ],
+      "properties": {
+        "schema": {
+          "const": "orebridge.history/v1"
+        },
+        "source": {
+          "const": "site-opc-ua"
+        },
+        "tag_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "asset_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "unit": {
+          "const": "%"
+        },
+        "freshness_basis": {
+          "const": "source"
+        },
+        "start": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "end": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "truncated": {
+          "const": false
+        },
+        "samples": {
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 120,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "time",
+              "value",
+              "quality"
+            ],
+            "properties": {
+              "time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "value": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "quality": {
+                "const": "good"
+              }
+            }
+          }
+        }
+      },
+      "title": "SiteHistory"
+    }
+  }
+}

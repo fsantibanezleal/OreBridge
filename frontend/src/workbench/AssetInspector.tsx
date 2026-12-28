@@ -9,6 +9,7 @@ import { CrusherContactPlot } from './CrusherContactPlot';
 import { LiveMinehaul } from './LiveMinehaul';
 import { LiveMilldem } from './LiveMilldem';
 import { LiveBedblend } from './LiveBedblend';
+import { SiteEnginePanel } from './SiteEnginePanel';
 import { ObservedSpecificEnergy } from './ObservedSpecificEnergy';
 import { ObservedFaraday } from './ObservedFaraday';
 import { isSpecificEnergyAsset } from '../engine/live-balance';
@@ -37,6 +38,7 @@ export function AssetInspector({ s, assetId = s.selected, focus = false }: { s: 
   const siteOnly = s.live === null ? catalog.filter(tag => !hasReplay(tag)) : [];
   const liveRecords = s.live?.filter((record) => record.asset_id === asset.id) ?? [];
   const status = assetState(asset, s.trace, s.step, s.method, s.live, s.now, s.plant);
+  const binding = s.siteBindings?.find(b => b.asset_id === asset.id);
   const linkedEngines = s.engines.records.filter((record) => record.asset_id === asset.id);
   const relatedStreams = s.plant.streams.filter((stream) => stream.source === asset.id || stream.target === asset.id);
   const tagFor = (tagId: string) => liveRecords.find((record) => record.tag_id === tagId);
@@ -49,9 +51,10 @@ export function AssetInspector({ s, assetId = s.selected, focus = false }: { s: 
     <AlarmPanel s={s} assetId={asset.id}/>
     {s.live !== null && isSpecificEnergyAsset(asset.id) && <ObservedSpecificEnergy key={asset.id} asset={asset.id} s={s}/>}
     {s.live !== null && (asset.id === 'EW1' || asset.id === 'CAT') && <ObservedFaraday key={asset.id} s={s}/>}
-    {asset.id === 'TRK' && s.live !== null && s.loadMinehaul && <LiveMinehaul s={s} load={s.loadMinehaul}/>}
-    {asset.id === 'SAG' && s.live !== null && s.loadMilldem && <LiveMilldem s={s} load={s.loadMilldem}/>}
-    {asset.id === 'ROM' && s.live !== null && s.loadBedblend && <LiveBedblend load={s.loadBedblend}/>}
+    {binding && s.siteEngineConnection && <SiteEnginePanel key={binding.model+asset.id} s={s} binding={binding} {...s.siteEngineConnection}/>}
+    {!binding && asset.id === 'TRK' && s.live !== null && s.loadMinehaul && <LiveMinehaul s={s} load={s.loadMinehaul}/>}
+    {!binding && asset.id === 'SAG' && s.live !== null && s.loadMilldem && <LiveMilldem s={s} load={s.loadMilldem}/>}
+    {!binding && asset.id === 'ROM' && s.live !== null && s.loadBedblend && <LiveBedblend load={s.loadBedblend}/>}
     <div className="ob-inspector-context"><span>{lang === 'es' ? 'Área' : 'Area'} <strong>{assetArea?.name[lang] ?? (lang === 'es' ? 'Compartido / contexto' : 'Shared / context')}</strong></span><span>{lang === 'es' ? 'Tipo' : 'Type'} <strong>{asset.kind.replaceAll('_', ' ')}</strong></span><span>{lang === 'es' ? 'Fuente mostrada' : 'Displayed source'} <strong>{s.live === null ? (lang === 'es' ? 'Replay sintético' : 'Synthetic replay') : (lang === 'es' ? 'Gateway de solo lectura' : 'Read-only gateway')}</strong></span></div>
 
     <section className="ob-inspector-section"><h3>{lang === 'es' ? 'Variables vinculadas' : 'Bound variables'} <small>{tags.length} {lang === 'es' ? 'canales' : 'channels'}</small></h3>

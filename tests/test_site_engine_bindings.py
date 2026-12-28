@@ -1,0 +1,262 @@
+"""Adversarial site bindings and real gateway reconciliation."""
+from datetime import UTC, datetime, timedelta
+import json
+
+from fastapi.testclient import TestClient
+import pytest
+
+from app.gateway import GatewayConfig
+from app.main import create_app
+from app.site_engine_bindings import MODELS, project_histories, project_records, validate_bindings
+from app.site_graph import reference_graph, validate_site_graph
+
+TOKEN = "test-local-gateway-token-32-characters"
+
+
+def validate_result(data):
+    from pathlib import Path
+    from jsonschema import Draft202012Validator, FormatChecker
+    from referencing import Registry, Resource
+
+    directory = Path(__file__).resolve().parents[1] / "docs/contracts/schemas"
+    resources = [(p.name, Resource.from_contents(json.loads(p.read_text(encoding="utf-8"))))
+                 for p in directory.glob("*.schema.json")]
+    schema = json.loads((directory/"site-engine-result.schema.json").read_text(encoding="utf-8"))
+    Draft202012Validator(schema, registry=Registry().with_resources(resources),
+                         format_checker=FormatChecker()).validate(data)
+
+
+def site():
+    ref = reference_graph()
+    assets, tags, bindings = [], [], []
+    for model, (canonical, roles) in MODELS.items():
+        asset_id = "SITE_" + canonical
+        asset = next(a for a in ref["assets"] if a["id"] == canonical)
+        assets.append({**asset, "id": asset_id})
+        mapping = {}
+        for role, unit in roles:
+            tag_id = asset_id + "." + role
+            mapping[role] = tag_id
+            tags.append({"tag_id": tag_id, "asset_id": asset_id, "unit": unit,
+                         "minimum": 0, "label": {"en": role, "es": role}})
+        bindings.append({"model": model, "asset_id": asset_id, "tags": mapping})
+    graph = {**ref, "id": "operator-test", "revision": "site-test-1",
+             "provenance": "operator_supplied_unverified", "assets": assets, "tags": tags, "streams": []}
+    return graph, bindings, ref
+
+
+def records(graph):
+    now = datetime.now(UTC).isoformat()
+    values = {"feed": 720, "concentrate": 18.6, "tailings": 701.4,
+              "speed": 19, "fill": 30, "payload": 200, "cycle": 900,
+              "stack_grade": 1.2, "reclaim_grade": 1.1}
+    return [{"tag_id": t["tag_id"], "asset_id": t["asset_id"], "unit": t["unit"],
+             "value": values[t["tag_id"].split(".")[1]], "source_time": now, "server_time": now,
+             "receipt_time": now, "sequence": 5, "quality": "good", "freshness_basis": "source"}
+            for t in graph["tags"]]
+
+
+def test_adversarial_binding_rejects_semantic_conflicts():
+    graph, bindings, ref = site()
+    validate_site_graph(graph)
+    assert validate_bindings(bindings, graph, ref) == bindings
+    for patch in ({"model": "unknown"}, {"asset_id": "SITE_SAG"},
+                  {"tags": {"feed": "SITE_FL1.feed"}},
+                  {"tags": {"feed": "SITE_FL2.feed", "concentrate": "SITE_FL1.concentrate",
+                            "tailings": "SITE_FL1.tailings"}},
+                  {"tags": {"feed": "SITE_FL1.feed", "concentrate": "SITE_FL1.feed",
+                            "tailings": "SITE_FL1.tailings"}}):
+        with pytest.raises(ValueError):
+            validate_bindings([{**bindings[0], **patch}], graph, ref)
+    graph["tags"][0]["unit"] = "m3/h"
+    with pytest.raises(ValueError):
+        validate_bindings(bindings, graph, ref)
+    graph["tags"][0]["unit"] = "t/h"
+    with pytest.raises(ValueError):
+        validate_bindings([bindings[0], bindings[0]], graph, ref)
+
+
+def test_adversarial_projection_preserves_site_evidence():
+    graph, bindings, _ = site()
+    rows = records(graph)
+    now = datetime.now(UTC).isoformat()
+    for binding in bindings:
+        if binding["model"] == "bedblend":
+            continue
+        projected, evidence = project_records(binding, rows, graph, now)
+        canonical, roles = MODELS[binding["model"]]
+        for p, e, (role, _) in zip(projected, evidence, roles, strict=True):
+            assert e in rows and e["asset_id"] == binding["asset_id"]
+            assert p == {**e, "asset_id": canonical, "tag_id": canonical + "." + role}
+    binding = bindings[-1]
+    histories = [{"tag_id": tag, "asset_id": binding["asset_id"], "unit": "%", "samples": []}
+                 for tag in binding["tags"].values()]
+    projected = project_histories(binding, histories)
+    assert projected[0]["tag_id"] == "ROM.stack_grade"
+    assert histories[0]["tag_id"] == "SITE_ROM.stack_grade"
+    with pytest.raises(ValueError):
+        project_histories(binding, histories[::-1])
+
+
+def test_adversarial_projection_refuses_missing_and_duplicate_inputs():
+    graph, bindings, _ = site()
+    rows = records(graph)
+    now = datetime.now(UTC).isoformat()
+    b = bindings[0]
+    tag = b["tags"]["feed"]
+    first = next(r for r in rows if r["tag_id"] == tag)
+    for invalid in ([r for r in rows if r["tag_id"] != tag], rows + [first],
+                    [{**r, "quality": "bad"} if r is first else r for r in rows],
+                    [{**r, "source_time": (datetime.now(UTC)-timedelta(minutes=2)).isoformat()} if r is first
+                     else r for r in rows],
+                    [{**r, "asset_id": "OTHER"} if r is first else r for r in rows]):
+        with pytest.raises(ValueError):
+            project_records(b, invalid, graph, now)
+
+
+def test_site_gateway_executes_real_reconciliation_and_refuses_bad_configuration(tmp_path):
+    graph, bindings, _ = site()
+    gp, bp = tmp_path/"graph.json", tmp_path/"bindings.json"
+    gp.write_text(json.dumps(graph), encoding="utf-8")
+    bp.write_text(json.dumps(bindings), encoding="utf-8")
+    cfg = GatewayConfig(endpoint="opc.tcp://127.0.0.1:4840", token=TOKEN, allow_local_test=True,
+                        site_graph_path=str(gp), engine_bindings_path=str(bp),
+                        bindings=tuple({"tag_id": t["tag_id"], "asset_id": t["asset_id"], "unit": t["unit"],
+                                        "node_id": "ns=2;s="+t["tag_id"], "freshness_basis": "source"}
+                                       for t in graph["tags"]))
+
+    class Reader:
+        rows = None
+
+        async def read(self):
+            return self.rows if self.rows is not None else records(graph)
+
+    reader = Reader()
+    client = TestClient(create_app(cfg, reader))
+    headers = {"Authorization": "Bearer " + TOKEN}
+    assert client.get("/api/site-engine-bindings").status_code == 401
+    assert client.get("/api/site-engine-bindings", headers=headers).json()["bindings"] == bindings
+    assert client.get("/api/models/site/unknown", headers=headers).status_code == 404
+    for model in ("flotation_rougher", "flotation_cleaner"):
+        response = client.get("/api/models/site/"+model, headers=headers)
+        assert response.status_code == 200, response.text
+        data = response.json()
+        validate_result(data)
+        assert data["graph_revision"] == graph["revision"]
+        assert all(r["asset_id"] == data["binding"]["asset_id"] for r in data["evidence"])
+        assert data["result"]["analysis"]["state"] == data["result"]["huber"]["state"] == "available"
+    reader.rows = []
+    assert client.get("/api/models/site/flotation_rougher", headers=headers).status_code == 422
+    from dataclasses import replace
+    incomplete = replace(cfg, bindings=cfg.bindings[1:])
+    assert TestClient(create_app(incomplete, reader)).get("/api/site-engine-bindings", headers=headers).status_code == 503
+    bp.write_text('[{"model":"unknown"}]', encoding="utf-8")
+    assert TestClient(create_app(cfg, reader)).get("/api/site-engine-bindings", headers=headers).status_code == 503
+
+
+def test_site_result_example_matches_contract():
+    from pathlib import Path
+    example = Path(__file__).resolve().parents[1] / "docs/contracts/examples/site-engine-result.json"
+    validate_result(json.loads(example.read_text(encoding="utf-8")))
+
+def test_site_model_adapters_preserve_engine_contracts(tmp_path, monkeypatch):
+    from pathlib import Path
+    from app.services import live_milldem, live_minehaul
+
+    graph, bindings, _ = site()
+    gp, bp = tmp_path/"graph.json", tmp_path/"bindings.json"
+    gp.write_text(json.dumps(graph), encoding="utf-8")
+    bp.write_text(json.dumps(bindings), encoding="utf-8")
+    root = Path(__file__).resolve().parents[1] / "docs/contracts/examples"
+    mill = json.loads((root/"live-milldem.json").read_text(encoding="utf-8"))
+    haul = json.loads((root/"live-minehaul.json").read_text(encoding="utf-8"))
+    geometry = tmp_path/"geometry.json"
+    geometry.write_text(json.dumps(mill["inputs"]["geometry"]), encoding="utf-8")
+    scenario = tmp_path/"scenario.json"
+    scenario.write_text(json.dumps({"same_truck_route_confirmed": True, "spec": {
+        "schema": "minehaulsim.minespec/v1", "kind": "openpit", "trucks": [{}], "loaders": [{}],
+        "dumps": [{}], "network": {"nodes": [{}, {}], "segments": [{}]}}}), encoding="utf-8")
+    blend = tmp_path/"blend.json"
+    blend.write_text(json.dumps({"parcel_tonnes": 40, "same_mass_and_assay_confirmed": True}), encoding="utf-8")
+
+    async def mill_worker(inputs):
+        assert inputs["fill"] == .3
+        return {"engine": mill["engine"], "metrics": mill["metrics"]}
+
+    async def haul_worker(spec):
+        assert spec["kind"] == "openpit"
+        return {"engine": haul["engine"], "metrics": haul["metrics"], "nominal_payload_t": 200}
+
+    monkeypatch.setattr(live_milldem, "run_model", mill_worker)
+    monkeypatch.setattr(live_minehaul, "run_model", haul_worker)
+    cfg = GatewayConfig(endpoint="opc.tcp://127.0.0.1:4840", token=TOKEN, allow_local_test=True,
+                        site_graph_path=str(gp), engine_bindings_path=str(bp), milldem_config_path=str(geometry),
+                        minehaul_config_path=str(scenario), bedblend_config_path=str(blend),
+                        bindings=tuple({"tag_id": t["tag_id"], "asset_id": t["asset_id"], "unit": t["unit"],
+                                        "node_id": "ns=2;s="+t["tag_id"], "freshness_basis": "source"}
+                                       for t in graph["tags"]))
+
+    class Reader:
+        async def read(self):
+            return records(graph)
+
+        async def read_history(self, tag, start, end, limit, *, strict):
+            assert strict and limit == 120
+            scale = .1 if tag.endswith("stack_grade") else .05
+            return {"schema": "orebridge.history/v1", "source": "site-opc-ua", "tag_id": tag,
+                    "asset_id": "SITE_ROM", "unit": "%", "freshness_basis": "source",
+                    "start": start.isoformat(), "end": end.isoformat(), "truncated": False,
+                    "samples": [{"time": (end-timedelta(minutes=10-i)).isoformat(),
+                                 "value": 1+i*scale, "quality": "good"} for i in range(10)]}
+
+    client = TestClient(create_app(cfg, Reader()))
+    for model in ("milldem", "minehaul", "bedblend"):
+        response = client.get("/api/models/site/"+model, headers={"Authorization": "Bearer "+TOKEN})
+        assert response.status_code == 200, response.text
+        result = response.json()
+        validate_result(result)
+        assert result["result"]["graph_revision"] == graph["revision"]
+        assert all(row["asset_id"] == result["binding"]["asset_id"] for row in result["evidence"])
+
+
+def test_site_binding_real_opc_ua_reconciliation(tmp_path):
+    import asyncio
+    import socket
+    import httpx
+    from asyncua import Server, ua
+
+    async def run():
+        graph, bindings, _ = site()
+        gp, bp = tmp_path/"graph.json", tmp_path/"bindings.json"
+        gp.write_text(json.dumps(graph), encoding="utf-8")
+        bp.write_text(json.dumps(bindings[:1]), encoding="utf-8")
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            port = sock.getsockname()[1]
+        server = Server()
+        await server.init()
+        endpoint = f"opc.tcp://127.0.0.1:{port}"
+        server.set_endpoint(endpoint)
+        ns = await server.register_namespace("urn:orebridge:operator-binding-test")
+        source = []
+        for row in records(graph)[:3]:
+            node = await server.nodes.objects.add_variable(ua.NodeId(row["tag_id"], ns), row["tag_id"], float(row["value"]))
+            value = ua.DataValue(ua.Variant(float(row["value"]), ua.VariantType.Double))
+            value.SourceTimestamp = datetime.now(UTC)
+            await node.write_value(value)
+            source.append({"tag_id": row["tag_id"], "asset_id": row["asset_id"], "unit": row["unit"],
+                           "node_id": node.nodeid.to_string(), "freshness_basis": "source"})
+        cfg = GatewayConfig(endpoint=endpoint, token=TOKEN, allow_local_test=True, bindings=tuple(source),
+                            site_graph_path=str(gp), engine_bindings_path=str(bp))
+        async with server:
+            app = create_app(cfg)
+            async with app.router.lifespan_context(app):
+                async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+                    response = await client.get("/api/models/site/flotation_rougher",
+                                                headers={"Authorization": "Bearer "+TOKEN})
+                    assert response.status_code == 200, response.text
+                    data = response.json()
+                    validate_result(data)
+                    assert [r["tag_id"] for r in data["evidence"]] == list(bindings[0]["tags"].values())
+                    assert data["result"]["analysis"]["estimates"] == pytest.approx([720,18.6,701.4])
+    asyncio.run(run())

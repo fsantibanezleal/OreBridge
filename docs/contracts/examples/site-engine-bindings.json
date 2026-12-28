@@ -1,0 +1,14 @@
+{
+  "schema": "orebridge.site-engine-bindings/v1",
+  "graph_revision": "test-1",
+  "bindings": [
+    {
+      "model": "milldem",
+      "asset_id": "MILL_A",
+      "tags": {
+        "speed": "MILL_A.speed",
+        "fill": "MILL_A.fill"
+      }
+    }
+  ]
+}

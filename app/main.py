@@ -46,10 +46,18 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
     configuration_error = None
     site_layout = None
     active_graph = None
+    engine_bindings = []
     try:
         config = config.snapshot_graph()
         config.validate()
         active_graph = config.plant_graph()
+        if config.engine_bindings_path:
+            from .site_engine_bindings import load_bindings
+            from .site_graph import reference_graph
+            engine_bindings = load_bindings(config.engine_bindings_path, active_graph, reference_graph())
+            mapped_tags = {row["tag_id"] for row in config.bindings}
+            if any(tag not in mapped_tags for binding in engine_bindings for tag in binding["tags"].values()):
+                raise ValueError("engine_source_binding_missing")
         if config.site_layout_path:
             site_layout = config.load_layout(active_graph)
     except (ValueError, KeyError, TypeError, OSError):
@@ -170,6 +178,71 @@ def create_app(config: GatewayConfig | None = None, reader=None) -> FastAPI:
             return {**result, "graph_revision": active_graph["revision"]}
         except Exception as exc:
             raise HTTPException(503, detail="alarm_source_unavailable") from exc
+
+    @app.get("/api/site-engine-bindings")
+    def site_engine_bindings(authorization: str | None = Header(default=None)):
+        token = authorization[7:] if authorization and authorization.startswith("Bearer ") else None
+        if not token_matches(token, config.token):
+            raise HTTPException(401, detail="bearer_token_required", headers={"WWW-Authenticate": "Bearer"})
+        if configuration_error is not None:
+            raise HTTPException(503, detail="model_source_unavailable")
+        if not config.engine_bindings_path:
+            raise HTTPException(404, detail="site_engine_bindings_not_configured")
+        return {"schema": "orebridge.site-engine-bindings/v1", "graph_revision": active_graph["revision"],
+                "bindings": engine_bindings}
+
+    @app.get("/api/models/site/{model}")
+    async def site_engine(model: str, authorization: str | None = Header(default=None)):
+        from .site_engine_bindings import project_histories, project_records
+        from .services import live_bedblend, live_milldem, live_minehaul, live_reconciliation
+
+        token = authorization[7:] if authorization and authorization.startswith("Bearer ") else None
+        if not token_matches(token, config.token):
+            raise HTTPException(401, detail="bearer_token_required", headers={"WWW-Authenticate": "Bearer"})
+        if configuration_error is not None or source_reader is None:
+            raise HTTPException(503, detail="model_source_unavailable")
+        binding = next((b for b in engine_bindings if b["model"] == model), None)
+        if binding is None:
+            raise HTTPException(404, detail="model_not_configured")
+        locks = {"milldem": model_lock, "minehaul": minehaul_lock, "bedblend": bedblend_lock,
+                 "flotation_rougher": analysis_lock, "flotation_cleaner": analysis_lock}
+        if locks[model].locked():
+            raise HTTPException(409, detail="model_busy")
+        try:
+            async with locks[model]:
+                if model == "bedblend":
+                    settings = live_bedblend.load_config(config.bedblend_config_path)
+                    end = datetime.now(UTC)
+                    start = end - timedelta(hours=1)
+                    async with history_lock:
+                        evidence = [await source_reader.read_history(binding["tags"][role], start, end,
+                                    live_bedblend.LIMIT, strict=True) for role in ("stack_grade", "reclaim_grade")]
+                    projected = project_histories(binding, evidence)
+                    result = await asyncio.to_thread(live_bedblend.compare, projected, settings, start, end)
+                else:
+                    async with lock:
+                        records = await source_reader.read()
+                    projected, evidence = project_records(binding, records, active_graph, datetime.now(UTC).isoformat())
+                    if model == "milldem":
+                        result = await live_milldem.execute(projected, live_milldem.load_geometry(config.milldem_config_path))
+                    elif model == "minehaul":
+                        result = await live_minehaul.execute(projected, live_minehaul.load_config(config.minehaul_config_path))
+                    else:
+                        asset = "FL1" if model == "flotation_rougher" else "FL2"
+                        result = {"analysis": await asyncio.to_thread(live_reconciliation.flotation_wls, projected, asset=asset),
+                                  "huber": await asyncio.to_thread(live_reconciliation.flotation_huber, projected, asset=asset)}
+                        if any(r["state"] != "available" for r in result.values()):
+                            raise ValueError("invalid_observation")
+            if model in ("milldem", "minehaul", "bedblend"):
+                result = {**result, "graph_revision": active_graph["revision"]}
+            return {"schema": "orebridge.site-engine-result/v1", "graph_revision": active_graph["revision"],
+                    "binding": binding, "evidence": evidence, "result": result}
+        except asyncio.TimeoutError:
+            raise HTTPException(504, detail="model_timeout") from None
+        except (ValueError, TypeError, KeyError, OSError):
+            raise HTTPException(422, detail="model_inputs_or_configuration_invalid") from None
+        except Exception:
+            raise HTTPException(503, detail="model_source_unavailable") from None
 
     @app.get("/api/models/minehaul/trk")
     async def live_minehaul(authorization: str | None = Header(default=None)):

@@ -5,7 +5,7 @@ import { formatValue } from './model';
 import type { ViewState } from './views';
 import { ModelSnapshotNotice } from './ModelSnapshotNotice';
 
-export function LiveMinehaul({load, s}: {s: ViewState; load: NonNullable<ViewState['loadMinehaul']>}) {
+export function LiveMinehaul({load, s, assetLabel = 'TRK'}: {s: ViewState; load: NonNullable<ViewState['loadMinehaul']>; assetLabel?: string}) {
   const lang = useShellLang();
   const t = (en: string, es: string) => lang === 'es' ? es : en;
   const [result,setResult] = useState<Result|null>(null);
@@ -26,7 +26,7 @@ export function LiveMinehaul({load, s}: {s: ViewState; load: NonNullable<ViewSta
     }
   }
   return <section className="ob-inspector-section" aria-label={t('MineHaul scenario','Escenario MineHaul')}>
-    <h3>MineHaul · TRK</h3>
+    <h3>MineHaul · {assetLabel}</h3>
     <p className="ob-inspector-note">{t('Compare a fresh truck cycle-equivalent rate with an uncalibrated, operator-configured one-hour scenario. The simulation uses the configured route and catalog truck, not measured cycle times as model parameters.',
       'Compare la tasa equivalente del ciclo vigente con un escenario de una hora sin calibrar configurado por el operador. La simulación usa la ruta y el camión de catálogo configurados, sin usar los ciclos medidos como parámetros.')}</p>
     <button type="button" disabled={state === 'loading'} onClick={() => void run()}>
