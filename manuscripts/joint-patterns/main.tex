@@ -62,7 +62,7 @@ joint prior adds useful information after a temporal filter has already used
 the observations.
 
 The experiment separates the gain in pointwise recall from the cost in false
-alerts and event fragmentation. The conditional model is the closest comparison
+alerts and time-step aggregated detection. The conditional model is the closest comparison
 because it shares the temporal evidence. The supervised channel and forecast
 comparators provide different reference points for the size of the gain.
 The process is synthetic and the labels are injected, so neither a causal
@@ -83,9 +83,9 @@ propagate through the circuit and generate similar residuals. A detector
 trained on injected labels can distinguish the patterns represented by the
 generator without resolving that ambiguity in an operating plant. We evaluate
 the classifier against those labels and preserve the distinction between a
-pointwise decision and a sustained event. Both are needed because an
-isolated false alert and a long false episode can have different consequences
-for an operator reviewing the same equipment history.
+channel-level decision and a time-step decision aggregated across channels.
+The latter does not identify sustained episodes or require the alarm and
+fault to occur on the same channel.
 
 Three comparisons organize the analysis. The conditional filter shares the
 channel evidence with the mixture and provides the closest reference for the
@@ -370,8 +370,12 @@ seed rather than the individual time point. For counts $T_P,T_N,F_P,F_N$,
  P&=T_P/(T_P+F_P),\\
  F_1&=2T_P/(2T_P+F_P+F_N).
 \end{align}
-Event counts use the product's event scoring definition and are distinct
-from pointwise counts. The resource limits are 10 milliseconds at scenario
+The reported event score aggregates channels with a logical OR at each
+time step. Truth and alarms are aggregated separately over admitted
+channels. An alarm on a different channel can therefore count as a true
+positive time step. The frozen scorer includes masked warmup and wholly
+unscorable time steps as true negatives. These do not affect F1. No episode
+boundaries or durations are scored. The resource limits are 10 milliseconds at scenario
 percentile 95, two GiB peak working set and 300 seconds elapsed.
 
 The matrix crosses the scenario families with four severity slots and the
@@ -475,11 +479,11 @@ larger number of normal observations than fault observations.
 
 Precision weights the additional alerts against the total number of alerts.
 It decreases from approximately 0.7697 to 0.7650. Event F1 decreases from
-approximately 0.7738 to 0.7613. The event result uses a different counting
-unit and cannot be derived by substituting the pointwise counts into the
-F1 formula. The recorded event counts show an increase in both true and
-false events. This is consistent with a detector that covers more fault
-points while also producing more distinct false episodes.
+approximately 0.7738 to 0.7613. The event score uses time steps aggregated
+across channels, so it cannot be derived from the channel-level confusion
+counts. The mixture has 32 more true-positive and 694 more false-positive
+time steps in the frozen aggregate. These are net differences, not counts
+of distinct episodes or transitions.
 
 Against the channel classifier, the recall difference is approximately
 0.01147, with paired interval 0.00372 to 0.02019. Against the histogram
@@ -590,13 +594,11 @@ in the generator or in the label definition. A confidence interval for the
 synthetic difference is therefore compatible with substantial uncertainty
 about field performance.
 
-The event metric adds a second interpretation. An event can be fragmented
-by gaps in the score or by decisions crossing a threshold repeatedly. A
-method can detect more individual points while creating more false episodes.
-The observed reduction in event F1 is consistent with this possibility, but
-the pooled counts do not identify fragmentation as its cause. An explicit
-comparison of event boundaries and durations would be needed to distinguish
-fragmentation from newly detected short events.
+The time-step aggregated metric adds a second interpretation. Its lower
+F1 reflects a change in the pooled time-step confusion counts. It cannot
+measure fragmentation, episode duration or channel localization. A separate
+analysis of contiguous intervals and matched channel identities would be
+needed to assess those properties.
 
 The strongest claim supported by the comparison concerns the complete
 decision procedure at its calibrated operating point. It does not establish

@@ -1,7 +1,7 @@
 {
   "name": "orebridge-frontend",
   "private": true,
-  "version": "0.2.148",
+  "version": "0.2.149",
   "license": "MIT",
   "type": "module",
   "scripts": {
