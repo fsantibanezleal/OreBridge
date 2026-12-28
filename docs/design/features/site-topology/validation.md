@@ -7,3 +7,10 @@ authenticated graph access. Check graph revision consistency for observations
 and history. Exercise global, area, site-plan, schematic and 3D selection,
 then disconnect and verify the reference is restored. A passing synthetic
 fixture does not establish an operating-site survey or acceptance.
+
+| requirement | adversarial check | gate |
+|---|---|---|
+| ST-001 | Plant duplicate identities, dangling endpoints, invalid bounds, wrong units and nonfinite geometry. | `tests/test_site_graph.py::test_adversarial_site_graph_refuses_invalid_identity_and_geometry` |
+| ST-002 | Remove reference assets and introduce a different site topology; verify reference equipment cannot leak into the selected area. | `frontend/src/workbench/site-graph.test.ts::adversarial: prevents reference equipment leaking into site areas` |
+| ST-003 | Change a canonical tag unit and omit a supported engine's inputs; verify identity refusal and unavailable results. | `tests/test_site_graph.py::test_adversarial_site_graph_preserves_canonical_engine_binding_and_refuses_absent_inputs` |
+| ST-004 | Change the graph file after startup and request it without credentials; verify the frozen authenticated boundary. | `tests/test_site_graph.py::test_adversarial_site_graph_is_frozen_and_authenticated` |

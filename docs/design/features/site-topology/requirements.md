@@ -3,6 +3,6 @@
 | ID | Requirement | Acceptance |
 |---|---|---|
 | ST-001 | WHEN a site graph is configured, the gateway SHALL validate its identities, geometry, units, bounds and stream endpoints before admitting observations. The authenticated graph SHALL retain unverified operator provenance. | `tests/test_site_graph.py` |
-| ST-002 | WHEN connected to a site graph, the workbench SHALL use its assets, tags, streams and area membership in every spatial view, and restore the public reference on disconnect. Absent equipment SHALL remain absent. | `frontend/src/workbench/site-graph.test.ts` and browser journey |
-| ST-003 | WHEN site identities do not match a supported engine's explicit canonical bindings, the engine SHALL remain unavailable. Site geometry and topology SHALL never be presented as surveyed or independently verified. | Gateway and browser site-topology tests |
+| ST-002 | WHEN connected to a site graph, the workbench SHALL use its assets, tags, streams and area membership in every spatial view, and restore the public reference on disconnect. Absent equipment SHALL remain absent. | `frontend/src/workbench/site-graph.test.ts` |
+| ST-003 | WHEN site identities do not match a supported engine's explicit canonical bindings, the engine SHALL remain unavailable. Site geometry and topology SHALL never be presented as surveyed or independently verified. | `tests/test_site_graph.py` |
 | ST-004 | WHEN commissioning a site graph, observations, history, alarms, geometry and evidence SHALL use the same graph revision. A malformed configured graph SHALL fail closed. | `tests/test_site_graph.py` |

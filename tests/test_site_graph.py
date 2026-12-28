@@ -54,7 +54,7 @@ def test_adversarial_site_graph_refuses_invalid_identity_and_geometry(defect):
         validate_site_graph(g)
 
 
-def test_site_graph_is_frozen_and_authenticated(tmp_path):
+def test_adversarial_site_graph_is_frozen_and_authenticated(tmp_path):
     path = tmp_path / "site.json"
     original = graph()
     path.write_text(json.dumps(original), encoding="utf-8")
@@ -87,7 +87,7 @@ def test_adversarial_site_binding_cannot_use_reference_or_wrong_asset(tmp_path):
             replace(cfg, bindings=(binding,)).validate()
 
 
-def test_site_graph_preserves_canonical_engine_binding_and_refuses_absent_inputs(tmp_path):
+def test_adversarial_site_graph_preserves_canonical_engine_binding_and_refuses_absent_inputs(tmp_path):
     from app.services.live_reconciliation import TAGS
 
     reference = reference_graph()
